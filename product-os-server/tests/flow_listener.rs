@@ -1,7 +1,8 @@
-#![cfg(feature = "server")]
+#![cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
 
-use product_os_flow::{server::ServerShutdown, Router};
+use product_os_flow::Router;
 use product_os_log_trace::LogTrace;
+use product_os_server::ServerShutdown;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -15,17 +16,15 @@ async fn standalone_http_listener_starts_and_drains() {
     router.add_get("/", || async { "hello from Flow" });
     let shutdown = ServerShutdown::new(Duration::from_secs(2));
     let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
-    let task = tokio::spawn(
-        product_os_flow::server::serve_flow_http_with_policy_readiness(
-            address,
-            router,
-            false,
-            LogTrace::noop(),
-            Some(shutdown.clone()),
-            None,
-            Some(ready_tx),
-        ),
-    );
+    let task = tokio::spawn(product_os_server::serve_flow_http_with_policy_readiness(
+        address,
+        router,
+        false,
+        LogTrace::noop(),
+        Some(shutdown.clone()),
+        None,
+        Some(ready_tx),
+    ));
     tokio::time::timeout(Duration::from_secs(5), ready_rx)
         .await
         .unwrap()

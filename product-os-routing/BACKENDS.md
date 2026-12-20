@@ -17,12 +17,12 @@ additive, so disable defaults when selecting Axum.
 
 ```toml
 [dependencies]
-product-os-server = "0.1.0"
+product-os-server = "0.0.66"
 ```
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.1.0", default-features = false, features = ["framework_axum", "core", "executor_tokio"] }
+product-os-server = { version = "0.0.66", default-features = false, features = ["framework_axum", "core", "executor_tokio"] }
 ```
 
 Forward the same framework choice to each integration. Inspect conflicts with

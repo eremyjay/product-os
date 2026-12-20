@@ -1,2 +1,2 @@
 #[allow(unused_imports)]
-pub use product_os_server_core::connection_id::*;
+pub use crate::server_core::connection_id::*;

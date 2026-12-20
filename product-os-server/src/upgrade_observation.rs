@@ -1,10 +1,10 @@
+#[cfg(test)]
+use crate::server_core::response_body_observation::HttpContext;
+pub use crate::server_core::upgrade_observation::*;
 #[cfg(all(test, feature = "framework_axum", feature = "ws"))]
 use product_os_log_trace::EventContext;
 #[cfg(test)]
 use product_os_log_trace::{Event, FieldValue, LogTrace};
-#[cfg(test)]
-use product_os_server_core::response_body_observation::HttpContext;
-pub use product_os_server_core::upgrade_observation::*;
 #[cfg(test)]
 extern crate std as real_std;
 #[cfg(test)]
@@ -165,11 +165,9 @@ mod tests {
                 upgrade.on_upgrade(|_| async {})
             },
         );
-        let server = tokio::spawn(
-            product_os_flow::server::create_flow_http_service_with_shutdown(
-                address, router, false, trace, None,
-            ),
-        );
+        let server = tokio::spawn(crate::create_flow_http_service_with_shutdown(
+            address, router, false, trace, None,
+        ));
         let (socket, response) =
             tokio::time::timeout(real_std::time::Duration::from_secs(5), async {
                 loop {

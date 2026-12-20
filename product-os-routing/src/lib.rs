@@ -172,7 +172,8 @@ pub use product_os_flow::IngressSpanOwned;
 /// Marks a request whose server span is owned by an outer HTTP boundary.
 /// Insert this into request extensions before dispatching to a Product OS router.
 #[cfg(all(feature = "distributed-tracing", feature = "framework_axum"))]
-pub use product_os_server_core::IngressSpanOwned;
+#[derive(Clone, Copy, Debug)]
+pub struct IngressSpanOwned;
 
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
 pub mod events;

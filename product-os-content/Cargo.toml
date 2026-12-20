@@ -1,6 +1,6 @@
 [package]
 name = "product-os-content"
-version = "0.0.17"
+version = "0.0.18"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # The default platform feature enables product-os-store/SQLx.
@@ -50,12 +50,12 @@ regex = { version = "1.5.4", features = ["std", "unicode-perl", "unicode-case"],
 
 # Product OS dependencies - patch tables do not configure dependency features.
 # Configure features here in [dependencies] section instead
-product-os-capabilities = {  version = "0.0.40", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.41", features = [], default-features = false, optional = true }
 product-os-security = { version = "0.0.73", features = ["thread_send"], default-features = true, optional = true }
 product-os-store = {  version = "0.0.48", features = ["sqlx_postgres_relational_store"], default-features = false, optional = true }
 product-os-store-macros = { version = "0.0.12", features = [], default-features = true, optional = true }
-product-os-routing = {  version = "0.1.0", features = [], default-features = false, optional = true }
-product-os-command-control = { version = "0.0.41", features = [], default-features = false, optional = true }
+product-os-routing = {  version = "0.0.1", features = [], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.42", features = [], default-features = false, optional = true }
 
 
 [dev-dependencies]
@@ -66,7 +66,6 @@ product-os-log-trace-tracing = { version = "0.0.7" }
 product-os-content = { path = "." }
 product-os-flow = { path = "../product-os-flow" }
 product-os-router = { path = "../product-os-router" }
-product-os-server-core = { path = "../product-os-server-core" }
 product-os-server = { path = "../product-os-server" }
 
 product-os-async-executor = { path = "../product-os-async-executor" }
@@ -83,7 +82,7 @@ product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
-product-os-command-control = { version = "0.0.41", path = "../product-os-command-control" }
+product-os-command-control = { version = "0.0.42", path = "../product-os-command-control" }
 
 
 [lints.rust]

@@ -91,6 +91,25 @@
 
 extern crate alloc;
 extern crate no_std_compat as std;
+#[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+pub use flow_http_server::{
+    create_flow_http_service, create_flow_http_service_with_shutdown, serve_flow_http_with_policy,
+    serve_flow_http_with_policy_readiness,
+};
+#[cfg(all(
+    feature = "framework_flow",
+    feature = "executor_tokio",
+    feature = "tls"
+))]
+pub use flow_https_server::{
+    create_flow_https_service, create_flow_https_service_with_shutdown,
+    create_flow_https_with_mode, create_flow_https_with_mode_readiness,
+    serve_flow_https_on_listener,
+};
+
+#[cfg(all(feature = "framework_flow", feature = "executor_tokio", feature = "ws"))]
+mod flow_websocket_upgrade;
+mod server_core;
 
 #[cfg(all(feature = "controller", feature = "executor_tokio"))]
 mod controller_shutdown;
@@ -236,7 +255,7 @@ mod serverless;
 pub use serverless::{rewrite_vercel_api_path, run_vercel, wait_until};
 
 #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-use product_os_flow::server as flow_http_server;
+mod flow_http_server;
 
 #[cfg(all(
     feature = "executor_tokio",
@@ -254,7 +273,7 @@ pub use upgrade_observation::WebSocketUpgradeObserver;
     feature = "tls",
     feature = "executor_tokio"
 ))]
-use product_os_flow::server as flow_https_server;
+mod flow_https_server;
 
 #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
 fn into_flow_router<S>(
@@ -379,6 +398,14 @@ pub mod backend {
         feature = "tls"
     ))]
     pub use super::create_https_tokio_service_with_alpn_and_log_trace_with_shutdown;
+    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+    pub use super::flow_http_server::create_flow_http_service_with_shutdown;
+    #[cfg(all(
+        feature = "framework_flow",
+        feature = "executor_tokio",
+        feature = "tls"
+    ))]
+    pub use super::flow_https_server::create_flow_https_service_with_shutdown;
     #[cfg(feature = "http3")]
     pub use super::Http3InformationalResponses;
     pub use super::{
@@ -392,14 +419,6 @@ pub mod backend {
     pub use super::{ConnectionId, ServerShutdown, WebSocketUpgradeObserver};
     #[cfg(all(feature = "http3", feature = "ws"))]
     pub use super::{Http3WebSocket, Http3WebSocketUpgrade};
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-    pub use product_os_flow::server::create_flow_http_service_with_shutdown;
-    #[cfg(all(
-        feature = "framework_flow",
-        feature = "executor_tokio",
-        feature = "tls"
-    ))]
-    pub use product_os_flow::server::create_flow_https_service_with_shutdown;
     #[cfg(any(
         feature = "controller",
         all(feature = "extract_headers", not(feature = "framework_axum"))

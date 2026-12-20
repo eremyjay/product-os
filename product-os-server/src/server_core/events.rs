@@ -1,4 +1,14 @@
 //! Stable structured event descriptors emitted by Product OS Server.
+extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use product_os_log_trace::FieldDescriptor;
 use product_os_log_trace::{
@@ -603,8 +613,8 @@ pub static HTTP3_STREAM_FAILED: EventDescriptor = EventDescriptor::new(
 
 /// Reports failure to register or wait for the controller shutdown signal.
 #[cfg(all(all(), all()))]
-pub fn emit_shutdown_signal_failed(log_trace: &LogTrace, error: &std::io::Error) {
-    use std::io::ErrorKind;
+pub fn emit_shutdown_signal_failed(log_trace: &LogTrace, error: &real_std::io::Error) {
+    use real_std::io::ErrorKind;
     let (reason, detail) = match error.kind() {
         ErrorKind::PermissionDenied => (
             "permission_denied",
@@ -794,7 +804,7 @@ pub fn emit_lifecycle(
         EventField::new("stage", FieldValue::Code(stage)),
         EventField::new("outcome", FieldValue::Code(outcome)),
     ]);
-    crate::unwind_observation::emit(log_trace, &Event::new(descriptor, &fields));
+    crate::server_core::unwind_observation::emit(log_trace, &Event::new(descriptor, &fields));
 }
 
 #[cfg(feature = "http3")]
@@ -803,7 +813,7 @@ pub fn emit_http3_stream_failed(
     connection: Option<Identifier>,
     stage: &'static str,
 ) {
-    let mut fields = std::vec![];
+    let mut fields = real_std::vec![];
     if let Some(id) = connection {
         fields.push(EventField::new("connection_id", FieldValue::Identifier(id)));
     }
@@ -954,9 +964,9 @@ pub fn emit_tls_handshake_failed(
     log_trace: &LogTrace,
     connection_id: Option<Identifier>,
     transport: &'static str,
-    error: &std::io::Error,
+    error: &real_std::io::Error,
 ) {
-    use std::io::ErrorKind;
+    use real_std::io::ErrorKind;
     let (reason, detail) = match error.kind() {
         ErrorKind::UnexpectedEof | ErrorKind::ConnectionAborted | ErrorKind::ConnectionReset => (
             "peer_disconnected",
@@ -1008,7 +1018,10 @@ fn emit_connection_failed_explained_for_connection(
         ),
     ];
     let fields = &fields[..if connection_id.is_some() { 5 } else { 4 }];
-    crate::unwind_observation::emit(log_trace, &Event::new(&CONNECTION_FAILED, fields));
+    crate::server_core::unwind_observation::emit(
+        log_trace,
+        &Event::new(&CONNECTION_FAILED, fields),
+    );
 }
 
 /// Reports a serving failure using bounded typed causes, excluding raw errors.
@@ -1017,7 +1030,7 @@ pub fn emit_connection_serve_failed(
     log_trace: &LogTrace,
     connection_id: Option<Identifier>,
     transport: &'static str,
-    error: &(dyn std::error::Error + 'static),
+    error: &(dyn real_std::error::Error + 'static),
 ) {
     let (reason, detail) = connection_serve_failure_detail(error);
     emit_connection_failed_explained_for_connection(
@@ -1032,14 +1045,14 @@ pub fn emit_connection_serve_failed(
 
 #[cfg(all())]
 fn connection_serve_failure_detail(
-    error: &(dyn std::error::Error + 'static),
+    error: &(dyn real_std::error::Error + 'static),
 ) -> (&'static str, &'static str) {
     let mut current = Some(error);
     let mut protocol_detail = None;
     for _ in 0..8 {
         let Some(cause) = current else { break };
-        if let Some(error) = cause.downcast_ref::<std::io::Error>() {
-            use std::io::ErrorKind;
+        if let Some(error) = cause.downcast_ref::<real_std::io::Error>() {
+            use real_std::io::ErrorKind;
             return match error.kind() {
                 ErrorKind::ConnectionReset | ErrorKind::ConnectionAborted | ErrorKind::BrokenPipe => (
                     "peer_disconnected",
@@ -1098,9 +1111,9 @@ pub fn emit_connection_io_failed(
     log_trace: &LogTrace,
     transport: &'static str,
     stage: &'static str,
-    error: &std::io::Error,
+    error: &real_std::io::Error,
 ) {
-    use std::io::ErrorKind;
+    use real_std::io::ErrorKind;
     let (reason, explanation) = match error.kind() {
         ErrorKind::AddrInUse => (
             "address_in_use",
@@ -1174,7 +1187,7 @@ fn emit_listener_bound(
     bound_port: Option<u16>,
     with_connect_info: bool,
 ) {
-    let mut fields = std::vec![
+    let mut fields = real_std::vec![
         EventField::new("transport", FieldValue::Code(transport)),
         EventField::new("port", FieldValue::Count(u64::from(port))),
         EventField::new("with_connect_info", FieldValue::Bool(with_connect_info)),
@@ -1395,7 +1408,7 @@ pub fn emit_command_outcome(
             ));
         }
     }
-    crate::unwind_observation::emit(
+    crate::server_core::unwind_observation::emit(
         log_trace,
         &Event::new(descriptor, &fields).with_context(context),
     );
@@ -1443,26 +1456,26 @@ mod failure_detail_tests {
     #[test]
     fn serving_failure_preserves_nested_io_kind_without_error_text() {
         #[derive(Debug)]
-        struct Wrapped(std::io::Error);
-        impl std::fmt::Display for Wrapped {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        struct Wrapped(real_std::io::Error);
+        impl real_std::fmt::Display for Wrapped {
+            fn fmt(&self, f: &mut real_std::fmt::Formatter<'_>) -> real_std::fmt::Result {
                 f.write_str("PRIVATE_WRAPPER")
             }
         }
-        impl std::error::Error for Wrapped {
-            fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        impl real_std::error::Error for Wrapped {
+            fn source(&self) -> Option<&(dyn real_std::error::Error + 'static)> {
                 Some(&self.0)
             }
         }
-        let error = Wrapped(std::io::Error::new(
-            std::io::ErrorKind::ConnectionReset,
+        let error = Wrapped(real_std::io::Error::new(
+            real_std::io::ErrorKind::ConnectionReset,
             "PRIVATE_PEER",
         ));
         let (reason, detail) = connection_serve_failure_detail(&error);
         assert_eq!(reason, "peer_disconnected");
         assert!(!detail.contains("PRIVATE"));
         assert_eq!(
-            connection_serve_failure_detail(&std::fmt::Error).0,
+            connection_serve_failure_detail(&real_std::fmt::Error).0,
             "connection_error"
         );
     }

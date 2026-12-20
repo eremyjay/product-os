@@ -1,5 +1,14 @@
 //! Track TCP transports even after Hyper transfers them to an upgrade.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::{
     pin::Pin,
@@ -15,7 +24,7 @@ use real_std::{
 };
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 
-use crate::ServerShutdown;
+use crate::server_core::ServerShutdown;
 
 trait Close: Send + Sync {
     fn close(&self);
@@ -137,7 +146,7 @@ pub fn finish_drain(
     trace: &product_os_log_trace::LogTrace,
 ) -> io::Result<()> {
     if listener.is_ok() && transport.is_err() {
-        crate::events::emit_operation_failed(
+        crate::server_core::events::emit_operation_failed(
             trace,
             "server",
             "tcp_transport_drain",

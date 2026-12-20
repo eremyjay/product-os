@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | 1 | Audit dependencies, APIs and qualification coverage | Complete | Ownership and migration inventory recorded |
 | 2 | Create public `product-os-flow` | Complete | Native routing, extractors, middleware and performance modules compile in release mode |
-| 3 | Separate shared contracts | Complete | Portable registration lives in `product-os-routing`; transport lifecycle lives in `product-os-server-core` |
+| 3 | Separate shared contracts | Complete | Portable registration lives in `product-os-routing`; transport lifecycle lives in `product-os-server` |
 | 4 | Move HTTP, HTTPS and WebSocket serving | Complete | Standalone Flow server and shared lifecycle compile; standalone HTTP test passed |
 | 5 | Remove Flow from `product-os-router` | Complete | Router exposes Axum only |
 | 6 | Update `product-os-server` | Complete | Server dispatches to native Flow or Axum transport |
@@ -51,7 +51,7 @@
 - `product-os-flow` owns the native Flow router, extractors, middleware and HTTP/HTTPS/WebSocket serving. Its production dependency graph excludes router and server.
 - `product-os-router` exposes Axum routing. Native Axum applications can use it directly.
 - `product-os-routing` provides the portable registration interface used by controllers and integrations. Select exactly one backend.
-- `product-os-server-core` owns shared shutdown, connection tracking, TLS configuration and transport observation.
+- `product-os-server` owns shared shutdown, connection tracking, TLS configuration and transport observation.
 - `product-os-server` owns application configuration, controller integration and HTTP/3 coordination. It calls the native Flow listeners when Flow is selected.
 
 ## Ownership map
@@ -60,10 +60,10 @@
 | --- | --- |
 | Native routing, handlers and extractors | `product-os-flow/src/flow_impl` |
 | Flow CORS, CSRF and tracing | `product-os-flow/src` |
-| Flow HTTP, HTTPS and WebSocket listeners | `product-os-flow/src/flow_*.rs` |
+| Flow HTTP, HTTPS and WebSocket listeners | `product-os-server/src/flow_*.rs` |
 | Axum framework exports | `product-os-router` |
 | Portable handlers, registration and backend adapters | `product-os-routing/src` |
-| Listener acceptance, TLS configuration, connection tracking and body observation | `product-os-server-core/src` |
+| Listener acceptance, TLS configuration, connection tracking and body observation | `product-os-server/src/server_core` |
 | Application dispatch, HTTP/3 and serverless integration | `product-os-server/src` |
 
 Flow depends on neither the portable facade nor the application server.
@@ -75,7 +75,7 @@ selected backend and shared transport components.
 Breaking changes are intentional. Change imports of the former portable router
 API to `product_os_routing` and use version 0.1 of the routing and server crates.
 For native Flow applications, depend on `product-os-flow` and use
-`product_os_flow::Router` and `product_os_flow::server` directly. For native
+`product_os_flow::Router` and `product_os_server` for listeners. For native
 Axum applications, use `product_os_router`.
 
 Disable default features when selecting `framework_axum`. The portable facade
@@ -85,8 +85,8 @@ when switching between native and portable registration.
 
 ## Choosing an API
 
-Use `product-os-flow` for native Flow handlers and `product_os_flow::server`
-for standalone listeners. Use `product-os-router` for Axum exports. Use
+Use `product-os-flow` for native Flow handlers and `product-os-server`
+for listeners. Use `product-os-router` for Axum exports. Use
 `product_os_routing::shared` for portable extractors, handlers and method
 routers, and `product_os_routing::ProductOSRouter` for portable registration.
 Native method routers belong with native registration methods. Portable method
@@ -101,7 +101,7 @@ API. Workspace patches resolve unpublished versions during development.
 Run `scripts/qualify-contract.sh` and `scripts/qualify-backends.sh` from
 `product-os-server`. They use Cargo's release profile. The contract fixture
 exercises portable handlers under both backends and checks feature conflicts.
-The backend script checks standalone dependency direction, Flow and shared-core
+The backend script checks standalone dependency direction, Flow and server transport
 tests, server protocols and integrations. Loopback tests require socket access.
 
 Flow benchmarks live in `product-os-flow/benches`. Server transport profiles
@@ -122,13 +122,13 @@ Local patches are excluded from published packages.
 
 | Order | Crates |
 | --- | --- |
-| 1 | `product-os-router 0.1.0`, `product-os-server-core 0.1.0` |
+| 1 | `product-os-router 0.0.55` |
 | 2 | `product-os-flow 0.0.1` |
-| 3 | `product-os-routing 0.1.0` |
+| 3 | `product-os-routing 0.0.1` |
 | 4 | `product-os-capabilities 0.0.40`, `product-os-relay 0.0.9` |
 | 5 | `product-os-command-control 0.0.41`, `product-os-connector 0.0.38`, `product-os-oauth-oidc 0.0.33`, `product-os-print-server 0.0.11`, `product-os-relay-client 0.0.9` |
 | 6 | `product-os-authentication 0.0.18`, `product-os-content 0.0.17`, `product-os-service-handler 0.0.24` |
-| 7 | `product-os-content-setup 0.0.13`, `product-os-server 0.1.0` |
+| 7 | `product-os-content-setup 0.0.14`, `product-os-server 0.0.66` |
 | 8 | `product-os-mcp 0.0.10`, `product-os-model-sandbox 0.3.0`, `product-os-proxy 0.0.28` |
 | 9 | `product-os-browser 0.0.47`, `product-os-code-fixer 0.0.6` |
 | 10 | `product-os-crawler 0.0.24` |

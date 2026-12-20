@@ -1,5 +1,13 @@
 //! Observe ownership of connection tasks without implying a graceful drain.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::future::Future;
 use product_os_log_trace::{Event, EventDescriptor, EventField, Explanation, FieldValue, LogTrace};
@@ -11,7 +19,7 @@ use real_std::{
     time::{Duration, Instant},
 };
 
-use crate::{events, ConnectionId};
+use crate::server_core::{events, ConnectionId};
 
 /// Opt-in shutdown control for a Tokio listener.
 ///
@@ -329,7 +337,7 @@ impl ListenerState {
                 FieldValue::Identifier(id.identifier()),
             ));
         }
-        crate::unwind_observation::observe_safely(|| {
+        crate::server_core::unwind_observation::observe_safely(|| {
             let _ = self.trace.emit(&Event::new(descriptor, &fields));
         });
     }
@@ -392,7 +400,7 @@ impl ListenerObservation {
         tokio::select! {
             biased;
             _ = wait_for_shutdown(self.shutdown.as_ref()) => None,
-            connection = crate::listener_accept::accept_with_backoff(
+            connection = crate::server_core::listener_accept::accept_with_backoff(
                 listener, &self.state.trace, self.state.transport,
             ) => Some(connection),
         }

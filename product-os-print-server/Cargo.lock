@@ -902,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "async-trait",
  "matchit",
@@ -975,7 +975,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-print-server"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1014,14 +1014,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "futures-util",
  "memchr",
@@ -1781,8 +1781,4 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "product-os-server-core"
-version = "0.1.0"
+version = "0.0.66"

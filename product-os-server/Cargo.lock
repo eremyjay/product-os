@@ -2298,7 +2298,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2321,7 +2321,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "async-trait",
  "matchit",
@@ -2334,7 +2334,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "chrono",
  "cron",
@@ -2367,7 +2367,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -2402,19 +2402,14 @@ dependencies = [
  "futures-util",
  "headers",
  "hmac 0.12.1",
- "hyper",
  "hyper-tungstenite",
- "hyper-util",
  "memchr",
  "multer",
  "pin-project",
- "product-os-async-executor",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-security",
- "product-os-server-core",
  "prometheus",
  "rand 0.8.8",
  "rustc-hash",
@@ -2425,7 +2420,6 @@ dependencies = [
  "simd-json",
  "smallvec",
  "tokio",
- "tokio-rustls",
  "tokio-tungstenite 0.24.0",
  "tower",
  "tower-http",
@@ -2489,7 +2483,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.33"
+version = "0.0.34"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2554,14 +2548,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "async-trait",
  "axum-extra",
@@ -2583,7 +2577,6 @@ dependencies = [
  "product-os-log-trace",
  "product-os-request",
  "product-os-router",
- "product-os-server-core",
  "prometheus",
  "rand 0.8.8",
  "rustc-hash",
@@ -2627,7 +2620,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.0"
+version = "0.0.66"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2656,7 +2649,6 @@ dependencies = [
  "product-os-request",
  "product-os-routing",
  "product-os-security",
- "product-os-server-core",
  "product-os-service-handler",
  "product-os-store",
  "product-os-utilities",
@@ -2676,22 +2668,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-server-core"
-version = "0.1.0"
-dependencies = [
- "hyper",
- "hyper-util",
- "product-os-http-body",
- "product-os-log-trace",
- "product-os-security",
- "rustls",
- "serde",
- "tokio",
-]
-
-[[package]]
 name = "product-os-service-handler"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "async-trait",
  "cfg-if",

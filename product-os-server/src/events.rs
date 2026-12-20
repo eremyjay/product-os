@@ -1,4 +1,4 @@
-pub use product_os_server_core::events::*;
+pub use crate::server_core::events::*;
 
 /// Reports a setup failure using the store's reviewed cause classification.
 #[cfg(any(feature = "oidc", feature = "authentication", feature = "content"))]

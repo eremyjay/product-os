@@ -1589,7 +1589,6 @@ dependencies = [
  "product-os-io-uring",
  "product-os-log-trace",
  "product-os-request",
- "product-os-server-core",
  "prometheus",
  "rand 0.8.8",
  "rustc-hash",
@@ -1671,14 +1670,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "async-trait",
  "axum-extra",
@@ -1712,7 +1711,6 @@ dependencies = [
  "product-os-log-trace",
  "product-os-request",
  "product-os-router",
- "product-os-server-core",
  "prometheus",
  "rand 0.8.8",
  "rustc-hash",
@@ -1734,18 +1732,6 @@ dependencies = [
  "tracing-subscriber",
  "validator",
  "zstd 0.13.6",
-]
-
-[[package]]
-name = "product-os-server-core"
-version = "0.1.0"
-dependencies = [
- "hyper",
- "hyper-util",
- "product-os-http-body",
- "product-os-log-trace",
- "serde",
- "tokio",
 ]
 
 [[package]]

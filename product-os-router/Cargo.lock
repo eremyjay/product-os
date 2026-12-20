@@ -441,7 +441,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]

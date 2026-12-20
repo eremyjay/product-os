@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.66
+
+Move shared transport and Flow listeners into the server crate. Flow listener APIs are now available from `product_os_server`.
+
 ## 0.1.0
 
 - Separate native Flow routing and serving into `product-os-flow`.

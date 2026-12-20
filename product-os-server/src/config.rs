@@ -255,7 +255,7 @@ impl ServerConfig {
     }
 }
 
-pub use product_os_server_core::{Http3Config, TlsMode};
+pub use crate::server_core::{Http3Config, TlsMode};
 
 impl ProductOSConfig for ServerConfig {
     const SECTION_KEY: &'static str = "server";

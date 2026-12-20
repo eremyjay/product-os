@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1927,7 +1927,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "chrono",
  "cron",
@@ -1959,7 +1959,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -1974,16 +1974,12 @@ dependencies = [
  "futures-core",
  "futures-util",
  "headers",
- "hyper",
- "hyper-util",
  "memchr",
  "pin-project",
- "product-os-async-executor",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-server-core",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -2051,7 +2047,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-mcp"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2098,7 +2094,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.33"
+version = "0.0.34"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2171,14 +2167,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "axum-extra",
  "futures-core",
@@ -2230,7 +2226,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.0"
+version = "0.0.66"
 dependencies = [
  "axum",
  "hyper",
@@ -2248,7 +2244,6 @@ dependencies = [
  "product-os-oauth-oidc",
  "product-os-routing",
  "product-os-security",
- "product-os-server-core",
  "product-os-service-handler",
  "product-os-utilities",
  "serde",
@@ -2258,20 +2253,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-server-core"
-version = "0.1.0"
-dependencies = [
- "hyper",
- "hyper-util",
- "product-os-http-body",
- "product-os-log-trace",
- "serde",
- "tokio",
-]
-
-[[package]]
 name = "product-os-service-handler"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "cfg-if",
  "hex",

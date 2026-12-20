@@ -37,7 +37,6 @@ validator = "0.20"
 [patch.crates-io]
 product-os-flow = { path = "../../../../product-os-flow" }
 product-os-router = { path = "../../../../product-os-router" }
-product-os-server-core = { path = "../../../../product-os-server-core" }
 product-os-async-executor = { path = "../../../../product-os-async-executor" }
 product-os-authentication = { path = "../../../../product-os-authentication" }
 product-os-capabilities = { path = "../../../../product-os-capabilities" }

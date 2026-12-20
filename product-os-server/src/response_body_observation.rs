@@ -1,4 +1,4 @@
-pub use product_os_server_core::response_body_observation::*;
+pub use crate::server_core::response_body_observation::*;
 
 #[cfg(test)]
 mod tests {

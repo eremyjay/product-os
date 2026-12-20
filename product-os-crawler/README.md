@@ -25,7 +25,7 @@ Browser-based web crawling with link following, throttling, and content scoring.
 
 ```toml
 [dependencies]
-product-os-crawler = "0.0.23"
+product-os-crawler = "0.0.24"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -49,7 +49,7 @@ or add Product OS : Crawler to your cargo.toml ```[dependencies]``` section.
 
 ```toml
 [dependencies]
-product-os-crawler = { version = "0.0.23", features = [], default-features = true }
+product-os-crawler = { version = "0.0.24", features = [], default-features = true }
 ```
 
 ## Features

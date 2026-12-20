@@ -5,8 +5,8 @@
 use http_body_util::BodyExt;
 use product_os_authentication::{setup_auth_store, Authentication, ProductOSAuthentication};
 use product_os_capabilities::Feature;
-use product_os_router::shared::{Body, ConnectInfo, RequestBuilder};
-use product_os_router::{ProductOSRouter, ServiceExt};
+use product_os_routing::shared::{Body, ConnectInfo, RequestBuilder};
+use product_os_routing::{ProductOSRouter, ServiceExt};
 use product_os_store::{ProductOSRelationalStore, RelationalKind, RelationalStore};
 use std::{net::SocketAddr, sync::Arc};
 

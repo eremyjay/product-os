@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::sync::Arc;
-use product_os_router::backend::{Body, State, ProductOSRouterError, Json, MethodRouter, Path, Query, Response, StatusCode};
+use product_os_routing::backend::{Body, State, ProductOSRouterError, Json, MethodRouter, Path, Query, Response, StatusCode};
 use product_os_store::ProductOSRelationalStore;
 use serde_json::Value;
 
@@ -15,7 +15,7 @@ use crate::conversions::update::update_object_to_fields_values;
 /// individual resource routes (/:path/:id).
 pub(crate) fn service_handler(
     path: String,
-    router: &mut product_os_router::backend::ProductOSRouter,
+    router: &mut product_os_routing::backend::ProductOSRouter,
     service_handler: Arc<ProductOSServiceHandler>,
 ) {
     let service_state = Arc::clone(&service_handler);

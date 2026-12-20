@@ -27,7 +27,7 @@ use hyper::service::Service;
 use product_os_async_executor::{Executor, TokioExecutor};
 use product_os_log_trace::LogTrace;
 use product_os_net::SocketAddr;
-use product_os_router::backend::{Request, Router, Service as RouterService};
+use product_os_routing::backend::{Request, Router, Service as RouterService};
 
 /// Creates an HTTP server bound to the given socket address using the Tokio runtime.
 ///

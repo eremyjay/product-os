@@ -50,11 +50,11 @@ use chrono::{DateTime, Utc};
 #[cfg(feature = "platform")]
 use parking_lot::Mutex;
 #[cfg(feature = "platform")]
-use product_os_router::shared::{
+use product_os_routing::shared::{
     Body, IntoResponse, Request, Response, ResponseBuilder, StatusCode,
 };
 #[cfg(feature = "platform")]
-use product_os_router::ProductOSRouter;
+use product_os_routing::ProductOSRouter;
 #[cfg(feature = "platform")]
 use product_os_security::RandomGeneratorTemplate;
 #[cfg(feature = "platform")]
@@ -1253,7 +1253,7 @@ impl Feature for ProductOSContentPlatform {
 #[cfg(all(test, feature = "platform"))]
 mod diagnostic_cause_tests {
     use super::*;
-    use product_os_router::shared::RequestBuilder;
+    use product_os_routing::shared::RequestBuilder;
     #[test]
     fn diagnostic_auth_payload_encodes_values_without_json_interpolation() {
         let token = "PRIVATE_TOKEN\"\\\n";

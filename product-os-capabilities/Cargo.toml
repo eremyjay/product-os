@@ -1,9 +1,9 @@
 [package]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.40"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
-rust-version = "1.88" # framework_flow and framework_axum both use product-os-router.
+rust-version = "1.88" # framework_flow and framework_axum both use product-os-routing.
 description = "Traits and registries for server features and background services."
 documentation = "https://docs.rs/product-os-capabilities"
 readme = "README.md"
@@ -43,14 +43,19 @@ matchit = { version = "=0.8.4", features = [], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-router = { version = "0.0.54", features = ["core"], default-features = false, optional = false }
+product-os-routing = { version = "0.1.0", features = ["core"], default-features = false, optional = false }
 
 [patch.crates-io]
+product-os-capabilities = { path = "." }
+product-os-flow = { path = "../product-os-flow" }
+product-os-router = { path = "../product-os-router" }
+product-os-server-core = { path = "../product-os-server-core" }
+product-os-server = { path = "../product-os-server" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-request = { path = "../product-os-request" }
-product-os-router = { version = "0.0.54", path = "../product-os-router" }
+product-os-routing = { version = "0.1.0", path = "../product-os-routing" }
 
 [dev-dependencies]
 tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
@@ -59,13 +64,13 @@ tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
 default = ["std_base", "framework_flow"]
 
 # Everything except framework choice.
-std_base = ["no-std-compat/std", "product-os-router/std"]
+std_base = ["no-std-compat/std", "product-os-routing/std"]
 
 feature_service = []
 
 # Framework forwarding: consumers choose which framework the router uses.
-framework_axum = ["product-os-router/framework_axum"]
-framework_flow = ["product-os-router/framework_flow"]
+framework_axum = ["product-os-routing/framework_axum"]
+framework_flow = ["product-os-routing/framework_flow"]
 
 [workspace]
 

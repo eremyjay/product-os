@@ -33,7 +33,7 @@ OAuth profiles, MCP Apps behavior, and known gaps.
 
 ```toml
 [dependencies]
-product-os-mcp = { version = "0.0.9", features = ["server", "stdio", "client"] }
+product-os-mcp = { version = "0.0.10", features = ["server", "stdio", "client"] }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

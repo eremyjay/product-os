@@ -20,20 +20,20 @@ Add the crate to the host application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-relay = "0.0.8"
+product-os-relay = "0.0.9"
 ```
 
 Enable `gateway` only in the host that mounts the Axum WebSocket router. The default feature set
 contains the protocol and policy contracts without a listener.
 
 ```toml
-product-os-relay = { version = "0.0.8", features = ["gateway"] }
+product-os-relay = { version = "0.0.9", features = ["gateway"] }
 ```
 
 ## Feature flags
 
 - `gateway` enables the Axum and Tokio integration used by a host that mounts the relay WebSocket router.
-- `product-os-router` adapts the gateway router to `ProductOSRouter` for a host served through
+- `product-os-routing` adapts the gateway router to `ProductOSRouter` for a host served through
   `product-os-server`; it includes `gateway`.
 - The default feature set contains only the protocol, policy, routing, and evidence contracts.
 
@@ -91,8 +91,8 @@ Queued writes and local sink completion do not confirm remote receipt.
 
 Enable the `gateway` feature to mount `gateway::host_router_with_tls_policy` at `/v1/relay`; the host terminates TLS and provides `ConnectInfo<SocketAddr>`. Configure an HTTPS-only canonical public origin with `DeploymentTlsPolicy`. If TLS terminates upstream, the trusted proxy must replace (not append) `X-Forwarded-Proto`, validate it as HTTPS via the policy, and strip client-supplied forwarding headers before traffic reaches Axum. The host router also exposes `/.well-known/jwks.json`, `/metrics`, and `/healthz`; keep metrics on the control plane or require deployment authentication.
 
-For a Product OS host, enable `product-os-router` and use
-`gateway::host_product_os_router_with_tls_policy`. It returns a `ProductOSRouter` that can be
+For a Product OS host, enable `product-os-routing` and use
+`gateway::host_product_os_routing_with_tls_policy`. It returns a `ProductOSRouter` that can be
 served by `ProductOSServer`; [`product-os-relay-gateway`](https://github.com/eremyjay/product-os/blob/main/src/product-os-relay-gateway/README.md)
 provides the direct-TLS/WSS host composition. This keeps Axum at the framework-integration
 boundary rather than in the embedding application.

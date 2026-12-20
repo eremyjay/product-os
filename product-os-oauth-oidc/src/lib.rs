@@ -279,11 +279,11 @@ pub use cimd::{
 #[cfg(feature = "server")]
 use product_os_capabilities::{async_trait, Feature, RegistryFeature};
 #[cfg(feature = "server")]
-use product_os_router::shared::{
+use product_os_routing::shared::{
     Body, HeaderMap, IntoResponse, Response, ResponseBuilder, StatusCode,
 };
 #[cfg(feature = "server")]
-use product_os_router::ProductOSRouter;
+use product_os_routing::ProductOSRouter;
 
 /// The main OAuth 2.0 and OIDC server implementation.
 ///
@@ -3388,7 +3388,7 @@ mod authorization_subject_tests {
             .decision_from_authenticated_request(
                 HashMap::new(),
                 serde_json::json!({"decision":"approve"}),
-                &product_os_router::shared::HeaderMap::new(),
+                &product_os_routing::shared::HeaderMap::new(),
             )
             .await;
         assert!(matches!(result, Err(WebError::Authorization)));

@@ -21,7 +21,7 @@ Sandboxed CLI and optional gateway for isolated model and tool execution (`produ
 
 ```toml
 [dependencies]
-product-os-model-sandbox = "0.2.5"
+product-os-model-sandbox = "0.3.0"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

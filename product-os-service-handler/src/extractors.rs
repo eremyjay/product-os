@@ -1,7 +1,7 @@
 //! Observe HTTP extraction failures before a CRUD handler is entered.
 
 use crate::{diagnostics, ProductOSServiceHandler};
-use product_os_router::backend::{
+use product_os_routing::backend::{
     Body, FromRequest, FromRequestParts, IntoResponse, Json, Path, Query, Request, RequestParts,
     Response,
 };

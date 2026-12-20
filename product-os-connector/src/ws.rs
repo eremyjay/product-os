@@ -6,10 +6,10 @@ use crate::interface::{Interface, InterfaceMap};
 use crate::ConnectorKind;
 use async_trait::async_trait;
 use product_os_request::Method;
-use product_os_router::shared::{
+use product_os_routing::shared::{
     Bytes, Message, Path, Request, Response, WebSocket as RouterWebSocket, WebSocketUpgrade,
 };
-use product_os_router::ProductOSRouter;
+use product_os_routing::ProductOSRouter;
 use product_os_utilities::data::{Data, Mapping};
 use product_os_utilities::ProductOSError;
 use std::collections::BTreeMap;
@@ -244,7 +244,7 @@ mod diagnostic_tests {
         let mut router = ProductOSRouter::new();
         router.add_route(
             "/",
-            product_os_router::shared::MethodRouter::new().get(
+            product_os_routing::shared::MethodRouter::new().get(
                 move |ws: WebSocketUpgrade, request: Request| {
                     let connector = connector.clone();
                     async move {

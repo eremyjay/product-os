@@ -169,17 +169,17 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         server.set_log_trace(LogTrace::from_static(&CAPTURE));
         server.get_router().add_backend_get("/hello", || async { "hello" });
         server.get_router().set_backend_fallback_handler(
-            |request: hyper::Request<product_os_router::backend::Body>| async move {
+            |request: hyper::Request<product_os_routing::backend::Body>| async move {
                 if request.uri().path().starts_with("/semantics/") {
-                    #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                    #[cfg(any(feature = "framework_axum", any()))]
                     let peer = request
                         .extensions()
                         .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
                         .is_some();
-                    #[cfg(all(feature = "framework_flow", not(feature = "flow_axum_compat")))]
+                    #[cfg(all(feature = "framework_flow", not(any())))]
                     let peer = request
                         .extensions()
-                        .get::<product_os_router::backend::flow_impl::extractors::context::ConnectInfo<
+                        .get::<product_os_routing::backend::flow_impl::extractors::context::ConnectInfo<
                             std::net::SocketAddr,
                         >>()
                         .is_some();
@@ -202,7 +202,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
                         .header("x-context", if context { "present" } else { "missing" })
                         .header("x-repeat", "one")
                         .header("x-repeat", "two")
-                        .body(product_os_router::backend::Body::from("payload"))
+                        .body(product_os_routing::backend::Body::from("payload"))
                         .unwrap();
                 }
                 if request.method() == hyper::Method::CONNECT {
@@ -214,17 +214,17 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
                 } else {
                     hyper::Response::builder()
                         .status(404)
-                        .body(product_os_router::backend::Body::empty())
+                        .body(product_os_routing::backend::Body::empty())
                         .unwrap()
                 }
             },
         );
         server
             .get_router()
-            .add_backend_middleware(product_os_router::backend::extension_layer(MiddlewareMarker));
+            .add_backend_middleware(product_os_routing::backend::extension_layer(MiddlewareMarker));
         server.get_router().add_backend_post(
             "/stream",
-            |request: hyper::Request<product_os_router::backend::Body>| async move {
+            |request: hyper::Request<product_os_routing::backend::Body>| async move {
                 let hints = request
                     .extensions()
                     .get::<product_os_server::backend::Http3InformationalResponses>()
@@ -244,7 +244,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         );
         #[cfg(all(
             feature = "ws",
-            any(feature = "framework_axum", feature = "flow_axum_compat")
+            any(feature = "framework_axum", any())
         ))]
         server.get_router().add_backend_handler(
             "/socket",
@@ -265,7 +265,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
             feature = "ws",
             feature = "framework_flow",
             not(feature = "framework_axum"),
-            not(feature = "flow_axum_compat")
+            not(any())
         ))]
         server.add_ws_callback("/socket", |mut socket| async move {
             if let Some(Ok(message)) = socket.recv().await {
@@ -698,7 +698,7 @@ async fn tcp_streams_drain_with_and_without_http3() {
                 let mut server: Server = ProductOSServer::new_with_config(config);
                 server.get_router().add_backend_post(
                     "/echo",
-                    |request: hyper::Request<product_os_router::backend::Body>| async move {
+                    |request: hyper::Request<product_os_routing::backend::Body>| async move {
                         hyper::Response::new(request.into_body())
                     },
                 );
@@ -896,7 +896,7 @@ async fn optional_body_limits_apply_to_tcp_and_quic() {
         let mut server: Server = ProductOSServer::new_with_config(config);
         server.get_router().add_backend_post(
             "/echo",
-            |request: hyper::Request<product_os_router::backend::Body>| async move {
+            |request: hyper::Request<product_os_routing::backend::Body>| async move {
                 hyper::Response::new(request.into_body())
             },
         );
@@ -1216,12 +1216,12 @@ async fn dual_listener_uses_configured_tls_and_tcp_lifecycle() {
         let mut server: Server = ProductOSServer::new_with_config(config);
         server.get_router().add_backend_get(
             "/dual",
-            |request: hyper::Request<product_os_router::backend::Body>| async move {
+            |request: hyper::Request<product_os_routing::backend::Body>| async move {
                 assert!(matches!(
                     request
                         .extensions()
-                        .get::<product_os_router::backend::Protocol>(),
-                    Some(product_os_router::backend::Protocol::Tls)
+                        .get::<product_os_routing::backend::Protocol>(),
+                    Some(product_os_routing::backend::Protocol::Tls)
                 ));
                 "dual"
             },
@@ -1296,7 +1296,7 @@ async fn active_http3_stream_shares_request_limit_with_tcp() {
         let mut server: Server = ProductOSServer::new_with_config(config);
         server.get_router().add_backend_post(
             "/echo",
-            |request: hyper::Request<product_os_router::backend::Body>| async move {
+            |request: hyper::Request<product_os_routing::backend::Body>| async move {
                 hyper::Response::new(request.into_body())
             },
         );

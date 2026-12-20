@@ -28,7 +28,7 @@ Product OS : Proxy uses feature flags to minimize dependencies and binary size:
 
 ```toml
 [dependencies]
-product-os-proxy = "0.0.27"
+product-os-proxy = "0.0.28"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

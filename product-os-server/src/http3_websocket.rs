@@ -181,7 +181,7 @@ impl Http3WebSocketUpgrade {
     }
 
     /// Start the WebSocket handler and return the extended CONNECT response.
-    pub fn on_upgrade<F, Fut>(self, callback: F) -> Response<product_os_router::backend::Body>
+    pub fn on_upgrade<F, Fut>(self, callback: F) -> Response<product_os_routing::backend::Body>
     where
         F: FnOnce(Http3WebSocket) -> Fut + Send + 'static,
         Fut: Future<Output = ()> + Send + 'static,
@@ -189,12 +189,12 @@ impl Http3WebSocketUpgrade {
         let protocols: std::vec::Vec<&str> = self.protocols.iter().map(|s| s.as_str()).collect();
         self.upgrade
             .begin(&protocols, callback)
-            .map(|_| product_os_router::backend::Body::empty())
+            .map(|_| product_os_routing::backend::Body::empty())
     }
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "flow_axum_compat")))]
-impl<S: Send + Sync> product_os_router::backend::FromRequestParts<S> for Http3WebSocketUpgrade {
+#[cfg(all(feature = "framework_flow", not(any())))]
+impl<S: Send + Sync> product_os_routing::backend::FromRequestParts<S> for Http3WebSocketUpgrade {
     type Rejection = StatusCode;
 
     async fn from_request_parts(
@@ -212,7 +212,7 @@ impl<S: Send + Sync> product_os_router::backend::FromRequestParts<S> for Http3We
     }
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for Http3WebSocketUpgrade {
     type Rejection = StatusCode;
 

@@ -42,7 +42,7 @@
 //! // Initialize connectors
 //! let connectors = ProductOSConnectors::new(definitions);
 //!
-//! // Register with router (requires product-os-router)
+//! // Register with router (requires product-os-routing)
 //! // let mut router = ProductOSRouter::new();
 //! // connectors.setup_handlers(&mut router).await;
 //! ```
@@ -139,7 +139,7 @@ use async_trait::async_trait;
 use parking_lot::Mutex;
 
 #[cfg(feature = "connectors")]
-use product_os_router::shared::{Body, IntoResponse, Response, ResponseBuilder, StatusCode};
+use product_os_routing::shared::{Body, IntoResponse, Response, ResponseBuilder, StatusCode};
 
 #[cfg(all(feature = "connectors", feature = "definition"))]
 use crate::graphql::GraphQL;
@@ -214,7 +214,7 @@ pub enum ConnectorKind {
 /// let connectors = ProductOSConnectors::new(definitions);
 ///
 /// // Setup routing
-/// // let mut router = product_os_router::ProductOSRouter::new();
+/// // let mut router = product_os_routing::ProductOSRouter::new();
 /// // connectors.setup_handlers(&mut router).await;
 /// # }
 /// ```
@@ -341,12 +341,12 @@ impl ProductOSConnectors {
     /// # use product_os_connector::ProductOSConnectors;
     /// # use std::collections::BTreeMap;
     /// # async fn example(connectors: ProductOSConnectors) {
-    /// let mut router = product_os_router::ProductOSRouter::new();
+    /// let mut router = product_os_routing::ProductOSRouter::new();
     /// connectors.setup_handlers(&mut router).await;
     /// # }
     /// ```
     #[allow(clippy::await_holding_lock)]
-    pub async fn setup_handlers(&self, router: &mut product_os_router::ProductOSRouter) {
+    pub async fn setup_handlers(&self, router: &mut product_os_routing::ProductOSRouter) {
         for interface in self.interfaces.values() {
             match interface.try_lock_for(Duration::from_secs(10)) {
                 None => {}
@@ -365,7 +365,7 @@ impl Feature for ProductOSAuthentication {
         "Authentication".to_string()
     }
 
-    fn register(&self, feature: Arc<dyn Feature>, base_path: String, router: &mut product_os_router::ProductOSRouter) -> RegistryFeature {
+    fn register(&self, feature: Arc<dyn Feature>, base_path: String, router: &mut product_os_routing::ProductOSRouter) -> RegistryFeature {
 
     }
 
@@ -390,7 +390,7 @@ impl Feature for ProductOSConnectors {
         &self,
         feature: Arc<dyn Feature>,
         base_path: String,
-        router: &mut product_os_router::ProductOSRouter,
+        router: &mut product_os_routing::ProductOSRouter,
     ) -> RegistryFeature {
         let shared_base_path = base_path.clone();
 
@@ -411,7 +411,7 @@ impl Feature for ProductOSConnectors {
         &self,
         _feature: Arc<Mutex<dyn Feature>>,
         _base_path: String,
-        _router: &mut product_os_router::ProductOSRouter,
+        _router: &mut product_os_routing::ProductOSRouter,
     ) -> RegistryFeature {
         std::panic!("Mutable connector server not allowed to be registered")
     }

@@ -2,7 +2,7 @@
     feature = "framework_flow",
     feature = "core",
     feature = "executor_tokio",
-    not(feature = "flow_axum_compat"),
+    not(any()),
     not(feature = "framework_axum")
 ))]
 

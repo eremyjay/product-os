@@ -718,7 +718,7 @@ impl ProductOSController {
         &mut self,
         feature: Arc<dyn product_os_capabilities::Feature>,
         base_path: String,
-        router: &mut product_os_router::backend::ProductOSRouter,
+        router: &mut product_os_routing::backend::ProductOSRouter,
     ) {
         self.registry.add_feature(feature, base_path, router).await;
     }
@@ -728,7 +728,7 @@ impl ProductOSController {
         &mut self,
         feature: Arc<Mutex<dyn product_os_capabilities::Feature>>,
         base_path: String,
-        router: &mut product_os_router::backend::ProductOSRouter,
+        router: &mut product_os_routing::backend::ProductOSRouter,
     ) {
         self.registry
             .add_feature_mut(feature, base_path, router)

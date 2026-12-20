@@ -32,7 +32,7 @@ CLI to scan Rust crates for stubs and code-quality findings; report or suggest f
 
 ```toml
 [dependencies]
-product-os-code-fixer = "0.0.5"
+product-os-code-fixer = "0.0.6"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

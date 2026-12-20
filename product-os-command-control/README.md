@@ -46,7 +46,7 @@ Add Product OS : Command and Control to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-command-control = { version = "0.0.40" }
+product-os-command-control = { version = "0.0.41" }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

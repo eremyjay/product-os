@@ -1,6 +1,6 @@
 //! Reviewed CRUD diagnostics; request data and formatted errors are never exported.
 use product_os_log_trace::{CodeLocation, Event, EventField, Explanation, FieldValue, LogTrace};
-use product_os_router::backend::{Body, ProductOSRouterError, Response, StatusCode};
+use product_os_routing::backend::{Body, ProductOSRouterError, Response, StatusCode};
 use std::time::Instant;
 
 pub(crate) struct Operation {

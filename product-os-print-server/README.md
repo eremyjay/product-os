@@ -28,7 +28,7 @@ The `default` feature set is `["std", "compression", "discovery", "logging"]`.
 
 ```toml
 [dependencies]
-product-os-print-server = "0.0.10"
+product-os-print-server = "0.0.11"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -54,7 +54,7 @@ cargo add product-os-print-server
 or add Product OS : Print Server to your cargo.toml ```[packages]``` section.
 
 ```rust
-product-os-print-server = { version = "0.0.10", features = [], default-features = true, optional = false }
+product-os-print-server = { version = "0.0.11", features = [], default-features = true, optional = false }
 ```
 
 ## Features

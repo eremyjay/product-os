@@ -1,5 +1,5 @@
 use product_os_http_body::BodyExt;
-use product_os_router::backend::{
+use product_os_routing::backend::{
     Body, FromRequest, IntoResponse, ProductOSRouter, Request, Response, StatusCode,
 };
 use tower::ServiceExt;
@@ -49,7 +49,7 @@ async fn custom_body_extractor_and_response_conversion() {
                 Request::builder()
                     .method("POST")
                     .uri("/echo")
-                    .body(product_os_router::shared::Body::from(input.to_vec()))
+                    .body(product_os_routing::shared::Body::from(input.to_vec()))
                     .unwrap(),
             )
             .await

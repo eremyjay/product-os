@@ -19,7 +19,7 @@ For minimal builds without MIME detection:
 
 ```toml
 [dependencies]
-product-os-content-setup = { version = "0.0.12", default-features = false }
+product-os-content-setup = { version = "0.0.13", default-features = false }
 ```
 
 
@@ -27,7 +27,7 @@ product-os-content-setup = { version = "0.0.12", default-features = false }
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.12"
+product-os-content-setup = "0.0.13"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -65,7 +65,7 @@ or add Product OS : Content Setup to your cargo.toml `[dependencies]` section.
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.12"
+product-os-content-setup = "0.0.13"
 ```
 
 ## Usage

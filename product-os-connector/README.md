@@ -17,14 +17,14 @@ Configuration-driven API servers, outbound requests, and workflows with OpenAPI 
 | `definition` | no | Connector definition parsing (`serde_json`, `matchit`, URI) |
 | `openapi` | no | OpenAPI/Swagger import via `product-os-openapi` |
 
-**`default` features:** forwards `product-os-capabilities`, `product-os-router`, `product-os-openapi`, `product-os-request`, `product-os-random`, `product-os-security`, and `product-os-utilities` defaults. Enable `connectors` (and usually `definition` / `openapi`) for the full connector stack.
+**`default` features:** forwards `product-os-capabilities`, `product-os-routing`, `product-os-openapi`, `product-os-request`, `product-os-random`, `product-os-security`, and `product-os-utilities` defaults. Enable `connectors` (and usually `definition` / `openapi`) for the full connector stack.
 
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-connector = "0.0.37"
+product-os-connector = "0.0.38"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -51,7 +51,7 @@ Add Product OS : Connector to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-connector = { version = "0.0.37", features = ["connectors", "openapi"] }
+product-os-connector = { version = "0.0.38", features = ["connectors", "openapi"] }
 ```
 
 ## Quick Start

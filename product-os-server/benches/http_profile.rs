@@ -1,6 +1,6 @@
 //! Persistent HTTP/1 profiling for the selected backend.
 use product_os_log_trace::LogTrace;
-use product_os_router::{shared::Path, ProductOSRouter};
+use product_os_routing::{shared::Path, ProductOSRouter};
 use product_os_server::ServerShutdown;
 use std::{
     alloc::{GlobalAlloc, Layout, System},
@@ -77,8 +77,8 @@ fn main() {
         router.add_get("/items/:id", parameter);
         let shutdown = ServerShutdown::new(Duration::from_secs(5));
         #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
-        let server = tokio::spawn(product_os_server::create_flow_http_service_with_shutdown(
-            address, router, false, LogTrace::noop(), Some(shutdown.clone()),
+        let server = tokio::spawn(product_os_flow::server::create_flow_http_service_with_shutdown(
+            address, match router { ProductOSRouter::Flow(router) => router }, false, LogTrace::noop(), Some(shutdown.clone()),
         ));
         #[cfg(feature = "framework_axum")]
         let server = tokio::spawn(product_os_server::create_http_tokio_service_with_shutdown(

@@ -28,6 +28,11 @@ pub(crate) fn token_digest(token: &str) -> String {
     encoded
 }
 
+/// Compare scope tokens without depending on their display order.
+pub(crate) fn scope_matches(value: &str, expected: &Scope) -> bool {
+    Scope::from_str(value).is_ok_and(|scope| &scope == expected)
+}
+
 fn sql_literal(value: &str) -> String {
     format!("'{}'", value.replace('\'', "''"))
 }
@@ -610,7 +615,7 @@ impl ProductOSOIDC2Issuer {
         let now = Utc::now();
         let grant_until = now + client.get_grant_lifetime();
         if grant_until <= now
-            || approved_grant.grant.scope.to_string() != original.grant_scope
+            || !scope_matches(&original.grant_scope, &approved_grant.grant.scope)
             || approved_grant.audience != original.audience
             || approved_grant.subject != original.subject
         {
@@ -886,6 +891,15 @@ mod token_diagnostic_tests {
         EmitError, Event, EventContext, EventHook, FieldValue, Identifier, LogTrace,
     };
     use std::sync::Mutex;
+
+    #[test]
+    fn scope_comparison_ignores_order_and_rejects_changes() {
+        let expected = Scope::from_str("openid profile").unwrap();
+        assert!(scope_matches("profile openid", &expected));
+        assert!(!scope_matches("openid", &expected));
+        assert!(!scope_matches("openid profile extra", &expected));
+        assert!(!scope_matches("openid\tprofile", &expected));
+    }
 
     #[derive(Default)]
     struct Capture(Mutex<Vec<(String, EventLevel, Vec<(String, String)>)>>);

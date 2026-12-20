@@ -73,7 +73,7 @@ product-os-store = {  version = "0.0.48", default-features = true, optional = tr
 product-os-capabilities = {  version = "0.0.42", default-features = false, optional = true }
 
 # Optional higher-level service dependencies
-product-os-oauth-oidc = { version = "0.0.35", features = ["server"], default-features = false, optional = true }
+product-os-oauth-oidc = { version = "0.0.36", features = ["server"], default-features = false, optional = true }
 product-os-authentication = { version = "0.0.20", default-features = false, optional = true }
 product-os-content = { version = "0.0.19", default-features = false, optional = true }
 product-os-service-handler = { version = "0.0.26", default-features = false, optional = true }
@@ -102,7 +102,7 @@ product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
 product-os-command-control = { version = "0.0.43", path = "../product-os-command-control" }
-product-os-oauth-oidc = { version = "0.0.35", path = "../product-os-oauth-oidc" }
+product-os-oauth-oidc = { version = "0.0.36", path = "../product-os-oauth-oidc" }
 product-os-content = { version = "0.0.19", path = "../product-os-content" }
 product-os-service-handler = { version = "0.0.26", path = "../product-os-service-handler" }
 

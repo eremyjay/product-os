@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.1", default-features = false, optional = true }
+product-os-flow = { version = "0.0.2", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
 
 # Core dependencies  

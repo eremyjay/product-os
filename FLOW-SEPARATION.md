@@ -123,7 +123,7 @@ Local patches are excluded from published packages.
 | Order | Crates |
 | --- | --- |
 | 1 | `product-os-router 0.0.55` |
-| 2 | `product-os-flow 0.0.1` |
+| 2 | `product-os-flow 0.0.2` |
 | 3 | `product-os-routing 0.0.1` |
 | 4 | `product-os-capabilities 0.0.40`, `product-os-relay 0.0.9` |
 | 5 | `product-os-command-control 0.0.41`, `product-os-connector 0.0.38`, `product-os-oauth-oidc 0.0.33`, `product-os-print-server 0.0.11`, `product-os-relay-client 0.0.9` |

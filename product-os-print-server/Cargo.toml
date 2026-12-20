@@ -36,7 +36,7 @@ hostname = { version = "0.4", optional = true }
 
 # Concurrency
 parking_lot = { version = "0.12.1", default-features = false, features = ["send_guard"] }
-tokio = { version = "1", default-features = false, features = ["sync"] }
+tokio = { version = "1", default-features = false, features = ["rt", "sync"] }
 
 # HTTP body handling
 http-body-util = { version = "0.1", default-features = false }

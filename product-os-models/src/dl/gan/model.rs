@@ -3,10 +3,10 @@
 //! Defines [`GeneratorModel`] and [`DiscriminatorModel`] for Deep Convolutional GANs.
 //! Generator maps latent noise to images; Discriminator classifies real vs fake.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// DCGAN configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

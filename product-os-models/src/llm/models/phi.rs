@@ -82,7 +82,7 @@ impl Phi {
                 #[cfg(feature = "burn-backend")]
                 {
                     use crate::llm::local::burn_backend::BurnBackend;
-                    use burn::backend::NdArray;
+                    use burn_ndarray::NdArray;
 
                     match BurnBackend::<NdArray>::new(params.to_owned()) {
                         Ok(backend) => {

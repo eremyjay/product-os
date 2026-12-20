@@ -9,9 +9,9 @@
 //! Supports multi-layer stacking, bidirectional processing, and dropout
 //! between layers.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::SequenceTask;
 

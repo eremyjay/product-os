@@ -8,8 +8,8 @@
 //!
 //! Suitable for small-to-medium image classification tasks like MNIST, CIFAR-10.
 
-use burn::nn;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::{apply_activation_2d, apply_activation_4d, ActivationType};
 

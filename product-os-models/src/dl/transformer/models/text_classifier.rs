@@ -9,8 +9,8 @@
 //! Supports variable-length input via an attention mask. Uses mean pooling
 //! over non-masked positions (rather than a CLS token) for simplicity.
 
-use burn::nn;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use crate::dl::transformer::encoder_block::{
     TransformerEncoderBlock, TransformerEncoderBlockConfig,

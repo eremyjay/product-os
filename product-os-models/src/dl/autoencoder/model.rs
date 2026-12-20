@@ -3,10 +3,10 @@
 //! Defines [`AutoencoderModel`] with encoder/decoder stacks.
 //! For VAE, the encoder outputs (mu, log_var) and uses the reparameterization trick.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// Autoencoder configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

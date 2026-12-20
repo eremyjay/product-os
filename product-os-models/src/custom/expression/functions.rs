@@ -228,7 +228,7 @@ mod tests {
     use super::*;
     use crate::custom::expression::parser::parse_expression;
 
-    type B = burn::backend::Autodiff<burn::backend::NdArray>;
+    type B = burn_autodiff::Autodiff<burn_ndarray::NdArray>;
 
     fn eval(expr_str: &str, x_data: &[f32]) -> Vec<f32> {
         let expr = parse_expression(expr_str).unwrap();

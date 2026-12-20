@@ -388,7 +388,7 @@ mod tests {
 
     #[test]
     fn test_sgd_step() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         type B = NdArray;
 
         let device = Default::default();
@@ -409,7 +409,7 @@ mod tests {
 
     #[test]
     fn test_adam_step() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         type B = NdArray;
 
         let device = Default::default();

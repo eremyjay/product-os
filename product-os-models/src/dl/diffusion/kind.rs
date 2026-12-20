@@ -361,44 +361,44 @@ impl Trainable for DiffusionKind {
                     // Update conv layers
                     let old = std::mem::replace(
                         &mut model.enc_conv1,
-                        burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                        burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                     );
                     model.enc_conv1 = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
 
                     let old = std::mem::replace(
                         &mut model.enc_conv2,
-                        burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                        burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                     );
                     model.enc_conv2 = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
 
                     let old = std::mem::replace(
                         &mut model.dec_conv1,
-                        burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                        burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                     );
                     model.dec_conv1 = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
 
                     let old = std::mem::replace(
                         &mut model.out_conv,
-                        burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                        burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                     );
                     model.out_conv = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
 
                     // Update linear layers
                     let old = std::mem::replace(
                         &mut model.time_proj,
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.time_proj = sgd_update_linear(old, &grads, lr, max_grad_norm);
 
                     let old = std::mem::replace(
                         &mut model.bottleneck,
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.bottleneck = sgd_update_linear(old, &grads, lr, max_grad_norm);
 
                     let old = std::mem::replace(
                         &mut model.dec_linear,
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.dec_linear = sgd_update_linear(old, &grads, lr, max_grad_norm);
 

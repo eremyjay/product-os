@@ -124,7 +124,7 @@ mod tests {
     use super::*;
     use crate::custom::expression::parser::parse_expression;
 
-    type B = burn::backend::Autodiff<burn::backend::NdArray>;
+    type B = burn_autodiff::Autodiff<burn_ndarray::NdArray>;
 
     fn make_vars(pairs: &[(&str, &[f32])], shape: [usize; 2]) -> HashMap<String, Tensor<B, 2>> {
         let device = Default::default();

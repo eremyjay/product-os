@@ -424,13 +424,13 @@ impl Trainable for GnnKind {
                     for i in 0..model.layers.len() {
                         let old = std::mem::replace(
                             &mut model.layers[i],
-                            burn::nn::LinearConfig::new(1, 1).init(&device),
+                            burn_nn::LinearConfig::new(1, 1).init(&device),
                         );
                         model.layers[i] = sgd_update_linear(old, &grads, lr, max_grad_norm);
                     }
                     let old = std::mem::replace(
                         &mut model.output_layer,
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.output_layer = sgd_update_linear(old, &grads, lr, max_grad_norm);
 

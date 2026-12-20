@@ -17,8 +17,8 @@
 //!
 //! Inspired by He et al., "Deep Residual Learning for Image Recognition" (2015).
 
-use burn::nn;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::{apply_activation_4d, ActivationType};
 

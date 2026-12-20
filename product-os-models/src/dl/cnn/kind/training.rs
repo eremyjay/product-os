@@ -439,10 +439,10 @@ fn cnn_cross_entropy<B: Backend>(logits: Tensor<B, 2>, targets: Tensor<B, 2>) ->
 
 /// Manual SGD update for a batch norm layer.
 fn sgd_update_batch_norm<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::BatchNorm<B>,
+    layer: burn_nn::BatchNorm<B>,
     grads: &B::Gradients,
     lr: f32,
-) -> burn::nn::BatchNorm<B> {
+) -> burn_nn::BatchNorm<B> {
     use burn::tensor::Tensor;
 
     // Update gamma
@@ -465,7 +465,7 @@ fn sgd_update_batch_norm<B: burn::tensor::backend::AutodiffBackend>(
 
     let device = <B::Device as Default>::default();
     let channels = new_gamma.dims()[0];
-    let mut new_layer = burn::nn::BatchNormConfig::new(channels).init(&device);
+    let mut new_layer = burn_nn::BatchNormConfig::new(channels).init(&device);
 
     new_layer.gamma = burn::module::Param::from_tensor(new_gamma);
     new_layer.beta = burn::module::Param::from_tensor(new_beta);
@@ -477,10 +477,10 @@ fn sgd_update_batch_norm<B: burn::tensor::backend::AutodiffBackend>(
 
 /// Manual SGD update for a conv2d layer.
 fn sgd_update_conv2d<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::conv::Conv2d<B>,
+    layer: burn_nn::conv::Conv2d<B>,
     grads: &B::Gradients,
     lr: f32,
-) -> burn::nn::conv::Conv2d<B> {
+) -> burn_nn::conv::Conv2d<B> {
     use burn::tensor::Tensor;
 
     let w_inner = layer.weight.val().inner();
@@ -504,7 +504,7 @@ fn sgd_update_conv2d<B: burn::tensor::backend::AutodiffBackend>(
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
     let mut new_layer =
-        burn::nn::conv::Conv2dConfig::new([dims[1], dims[0]], [dims[2], dims[3]]).init(&device);
+        burn_nn::conv::Conv2dConfig::new([dims[1], dims[0]], [dims[2], dims[3]]).init(&device);
 
     new_layer.weight = burn::module::Param::from_tensor(new_w);
     if let (Some(nb), Some(_)) = (new_b, &new_layer.bias) {
@@ -515,10 +515,10 @@ fn sgd_update_conv2d<B: burn::tensor::backend::AutodiffBackend>(
 
 /// Manual SGD update for a linear layer.
 fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::Linear<B>,
+    layer: burn_nn::Linear<B>,
     grads: &B::Gradients,
     lr: f32,
-) -> burn::nn::Linear<B> {
+) -> burn_nn::Linear<B> {
     use burn::tensor::Tensor;
 
     let w_inner = layer.weight.val().inner();
@@ -541,7 +541,7 @@ fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
 
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
-    let mut new_layer = burn::nn::LinearConfig::new(dims[1], dims[0]).init(&device);
+    let mut new_layer = burn_nn::LinearConfig::new(dims[1], dims[0]).init(&device);
 
     new_layer.weight = burn::module::Param::from_tensor(new_w);
     if let (Some(nb), Some(_)) = (new_b, &new_layer.bias) {
@@ -636,13 +636,13 @@ fn run_training_loop_simple(
             // Update fc layers
             let old_fc1 = std::mem::replace(
                 &mut model.fc1,
-                burn::nn::LinearConfig::new(1, 1).init(device),
+                burn_nn::LinearConfig::new(1, 1).init(device),
             );
             model.fc1 = sgd_update_linear(old_fc1, &grads, lr_f32);
 
             let old_fc2 = std::mem::replace(
                 &mut model.fc2,
-                burn::nn::LinearConfig::new(1, 1).init(device),
+                burn_nn::LinearConfig::new(1, 1).init(device),
             );
             model.fc2 = sgd_update_linear(old_fc2, &grads, lr_f32);
 
@@ -802,7 +802,7 @@ fn run_training_loop_vgg(
 
             let old_out = std::mem::replace(
                 &mut model.output_layer,
-                burn::nn::LinearConfig::new(1, 1).init(device),
+                burn_nn::LinearConfig::new(1, 1).init(device),
             );
             model.output_layer = sgd_update_linear(old_out, &grads, lr_f32);
 
@@ -923,13 +923,13 @@ fn run_training_loop_resnet(
             // Update initial conv + batch norm
             let old_init_conv = std::mem::replace(
                 &mut model.initial_conv,
-                burn::nn::conv::Conv2dConfig::new([1, 1], [3, 3]).init(device),
+                burn_nn::conv::Conv2dConfig::new([1, 1], [3, 3]).init(device),
             );
             model.initial_conv = sgd_update_conv2d(old_init_conv, &grads, lr_f32);
 
             let old_init_bn = std::mem::replace(
                 &mut model.initial_bn,
-                burn::nn::BatchNormConfig::new(1).init(device),
+                burn_nn::BatchNormConfig::new(1).init(device),
             );
             model.initial_bn = sgd_update_batch_norm(old_init_bn, &grads, lr_f32);
 
@@ -965,7 +965,7 @@ fn run_training_loop_resnet(
             // Update output layer
             let old_out = std::mem::replace(
                 &mut model.output_layer,
-                burn::nn::LinearConfig::new(1, 1).init(device),
+                burn_nn::LinearConfig::new(1, 1).init(device),
             );
             model.output_layer = sgd_update_linear(old_out, &grads, lr_f32);
 

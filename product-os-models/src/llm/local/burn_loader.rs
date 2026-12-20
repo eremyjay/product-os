@@ -145,9 +145,10 @@ pub fn load_safetensors_to_burn<B: Backend>(
     params: &Parameters,
     device: &B::Device,
 ) -> Result<SafeTensorWeights<B>, Error> {
-    use std::path::Path;
-
-    let model_dir = Path::new(&params.root_path);
+    let model_dir = params
+        .root_path
+        .as_deref()
+        .ok_or_else(|| Error::msg("Model directory is required"))?;
     if !model_dir.exists() {
         return Err(Error::msg(format!(
             "Model directory does not exist: {}",
@@ -180,7 +181,7 @@ pub fn load_safetensors_to_burn<B: Backend>(
         let data = std::fs::read(file_path)
             .map_err(|e| Error::msg(format!("Failed to read {}: {e}", file_path.display())))?;
 
-        let st = candle_core::safetensors::SafeTensors::deserialize(&data).map_err(|e| {
+        let st = candle_core::safetensors::SliceSafetensors::new(&data).map_err(|e| {
             Error::msg(format!(
                 "Failed to parse safetensors {}: {e}",
                 file_path.display()
@@ -221,7 +222,7 @@ pub fn load_safetensors_to_burn<B: Backend>(
 mod tests {
     use super::*;
 
-    use burn::backend::NdArray;
+    use burn_ndarray::NdArray;
 
     #[test]
     fn test_candle_to_burn_tensor_conversion_2d() {

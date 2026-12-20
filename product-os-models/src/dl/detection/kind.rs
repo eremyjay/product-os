@@ -390,13 +390,13 @@ impl Trainable for YoloKind {
                     for i in 0..model.backbone_convs.len() {
                         let old = std::mem::replace(
                             &mut model.backbone_convs[i],
-                            burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                            burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                         );
                         model.backbone_convs[i] = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
                     }
                     let old = std::mem::replace(
                         &mut model.detection_head,
-                        burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                        burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
                     );
                     model.detection_head = sgd_update_conv2d(old, &grads, lr, max_grad_norm);
 

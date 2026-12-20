@@ -164,20 +164,20 @@ impl GanKind {
                 // SGD update discriminator
                 let old = std::mem::replace(
                     &mut discriminator.to_hidden,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 discriminator.to_hidden = sgd_update_linear(old, &d_grads, lr, max_grad_norm);
                 for i in 0..discriminator.hidden_layers.len() {
                     let old = std::mem::replace(
                         &mut discriminator.hidden_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     discriminator.hidden_layers[i] =
                         sgd_update_linear(old, &d_grads, lr, max_grad_norm);
                 }
                 let old = std::mem::replace(
                     &mut discriminator.to_output,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 discriminator.to_output = sgd_update_linear(old, &d_grads, lr, max_grad_norm);
 
@@ -200,20 +200,20 @@ impl GanKind {
                 // SGD update generator
                 let old = std::mem::replace(
                     &mut generator.latent_to_hidden,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 generator.latent_to_hidden = sgd_update_linear(old, &g_grads, lr, max_grad_norm);
                 for i in 0..generator.hidden_layers.len() {
                     let old = std::mem::replace(
                         &mut generator.hidden_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     generator.hidden_layers[i] =
                         sgd_update_linear(old, &g_grads, lr, max_grad_norm);
                 }
                 let old = std::mem::replace(
                     &mut generator.to_image,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 generator.to_image = sgd_update_linear(old, &g_grads, lr, max_grad_norm);
 

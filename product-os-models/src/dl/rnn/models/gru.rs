@@ -13,9 +13,9 @@
 //! making it computationally cheaper while maintaining comparable performance
 //! on many tasks.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::SequenceTask;
 

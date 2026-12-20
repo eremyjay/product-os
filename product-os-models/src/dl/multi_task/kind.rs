@@ -152,7 +152,7 @@ impl MultiTaskKind {
                 for i in 0..model.shared_layers.len() {
                     let old = std::mem::replace(
                         &mut model.shared_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.shared_layers[i] = sgd_update_linear(old, &grads, lr, max_grad_norm);
                 }
@@ -160,7 +160,7 @@ impl MultiTaskKind {
                     let name = model.task_heads[i].0.clone();
                     let old = std::mem::replace(
                         &mut model.task_heads[i].1,
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.task_heads[i] = (name, sgd_update_linear(old, &grads, lr, max_grad_norm));
                 }

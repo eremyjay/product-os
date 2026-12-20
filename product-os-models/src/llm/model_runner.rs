@@ -46,7 +46,7 @@ pub enum ModelRunner<'a> {
     SafeTensors(SafeTensors<'a>),
     /// Burn framework with NdArray backend.
     #[cfg(feature = "burn-backend")]
-    Burn(BurnBackend<burn::backend::NdArray>),
+    Burn(BurnBackend<burn_ndarray::NdArray>),
     /// Ollama API backend (localhost:11434).
     #[cfg(feature = "llm-api")]
     Ollama(Ollama),

@@ -1,9 +1,9 @@
 [package]
 name = "product-os-models"
-version = "0.0.14"
+version = "0.0.15"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
-rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+rust-version = "1.94" # rust-version - The minimal supported Rust version. min 1.94
 description = "Unified ML platform library: LLM inference, classical ML, deep learning training, and custom model building"
 documentation = "https://docs.rs/product-os-models"
 readme = "README.md"
@@ -45,13 +45,16 @@ rand = { version = "0.8", optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["alloc", "std"], optional = true }
 
 # ---------- LLM / Candle (now optional, behind 'llm' feature) ----------
-candle-core = { version = "0.9.1", default-features = true, optional = true }
-candle-transformers = { version = "0.9.1", default-features = true, optional = true }
-candle-nn = { version = "0.9.1", default-features = true, optional = true }
+candle-core = { version = "0.11.1", default-features = true, optional = true }
+candle-transformers = { version = "0.11.1", default-features = true, optional = true }
+candle-nn = { version = "0.11.1", default-features = true, optional = true }
 tokenizers = { version = "0.21.1", default-features = true, optional = true }
 
-# Burn backend (behind 'burn-backend' and 'dl-core' features)
-burn = { version = "0.19", default-features = false, optional = true, features = ["std", "ndarray", "autodiff"] }
+# Use the required Burn components directly to avoid pulling in unused backends.
+burn = { package = "burn-core", version = "0.19", default-features = false, optional = true, features = ["std"] }
+burn-nn = { version = "0.19", default-features = false, optional = true, features = ["std"] }
+burn-ndarray = { version = "0.19", optional = true }
+burn-autodiff = { version = "0.19", optional = true }
 
 # API backends (behind 'llm-api' feature)
 product-os-request = { version = "0.0.66", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
@@ -145,7 +148,8 @@ cuda = ["local-inference", "candle-core/cuda", "candle-nn/cuda", "candle-transfo
 
 # ---------- Burn / Deep Learning Backend ----------
 # Burn inference bridge for LLM pipeline (uses NdArray backend; implies llm for candle deps)
-burn-backend = ["dep:burn", "local-inference"]
+burn-components = ["dep:burn", "dep:burn-nn", "dep:burn-ndarray", "dep:burn-autodiff"]
+burn-backend = ["burn-components", "local-inference"]
 
 # ---------- Remote ----------
 # Download models from Hugging Face Hub
@@ -156,7 +160,7 @@ burn-backend = ["dep:burn", "local-inference"]
 data = ["core", "dep:csv", "dep:rand"]  # SP2: data loading, schema inference
 preprocessing = ["core", "data"] # SP3: feature engineering pipelines
 classical = ["core", "data"]  # SP4: classical ML (self-contained implementations)
-dl-core = ["core", "data", "dep:burn"]  # SP6: deep learning foundation via Burn
+dl-core = ["core", "data", "burn-components"]  # SP6: deep learning foundation via Burn
 dl-mlp = ["dl-core"]       # SP6: multi-layer perceptron
 dl-cnn = ["dl-core"]       # SP9: convolutional neural network
 dl-rnn = ["dl-core"]       # SP10: recurrent neural network

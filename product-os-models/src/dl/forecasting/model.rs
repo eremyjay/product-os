@@ -3,10 +3,10 @@
 //! Defines [`TftModel`] for multi-horizon time-series forecasting.
 //! Uses variable selection, encoder layers, and output projection.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// Temporal Fusion Transformer configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

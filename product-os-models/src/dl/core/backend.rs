@@ -9,7 +9,8 @@
 //! of burn is enabled, `Autodiff<Wgpu>` becomes available for GPU acceleration
 //! via Metal (macOS), Vulkan (Linux/Windows), or WebGPU.
 
-use burn::backend::{Autodiff, NdArray};
+use burn_autodiff::Autodiff;
+use burn_ndarray::NdArray;
 
 /// Type alias for the CPU backend with autodiff.
 /// Uses NdArray for CPU computation with automatic differentiation.

@@ -11,8 +11,35 @@ use crate::llm::parameters::{Parameters, StructuredOutputMode};
 use crate::llm::ModelError as Error;
 use product_os_request::{
     BodyBytes, Method, ProductOSClient, ProductOSRequest, ProductOSRequestClient,
+    ProductOSRequester, RedirectPolicy,
 };
 use serde_json::{Map, Number, Value};
+
+// Permit plaintext only for explicitly local Ollama endpoints. Disable redirects
+// for these clients so a local response cannot redirect a request off-host.
+fn is_loopback_http_root(root: &str) -> bool {
+    let Some(rest) = root.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.eq_ignore_ascii_case("localhost") {
+        return true;
+    }
+    if let Some((host, port)) = authority.rsplit_once(':') {
+        if host.eq_ignore_ascii_case("localhost") && port.parse::<u16>().is_ok_and(|p| p > 0) {
+            return true;
+        }
+    }
+    if let Ok(address) = authority.parse::<std::net::SocketAddr>() {
+        return address.ip().is_loopback() && address.port() > 0;
+    }
+    let host = authority
+        .strip_prefix('[')
+        .and_then(|s| s.strip_suffix(']'))
+        .unwrap_or(authority);
+    host.parse::<std::net::IpAddr>()
+        .is_ok_and(|ip| ip.is_loopback())
+}
 
 /// Ollama API backend for running models via the Ollama server (localhost:11434).
 pub struct Ollama {
@@ -24,7 +51,18 @@ pub struct Ollama {
 impl Ollama {
     /// Creates a new Ollama backend with the given parameters.
     pub fn new(params: Parameters) -> Self {
-        let client = ProductOSRequestClient::new();
+        let mut client = ProductOSRequestClient::new();
+        let root = params
+            .root_url
+            .as_deref()
+            .unwrap_or("http://localhost:11434");
+        if is_loopback_http_root(root) {
+            let mut requester = ProductOSRequester::new();
+            requester.force_secure(false);
+            requester.disable_timeout();
+            requester.set_redirect_policy(RedirectPolicy::None);
+            requester.build::<BodyBytes, BodyBytes>(&mut client);
+        }
 
         Self {
             params,
@@ -334,6 +372,26 @@ impl ModelImplementation for Ollama {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn loopback_http_roots_only() {
+        for root in [
+            "http://localhost:11434",
+            "http://127.0.0.1:11434",
+            "http://[::1]:11434",
+            "http://127.0.0.2",
+        ] {
+            assert!(super::is_loopback_http_root(root), "{root}");
+        }
+        for root in [
+            "https://localhost:11434",
+            "http://localhost.example:11434",
+            "http://localhost:11434@example.com",
+            "http://192.168.1.1:11434",
+            "http://127.0.0.1:invalid",
+        ] {
+            assert!(!super::is_loopback_http_root(root), "{root}");
+        }
+    }
     use super::*;
     use crate::llm::model::ModelDefinition;
     use serde_json::Value;

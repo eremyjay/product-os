@@ -136,7 +136,8 @@ mod tests {
 
     #[test]
     fn test_mse_loss() {
-        use burn::backend::{Autodiff, NdArray};
+        use burn_autodiff::Autodiff;
+        use burn_ndarray::NdArray;
         type B = Autodiff<NdArray>;
 
         let device = Default::default();
@@ -150,7 +151,8 @@ mod tests {
 
     #[test]
     fn test_mse_loss_nonzero() {
-        use burn::backend::{Autodiff, NdArray};
+        use burn_autodiff::Autodiff;
+        use burn_ndarray::NdArray;
         type B = Autodiff<NdArray>;
 
         let device = Default::default();
@@ -169,7 +171,8 @@ mod tests {
 
     #[test]
     fn test_cross_entropy_loss() {
-        use burn::backend::{Autodiff, NdArray};
+        use burn_autodiff::Autodiff;
+        use burn_ndarray::NdArray;
         type B = Autodiff<NdArray>;
 
         let device = Default::default();

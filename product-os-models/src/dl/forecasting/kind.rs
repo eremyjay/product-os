@@ -170,21 +170,21 @@ impl TftKind {
 
                 let old = std::mem::replace(
                     &mut model.input_proj,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.input_proj = sgd_update_linear(old, &grads, lr, max_grad_norm);
 
                 for i in 0..model.encoder_layers.len() {
                     let old = std::mem::replace(
                         &mut model.encoder_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.encoder_layers[i] = sgd_update_linear(old, &grads, lr, max_grad_norm);
                 }
 
                 let old = std::mem::replace(
                     &mut model.output_proj,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.output_proj = sgd_update_linear(old, &grads, lr, max_grad_norm);
 

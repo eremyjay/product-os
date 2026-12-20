@@ -4,10 +4,10 @@
 //! The encoder-decoder architecture uses skip connections that concatenate
 //! encoder features with decoder features at each resolution level.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// U-Net configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

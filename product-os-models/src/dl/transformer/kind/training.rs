@@ -565,11 +565,11 @@ fn transformer_cross_entropy<B: Backend>(
 
 /// Manual SGD update for a linear layer.
 fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::Linear<B>,
+    layer: burn_nn::Linear<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::Linear<B> {
+) -> burn_nn::Linear<B> {
     let w_inner = layer.weight.val().inner();
     let w_grad = layer.weight.val().grad(grads);
     let new_w_inner = match w_grad {
@@ -596,7 +596,7 @@ fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
 
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
-    let mut new_layer = burn::nn::LinearConfig::new(dims[1], dims[0]).init(&device);
+    let mut new_layer = burn_nn::LinearConfig::new(dims[1], dims[0]).init(&device);
 
     new_layer.weight = burn::module::Param::from_tensor(new_w);
     if let (Some(nb), Some(_)) = (new_b, &new_layer.bias) {
@@ -655,11 +655,11 @@ fn sgd_update_layer_norm<B: burn::tensor::backend::AutodiffBackend>(
 
 /// Manual SGD update for an embedding layer.
 fn sgd_update_embedding<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::Embedding<B>,
+    layer: burn_nn::Embedding<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::Embedding<B> {
+) -> burn_nn::Embedding<B> {
     let w_inner = layer.weight.val().inner();
     let w_grad = layer.weight.val().grad(grads);
     let new_w_inner = match w_grad {
@@ -673,18 +673,18 @@ fn sgd_update_embedding<B: burn::tensor::backend::AutodiffBackend>(
 
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
-    let mut new_layer = burn::nn::EmbeddingConfig::new(dims[0], dims[1]).init(&device);
+    let mut new_layer = burn_nn::EmbeddingConfig::new(dims[0], dims[1]).init(&device);
     new_layer.weight = burn::module::Param::from_tensor(new_w);
     new_layer
 }
 
 /// Manual SGD update for a Conv2d layer.
 fn sgd_update_conv2d<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::conv::Conv2d<B>,
+    layer: burn_nn::conv::Conv2d<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::conv::Conv2d<B> {
+) -> burn_nn::conv::Conv2d<B> {
     let w_inner = layer.weight.val().inner();
     let w_grad = layer.weight.val().grad(grads);
     let new_w_inner = match w_grad {
@@ -712,7 +712,7 @@ fn sgd_update_conv2d<B: burn::tensor::backend::AutodiffBackend>(
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
     let mut new_layer =
-        burn::nn::conv::Conv2dConfig::new([dims[1], dims[0]], [dims[2], dims[3]]).init(&device);
+        burn_nn::conv::Conv2dConfig::new([dims[1], dims[0]], [dims[2], dims[3]]).init(&device);
     new_layer.weight = burn::module::Param::from_tensor(new_w);
     if let (Some(nb), Some(_)) = (new_b, &new_layer.bias) {
         new_layer.bias = Some(burn::module::Param::from_tensor(nb));
@@ -833,7 +833,7 @@ fn run_text_classifier_training(
             // Update embedding
             let old = std::mem::replace(
                 &mut model.embedding,
-                burn::nn::EmbeddingConfig::new(1, 1).init(&device),
+                burn_nn::EmbeddingConfig::new(1, 1).init(&device),
             );
             model.embedding = sgd_update_embedding(old, &grads, lr_f32, max_grad_norm);
 
@@ -860,38 +860,38 @@ fn run_text_classifier_training(
                 // Attention layers
                 let old = std::mem::replace(
                     &mut block.attention.w_q,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_q = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_k,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_k = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_v,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_v = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_o,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_o = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 // Feed-forward layers
                 let old = std::mem::replace(
                     &mut block.feedforward.linear1,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.feedforward.linear1 = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.feedforward.linear2,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.feedforward.linear2 = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
             }
@@ -899,7 +899,7 @@ fn run_text_classifier_training(
             // Classification head
             let old = std::mem::replace(
                 &mut model.classifier_head,
-                burn::nn::LinearConfig::new(1, 1).init(&device),
+                burn_nn::LinearConfig::new(1, 1).init(&device),
             );
             model.classifier_head = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
@@ -1088,7 +1088,7 @@ fn run_vit_training(
             // Update patch embedding
             let old = std::mem::replace(
                 &mut model.patch_embedding,
-                burn::nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
+                burn_nn::conv::Conv2dConfig::new([1, 1], [1, 1]).init(&device),
             );
             model.patch_embedding = sgd_update_conv2d(old, &grads, lr_f32, max_grad_norm);
 
@@ -1134,37 +1134,37 @@ fn run_vit_training(
 
                 let old = std::mem::replace(
                     &mut block.attention.w_q,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_q = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_k,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_k = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_v,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_v = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.attention.w_o,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.attention.w_o = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.feedforward.linear1,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.feedforward.linear1 = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut block.feedforward.linear2,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 block.feedforward.linear2 = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
             }
@@ -1172,7 +1172,7 @@ fn run_vit_training(
             // Classification head
             let old = std::mem::replace(
                 &mut model.classifier_head,
-                burn::nn::LinearConfig::new(1, 1).init(&device),
+                burn_nn::LinearConfig::new(1, 1).init(&device),
             );
             model.classifier_head = sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 

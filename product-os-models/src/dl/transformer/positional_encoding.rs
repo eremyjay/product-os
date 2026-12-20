@@ -9,8 +9,8 @@
 //! - **Learnable**: trainable embedding table. More flexible but does not
 //!   generalise beyond the maximum training length.
 
-use burn::nn;
 use burn::tensor::{backend::Backend, Tensor, TensorData};
+use burn_nn as nn;
 
 // ---------------------------------------------------------------------------
 // Positional Encoding type enum

@@ -4,9 +4,9 @@
 //! summarization, etc.). Uses the encoder blocks and attention primitives
 //! from the existing `transformer` module.
 
-use burn::nn;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 use crate::dl::transformer::attention::{MultiHeadAttention, MultiHeadAttentionConfig};
 use crate::dl::transformer::encoder_block::{

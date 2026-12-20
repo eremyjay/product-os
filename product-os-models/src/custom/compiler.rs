@@ -517,7 +517,7 @@ mod tests {
     use crate::custom::operations::*;
     use crate::custom::optimizers::OptimizerSpec;
 
-    type B = burn::backend::Autodiff<burn::backend::NdArray>;
+    type B = burn_autodiff::Autodiff<burn_ndarray::NdArray>;
 
     fn simple_mlp_spec() -> GraphSpec {
         GraphSpec {

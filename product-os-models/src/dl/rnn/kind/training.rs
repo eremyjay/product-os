@@ -270,11 +270,11 @@ fn rnn_cross_entropy<B: Backend>(logits: Tensor<B, 2>, targets: Tensor<B, 2>) ->
 
 /// Manual SGD update for a linear layer (same pattern as CNN/MLP).
 fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
-    layer: burn::nn::Linear<B>,
+    layer: burn_nn::Linear<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::Linear<B> {
+) -> burn_nn::Linear<B> {
     use burn::tensor::Tensor;
 
     let w_inner = layer.weight.val().inner();
@@ -304,7 +304,7 @@ fn sgd_update_linear<B: burn::tensor::backend::AutodiffBackend>(
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
     let has_bias = layer.bias.is_some();
-    let mut new_layer = burn::nn::LinearConfig::new(dims[1], dims[0])
+    let mut new_layer = burn_nn::LinearConfig::new(dims[1], dims[0])
         .with_bias(has_bias)
         .init(&device);
 
@@ -489,14 +489,14 @@ pub(super) fn run_training_loop_vanilla(
             for i in 0..model.forward_cells.len() {
                 let old_w_ih = std::mem::replace(
                     &mut model.forward_cells[i].w_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_ih =
                     sgd_update_linear(old_w_ih, &grads, lr_f32, max_grad_norm);
 
                 let old_w_hh = std::mem::replace(
                     &mut model.forward_cells[i].w_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_hh =
                     sgd_update_linear(old_w_hh, &grads, lr_f32, max_grad_norm);
@@ -506,14 +506,14 @@ pub(super) fn run_training_loop_vanilla(
             for i in 0..model.backward_cells.len() {
                 let old_w_ih = std::mem::replace(
                     &mut model.backward_cells[i].w_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_ih =
                     sgd_update_linear(old_w_ih, &grads, lr_f32, max_grad_norm);
 
                 let old_w_hh = std::mem::replace(
                     &mut model.backward_cells[i].w_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_hh =
                     sgd_update_linear(old_w_hh, &grads, lr_f32, max_grad_norm);
@@ -522,7 +522,7 @@ pub(super) fn run_training_loop_vanilla(
             // Update FC
             let old_fc = std::mem::replace(
                 &mut model.fc,
-                burn::nn::LinearConfig::new(1, 1).init(&device),
+                burn_nn::LinearConfig::new(1, 1).init(&device),
             );
             model.fc = sgd_update_linear(old_fc, &grads, lr_f32, max_grad_norm);
 
@@ -646,14 +646,14 @@ pub(super) fn run_training_loop_lstm(
             for i in 0..model.forward_cells.len() {
                 let old_w_ih = std::mem::replace(
                     &mut model.forward_cells[i].w_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_ih =
                     sgd_update_linear(old_w_ih, &grads, lr_f32, max_grad_norm);
 
                 let old_w_hh = std::mem::replace(
                     &mut model.forward_cells[i].w_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_hh =
                     sgd_update_linear(old_w_hh, &grads, lr_f32, max_grad_norm);
@@ -663,14 +663,14 @@ pub(super) fn run_training_loop_lstm(
             for i in 0..model.backward_cells.len() {
                 let old_w_ih = std::mem::replace(
                     &mut model.backward_cells[i].w_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_ih =
                     sgd_update_linear(old_w_ih, &grads, lr_f32, max_grad_norm);
 
                 let old_w_hh = std::mem::replace(
                     &mut model.backward_cells[i].w_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_hh =
                     sgd_update_linear(old_w_hh, &grads, lr_f32, max_grad_norm);
@@ -678,7 +678,7 @@ pub(super) fn run_training_loop_lstm(
 
             let old_fc = std::mem::replace(
                 &mut model.fc,
-                burn::nn::LinearConfig::new(1, 1).init(&device),
+                burn_nn::LinearConfig::new(1, 1).init(&device),
             );
             model.fc = sgd_update_linear(old_fc, &grads, lr_f32, max_grad_norm);
 
@@ -795,28 +795,28 @@ pub(super) fn run_training_loop_gru(
             for i in 0..model.forward_cells.len() {
                 let old = std::mem::replace(
                     &mut model.forward_cells[i].w_gates_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_gates_ih =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.forward_cells[i].w_gates_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_gates_hh =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.forward_cells[i].w_candidate_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_candidate_ih =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.forward_cells[i].w_candidate_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.forward_cells[i].w_candidate_hh =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
@@ -826,28 +826,28 @@ pub(super) fn run_training_loop_gru(
             for i in 0..model.backward_cells.len() {
                 let old = std::mem::replace(
                     &mut model.backward_cells[i].w_gates_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_gates_ih =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.backward_cells[i].w_gates_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_gates_hh =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.backward_cells[i].w_candidate_ih,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_candidate_ih =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
 
                 let old = std::mem::replace(
                     &mut model.backward_cells[i].w_candidate_hh,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.backward_cells[i].w_candidate_hh =
                     sgd_update_linear(old, &grads, lr_f32, max_grad_norm);
@@ -855,7 +855,7 @@ pub(super) fn run_training_loop_gru(
 
             let old_fc = std::mem::replace(
                 &mut model.fc,
-                burn::nn::LinearConfig::new(1, 1).init(&device),
+                burn_nn::LinearConfig::new(1, 1).init(&device),
             );
             model.fc = sgd_update_linear(old_fc, &grads, lr_f32, max_grad_norm);
 

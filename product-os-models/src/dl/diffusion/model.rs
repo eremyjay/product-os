@@ -3,10 +3,10 @@
 //! Defines [`DiffusionModel`] with U-Net style noise predictor.
 //! Predicts the noise to subtract at each denoising step.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// Diffusion model configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

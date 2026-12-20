@@ -106,7 +106,7 @@ impl<B: Backend> BurnBackend<B> {
                 {
                     load_remote_tokenizer(&params.model_definition).ok()
                 }
-                            {
+                {
                     return Err(Error::msg("Remote feature not enabled for Burn backend"));
                 }
             }
@@ -281,7 +281,6 @@ impl<B: Backend> ModelImplementation for BurnBackend<B> {
         }
 
         let eos_ids = model.end_of_string_token_ids();
-        let eos_string = model.end_of_string_token();
         let max_tokens = self.params.repeat_last_n.max(256);
         let temperature = self.params.temperature.max(1e-7) as f64;
         let repeat_penalty = self.params.repeat_penalty as f64;
@@ -418,7 +417,7 @@ mod tests {
     #[test]
     fn test_burn_backend_struct_exists() {
         // This test ensures the struct compiles with the feature
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let params = create_test_params();
 
         // The backend initialization may fail if tokenizer isn't available,
@@ -428,7 +427,7 @@ mod tests {
 
     #[test]
     fn test_burn_backend_parameters() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let params = create_test_params();
         let original_temp = params.temperature;
 
@@ -440,7 +439,7 @@ mod tests {
 
     #[test]
     fn test_format_input_llama() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let params = create_test_params();
 
         if let Ok(backend) = BurnBackend::<NdArray>::new(params) {
@@ -453,7 +452,7 @@ mod tests {
 
     #[test]
     fn test_format_input_qwen() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let mut params = create_test_params();
         params.model_definition.kind = "qwen".to_string();
 
@@ -467,7 +466,7 @@ mod tests {
 
     #[test]
     fn test_end_of_string_token() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let params = create_test_params();
 
         if let Ok(backend) = BurnBackend::<NdArray>::new(params) {
@@ -479,7 +478,7 @@ mod tests {
 
     #[test]
     fn test_end_of_string_token_phi() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let mut params = create_test_params();
         params.model_definition.kind = "phi".to_string();
 
@@ -491,7 +490,7 @@ mod tests {
 
     #[test]
     fn test_use_kv_cache() {
-        use burn::backend::NdArray;
+        use burn_ndarray::NdArray;
         let params = create_test_params();
 
         if let Ok(backend) = BurnBackend::<NdArray>::new(params) {

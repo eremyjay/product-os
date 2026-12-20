@@ -4,10 +4,10 @@
 //! GCN: message passing with normalised adjacency.
 //! GAT: attention-weighted message passing.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// GNN configuration.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

@@ -11,9 +11,9 @@
 //! information from different representation subspaces at different
 //! positions.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 // ---------------------------------------------------------------------------
 // Multi-Head Attention

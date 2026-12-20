@@ -14,8 +14,8 @@
 //! stacking multiple 3×3 convolutions achieves the same receptive field as
 //! larger kernels while using fewer parameters and more non-linearities.
 
-use burn::nn;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::{apply_activation_2d, apply_activation_4d, ActivationType};
 

@@ -2,10 +2,10 @@
 //!
 //! Shared encoder with task-specific heads.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// Task type for a task head.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]

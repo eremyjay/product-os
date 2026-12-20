@@ -2,10 +2,10 @@
 //!
 //! Defines [`EmbeddingModel`] with an encoder stack and mean-pooling output.
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::Backend;
 use burn::tensor::Tensor;
+use burn_nn as nn;
 
 /// Modality of the embedding (text or image).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]

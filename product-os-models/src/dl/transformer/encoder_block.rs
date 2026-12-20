@@ -12,9 +12,9 @@
 //! original post-norm variant.
 
 use burn::module::Param;
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::attention::{MultiHeadAttention, MultiHeadAttentionConfig};
 

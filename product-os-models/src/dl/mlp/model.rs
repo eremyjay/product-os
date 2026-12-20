@@ -5,10 +5,10 @@
 
 use std::collections::HashMap;
 
-use burn::nn;
 use burn::tensor::activation as act;
 use burn::tensor::backend::AutodiffBackend;
 use burn::tensor::{backend::Backend, Tensor};
+use burn_nn as nn;
 
 use super::super::core::metrics;
 

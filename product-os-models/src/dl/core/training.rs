@@ -506,11 +506,11 @@ pub fn clip_grad_tensor<B: Backend, const D: usize>(
 /// `new_param = old_param - lr * grad`, then reconstructs the layer with the
 /// updated parameters.
 pub fn sgd_update_linear<B: AutodiffBackend>(
-    layer: burn::nn::Linear<B>,
+    layer: burn_nn::Linear<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::Linear<B> {
+) -> burn_nn::Linear<B> {
     let w_inner = layer.weight.val().inner();
     let w_grad = layer.weight.val().grad(grads);
     let new_w_inner = match w_grad {
@@ -538,7 +538,7 @@ pub fn sgd_update_linear<B: AutodiffBackend>(
     let device = <B::Device as Default>::default();
     let dims = new_w.dims();
     let has_bias = layer.bias.is_some();
-    let mut new_layer = burn::nn::LinearConfig::new(dims[1], dims[0])
+    let mut new_layer = burn_nn::LinearConfig::new(dims[1], dims[0])
         .with_bias(has_bias)
         .init(&device);
 
@@ -555,11 +555,11 @@ pub fn sgd_update_linear<B: AutodiffBackend>(
 /// `[C_out, C_in, K_h, K_w]`. Reconstructs the layer with a dummy config, then
 /// overwrites the parameters in-place.
 pub fn sgd_update_conv2d<B: AutodiffBackend>(
-    layer: burn::nn::conv::Conv2d<B>,
+    layer: burn_nn::conv::Conv2d<B>,
     grads: &B::Gradients,
     lr: f32,
     max_grad_norm: Option<f64>,
-) -> burn::nn::conv::Conv2d<B> {
+) -> burn_nn::conv::Conv2d<B> {
     let w_inner = layer.weight.val().inner();
     let w_grad = layer.weight.val().grad(grads);
     let new_w_inner = match w_grad {
@@ -587,7 +587,7 @@ pub fn sgd_update_conv2d<B: AutodiffBackend>(
     let device = <B::Device as Default>::default();
     let [c_out, c_in, k_h, k_w] = new_w.dims();
     let has_bias = layer.bias.is_some();
-    let mut new_layer = burn::nn::conv::Conv2dConfig::new([c_out, c_in], [k_h, k_w])
+    let mut new_layer = burn_nn::conv::Conv2dConfig::new([c_out, c_in], [k_h, k_w])
         .with_bias(has_bias)
         .init(&device);
 

@@ -180,7 +180,7 @@ impl Seq2SeqKind {
                 // Update output head (main trainable layer)
                 let old = std::mem::replace(
                     &mut model.output_head,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.output_head = sgd_update_linear(old, &grads, lr, max_grad_norm);
 

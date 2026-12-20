@@ -181,19 +181,18 @@ impl AutoencoderKind {
                 for i in 0..model.encoder_layers.len() {
                     let old = std::mem::replace(
                         &mut model.encoder_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.encoder_layers[i] = sgd_update_linear(old, &grads, lr, max_grad_norm);
                 }
                 let old = std::mem::replace(
                     &mut model.encoder_to_latent,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.encoder_to_latent = sgd_update_linear(old, &grads, lr, max_grad_norm);
 
                 if let Some(ref mut lv) = model.encoder_to_log_var {
-                    let old =
-                        std::mem::replace(lv, burn::nn::LinearConfig::new(1, 1).init(&device));
+                    let old = std::mem::replace(lv, burn_nn::LinearConfig::new(1, 1).init(&device));
                     *lv = sgd_update_linear(old, &grads, lr, max_grad_norm);
                 }
 
@@ -201,13 +200,13 @@ impl AutoencoderKind {
                 for i in 0..model.decoder_layers.len() {
                     let old = std::mem::replace(
                         &mut model.decoder_layers[i],
-                        burn::nn::LinearConfig::new(1, 1).init(&device),
+                        burn_nn::LinearConfig::new(1, 1).init(&device),
                     );
                     model.decoder_layers[i] = sgd_update_linear(old, &grads, lr, max_grad_norm);
                 }
                 let old = std::mem::replace(
                     &mut model.decoder_to_output,
-                    burn::nn::LinearConfig::new(1, 1).init(&device),
+                    burn_nn::LinearConfig::new(1, 1).init(&device),
                 );
                 model.decoder_to_output = sgd_update_linear(old, &grads, lr, max_grad_norm);
 

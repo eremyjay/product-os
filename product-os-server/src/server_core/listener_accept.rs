@@ -1,4 +1,14 @@
 //! Bound repeated listener failures so a failing socket cannot flood logs.
+extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::time::Duration;
 use product_os_log_trace::LogTrace;
@@ -17,13 +27,15 @@ pub async fn accept_with_backoff(
     listener: &tokio::net::TcpListener,
     trace: &LogTrace,
     transport: &'static str,
-) -> (tokio::net::TcpStream, std::net::SocketAddr) {
+) -> (tokio::net::TcpStream, real_std::net::SocketAddr) {
     let mut delay = INITIAL_DELAY;
     loop {
         match listener.accept().await {
             Ok(connection) => return connection,
             Err(error) => {
-                crate::events::emit_connection_io_failed(trace, transport, "accept", &error);
+                crate::server_core::events::emit_connection_io_failed(
+                    trace, transport, "accept", &error,
+                );
                 tokio::time::sleep(delay).await;
                 delay = next_delay(delay);
             }

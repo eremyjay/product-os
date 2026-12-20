@@ -1,5 +1,14 @@
 //! Keep diagnostic callbacks from aborting an existing unwind.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 pub fn observe_safely(observe: impl FnOnce()) {
     if let Err(payload) = real_std::panic::catch_unwind(real_std::panic::AssertUnwindSafe(observe))

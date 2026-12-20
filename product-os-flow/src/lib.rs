@@ -24,7 +24,9 @@ pub use csrf::{CsrfConfig, CsrfError, CsrfLayer, CsrfToken, Key as CsrfKey};
 #[cfg(feature = "distributed-tracing")]
 mod distributed_tracing;
 #[cfg(feature = "distributed-tracing")]
-pub use product_os_server_core::IngressSpanOwned;
+/// Marks a request whose server span is owned by the transport.
+#[derive(Clone, Copy, Debug)]
+pub struct IngressSpanOwned;
 pub mod events;
 pub mod flow_impl;
 mod route_path;
@@ -98,29 +100,4 @@ pub fn extension_layer<T: Clone + Send + Sync + 'static>(
 pub enum Protocol {
     Tls,
     Plain,
-}
-
-#[cfg(feature = "server")]
-mod flow_http_server;
-#[cfg(all(feature = "server", feature = "tls"))]
-mod flow_https_server;
-#[cfg(all(feature = "server", feature = "ws"))]
-mod flow_websocket_upgrade;
-
-/// Standalone HTTP and HTTPS listeners.
-#[cfg(feature = "server")]
-pub mod server {
-    pub use crate::flow_http_server::{
-        create_flow_http_service, create_flow_http_service_with_shutdown,
-        serve_flow_http_with_policy, serve_flow_http_with_policy_readiness,
-    };
-    #[cfg(feature = "tls")]
-    pub use crate::flow_https_server::{
-        create_flow_https_service, create_flow_https_service_with_shutdown,
-        create_flow_https_with_mode, create_flow_https_with_mode_readiness,
-        serve_flow_https_on_listener,
-    };
-    #[cfg(feature = "tls")]
-    pub use product_os_server_core::tls::create_rustls_config_with_mode;
-    pub use product_os_server_core::{ConnectionId, Http3Config, ServerShutdown, TlsMode};
 }

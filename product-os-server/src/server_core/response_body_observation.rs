@@ -1,5 +1,13 @@
 //! Observe frames handed to the HTTP server without claiming network delivery.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::pin::Pin;
 use core::task::{Context, Poll};
@@ -10,7 +18,7 @@ use product_os_log_trace::{
 use real_std::boxed::Box;
 use real_std::time::Instant;
 
-use crate::{events, request_context};
+use crate::server_core::{events, request_context};
 
 #[derive(Clone, Copy)]
 pub struct BodyLimits {
@@ -18,8 +26,8 @@ pub struct BodyLimits {
     pub response: Option<u64>,
 }
 
-impl From<&crate::Http3Config> for BodyLimits {
-    fn from(settings: &crate::Http3Config) -> Self {
+impl From<&crate::server_core::Http3Config> for BodyLimits {
+    fn from(settings: &crate::server_core::Http3Config) -> Self {
         Self {
             request: settings.max_request_body_bytes,
             response: settings.max_response_body_secs,
@@ -93,13 +101,13 @@ impl ServerSpan {
 impl HttpContext {
     pub fn from_correlation(
         correlation: EventContext,
-        connection: Option<crate::ConnectionId>,
+        connection: Option<crate::server_core::ConnectionId>,
     ) -> Self {
         Self {
             correlation,
             method: "other",
             protocol: None,
-            connection_id: connection.map(crate::ConnectionId::identifier),
+            connection_id: connection.map(crate::server_core::ConnectionId::identifier),
             max_request_body_bytes: None,
             max_response_body_secs: None,
             #[cfg(feature = "distributed-tracing")]
@@ -110,7 +118,9 @@ impl HttpContext {
     /// Tell the router that this server owns the ingress span.
     pub fn mark_request<B>(&self, request: &mut hyper::Request<B>) {
         #[cfg(feature = "distributed-tracing")]
-        request.extensions_mut().insert(crate::IngressSpanOwned);
+        request
+            .extensions_mut()
+            .insert(crate::server_core::IngressSpanOwned);
         #[cfg(not(feature = "distributed-tracing"))]
         let _ = request;
     }
@@ -189,7 +199,7 @@ impl HttpContext {
                 .and_then(|limits| limits.response),
             connection_id: request
                 .extensions()
-                .get::<crate::ConnectionId>()
+                .get::<crate::server_core::ConnectionId>()
                 .map(|id| id.identifier()),
             correlation: EventContext {
                 request_id: inherited.request_id.or_else(|| {
@@ -262,12 +272,12 @@ impl HttpContext {
         let _ = outcome;
     }
 
-    pub fn with_connection(mut self, id: Option<crate::ConnectionId>) -> Self {
-        self.connection_id = id.map(crate::ConnectionId::identifier);
+    pub fn with_connection(mut self, id: Option<crate::server_core::ConnectionId>) -> Self {
+        self.connection_id = id.map(crate::server_core::ConnectionId::identifier);
         self
     }
 
-    pub fn with_limits(mut self, settings: Option<&crate::Http3Config>) -> Self {
+    pub fn with_limits(mut self, settings: Option<&crate::server_core::Http3Config>) -> Self {
         if let Some(settings) = settings {
             self.max_request_body_bytes = settings.max_request_body_bytes;
             self.max_response_body_secs = settings.max_response_body_secs;
@@ -409,7 +419,7 @@ impl<B> ObservedBody<B> {
             ),
         ]);
         self.context.add_connection_field(&mut fields);
-        crate::unwind_observation::observe_safely(|| {
+        crate::server_core::unwind_observation::observe_safely(|| {
             self.context.in_span(|| {
                 let _ = self
                     .log_trace
@@ -429,7 +439,9 @@ struct PollObservation<'a, B>(&'a mut ObservedBody<B>);
 impl<B> Drop for PollObservation<'_, B> {
     fn drop(&mut self) {
         if real_std::thread::panicking() {
-            crate::unwind_observation::observe_safely(|| self.0.finish("panic_unwind"));
+            crate::server_core::unwind_observation::observe_safely(|| {
+                self.0.finish("panic_unwind")
+            });
         }
     }
 }
@@ -501,7 +513,7 @@ where
 impl<B> Drop for ObservedBody<B> {
     fn drop(&mut self) {
         if self.active {
-            crate::unwind_observation::observe_safely(|| self.finish("body_dropped"));
+            crate::server_core::unwind_observation::observe_safely(|| self.finish("body_dropped"));
         }
     }
 }
@@ -512,9 +524,9 @@ mod tests {
     use http_body_util::BodyExt as _;
     use product_os_log_trace::{EmitError, EventHook, Identifier};
     use real_std::collections::VecDeque;
+    use real_std::prelude::v1::*;
     use real_std::sync::{Arc, Mutex};
     use real_std::task::{Wake, Waker};
-    use std::prelude::v1::*;
 
     #[derive(Default)]
     struct Capture(
@@ -630,7 +642,7 @@ mod tests {
             .unwrap_err();
             assert_eq!(error.downcast_ref::<&str>(), Some(&"private body panic"));
             drop(response);
-            let mut body = Box::pin(crate::request_body_observation::observe_body(
+            let mut body = Box::pin(crate::server_core::request_body_observation::observe_body(
                 PanickingBody,
                 trace,
                 HttpContext::from_request(&request),

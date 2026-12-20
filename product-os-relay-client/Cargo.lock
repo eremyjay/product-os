@@ -668,7 +668,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "base64 0.22.1",
  "futures-util",
@@ -685,7 +685,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay-client"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "futures-util",
  "product-os-log-trace",

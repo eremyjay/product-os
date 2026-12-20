@@ -5,7 +5,7 @@ exactly one of `framework_flow` and `framework_axum`. Flow is the default.
 
 ```toml
 [dependencies]
-product-os-routing = "0.1.0"
+product-os-routing = "0.0.1"
 ```
 
 ```rust

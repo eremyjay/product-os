@@ -1,6 +1,6 @@
 [package]
 name = "product-os-service-handler"
-version = "0.0.24"
+version = "0.0.25"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # The default service_handler feature uses product-os-store 0.0.47.
@@ -28,13 +28,13 @@ serde_json = { version = "1.0.135", default-features = false, optional = true }
 regex = { version = "1.11.1", default-features = false, features = ["std", "unicode-perl", "unicode-case"], optional = true }
 lazy_static = { version = "1.5.0", default-features = false, optional = true }
 
-product-os-capabilities = {  version = "0.0.40", optional = true , default-features = false}
+product-os-capabilities = {  version = "0.0.41", optional = true , default-features = false}
 product-os-configuration = { version = "0.0.48", optional = true }
 product-os-security = { version = "0.0.73", features = ["jwt_auth_verify", "password_hash", "quantum_jwt"], optional = true }
 product-os-store = {  version = "0.0.48", optional = true }
 product-os-store-macros = { version = "0.0.12", optional = true }
-product-os-routing = { features = ["backend-adapter"],  version = "0.1.0", optional = true , default-features = false}
-product-os-command-control = { version = "0.0.41", features = ["relational_store"], optional = true , default-features = false}
+product-os-routing = { features = ["backend-adapter"],  version = "0.0.1", optional = true , default-features = false}
+product-os-command-control = { version = "0.0.42", features = ["relational_store"], optional = true , default-features = false}
 
 [features]
 framework_axum = ["product-os-routing?/framework_axum", "product-os-capabilities?/framework_axum", "product-os-command-control?/framework_axum"]
@@ -71,7 +71,6 @@ resolver = "2"
 product-os-service-handler = { path = "." }
 product-os-flow = { path = "../product-os-flow" }
 product-os-router = { path = "../product-os-router" }
-product-os-server-core = { path = "../product-os-server-core" }
 product-os-server = { path = "../product-os-server" }
 
 product-os-async-executor = { path = "../product-os-async-executor" }

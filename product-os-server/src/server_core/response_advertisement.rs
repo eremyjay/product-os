@@ -1,9 +1,18 @@
 //! Alt-Svc publication shared by the coordinated HTTPS and QUIC listeners.
+extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
-use std::prelude::v1::*;
 #[cfg(feature = "tls")]
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use real_std::sync::atomic::{AtomicBool, Ordering};
+use real_std::sync::Arc;
 
 #[derive(Clone)]
 pub struct Advertisement {
@@ -11,13 +20,13 @@ pub struct Advertisement {
     ready: Arc<AtomicBool>,
     #[cfg(feature = "tls")]
     value: hyper::header::HeaderValue,
-    settings: crate::Http3Config,
+    settings: crate::server_core::Http3Config,
     requests: Arc<tokio::sync::Semaphore>,
     connections: Arc<tokio::sync::Semaphore>,
 }
 
 impl Advertisement {
-    pub fn limits_only(settings: crate::Http3Config) -> Self {
+    pub fn limits_only(settings: crate::server_core::Http3Config) -> Self {
         Self {
             #[cfg(feature = "tls")]
             ready: Arc::new(AtomicBool::new(false)),
@@ -59,7 +68,7 @@ impl Advertisement {
     #[cfg(feature = "http3")]
     pub fn new(
         port: u16,
-        settings: crate::Http3Config,
+        settings: crate::server_core::Http3Config,
         requests: Arc<tokio::sync::Semaphore>,
     ) -> Self {
         let max_age = settings.alt_svc_max_age;
@@ -75,7 +84,7 @@ impl Advertisement {
         }
     }
 
-    pub fn settings(&self) -> &crate::Http3Config {
+    pub fn settings(&self) -> &crate::server_core::Http3Config {
         &self.settings
     }
 
@@ -88,7 +97,7 @@ impl Advertisement {
     }
 
     pub fn configure<E>(&self, builder: &mut hyper_util::server::conn::auto::Builder<E>) {
-        use std::time::Duration;
+        use real_std::time::Duration;
         builder
             .http1()
             .timer(hyper_util::rt::TokioTimer::new())
@@ -130,7 +139,7 @@ mod tests {
     #[test]
     fn advertised_port_lifetime_and_withdrawal_are_configurable() {
         for age in [300, 86_400, 604_800] {
-            let mut settings = crate::Http3Config::default();
+            let mut settings = crate::server_core::Http3Config::default();
             settings.alt_svc_max_age = age;
             let advertisement =
                 Advertisement::new(8443, settings, Arc::new(tokio::sync::Semaphore::new(1)));

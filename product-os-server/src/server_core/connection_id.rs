@@ -1,5 +1,14 @@
 //! Process-local correlation for accepted HTTP connections.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use product_os_log_trace::Identifier;
 use real_std::sync::atomic::{AtomicU64, Ordering};

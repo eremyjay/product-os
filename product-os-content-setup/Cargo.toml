@@ -1,6 +1,6 @@
 [package]
 name = "product-os-content-setup"
-version = "0.0.13"
+version = "0.0.14"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # Required by product-os-store.
@@ -42,7 +42,7 @@ mime_guess = { version = "2.0.4", optional = true }
 
 # Product OS dependencies
 product-os-store = {  version = "0.0.48", features = ["sqlx_sqlite_relational_store"], default-features = false, optional = false }
-product-os-content = { version = "0.0.17", features = ["platform"], default-features = false, optional = false }
+product-os-content = { version = "0.0.18", features = ["platform"], default-features = false, optional = false }
 product-os-security = { version = "0.0.73", default-features = false, optional = false }
 product-os-configuration = { version = "0.0.48", default-features = false, optional = false }
 product-os-utilities = {  version = "0.0.39", features = ["files"], default-features = false, optional = false }
@@ -55,7 +55,6 @@ tempfile = { version = "3.8", optional = false }
 product-os-content-setup = { path = "." }
 product-os-flow = { path = "../product-os-flow" }
 product-os-router = { path = "../product-os-router" }
-product-os-server-core = { path = "../product-os-server-core" }
 product-os-server = { path = "../product-os-server" }
 
 product-os-async-executor = { path = "../product-os-async-executor" }
@@ -73,8 +72,8 @@ product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-content = { version = "0.0.17", path = "../product-os-content" }
-product-os-command-control = { version = "0.0.41", path = "../product-os-command-control" }
+product-os-content = { version = "0.0.18", path = "../product-os-content" }
+product-os-command-control = { version = "0.0.42", path = "../product-os-command-control" }
 
 [features]
 default = ["mime-detection", "framework_flow"]

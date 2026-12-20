@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "axum",
  "base64",
@@ -699,14 +699,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "futures-util",
  "no-std-compat",
@@ -1366,8 +1366,4 @@ version = "0.0.1"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "product-os-server-core"
-version = "0.1.0"
+version = "0.0.66"

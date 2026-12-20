@@ -1,6 +1,6 @@
 [package]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # framework_flow and framework_axum both use product-os-routing.
@@ -43,19 +43,18 @@ matchit = { version = "=0.8.4", features = [], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-routing = { version = "0.1.0", features = ["core"], default-features = false, optional = false }
+product-os-routing = { version = "0.0.1", features = ["core"], default-features = false, optional = false }
 
 [patch.crates-io]
 product-os-capabilities = { path = "." }
 product-os-flow = { path = "../product-os-flow" }
 product-os-router = { path = "../product-os-router" }
-product-os-server-core = { path = "../product-os-server-core" }
 product-os-server = { path = "../product-os-server" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { version = "0.1.0", path = "../product-os-routing" }
+product-os-routing = { version = "0.0.1", path = "../product-os-routing" }
 
 [dev-dependencies]
 tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }

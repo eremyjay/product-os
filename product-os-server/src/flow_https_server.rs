@@ -1,22 +1,28 @@
-//! Native Flow HTTP serving through Hyper.
+//! Flow-compatible HTTPS server implementation
+//!
+//! Serves the Flow router over TLS using rustls and hyper, without
+//! going through `axum::Router`.
 
+#![cfg(all(all(), feature = "tls", all()))]
+
+extern crate std as real_std;
 use core::error::Error;
-use std::prelude::v1::*;
+use real_std::prelude::v1::*;
 
-use crate::Router;
 use product_os_async_executor::{Executor, TokioExecutor};
+use product_os_flow::Router;
 use product_os_log_trace::LogTrace;
-use std::net::SocketAddr;
+use product_os_security::certificates::Certificates;
+use real_std::net::SocketAddr;
 
-/// Creates an HTTP server that serves a Flow router directly.
-///
-/// The router implements `tower::Service<Request<Body>>` so it can be used
-/// as the inner service for hyper connections.
+/// Creates an HTTPS server that serves a `ProductOSRouter` over TLS.
 ///
 /// When `with_connect_info` is `true`, the peer `SocketAddr` is injected into
 /// the request's extensions so handlers can extract the client address.
-pub async fn create_flow_http_service<S>(
+#[allow(dead_code)]
+pub async fn create_flow_https_service<S>(
     socket_address: SocketAddr,
+    certs: Option<Certificates>,
     router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
@@ -24,8 +30,9 @@ pub async fn create_flow_http_service<S>(
 where
     S: Clone + Send + Sync + 'static,
 {
-    create_flow_http_service_with_shutdown(
+    create_flow_https_service_with_shutdown(
         socket_address,
+        certs,
         router,
         with_connect_info,
         log_trace,
@@ -35,75 +42,110 @@ where
 }
 
 /// Serve with an optional owned connection-drain control.
-pub async fn create_flow_http_service_with_shutdown<S>(
+pub async fn create_flow_https_service_with_shutdown<S>(
     socket_address: SocketAddr,
+    certs: Option<Certificates>,
     router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<product_os_server_core::ServerShutdown>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
 {
-    serve_flow_http_with_policy(
+    create_flow_https_with_mode(
         socket_address,
+        certs,
         router,
         with_connect_info,
         log_trace,
         shutdown,
+        crate::server_core::TlsMode::Quantum,
         None,
+        vec![b"h2".to_vec(), b"http/1.1".to_vec()],
     )
     .await
 }
 
-pub async fn serve_flow_http_with_policy<S>(
+pub async fn create_flow_https_with_mode<S>(
     socket_address: SocketAddr,
+    certs: Option<Certificates>,
     router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<product_os_server_core::ServerShutdown>,
-    policy: Option<product_os_server_core::response_advertisement::Advertisement>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
+    mode: crate::server_core::TlsMode,
+    policy: Option<crate::server_core::response_advertisement::Advertisement>,
+    alpn_protocols: Vec<Vec<u8>>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
 {
-    serve_flow_http_with_policy_readiness(
+    create_flow_https_with_mode_readiness(
         socket_address,
+        certs,
         router,
         with_connect_info,
         log_trace,
         shutdown,
+        mode,
         policy,
+        alpn_protocols,
         None,
     )
     .await
 }
 
-pub async fn serve_flow_http_with_policy_readiness<S>(
+pub async fn create_flow_https_with_mode_readiness<S>(
     socket_address: SocketAddr,
+    certs: Option<Certificates>,
     router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<product_os_server_core::ServerShutdown>,
-    policy: Option<product_os_server_core::response_advertisement::Advertisement>,
-    readiness: Option<tokio::sync::oneshot::Sender<Result<(), std::io::Error>>>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
+    mode: crate::server_core::TlsMode,
+    policy: Option<crate::server_core::response_advertisement::Advertisement>,
+    alpn_protocols: Vec<Vec<u8>>,
+    readiness: Option<tokio::sync::oneshot::Sender<Result<(), real_std::io::Error>>>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
 {
+    let tls_config = match crate::server_core::tls::create_rustls_config_with_mode(
+        certs,
+        alpn_protocols,
+        mode,
+    ) {
+        Ok(tls_config) => tls_config,
+        Err(error) => {
+            crate::server_core::events::emit_connection_failed(
+                &log_trace,
+                "flow_https",
+                "tls_config",
+                "configuration_error",
+            );
+            if let Some(readiness) = readiness {
+                let _ = readiness.send(Err(real_std::io::Error::new(
+                    real_std::io::ErrorKind::InvalidData,
+                    format!("HTTPS TLS configuration failed: {error}"),
+                )));
+            }
+            return Err(error);
+        }
+    };
     let listener = match tokio::net::TcpListener::bind(socket_address).await {
         Ok(listener) => listener,
         Err(error) => {
-            product_os_server_core::events::emit_connection_io_failed(
+            crate::server_core::events::emit_connection_io_failed(
                 &log_trace,
-                "flow_http",
+                "flow_https",
                 "bind",
                 &error,
             );
             if let Some(readiness) = readiness {
-                let _ = readiness.send(Err(std::io::Error::new(
+                let _ = readiness.send(Err(real_std::io::Error::new(
                     error.kind(),
-                    format!("HTTP listener bind failed: {error}"),
+                    format!("HTTPS listener bind failed: {error}"),
                 )));
             }
             return Err(Box::new(error));
@@ -112,23 +154,51 @@ where
     if let Some(readiness) = readiness {
         let _ = readiness.send(Ok(()));
     }
-    product_os_server_core::events::emit_bound_listener(
+    serve_flow_https_on_listener(
+        listener,
+        socket_address,
+        tls_config,
+        router,
+        with_connect_info,
+        log_trace,
+        shutdown,
+        policy,
+    )
+    .await
+}
+
+/// Serve an already-bound Flow HTTPS listener.
+pub async fn serve_flow_https_on_listener<S>(
+    listener: tokio::net::TcpListener,
+    socket_address: SocketAddr,
+    tls_config: real_std::sync::Arc<tokio_rustls::rustls::ServerConfig>,
+    router: Router<S>,
+    with_connect_info: bool,
+    log_trace: LogTrace,
+    shutdown: Option<crate::server_core::ServerShutdown>,
+    advertisement: Option<crate::server_core::response_advertisement::Advertisement>,
+) -> Result<(), Box<dyn Error + Send + Sync>>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    let tls_acceptor = tokio_rustls::TlsAcceptor::from(tls_config);
+    crate::server_core::events::emit_bound_listener(
         &log_trace,
-        "flow_http",
+        "flow_https",
         socket_address.port(),
         with_connect_info,
         &listener,
     );
     #[cfg(all(feature = "ws", not(any())))]
-    let upgrade_tasks = product_os_server_core::listener_task_observation::UpgradeTasks::default();
+    let upgrade_tasks = crate::server_core::listener_task_observation::UpgradeTasks::default();
     #[cfg(all(feature = "ws", not(any())))]
     let upgrade_shutdown = shutdown.clone();
     let tcp_shutdown = shutdown.clone();
-    let tcp_io = product_os_server_core::tcp_io_registry::TcpIoRegistry::default();
+    let tcp_io = crate::server_core::tcp_io_registry::TcpIoRegistry::default();
     let mut listener_observation =
-        product_os_server_core::listener_task_observation::ListenerObservation::with_shutdown(
+        crate::server_core::listener_task_observation::ListenerObservation::with_shutdown(
             log_trace.clone(),
-            "flow_http",
+            "flow_https",
             shutdown,
         );
 
@@ -136,44 +206,96 @@ where
         let Some((cnx, addr)) = listener_observation.accept(&listener).await else {
             break;
         };
-        let connection_permit = match policy.as_ref().map(|p| p.connection_permit()).transpose() {
+
+        #[cfg(feature = "flow_tls_nodelay")]
+        if let Err(error) = cnx.set_nodelay(true) {
+            crate::server_core::events::emit_connection_io_failed(
+                &log_trace,
+                "flow_https",
+                "tcp_nodelay",
+                &error,
+            );
+        }
+
+        let tls_acceptor = tls_acceptor.clone();
+        let advertisement = advertisement.clone();
+        let connection_permit = match advertisement
+            .as_ref()
+            .map(|a| a.connection_permit())
+            .transpose()
+        {
             Ok(permit) => permit,
             Err(()) => continue,
         };
         let cnx = tcp_io.track(cnx, connection_permit);
-        let policy = policy.clone();
-
         #[cfg(all(feature = "ws", not(any())))]
         let upgrades = upgrade_tasks.clone();
         let router = router.clone();
         let connection_log_trace = log_trace.clone();
 
-        let connection_id = product_os_server_core::ConnectionId::next();
+        let connection_id = crate::server_core::ConnectionId::next();
         let shutdown = listener_observation.shutdown_handle();
         let _ = listener_observation.spawn(connection_id, async move {
-            let connection_policy = policy.clone();
-            let stream = hyper_util::rt::TokioIo::new(cnx);
+            let handshake = tls_acceptor.accept(cnx);
+            let handshake = async {
+                if let Some(policy) = &advertisement {
+                    tokio::time::timeout(
+                        real_std::time::Duration::from_secs(policy.settings().handshake_timeout_secs),
+                        handshake,
+                    )
+                    .await
+                    .map_err(|_| {
+                        real_std::io::Error::new(real_std::io::ErrorKind::TimedOut, "TLS handshake timed out")
+                    })?
+                } else {
+                    handshake.await
+                }
+            }
+            .await;
+            let stream = match handshake {
+                Ok(s) => s,
+                Err(error) => {
+                    crate::server_core::events::emit_tls_handshake_failed(
+                        &connection_log_trace,
+                        connection_id.map(crate::server_core::ConnectionId::identifier),
+                        "flow_https",
+                        &error,
+                    );
+                    return;
+                }
+            };
+
+            let stream = hyper_util::rt::TokioIo::new(stream);
             let service_log_trace = connection_log_trace.clone();
 
+            let connection_policy = advertisement.clone();
             let hyper_svc =
                 hyper::service::service_fn(move |req: hyper::Request<hyper::body::Incoming>| {
                     #[cfg(all(feature = "ws", not(any())))]
                     let upgrades = upgrades.clone();
-                    let policy = policy.clone();
-                    let allowed = policy.as_ref().map_or(true, |p| p.headers_allowed(&req));
-                    let too_large = policy.as_ref().is_some_and(|p| p.request_too_large(&req));
-                    let permit = policy.as_ref().map(|p| p.request_permit()).transpose();
                     #[allow(unused_mut)]
+                    let advertisement = advertisement.clone();
                     let mut req = req;
-                    req.extensions_mut().insert(crate::Protocol::Plain);
+                    req.extensions_mut().insert(product_os_flow::Protocol::Tls);
                     let mut router = router.clone();
                     let peer_addr = addr;
                     let request_log_trace = service_log_trace.clone();
                     let response_context =
-                        product_os_server_core::response_body_observation::HttpContext::from_request(&req)
+                        crate::server_core::response_body_observation::HttpContext::from_request(&req)
                             .with_connection(connection_id)
-                            .with_limits(policy.as_ref().map(|p| p.settings()));
+                            .with_limits(advertisement.as_ref().map(|p| p.settings()));
                     response_context.mark_request(&mut req);
+                    let allowed = advertisement
+                        .as_ref()
+                        .map_or(true, |a| a.headers_allowed(&req));
+                    let too_large = advertisement
+                        .as_ref()
+                        .is_some_and(|p| p.request_too_large(&req));
+                    let permit = advertisement
+                        .as_ref()
+                        .map(|a| a.request_permit())
+                        .transpose();
+                    let advertisement = advertisement.clone();
                     async move {
                         if !allowed || too_large || permit.is_err() {
                             let response = hyper::Response::builder()
@@ -184,9 +306,9 @@ where
                                 } else {
                                     431
                                 })
-                                .body(crate::Body::empty())
+                                .body(product_os_flow::Body::empty())
                                 .unwrap();
-                            return Ok(product_os_server_core::response_body_observation::observe_response(
+                            return Ok(crate::server_core::response_body_observation::observe_response(
                                 response,
                                 request_log_trace,
                                 response_context,
@@ -206,9 +328,9 @@ where
                                 Err(()) => {
                                     let response = hyper::Response::builder()
                                         .status(400)
-                                        .body(crate::Body::empty())
+                                        .body(product_os_flow::Body::empty())
                                         .unwrap();
-                                    return Ok(product_os_server_core::response_body_observation::observe_response(
+                                    return Ok(crate::server_core::response_body_observation::observe_response(
                                         response,
                                         request_log_trace,
                                         response_context,
@@ -219,10 +341,10 @@ where
                             None
                         };
 
-                        use crate::Service;
+                        use product_os_flow::Service;
                         #[cfg(any())]
                         let req = req.map(|body| {
-                            product_os_server_core::request_body_observation::observe_body(
+                            crate::server_core::request_body_observation::observe_body(
                                 body,
                                 request_log_trace.clone(),
                                 response_context.clone(),
@@ -233,30 +355,28 @@ where
                         if let Some(id) = connection_id {
                             parts.extensions.insert(id);
                         }
-                                                let body = product_os_server_core::request_body_observation::observe_flow_body(
+                                                let body = crate::server_core::request_body_observation::observe_flow_body(
                             body,
                             request_log_trace.clone(),
                             response_context.clone(),
                         );
                         #[cfg(any())]
-                        let body = crate::Body::new(body);
+                        let body = product_os_flow::Body::new(body);
                         if with_connect_info {
                             parts.extensions.insert(
-                                crate::flow_impl::extractors::context::ConnectInfo(
+                                product_os_flow::flow_impl::extractors::context::ConnectInfo(
                                     peer_addr,
                                 ),
                             );
                         }
                         let req = hyper::Request::from_parts(parts, body);
-                        product_os_server_core::request_service_observation::observe_service(
+                        crate::server_core::request_service_observation::observe_service(
                             || router.call(req),
                             request_log_trace.clone(),
                             response_context.clone(),
                         )
                         .await
-                        .map(|response| {
-                            #[allow(unused_mut)]
-                            let mut response = response;
+                        .map(|mut response| {
                             #[cfg(all(feature = "ws", not(any())))]
                             if let Some(upgrade) = upgrade {
                                 let valid = upgrade.finish(
@@ -265,18 +385,21 @@ where
                                     &mut permit,
                                     request_log_trace.clone(),
                                     response_context.clone(),
-                                    "flow_http",
+                                    "flow_https",
                                 );
                                 if !valid
                                     && response.status() == hyper::StatusCode::SWITCHING_PROTOCOLS
                                 {
                                     response = hyper::Response::builder()
                                         .status(403)
-                                        .body(crate::Body::empty())
+                                        .body(product_os_flow::Body::empty())
                                         .unwrap();
                                 }
                             }
-                            product_os_server_core::response_body_observation::observe_response(
+                            if let Some(advertisement) = advertisement {
+                                advertisement.apply(&mut response);
+                            }
+                            crate::server_core::response_body_observation::observe_response(
                                 response,
                                 request_log_trace,
                                 response_context.clone(),
@@ -290,18 +413,18 @@ where
                 Ok(executor) => {
                     let mut builder = hyper_util::server::conn::auto::Builder::new(executor);
                     builder.http2().enable_connect_protocol();
-                    if let Some(policy) = &connection_policy {
-                        policy.configure(&mut builder);
+                    if let Some(advertisement) = &connection_policy {
+                        advertisement.configure(&mut builder);
                     }
-                    let activity = product_os_server_core::listener_task_observation::ConnectionActivity::new();
+                    let activity = crate::server_core::listener_task_observation::ConnectionActivity::new();
                     let idle_timeout = connection_policy
                         .as_ref()
-                        .map(|p| std::time::Duration::from_secs(p.settings().idle_timeout_secs));
-                    let service = product_os_server_core::listener_task_observation::ActivityService::new(
+                        .map(|p| real_std::time::Duration::from_secs(p.settings().idle_timeout_secs));
+                    let service = crate::server_core::listener_task_observation::ActivityService::new(
                         hyper_svc,
                         activity.clone(),
                     );
-                    let result = product_os_server_core::listener_task_observation::serve_with_idle(
+                    let result = crate::server_core::listener_task_observation::serve_with_idle(
                         shutdown,
                         builder.serve_connection_with_upgrades(stream, service),
                         activity,
@@ -309,18 +432,18 @@ where
                     )
                     .await;
                     if let Err(error) = result {
-                        product_os_server_core::events::emit_connection_serve_failed(
+                        crate::server_core::events::emit_connection_serve_failed(
                             &connection_log_trace,
-                            connection_id.map(product_os_server_core::ConnectionId::identifier),
-                            "flow_http",
+                            connection_id.map(crate::server_core::ConnectionId::identifier),
+                            "flow_https",
                             error.as_ref(),
                         );
                     }
                 }
-                Err(_) => product_os_server_core::events::emit_connection_failed_for_connection(
+                Err(_) => crate::server_core::events::emit_connection_failed_for_connection(
                     &connection_log_trace,
-                    connection_id.map(product_os_server_core::ConnectionId::identifier),
-                    "flow_http",
+                    connection_id.map(crate::server_core::ConnectionId::identifier),
+                    "flow_https",
                     "executor",
                     "runtime_unavailable",
                 ),
@@ -339,6 +462,6 @@ where
         tcp_io.drain(tcp_shutdown.as_ref()),
         upgrade_drain
     );
-    product_os_server_core::tcp_io_registry::finish_drain(result, transport_result, &log_trace)?;
+    crate::server_core::tcp_io_registry::finish_drain(result, transport_result, &log_trace)?;
     Ok(())
 }

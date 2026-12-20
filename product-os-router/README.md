@@ -6,7 +6,7 @@ portable backend selection.
 
 ```toml
 [dependencies]
-product-os-router = "0.1.0"
+product-os-router = "0.0.55"
 ```
 
 ```rust

@@ -1,3 +1,13 @@
+extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    boxed::Box,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 use serde::{Deserialize, Serialize};
 /// TLS policy. The default retains the existing quantum policy.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
@@ -17,7 +27,7 @@ pub struct Http3Config {
     /// Enable the coordinated QUIC listener.
     pub enabled: bool,
     /// UDP bind IP, or the HTTPS listener's IP when absent.
-    pub bind_ip: Option<std::net::IpAddr>,
+    pub bind_ip: Option<real_std::net::IpAddr>,
     /// UDP bind port, or the HTTPS listener's port when absent.
     pub bind_port: Option<u16>,
     /// Externally advertised UDP port, or the actual bound port when absent.

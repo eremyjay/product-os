@@ -933,14 +933,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "base64",
  "cookie",
@@ -1597,7 +1597,3 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 [[patch.unused]]
 name = "product-os-io-uring"
 version = "0.0.8"
-
-[[patch.unused]]
-name = "product-os-server-core"
-version = "0.1.0"

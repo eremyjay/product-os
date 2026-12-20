@@ -127,7 +127,6 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-flow`](product-os-flow/) | Native Flow routing, extractors, middleware, and standalone HTTP, HTTPS, and WebSocket serving. |
 | [`product-os-router`](product-os-router/) | Axum routing exports for native Axum applications. |
 | [`product-os-routing`](product-os-routing/) | Portable handlers and route registration with a choice of Flow or Axum. |
-| [`product-os-server-core`](product-os-server-core/) | Shared listener lifecycle, TLS configuration, and transport observation. |
 | [`product-os-server`](product-os-server/) | Configurable HTTP server with optional TLS, middleware, and service integrations. |
 | [`product-os-service-handler`](product-os-service-handler/) | FeathersJS-compatible HTTP service handlers and query conversion. |
 

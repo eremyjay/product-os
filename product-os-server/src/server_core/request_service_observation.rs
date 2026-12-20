@@ -1,5 +1,13 @@
 //! Observe service calls through response headers and interrupted futures.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::future::Future;
 use core::pin::Pin;
@@ -8,7 +16,7 @@ use hyper::Response;
 use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace};
 use real_std::{boxed::Box, time::Instant};
 
-use crate::{
+use crate::server_core::{
     events,
     response_body_observation::{HttpContext, ObservationFields},
 };
@@ -85,7 +93,7 @@ impl Observation {
             fields.push(EventField::new("status", FieldValue::StatusCode(status)));
         }
         self.context.add_connection_field(&mut fields);
-        crate::unwind_observation::observe_safely(|| {
+        crate::server_core::unwind_observation::observe_safely(|| {
             self.context.in_span(|| {
                 let _ = self
                     .trace
@@ -105,7 +113,7 @@ impl Observation {
 impl Drop for Observation {
     fn drop(&mut self) {
         if self.active {
-            crate::unwind_observation::observe_safely(|| {
+            crate::server_core::unwind_observation::observe_safely(|| {
                 self.finish(
                     if real_std::thread::panicking() {
                         "panicked"
@@ -125,7 +133,9 @@ struct PollObservation<'a>(&'a mut Observation);
 impl Drop for PollObservation<'_> {
     fn drop(&mut self) {
         if real_std::thread::panicking() {
-            crate::unwind_observation::observe_safely(|| self.0.finish("panicked", None));
+            crate::server_core::unwind_observation::observe_safely(|| {
+                self.0.finish("panicked", None)
+            });
         }
     }
 }
@@ -191,7 +201,6 @@ mod tests {
     use super::*;
     use product_os_log_trace::{EmitError, EventContext, EventHook, Identifier};
     use real_std::{
-        boxed::Box,
         future::{pending, ready, Future},
         prelude::v1::*,
         sync::Mutex,

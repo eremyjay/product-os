@@ -54,7 +54,7 @@ handlers.
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.1.0" }
+product-os-server = { version = "0.0.66" }
 product-os-async-executor = "0.0.22"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ```

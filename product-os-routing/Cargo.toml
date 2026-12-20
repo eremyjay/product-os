@@ -1,6 +1,6 @@
 [package]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # product-os-request 0.0.66 declares Rust 1.88.
@@ -29,12 +29,11 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-server-core = { version = "0.1.0", default-features = false, optional = true }
 product-os-flow = { version = "0.0.1", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
 # Core dependencies
-axum = { package = "product-os-router", version = "0.1.0", features = ["original-uri", "ws", "json", "form", "multipart", "matched-path", "query", "http1", "http2"], default-features = false, optional = true } # Web framework using hyper and tower
+axum = { package = "product-os-router", version = "0.0.55", features = ["original-uri", "ws", "json", "form", "multipart", "matched-path", "query", "http1", "http2"], default-features = false, optional = true } # Web framework using hyper and tower
 axum-extra = { version = "0.10.0", features = ["typed-header"], default-features = false, optional = true }
 axum-macros = { version = "0.5.0", features = [], default-features = false, optional = true }
 
@@ -88,7 +87,6 @@ futures-sink = { version = "0.3", default-features = false, optional = true }
 
 
 [patch.crates-io]
-product-os-server-core = { path = "../product-os-server-core" }
 product-os-router = { path = "../product-os-router" }
 product-os-flow = { path = "../product-os-flow" }
 product-os-log-trace = { path = "../product-os-log-trace" }
@@ -99,7 +97,7 @@ product-os-io-uring = { version = "0.0.8", path = "../product-os-io-uring" }
 
 
 [features]
-distributed-tracing = ["dep:product-os-server-core", "product-os-server-core/distributed-tracing", "product-os-flow?/distributed-tracing", "std", "product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
+distributed-tracing = ["product-os-flow?/distributed-tracing", "std", "product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
 default = ["framework_flow", "std"]
 all = ["default", "ws", "sse", "cors"]
 std = []

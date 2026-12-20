@@ -981,7 +981,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1968,7 +1968,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2243,12 +2243,11 @@ dependencies = [
  "bytes",
  "chrono",
  "hyper",
- "tokio",
 ]
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2257,7 +2256,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "async-trait",
  "matchit",
@@ -2270,7 +2269,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "chrono",
  "cron",
@@ -2302,7 +2301,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2316,23 +2315,18 @@ dependencies = [
  "async-trait",
  "futures-util",
  "headers",
- "hyper",
- "hyper-util",
  "memchr",
  "pin-project",
- "product-os-async-executor",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-server-core",
  "rustc-hash",
  "serde",
  "serde_json",
  "serde_urlencoded",
  "simd-json",
  "smallvec",
- "tokio",
  "tower",
  "tower-layer",
  "tower-service",
@@ -2384,7 +2378,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.33"
+version = "0.0.34"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2408,7 +2402,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -2467,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2485,7 +2479,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay-client"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "futures-util",
  "product-os-relay",
@@ -2530,14 +2524,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "async-trait",
  "axum-extra",
@@ -2589,9 +2583,10 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.0"
+version = "0.0.66"
 dependencies = [
  "axum",
+ "hyper",
  "hyper-util",
  "no-std-compat",
  "product-os-async-executor",
@@ -2605,28 +2600,16 @@ dependencies = [
  "product-os-oauth-oidc",
  "product-os-routing",
  "product-os-security",
- "product-os-server-core",
  "product-os-service-handler",
  "product-os-utilities",
  "serde",
  "serde_json",
-]
-
-[[package]]
-name = "product-os-server-core"
-version = "0.1.0"
-dependencies = [
- "hyper",
- "hyper-util",
- "product-os-http-body",
- "product-os-log-trace",
- "serde",
  "tokio",
 ]
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.24"
+version = "0.0.25"
 dependencies = [
  "cfg-if",
  "hex",
@@ -2958,7 +2941,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3552,7 +3535,7 @@ dependencies = [
  "getrandom 0.4.1",
  "once_cell",
  "rustix",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4196,7 +4179,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

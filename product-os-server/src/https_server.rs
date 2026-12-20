@@ -652,7 +652,7 @@ pub(crate) async fn serve_https_on_listener(
 ///
 /// Returns an error if the certificate or key is invalid.
 #[allow(dead_code)] // Used by Flow and dual-server configurations that are feature-exclusive.
-pub use product_os_server_core::tls::{
+pub use crate::server_core::tls::{
     create_rustls_config, create_rustls_config_with_alpn, create_rustls_config_with_mode,
     load_certificates,
 };

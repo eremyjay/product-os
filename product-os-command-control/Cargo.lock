@@ -1698,7 +1698,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1711,7 +1711,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "chrono",
  "cron",
@@ -1848,14 +1848,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.0"
+version = "0.0.55"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "axum-extra",
  "futures-util",
@@ -3712,8 +3712,4 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "product-os-server-core"
-version = "0.1.0"
+version = "0.0.66"

@@ -1,5 +1,13 @@
 //! Observe request frames consumed by the handler without retaining their contents.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use core::pin::Pin;
 use core::task::{Context, Poll};
@@ -9,7 +17,7 @@ use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace}
 use real_std::boxed::Box;
 use real_std::time::Instant;
 
-use crate::{
+use crate::server_core::{
     events,
     response_body_observation::{BoxBodyError, HttpContext, ObservationFields},
 };
@@ -120,7 +128,7 @@ impl<B> ObservedRequestBody<B> {
             ),
         ]);
         self.context.add_connection_field(&mut fields);
-        crate::unwind_observation::emit(
+        crate::server_core::unwind_observation::emit(
             &self.log_trace,
             &Event::new(descriptor, &fields).with_context(self.context.correlation),
         );
@@ -132,7 +140,9 @@ struct PollObservation<'a, B>(&'a mut ObservedRequestBody<B>);
 impl<B> Drop for PollObservation<'_, B> {
     fn drop(&mut self) {
         if real_std::thread::panicking() {
-            crate::unwind_observation::observe_safely(|| self.0.finish("panic_unwind"));
+            crate::server_core::unwind_observation::observe_safely(|| {
+                self.0.finish("panic_unwind")
+            });
         }
     }
 }
@@ -206,7 +216,7 @@ where
 impl<B> Drop for ObservedRequestBody<B> {
     fn drop(&mut self) {
         if self.active {
-            crate::unwind_observation::observe_safely(|| {
+            crate::server_core::unwind_observation::observe_safely(|| {
                 self.finish(if self.polled { "dropped" } else { "not_polled" });
             });
         }

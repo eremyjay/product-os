@@ -1,6 +1,6 @@
 [package]
 name = "product-os-proxy"
-version = "0.0.28"
+version = "0.0.29"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-request.
@@ -57,7 +57,7 @@ product-os-http-body = { version = "0.0.27", features = ["incoming", "box_body"]
 
 product-os-request = { version = "0.0.66", features = ["request_std", "std_hyper"], default-features = false, optional = false }
 product-os-configuration = { version = "0.0.48", features = ["full"], default-features = true, optional = false }
-product-os-capabilities = { version = "0.0.40", features = ["std_base"], default-features = false, optional = false }
+product-os-capabilities = { version = "0.0.41", features = ["std_base"], default-features = false, optional = false }
 product-os-vpn = { version = "0.0.12", features = [], default-features = true, optional = false }
 
 product-os-utilities = { version = "0.0.39", features = ["networking"], default-features = true, optional = false }
@@ -65,9 +65,9 @@ product-os-security = { version = "0.0.73", features = ["certificates", "certifi
 clap = { version = "4", features = ["derive"], optional = true }
 dialoguer = { version = "0.11", optional = true }
 console = { version = "0.15", optional = true }
-product-os-server = { version = "0.1.0", features = ["middleware"], default-features = false, optional = false }
+product-os-server = { version = "0.0.66", features = ["middleware"], default-features = false, optional = false }
 product-os-log-trace = { version = "0.0.8" }
-product-os-relay = { version = "0.0.9", features = ["gateway"], optional = true }
+product-os-relay = { version = "0.0.10", features = ["gateway"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = "3.2"
@@ -84,14 +84,13 @@ tracing-subscriber = "0.3"
 http-body-util = "0.1"
 tempfile = "3"
 axum = "0.8"
-product-os-relay-client = { version = "0.0.9" }
+product-os-relay-client = { version = "0.0.10" }
 
 
 [patch.crates-io]
 product-os-proxy = { path = "." }
 product-os-flow = { path = "../product-os-flow" }
 product-os-router = { path = "../product-os-router" }
-product-os-server-core = { path = "../product-os-server-core" }
 
 product-os-vm = { path = "../product-os-vm" }
 product-os-relay-client = { path = "../product-os-relay-client" }
@@ -119,7 +118,7 @@ product-os-utilities = { path = "../product-os-utilities" }
 product-os-vpn = { version = "0.0.12", path = "../product-os-vpn" }
 
 
-product-os-server = { version = "0.1.0", path = "../product-os-server" }
+product-os-server = { version = "0.0.66", path = "../product-os-server" }
 
 
 

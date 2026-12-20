@@ -88,16 +88,14 @@ fn main() {
                 Response::new(Body::from_stream(chunks))
             });
             let shutdown = ServerShutdown::new(Duration::from_secs(5));
-            let server = tokio::spawn(
-                product_os_flow::server::create_flow_https_service_with_shutdown(
-                    address,
-                    Some(certs),
-                    router,
-                    false,
-                    LogTrace::noop(),
-                    Some(shutdown.clone()),
-                ),
-            );
+            let server = tokio::spawn(product_os_server::create_flow_https_service_with_shutdown(
+                address,
+                Some(certs),
+                router,
+                false,
+                LogTrace::noop(),
+                Some(shutdown.clone()),
+            ));
             for _ in 0..500 {
                 if TcpStream::connect(address).await.is_ok() {
                     break;

@@ -1,10 +1,18 @@
 //! Observe native Flow WebSocket handshakes and handler lifetimes.
 extern crate std as real_std;
+#[allow(unused_imports)]
+use self::real_std::{
+    borrow::ToOwned,
+    format,
+    string::{String, ToString},
+    vec,
+    vec::Vec,
+};
 
 use product_os_log_trace::{Event, EventContext, EventField, Explanation, FieldValue, LogTrace};
 use real_std::time::Instant;
 
-use crate::{
+use crate::server_core::{
     events,
     response_body_observation::{HttpContext, ObservationFields},
 };
@@ -27,7 +35,7 @@ impl WebSocketUpgradeObserver {
     pub fn new(
         trace: LogTrace,
         correlation: EventContext,
-        connection: Option<crate::ConnectionId>,
+        connection: Option<crate::server_core::ConnectionId>,
     ) -> Self {
         Self {
             trace,
@@ -142,7 +150,7 @@ impl UpgradeObservation {
             ),
         ]);
         self.context.add_connection_field(&mut fields);
-        crate::unwind_observation::emit(
+        crate::server_core::unwind_observation::emit(
             &self.trace,
             &Event::new(descriptor, &fields).with_context(self.context.correlation),
         );
@@ -154,7 +162,7 @@ impl Drop for UpgradeObservation {
         if !self.active {
             return;
         }
-        crate::unwind_observation::observe_safely(|| {
+        crate::server_core::unwind_observation::observe_safely(|| {
             self.context.finish_span("interrupted");
             if real_std::thread::panicking() {
                 self.emit(&events::UPGRADE_PANICKED, self.stage, "panic_unwind", "unconfirmed",
@@ -222,7 +230,7 @@ mod tests {
         let observer = WebSocketUpgradeObserver::new(
             LogTrace::from_static(capture),
             context,
-            crate::ConnectionId::next(),
+            crate::server_core::ConnectionId::next(),
         );
         observer.clone().failed();
         assert_eq!(observer.clone().session(async { 42 }).await, 42);
@@ -257,8 +265,8 @@ mod tests {
             .header("x-request-id", "11111111111111111111111111111111")
             .body(())
             .unwrap();
-        let context =
-            HttpContext::from_request(&request).with_connection(crate::ConnectionId::next());
+        let context = HttpContext::from_request(&request)
+            .with_connection(crate::server_core::ConnectionId::next());
         let observation = || UpgradeObservation::new(trace.clone(), context.clone(), "flow_http");
         let mut completed = observation();
         completed.handshake_pending();

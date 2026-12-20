@@ -6,7 +6,7 @@ fixture="$server_dir/tests/fixtures/backend-contract/Cargo.toml"
 logs="$(mktemp -d "${TMPDIR:-/tmp}/product-os-contract.XXXXXX")"
 echo "Contract logs: $logs"
 for backend in flow axum; do
-  cargo test --release --locked --manifest-path "$fixture" --no-default-features --features "$backend" >"$logs/$backend.log" 2>&1 || {
+  cargo test --release --locked --manifest-path "$fixture" --no-default-features --features "$backend,portable_extractors" >"$logs/$backend.log" 2>&1 || {
     tail -80 "$logs/$backend.log"
     exit 1
   }

@@ -23,7 +23,7 @@ portable_extractors = [
 ]
 
 [dependencies]
-product-os-router = { path = "../../../../product-os-router", default-features = false, features = ["backend-adapter", "ws", "sse", "csrf", "cors", "compression", "middleware"] }
+product-os-router = { path = "../../../../product-os-router", default-features = false, features = ["backend-adapter", "ws", "sse", "csrf", "cors", "compression", "middleware", "form"] }
 product-os-server = { path = "../../..", default-features = false, features = ["core", "executor_tokio", "ws", "sse", "csrf", "cors", "compression", "middleware"] }
 product-os-async-executor = { path = "../../../../product-os-async-executor", default-features = false, features = ["exec_tokio"] }
 product-os-http-body = { path = "../../../../product-os-http-body", default-features = false, features = ["std", "stream", "box_body"] }

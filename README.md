@@ -1,4 +1,4 @@
-# Product OS
+# 🦀 Product OS
 
 **A modular Rust toolkit for building services, applications, and infrastructure.**
 
@@ -8,7 +8,7 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 
 ---
 
-## What can I build?
+## 🧭 What can I build?
 
 | If you want to… | Start with |
 | --- | --- |
@@ -19,14 +19,14 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
 | Automate browser tasks | [Browser](product-os-browser/) and [Crawler](product-os-crawler/) |
-| Manage local version control for agents | [Patchwork](product-os-patchwork/) (Apache-2.0) |
-| Route Git requests to Git or Patchwork | [VCS Client](product-os-vcs-client/) (Apache-2.0, in development) |
+| Manage local version control for agents | [Patchwork](product-os-patchwork/) (experimental) |
+| Route Git requests to Git or Patchwork | [VCS Client](product-os-vcs-client/) |
 | Run persistent background jobs | [Jobs](product-os-jobs/) and [Daemon](product-os-daemon/) |
 | Observe application behavior | [Log Trace](product-os-log-trace/) and [Monitoring](product-os-monitoring/) |
 
-## Getting started
+## 🚀 Getting started
 
-### Use a published crate
+### 📦 Use a published crate
 
 Install a [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo, then add the crate to your application.
 
@@ -56,7 +56,7 @@ cargo run --release
 
 The output is `Hello%2C%20Product%20OS%21`. See the [URL Encoding README](product-os-urlencoding/README.md) for binary data, UTF-8, and `no_std` usage.
 
-### Use the source in this repository
+### 📂 Use the source in this repository
 
 To try the local source, create an application alongside the crate directories in the repository root and use a path dependency.
 
@@ -67,7 +67,7 @@ product-os-urlencoding = { path = "../product-os-urlencoding" }
 
 Each crate has its own `Cargo.toml`. Some manifests include local `[patch.crates-io]` entries for development. Cargo only applies patches from the root of the application or workspace, so a downstream application may need to add its own patches for local sibling crates. Match dependency requirements to the versions in their manifests.
 
-### Build an HTTP service
+### 🌐 Build an HTTP service
 
 For a fuller example, see [Server's basic HTTP example](product-os-server/examples/basic_http.rs). To run it from the repository root:
 
@@ -83,7 +83,7 @@ curl http://localhost:3000/hello
 curl -X POST -d 'Hello' http://localhost:3000/echo
 ```
 
-## Choosing features
+## ⚙️ Choosing features
 
 Many crates use Cargo features to enable optional integrations and limit dependencies. Check the individual crate's README and `[features]` section for its defaults, platform requirements, and supported combinations.
 
@@ -102,11 +102,11 @@ cargo metadata --no-deps --format-version 1 --manifest-path product-os-configura
 
 Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Router offer alternative framework selections. Choose one framework as described in their READMEs. Avoid enabling every feature indiscriminately.
 
-## Crate catalog
+## 📚 Crate catalog
 
 Each link opens the crate directory, where you can find its README, manifest, source, and available examples or tests.
 
-### HTTP, APIs, and services
+### 🌐 HTTP, APIs, and services
 
 | Crate | Purpose |
 | --- | --- |
@@ -122,7 +122,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-server`](product-os-server/) | Configurable HTTP server with optional TLS, middleware, and service integrations. |
 | [`product-os-service-handler`](product-os-service-handler/) | FeathersJS-compatible HTTP service handlers and query conversion. |
 
-### Data, content, and messaging
+### 🗄️ Data, content, and messaging
 
 | Crate | Purpose |
 | --- | --- |
@@ -133,7 +133,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-store-macros`](product-os-store-macros/) | Macros for defining SQL queries in Rust with Store. |
 | [`product-os-web-analytics`](product-os-web-analytics/) | Analytics event validation and provider-neutral delivery adapters. |
 
-### Identity and security
+### 🔐 Identity and security
 
 | Crate | Purpose |
 | --- | --- |
@@ -142,7 +142,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-random`](product-os-random/) | Random value, text, and key generation utilities. |
 | [`product-os-security`](product-os-security/) | Feature-gated cryptographic helpers for hashing, encryption, tokens, and signatures. |
 
-### Runtime, configuration, and observability
+### ⚙️ Runtime, configuration, and observability
 
 | Crate | Purpose |
 | --- | --- |
@@ -158,7 +158,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-monitoring`](product-os-monitoring/) | System and process monitoring utilities. |
 | [`product-os-utilities`](product-os-utilities/) | Helpers for files, text, JSON, YAML, networking, and data handling. |
 
-### Models, compute, and automation
+### 🤖 Models, compute, and automation
 
 | Crate | Purpose |
 | --- | --- |
@@ -170,7 +170,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-models-ffi`](product-os-models-ffi/) | Foreign-function interface for using model capabilities on mobile platforms. |
 | [`product-os-voice`](product-os-voice/) | Text-to-speech and voice generation with pluggable backends. |
 
-### Networking, infrastructure, and formats
+### 🔌 Networking, infrastructure, and formats
 
 | Crate | Purpose |
 | --- | --- |
@@ -186,7 +186,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-vm`](product-os-vm/) | Isolated Linux workloads with Product OS Relay integration. |
 | [`product-os-vpn`](product-os-vpn/) | VPN connectivity automation and traffic tunneling integration. |
 
-### Version control
+### 🌿 Version control
 
 | Crate | Purpose |
 | --- | --- |
@@ -194,7 +194,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-patchwork-mcp`](product-os-patchwork-mcp/) | MCP server for the Patchwork API and VCS coordination. |
 | [`product-os-vcs-client`](product-os-vcs-client/) | Client for routing supported Git and Patchwork operations. |
 
-## Developing in this repository
+## 🛠️ Developing in this repository
 
 Run commands from the repository root and select the crate you want to work on. There is no single root Cargo workspace for all crates.
 
@@ -211,16 +211,15 @@ cargo doc --release --no-deps --open --manifest-path product-os-urlencoding/Carg
 
 Rust version requirements vary by crate and feature. Check `rust-version` in the relevant manifest and the crate README for additional prerequisites. Some integration tests need external services or platform-specific dependencies.
 
-## Documentation and releases
+## 📖 Documentation and releases
 
 - **Versions** — Each crate declares its checkout version in `Cargo.toml`. Installation examples target this checkout and may require a release first.
 - **Local source** — Use each crate's README, examples, and manifest for the revision in this checkout.
 - **Published packages** — Browse [crates.io](https://crates.io/keywords/product-os) for released versions and [docs.rs](https://docs.rs/releases/search?query=product-os) for their generated API documentation.
 - **Versioning** — A crate name with a publication history may have newer, unreleased source in this checkout. Verify the available registry version before using it in a dependency declaration or publishing a package.
 
-## License
+## 📄 License
 
-The repository uses the Apache License, Version 2.0. See [LICENSE](LICENSE).
-Most crates declare Apache-2.0. The [Patchwork MCP](product-os-patchwork-mcp/) package
-declares GPL-3.0-only. Check each crate's manifest and license files for its
-terms. Bundled third-party code retains its original terms.
+See the repository [LICENSE](LICENSE). Individual crates and bundled
+third-party code may have different terms. Check each crate's manifest and
+license files for details.

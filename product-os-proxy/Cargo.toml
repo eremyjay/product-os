@@ -38,7 +38,7 @@ time = { version = "0.3.37", optional = true }
 webpki-roots = { version = "0.26.7", optional = true }
 rustls-pki-types = {  version = "1.10.1", features = ["alloc"] }
 
-tokio = { version = "1.43.0", features = ["rt", "net", "io-util", "time"] }
+tokio = { version = "1.43.0", features = ["rt", "net", "io-util", "time", "macros"] }
 tokio-rustls = { version = "0.26", features = ["aws_lc_rs"], default-features = false, optional = false }
 tokio-tungstenite = { version = "0.26.1", features = [], default-features = false, optional = false }
 tokio-util = { version = "0.7.13", features = ["io"], default-features = true, optional = true }

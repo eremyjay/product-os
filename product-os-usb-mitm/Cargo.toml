@@ -34,8 +34,6 @@ tracing = { version = "0.1.29", features = [], default-features = false, optiona
 tokio = { version = "1.34.0", features = ["sync", "time", "macros", "rt-multi-thread"], default-features = true, optional = false }
 bytes = { version = "1.5.0", features = [], default-features = false, optional = false }
 
-tinyusb-sys-host = { package = "tinyusb-sys", version = "0.1", features = ["host", "msc", "hub", "bcm2835"] }
-
 usb-gadget = { version = "0.6.0", features = ["tokio"], default-features = true, optional = false }
 
 [features]

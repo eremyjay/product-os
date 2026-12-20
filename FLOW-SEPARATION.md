@@ -116,8 +116,9 @@ runner integrations with both backends.
 
 ## Release order
 
-Publish each row after the preceding rows. Versions are coordinated across
-the affected public crates. Local patches are excluded from published packages.
+All 22 versions below were published from merge commit `e7fd5be` and
+verified on the crates.io index. The rows show the dependency release order.
+Local patches are excluded from published packages.
 
 | Order | Crates |
 | --- | --- |

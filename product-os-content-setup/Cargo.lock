@@ -1811,7 +1811,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1824,7 +1824,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "chrono",
  "cron",
@@ -1856,7 +1856,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -1881,14 +1881,13 @@ dependencies = [
 
 [[package]]
 name = "product-os-content-setup"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "mime-sniffer",
  "mime_guess",
  "product-os-configuration",
  "product-os-content",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-security",
  "product-os-store",
  "product-os-utilities",
@@ -1903,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1961,13 +1960,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-random"
 version = "0.0.34"
 dependencies = [
@@ -2009,7 +2001,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "axum-extra",
  "futures-util",
@@ -2090,7 +2082,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "no-std-compat",
  "product-os-security",
@@ -2918,7 +2910,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -3722,4 +3714,4 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"

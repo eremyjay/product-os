@@ -392,7 +392,7 @@ mod tests {
 
     #[test]
     fn protocol_codes_drive_rejection_or_failure_and_all_policies_cover_fields() {
-        use product_os_log_trace_tracing::{
+        use product_os_log_trace::tracing::{
             product_os_jsonrpc_default_policy, validate_policy_coverage,
         };
         for (code, reason, event) in [

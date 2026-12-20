@@ -1,6 +1,6 @@
 [package]
 name = "product-os-model-sandbox"
-version = "0.3.1"
+version = "0.3.2"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2024"
 rust-version = "1.85"
@@ -54,9 +54,8 @@ url = "2"
 
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "net"], optional = true }
 tokio-stream = { version = "0.1", optional = true }
-product-os-server = { version = "0.0.66", default-features = false, features = ["core", "executor_tokio"], optional = true }
-product-os-log-trace-tracing = { version = "0.0.7" }
-product-os-log-trace = { version = "0.0.8" }
+product-os-server = { version = "0.0.67", default-features = false, features = ["core", "executor_tokio"], optional = true }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
 product-os-request = { version = "0.0.66", optional = true, default-features = false, features = ["std_hyper_full", "json", "stream_hyper"] }
 product-os-http-body = { version = "0.0.27", optional = true, default-features = true, features = ["stream"] }
 futures-util = { version = "0.3", optional = true }
@@ -99,7 +98,6 @@ product-os-content = { path = "../product-os-content" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-net = { path = "../product-os-net" }
 product-os-oauth-oidc = { path = "../product-os-oauth-oidc" }
 product-os-random = { path = "../product-os-random" }

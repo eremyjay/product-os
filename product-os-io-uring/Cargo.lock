@@ -382,14 +382,13 @@ dependencies = [
 
 [[package]]
 name = "product-os-io-uring"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "core_affinity",
  "criterion",
  "io-uring",
  "num_cpus",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "socket2 0.5.10",
  "tokio",
  "tokio-uring",
@@ -401,13 +400,6 @@ version = "0.0.8"
 dependencies = [
  "serde_json",
  "tracing",
-]
-
-[[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
 ]
 
 [[package]]

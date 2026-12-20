@@ -4,7 +4,7 @@ Native HTTP routing, extractors and middleware for Product OS.
 
 ```toml
 [dependencies]
-product-os-flow = "0.0.2"
+product-os-flow = "0.0.3"
 ```
 
 ```rust

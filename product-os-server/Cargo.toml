@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.2", default-features = false, optional = true }
+product-os-flow = { version = "0.0.3", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
 
 # Core dependencies  
@@ -62,21 +62,21 @@ product-os-http-body = { version = "0.0.27", features = ["std", "box_body"], def
 
 
 product-os-net = { version = "0.0.4", default-features = true }
-product-os-routing = {  version = "0.0.1", default-features = false, features = ["backend-adapter"] }
+product-os-routing = {  version = "0.0.2", default-features = false, features = ["backend-adapter"] }
 product-os-configuration = { version = "0.0.48", default-features = true }
 product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
-product-os-utilities = {  version = "0.0.39", features = ["networking_std"], default-features = false }
+product-os-utilities = {  version = "0.0.40", features = ["networking_std"], default-features = false }
 
 product-os-async-executor = { version = "0.0.22", features = ["hyper_executor"], default-features = false }
-product-os-command-control = { version = "0.0.42", features = ["relational_store"], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.43", features = ["relational_store"], default-features = false, optional = true }
 product-os-store = {  version = "0.0.48", default-features = true, optional = true }
-product-os-capabilities = {  version = "0.0.41", default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.42", default-features = false, optional = true }
 
 # Optional higher-level service dependencies
-product-os-oauth-oidc = { version = "0.0.34", features = ["server"], default-features = false, optional = true }
-product-os-authentication = { version = "0.0.19", default-features = false, optional = true }
-product-os-content = { version = "0.0.18", default-features = false, optional = true }
-product-os-service-handler = { version = "0.0.25", default-features = false, optional = true }
+product-os-oauth-oidc = { version = "0.0.35", features = ["server"], default-features = false, optional = true }
+product-os-authentication = { version = "0.0.20", default-features = false, optional = true }
+product-os-content = { version = "0.0.19", default-features = false, optional = true }
+product-os-service-handler = { version = "0.0.26", default-features = false, optional = true }
 
 
 
@@ -101,10 +101,10 @@ product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-command-control = { version = "0.0.42", path = "../product-os-command-control" }
-product-os-oauth-oidc = { version = "0.0.34", path = "../product-os-oauth-oidc" }
-product-os-content = { version = "0.0.18", path = "../product-os-content" }
-product-os-service-handler = { version = "0.0.25", path = "../product-os-service-handler" }
+product-os-command-control = { version = "0.0.43", path = "../product-os-command-control" }
+product-os-oauth-oidc = { version = "0.0.35", path = "../product-os-oauth-oidc" }
+product-os-content = { version = "0.0.19", path = "../product-os-content" }
+product-os-service-handler = { version = "0.0.26", path = "../product-os-service-handler" }
 
 
 

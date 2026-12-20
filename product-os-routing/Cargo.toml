@@ -1,6 +1,6 @@
 [package]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # product-os-request 0.0.66 declares Rust 1.88.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.2", default-features = false, optional = true }
+product-os-flow = { version = "0.0.3", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
 # Core dependencies
@@ -59,7 +59,7 @@ product-os-request = { version = "0.0.66", features = [], default-features = fal
 product-os-http = { version = "0.0.12", features = [], default-features = false }
 product-os-http-body = { version = "0.0.27", features = [], default-features = false }
 product-os-log-trace = { version = "0.0.8", default-features = false }
-product-os-io-uring = { version = "0.0.8", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+product-os-io-uring = { version = "0.0.9", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
 
 # Flow framework dependencies (all optional)
 smallvec = { version = "1.13", optional = true }
@@ -93,7 +93,7 @@ product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-request = { version = "0.0.66", path = "../product-os-request" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { version = "0.0.8", path = "../product-os-io-uring" }
+product-os-io-uring = { version = "0.0.9", path = "../product-os-io-uring" }
 
 
 [features]

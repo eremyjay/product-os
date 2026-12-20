@@ -1935,7 +1935,7 @@ mod diagnostic_tests {
         assert!(records.iter().any(|r| r.1 == "idle_timeout"));
         assert!(
             records.iter().any(
-                |r| r.1 == "cancelled" && r.3 == product_os_log_trace_tracing::EventLevel::Info
+                |r| r.1 == "cancelled" && r.3 == product_os_log_trace::tracing::EventLevel::Info
             )
         );
     }
@@ -2032,7 +2032,7 @@ mod diagnostic_tests {
                             .unwrap()
                             .iter()
                             .any(|r| r.1 == "acl_prompt_allowed"
-                                && r.3 == product_os_log_trace_tracing::EventLevel::Debug)
+                                && r.3 == product_os_log_trace::tracing::EventLevel::Debug)
                     );
                 }
                 _ => {
@@ -2045,7 +2045,7 @@ mod diagnostic_tests {
                             .unwrap()
                             .iter()
                             .filter(|r| r.1 == "prompt_policy_failed"
-                                && r.3 == product_os_log_trace_tracing::EventLevel::Error)
+                                && r.3 == product_os_log_trace::tracing::EventLevel::Error)
                             .count(),
                         2
                     );
@@ -2096,7 +2096,7 @@ mod diagnostic_tests {
         sandbox.check_policy("PRIVATE_no_command", &[]).unwrap();
         let records = capture.0.lock().unwrap();
         assert!(records.iter().any(|r| r.1 == "network_unparsed_allowed"
-            && r.3 == product_os_log_trace_tracing::EventLevel::Warn));
+            && r.3 == product_os_log_trace::tracing::EventLevel::Warn));
         assert!(records.iter().any(|r| r.1 == "acl_allowed"));
         assert!(records.iter().any(|r| r.1 == "rule_allowed"));
         assert!(

@@ -173,16 +173,16 @@ mod tests {
             assert!(fields.contains(&("cause_reason".into(), (*reason).into())));
             assert!(fields.contains(&("outcome".into(), "continued".into())));
         }
-        use product_os_log_trace_tracing::{product_os_crawler_default_policy, EventLevel};
+        use product_os_log_trace::tracing::{product_os_crawler_default_policy, EventLevel};
         for (descriptor, level) in [
             (&crate::events::ACTOR_STEP_RETURNED, EventLevel::Debug),
             (&crate::events::ACTOR_STEP_DEGRADED, EventLevel::Warn),
             (&crate::events::ACTOR_STEP_INTERRUPTED, EventLevel::Info),
             (&crate::events::ACTOR_STEP_PANICKED, EventLevel::Error),
         ] {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
-                product_os_log_trace_tracing::product_os_server_default_policy(
+                product_os_log_trace::tracing::product_os_server_default_policy(
                     descriptor.code.as_str(),
                 ),
                 &[],

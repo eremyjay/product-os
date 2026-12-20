@@ -226,7 +226,7 @@ mod tests {
     }
     #[test]
     fn diagnostic_os_causes_and_policy_coverage() {
-        use product_os_log_trace_tracing::{
+        use product_os_log_trace::tracing::{
             product_os_server_default_policy, validate_policy_coverage,
         };
         let capture = Box::leak(Box::new(Capture::default()));

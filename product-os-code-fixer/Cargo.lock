@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-code-fixer"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "assert_cmd",
  "base64 0.22.1",
@@ -1276,7 +1276,6 @@ dependencies = [
  "notify",
  "predicates",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-model-sandbox",
  "product-os-request",
  "product-os-security",
@@ -1324,15 +1323,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-model-sandbox"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "chrono",
  "clap",
@@ -1345,7 +1337,6 @@ dependencies = [
  "nix 0.29.0",
  "portable-pty",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "regex",
  "serde",
  "serde_json",

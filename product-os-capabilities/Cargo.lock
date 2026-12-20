@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "async-trait",
  "matchit",
@@ -712,7 +712,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "futures-util",
  "memchr",
@@ -1414,4 +1414,4 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"

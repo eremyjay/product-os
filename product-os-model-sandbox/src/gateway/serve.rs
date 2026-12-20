@@ -129,7 +129,7 @@ fn parse_listen(s: &str) -> Result<(String, u16), String> {
 /// so all inbound HTTP is handled by **product-os-server**.
 pub async fn run_serve(opts: ServeOptions) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let (log_trace, counters) = logging::model_sandbox_log_trace().with_statistics();
-    let _dispatch_monitor = product_os_log_trace_tracing::DispatchMonitor::start(
+    let _dispatch_monitor = product_os_log_trace::tracing::DispatchMonitor::start(
         "product_os_model_sandbox_gateway",
         counters,
         std::time::Duration::from_secs(60),

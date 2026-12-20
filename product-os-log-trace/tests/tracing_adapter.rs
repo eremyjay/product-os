@@ -1,11 +1,14 @@
-use crate::*;
+#![cfg(feature = "tracing")]
 use product_os_log_trace::tracing::event_attributes;
+use product_os_log_trace::tracing::*;
 use serde_json::Value;
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use product_os_log_trace::{Event, EventCode, EventDescriptor, EventField, FieldDescriptor, FieldValue};
+    use product_os_log_trace::{
+        Event, EventCode, EventDescriptor, EventField, FieldDescriptor, FieldValue,
+    };
 
     static FIELDS: &[FieldDescriptor] = &[
         FieldDescriptor::count("count", "Number of completed records."),
@@ -288,7 +291,7 @@ mod tests {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "diagnostics"))]
 mod diagnostic_policy_tests {
     #[test]
     fn stored_diagnostic_policy_covers_only_safe_summary_fields() {
@@ -310,4 +313,3 @@ mod diagnostic_policy_tests {
         }
     }
 }
-

@@ -989,9 +989,9 @@ pub(crate) mod tests {
                 assert!(records[index].1.iter().any(|(k, v)| k == key && v == value));
             }
             assert_eq!(
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
-                    product_os_log_trace_tracing::product_os_server_default_policy(
+                    product_os_log_trace::tracing::product_os_server_default_policy(
                         descriptor.code.as_str()
                     ),
                     &[],
@@ -1056,9 +1056,9 @@ pub(crate) mod tests {
             .all(|(code, _)| code == DEFINITION_FAILED.code.as_str()));
         for descriptor in ALL {
             assert_eq!(
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
-                    product_os_log_trace_tracing::product_os_server_default_policy(
+                    product_os_log_trace::tracing::product_os_server_default_policy(
                         descriptor.code.as_str()
                     ),
                     &[]

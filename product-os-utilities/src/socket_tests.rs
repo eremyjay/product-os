@@ -112,7 +112,7 @@ fn literal_only_helpers_and_legacy_emitter_report_honest_scope() {
 
 #[test]
 fn default_consumer_policy_retains_all_fallback_details() {
-    use product_os_log_trace_tracing::{
+    use product_os_log_trace::tracing::{
         product_os_server_default_policy, product_os_utilities_default_policy,
         validate_policy_coverage, EventLevel,
     };

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-service-handler"
-version = "0.0.25"
+version = "0.0.26"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # The default service_handler feature uses product-os-store 0.0.47.
@@ -28,13 +28,13 @@ serde_json = { version = "1.0.135", default-features = false, optional = true }
 regex = { version = "1.11.1", default-features = false, features = ["std", "unicode-perl", "unicode-case"], optional = true }
 lazy_static = { version = "1.5.0", default-features = false, optional = true }
 
-product-os-capabilities = {  version = "0.0.41", optional = true , default-features = false}
+product-os-capabilities = {  version = "0.0.42", optional = true , default-features = false}
 product-os-configuration = { version = "0.0.48", optional = true }
 product-os-security = { version = "0.0.73", features = ["jwt_auth_verify", "password_hash", "quantum_jwt"], optional = true }
 product-os-store = {  version = "0.0.48", optional = true }
 product-os-store-macros = { version = "0.0.12", optional = true }
-product-os-routing = { features = ["backend-adapter"],  version = "0.0.1", optional = true , default-features = false}
-product-os-command-control = { version = "0.0.42", features = ["relational_store"], optional = true , default-features = false}
+product-os-routing = { features = ["backend-adapter"],  version = "0.0.2", optional = true , default-features = false}
+product-os-command-control = { version = "0.0.43", features = ["relational_store"], optional = true , default-features = false}
 
 [features]
 framework_axum = ["product-os-routing?/framework_axum", "product-os-capabilities?/framework_axum", "product-os-command-control?/framework_axum"]
@@ -80,7 +80,6 @@ product-os-configuration = { path = "../product-os-configuration" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
 product-os-routing = { path = "../product-os-routing" }
@@ -93,4 +92,4 @@ product-os-urlencoding = { path = "../product-os-urlencoding" }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["rt", "macros"] }
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"], default-features = false }

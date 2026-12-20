@@ -8,7 +8,7 @@
 use core::error::Error;
 use product_os_log_trace::LogTrace;
 use product_os_net::SocketAddr;
-use product_os_router::backend::{Protocol, Request, Router, UpgradeHttpLayer};
+use product_os_routing::backend::{Protocol, Request, Router, UpgradeHttpLayer};
 use product_os_security::certificates::Certificates;
 use std::prelude::v1::*;
 
@@ -104,7 +104,7 @@ pub(crate) async fn create_dual_tokio_service_with_readiness(
     let router = router
         .layer(UpgradeHttpLayer {})
         .layer(tower::util::MapRequestLayer::new(
-            |mut request: Request<product_os_router::backend::Body>| {
+            |mut request: Request<product_os_routing::backend::Body>| {
                 request.extensions_mut().insert(Protocol::Tls);
                 request
             },

@@ -99,20 +99,12 @@ pub(crate) async fn migrate_legacy_client_secrets(
         }
     }
 
-    match store
-        .execute_raw("UPDATE ProductOSOIDCClientStore SET client_key = NULL")
-        .await
+    if crate::relational_store::column_exists(store, "ProductOSOIDCClientStore", "client_key")
+        .await?
     {
-        Ok(_) => {}
-        Err(error) => {
-            let message = error.to_string().to_ascii_lowercase();
-            if !message.contains("no such column")
-                && !message.contains("does not exist")
-                && !message.contains("unknown column")
-            {
-                return Err(error);
-            }
-        }
+        store
+            .execute_raw("UPDATE ProductOSOIDCClientStore SET client_key = NULL")
+            .await?;
     }
     Ok(())
 }

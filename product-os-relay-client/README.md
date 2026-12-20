@@ -21,8 +21,8 @@ Add the client core and relay protocol contracts to your application:
 
 ```toml
 [dependencies]
-product-os-relay-client = "0.0.8"
-product-os-relay = "0.0.8"
+product-os-relay-client = "0.0.9"
+product-os-relay = "0.0.9"
 ```
 
 ## Responsibilities
@@ -47,7 +47,7 @@ This private crate is consumed as a path dependency:
 
 ```toml
 [dependencies]
-product-os-relay-client = { version = "0.0.8", path = "../product-os-relay-client" }
+product-os-relay-client = { version = "0.0.9", path = "../product-os-relay-client" }
 ```
 
 Construct a `NativeRelayClient` with a secure-store implementation, then pass host-provided token

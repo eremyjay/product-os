@@ -24,7 +24,7 @@ Browser automation through a proxy and WebSocket control interface.
 
 ```toml
 [dependencies]
-product-os-browser = "0.0.46"
+product-os-browser = "0.0.47"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

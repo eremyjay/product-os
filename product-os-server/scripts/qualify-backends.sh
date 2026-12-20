@@ -2,7 +2,9 @@
 # Run from any directory. Set CARGO_NET_OFFLINE=true to use the local cache.
 set -euo pipefail
 server_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-router_dir="$server_dir/../product-os-router"
+router_dir="$server_dir/../product-os-routing"
+flow_dir="$server_dir/../product-os-flow"
+core_dir="$server_dir/../product-os-server-core"
 auth_dir="$server_dir/../product-os-authentication"
 logs="$(mktemp -d "${TMPDIR:-/tmp}/product-os-backends.XXXXXX")"
 echo "Qualification logs: $logs"
@@ -16,6 +18,19 @@ run() {
     return 1
   fi
 }
+
+(
+  cd "$flow_dir"
+  run standalone-flow-tree cargo tree --locked --edges normal,build --features server,tls,ws
+  if grep -Eq 'product-os-(router|routing|server) v' "$logs/standalone-flow-tree.log"; then
+    echo "Standalone Flow depends on router or server" >&2; exit 1
+  fi
+  run standalone-flow-tests cargo test --release --locked --features server,tls,ws,sse,cors,csrf,compression,extract_headers,multipart,validation --tests
+)
+(
+  cd "$core_dir"
+  run server-core-tests cargo test --release --locked --all-features --lib
+)
 
 features="core,executor_tokio,controller,oidc,authentication,content,service_handler,csrf,extract_headers,multipart,compression,sse,ws,cors,tls,http3,serverless-vercel,dual_server,cspolicy,middleware"
 for backend in framework_flow framework_axum; do
@@ -38,7 +53,7 @@ for backend in framework_flow framework_axum; do
     # The HTTP/3 test client needs its own opt-in client features.
     run "$backend-http3" cargo test --release --locked --no-default-features \
       --features "$backend,core,executor_tokio,http3,ws,dual_server,product-os-request/http3,product-os-request/classical_tls" \
-      --test http3 -- --test-threads=2
+      --test http3 -- --test-threads=1
     run "$backend-serverless" cargo test --release --locked --no-default-features \
       --features "$backend,core,executor_tokio,serverless-vercel,csrf" --lib serverless::tests
   )

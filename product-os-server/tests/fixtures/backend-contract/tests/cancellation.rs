@@ -1,5 +1,5 @@
 use product_os_http_body::{BodyExt, Bytes};
-use product_os_router::backend::{Body, ProductOSRouter, Request, Response};
+use product_os_routing::backend::{Body, ProductOSRouter, Request, Response};
 use std::{
     pin::Pin,
     sync::{
@@ -36,7 +36,7 @@ async fn dropping_a_streaming_response_releases_its_producer() {
         router.into_service(),
         Request::builder()
             .uri("/pending")
-            .body(product_os_router::shared::Body::empty())
+            .body(product_os_routing::shared::Body::empty())
             .unwrap(),
     )
     .await
@@ -54,7 +54,7 @@ async fn dropping_a_streaming_response_releases_its_producer() {
 
 #[tokio::test]
 async fn portable_early_response_drops_an_unconsumed_upload() {
-    use product_os_router::shared::{self, IntoResponse};
+    use product_os_routing::shared::{self, IntoResponse};
 
     let dropped = Arc::new(AtomicBool::new(false));
     let guard = dropped.clone();

@@ -11,7 +11,7 @@ Product OS Server is a configurable Rust server library built on Hyper with Flow
 
 ## Feature flags
 
-The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-router/BACKENDS.md) and the [planned breaking changes](CHANGELOG.md).
+The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-routing/BACKENDS.md) and [changelog](CHANGELOG.md).
 
 | Feature | Purpose |
 |---|---|
@@ -19,7 +19,6 @@ The default features enable Flow, core server functionality, and Tokio. To selec
 | `std` | Standard library compatibility support |
 | `framework_axum` | Axum router and framework integration |
 | `framework_flow` | Product OS Flow framework integration |
-| `flow_axum_compat` | Flow router with Axum-compatible handlers |
 | `executor_tokio` | Tokio executor support |
 | `tls`, `dual_server` | HTTPS and the optional legacy dual TLS listener |
 | `ws`, `sse` | WebSocket and Server-Sent Events support |
@@ -55,7 +54,7 @@ handlers.
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.0.65" }
+product-os-server = { version = "0.1.0" }
 product-os-async-executor = "0.0.22"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ```
@@ -66,10 +65,10 @@ This starts an HTTP server on loopback port `3000` and registers a single route:
 
 ```rust,no_run
 use product_os_async_executor::TokioExecutor;
-use product_os_server::{Body, ProductOSServer, Response, ServerConfig, StatusCode};
+use product_os_server::{ProductOSServer, ServerConfig};
 
-async fn hello() -> Result<Response<Body>, StatusCode> {
-    Ok(Response::new(Body::from("Hello from Product OS Server")))
+async fn hello() -> &'static str {
+    "Hello from Product OS Server"
 }
 
 #[tokio::main]
@@ -77,13 +76,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut config = ServerConfig::new();
     config.network.host = "127.0.0.1".to_owned();
     config.network.port = 3000;
-
     let mut server: ProductOSServer<(), TokioExecutor, _> =
         ProductOSServer::new_with_config(config);
     server.add_get("/", hello);
     server.start(false).await?;
-
-    // Keep the process alive while the non-blocking server runs.
     tokio::signal::ctrl_c().await?;
     Ok(())
 }
@@ -95,7 +91,7 @@ Start with `ServerConfig::new()` and set the network, certificate, compression, 
 
 ## Documentation and integrations
 
-Full API documentation is available at [docs.rs/product-os-server](https://docs.rs/product-os-server). Server integrates with Product OS Router, Configuration, Security, Store, Capabilities, Command Control, Authentication, and other optional packages through feature flags. See the crate examples for HTTP, JSON, TLS, WebSocket, SSE, and stateful handlers.
+Full API documentation is available at [docs.rs/product-os-server](https://docs.rs/product-os-server). Server integrates with Product OS Routing, Configuration, Security, Store, Capabilities, Command Control, Authentication, and other optional packages through feature flags. See the crate examples for HTTP, JSON, TLS, WebSocket, SSE, and stateful handlers.
 
 The `oidc` integration requires Rust 1.94 because it enables the controller and Product OS Store 0.0.48.
 

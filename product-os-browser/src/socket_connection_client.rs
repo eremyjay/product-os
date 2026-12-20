@@ -32,7 +32,7 @@ use crate::script_masking::{apply_identifier_masking, discover_automation_identi
 use crate::BrowserHelper;
 use parking_lot::Mutex;
 use product_os_random::RandomGenerator;
-use product_os_router::{BeforeResult, BodyBytes};
+use product_os_routing::{BeforeResult, BodyBytes};
 use product_os_store::ProductOSKeyValueStore;
 use product_os_utilities::ProductOSError;
 use regex::Regex;

@@ -24,7 +24,7 @@ The default feature set does not select a database driver. Configure the Product
 
 ```toml
 [dependencies]
-product-os-service-handler = { version = "0.0.23", features = ["postgres_store"] }
+product-os-service-handler = { version = "0.0.24", features = ["postgres_store"] }
 ```
 
 Use `features = ["sqlite_store"]` for SQLite. Keep the crate version aligned with the Product OS dependency set used by your application.
@@ -38,7 +38,7 @@ use std::sync::Arc;
 
 use parking_lot::Mutex;
 use product_os_command_control::ProductOSController;
-use product_os_router::ProductOSRouter;
+use product_os_routing::ProductOSRouter;
 use product_os_service_handler::ProductOSServiceHandler;
 
 async fn register_users(

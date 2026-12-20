@@ -3,8 +3,8 @@
 use crate::ProductOSServer;
 use core::str::FromStr;
 use product_os_http_body::{Body as HttpBody, BodyExt, Bytes, Frame, SizeHint};
-use product_os_router::shared::{Body, IntoResponse, Request, Response, StatusCode, Uri};
-use product_os_router::ProductOSRouter;
+use product_os_routing::shared::{Body, IntoResponse, Request, Response, StatusCode, Uri};
+use product_os_routing::ProductOSRouter;
 use std::{
     format,
     future::Future,
@@ -40,7 +40,7 @@ where
 
     /// Build a finalized Axum router for integrations that explicitly require it.
     #[cfg(feature = "framework_axum")]
-    pub fn into_axum_router(&mut self) -> product_os_router::backend::Router {
+    pub fn into_axum_router(&mut self) -> product_os_routing::backend::Router {
         self.finalize();
         self.get_router().clone().into_axum_router()
     }
@@ -171,7 +171,7 @@ where
 mod tests {
     use super::*;
     use product_os_async_executor::TokioExecutor;
-    use product_os_router::shared::{IntoResponse, RequestBuilder, StatusCode};
+    use product_os_routing::shared::{IntoResponse, RequestBuilder, StatusCode};
     use std::string::{String, ToString};
 
     #[tokio::test]

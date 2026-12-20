@@ -8,8 +8,8 @@ use crate::interface::{
 use crate::ConnectorKind;
 use async_trait::async_trait;
 use product_os_request::{Method, ProductOSClient};
-use product_os_router::shared::{Path, Request};
-use product_os_router::{BodyBytes, ProductOSRouter};
+use product_os_routing::shared::{Path, Request};
+use product_os_routing::{BodyBytes, ProductOSRouter};
 use product_os_utilities::data::{Data, DataFormat, DataTransformMethod, Mapping};
 use product_os_utilities::ProductOSError;
 use std::collections::BTreeMap;

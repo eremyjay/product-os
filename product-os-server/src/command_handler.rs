@@ -7,10 +7,10 @@ use std::prelude::v1::*;
 use parking_lot::Mutex;
 use std::sync::Arc;
 
-use product_os_router::shared::{
+use product_os_routing::shared::{
     Body, Extension, HeaderMap, Json, Response, ResponseBuilder, StatusCode, TypedHeader,
 };
-use product_os_router::{Method, ProductOSRouter};
+use product_os_routing::{Method, ProductOSRouter};
 
 #[cfg(feature = "controller")]
 use crate::request_context::{parse_request_identifier, parse_traceparent_identifier};
@@ -551,8 +551,8 @@ mod diagnostic_tests {
 
     #[tokio::test]
     async fn command_routes_register_and_reject_incomplete_requests() {
-        use product_os_router::shared::{Body, RequestBuilder};
-        use product_os_router::{ProductOSRouter, ServiceExt};
+        use product_os_routing::shared::{Body, RequestBuilder};
+        use product_os_routing::{ProductOSRouter, ServiceExt};
 
         let certificates = product_os_security::certificates::Certificates::new_self_signed(
             vec![("CN".into(), "localhost".into())],

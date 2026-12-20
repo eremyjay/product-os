@@ -741,6 +741,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cecba35d7ad927e23624b22ad55235f2239cfa44fd10428eecbeba6d6a717718"
 
 [[package]]
+name = "futures-macro"
+version = "0.3.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e835b70203e41293343137df5c0664546da5745f82ec9b84d40be8336958447b"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.115",
+]
+
+[[package]]
 name = "futures-sink"
 version = "0.3.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -760,6 +771,7 @@ checksum = "389ca41296e6190b48053de0321d02a77f32f8a5d2461dd38762c0593805c6d6"
 dependencies = [
  "futures-core",
  "futures-io",
+ "futures-macro",
  "futures-sink",
  "futures-task",
  "memchr",
@@ -1658,13 +1670,13 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-router",
+ "product-os-routing",
  "serde",
  "serde_json",
 ]
@@ -1675,6 +1687,29 @@ version = "0.0.48"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "product-os-flow"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "futures-util",
+ "memchr",
+ "pin-project",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "simd-json",
+ "smallvec",
+ "tower",
+ "tower-layer",
+ "tower-service",
 ]
 
 [[package]]
@@ -1716,7 +1751,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.31"
+version = "0.0.33"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1728,7 +1763,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -1779,17 +1814,25 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.0"
 dependencies = [
  "axum",
+]
+
+[[package]]
+name = "product-os-routing"
+version = "0.1.0"
+dependencies = [
  "futures-util",
  "memchr",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
+ "product-os-router",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3588,3 +3631,11 @@ name = "zmij"
 version = "1.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+
+[[patch.unused]]
+name = "product-os-server"
+version = "0.1.0"
+
+[[patch.unused]]
+name = "product-os-server-core"
+version = "0.1.0"

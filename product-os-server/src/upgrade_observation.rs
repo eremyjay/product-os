@@ -1,182 +1,12 @@
-//! Observe native Flow WebSocket handshakes and handler lifetimes.
+#[cfg(all(test, feature = "framework_axum", feature = "ws"))]
+use product_os_log_trace::EventContext;
+#[cfg(test)]
+use product_os_log_trace::{Event, FieldValue, LogTrace};
+#[cfg(test)]
+use product_os_server_core::response_body_observation::HttpContext;
+pub use product_os_server_core::upgrade_observation::*;
+#[cfg(test)]
 extern crate std as real_std;
-
-use product_os_log_trace::{Event, EventContext, EventField, Explanation, FieldValue, LogTrace};
-use real_std::time::Instant;
-
-use crate::{
-    events,
-    response_body_observation::{HttpContext, ObservationFields},
-};
-
-/// Observe an application-owned WebSocket upgrade and its handler lifetime.
-///
-/// Create this at the upgrade endpoint with the request's `EventContext` and
-/// optional `ConnectionId`. Clone it into Axum's `on_failed_upgrade` callback
-/// and move the original into `on_upgrade`, calling [`Self::session`] with
-/// the handler future. Handler return does not establish a close handshake.
-#[derive(Clone)]
-pub struct WebSocketUpgradeObserver {
-    trace: LogTrace,
-    context: HttpContext,
-    started: Instant,
-}
-
-impl WebSocketUpgradeObserver {
-    /// Begin observing an application-owned upgrade attempt.
-    pub fn new(
-        trace: LogTrace,
-        correlation: EventContext,
-        connection: Option<crate::ConnectionId>,
-    ) -> Self {
-        Self {
-            trace,
-            context: HttpContext::from_correlation(correlation, connection),
-            started: Instant::now(),
-        }
-    }
-
-    fn pending(self) -> UpgradeObservation {
-        UpgradeObservation {
-            trace: self.trace,
-            context: self.context,
-            transport: "axum",
-            started: self.started,
-            stage: "handshake",
-            active: true,
-        }
-    }
-
-    /// Report a failed handshake. The underlying error is deliberately excluded.
-    pub fn failed(self) {
-        self.pending().failed();
-    }
-
-    /// Observe a handler after the WebSocket stream has been established.
-    pub async fn session<F: core::future::Future>(self, handler: F) -> F::Output {
-        let mut observation = self.pending();
-        observation.established();
-        let result = handler.await;
-        observation.returned();
-        result
-    }
-}
-
-pub(crate) struct UpgradeObservation {
-    trace: LogTrace,
-    context: HttpContext,
-    transport: &'static str,
-    started: Instant,
-    stage: &'static str,
-    active: bool,
-}
-
-impl UpgradeObservation {
-    #[cfg(any(
-        test,
-        all(feature = "http3", feature = "ws"),
-        all(
-            feature = "framework_flow",
-            feature = "executor_tokio",
-            feature = "ws",
-            not(feature = "flow_axum_compat")
-        )
-    ))]
-    pub(crate) fn new(trace: LogTrace, context: HttpContext, transport: &'static str) -> Self {
-        Self {
-            trace,
-            context,
-            transport,
-            started: Instant::now(),
-            stage: "upgrade_prepare",
-            active: true,
-        }
-    }
-
-    #[cfg(any(
-        test,
-        all(feature = "http3", feature = "ws"),
-        all(
-            feature = "framework_flow",
-            feature = "executor_tokio",
-            feature = "ws",
-            not(feature = "flow_axum_compat")
-        )
-    ))]
-    pub(crate) fn handshake_pending(&mut self) {
-        self.stage = "handshake";
-    }
-
-    pub(crate) fn established(&mut self) {
-        self.emit(&events::UPGRADE_ESTABLISHED, "handshake", "established", "completed",
-            "The WebSocket handshake completed and the stream was handed to the handler. The session remains active.");
-        self.context.finish_span("completed");
-        self.stage = "handler";
-    }
-
-    pub(crate) fn failed(&mut self) {
-        self.active = false;
-        self.context.finish_span("failed");
-        self.emit(&events::UPGRADE_FAILED, self.stage, "upgrade_error", "failed",
-            "The WebSocket upgrade or handshake failed before the handler received a stream. Raw errors are excluded.");
-    }
-
-    pub(crate) fn returned(&mut self) {
-        self.active = false;
-        self.emit(&events::UPGRADE_RETURNED, "handler", "handler_returned", "completed",
-            "The WebSocket handler returned. This does not establish peer receipt or a completed close handshake.");
-    }
-
-    fn emit(
-        &self,
-        descriptor: &'static product_os_log_trace::EventDescriptor,
-        stage: &'static str,
-        reason: &'static str,
-        outcome: &'static str,
-        detail: &'static str,
-    ) {
-        let mut fields = ObservationFields::new([
-            EventField::new("transport", FieldValue::Code(self.transport)),
-            EventField::new("stage", FieldValue::Code(stage)),
-            EventField::new("reason", FieldValue::Code(reason)),
-            EventField::new("outcome", FieldValue::Code(outcome)),
-            EventField::new(
-                "explanation",
-                FieldValue::Explanation(Explanation::from_reviewed(detail).unwrap()),
-            ),
-            EventField::new(
-                "duration_ms",
-                FieldValue::DurationMs(
-                    self.started.elapsed().as_millis().min(u64::MAX as u128) as u64
-                ),
-            ),
-        ]);
-        self.context.add_connection_field(&mut fields);
-        crate::unwind_observation::emit(
-            &self.trace,
-            &Event::new(descriptor, &fields).with_context(self.context.correlation),
-        );
-    }
-}
-
-impl Drop for UpgradeObservation {
-    fn drop(&mut self) {
-        if !self.active {
-            return;
-        }
-        crate::unwind_observation::observe_safely(|| {
-            self.context.finish_span("interrupted");
-            if real_std::thread::panicking() {
-                self.emit(&events::UPGRADE_PANICKED, self.stage, "panic_unwind", "unconfirmed",
-                    "The upgrade task unwound before the observed stage returned. Panic details are excluded and peer state is unconfirmed.");
-            } else {
-                self.emit(&events::UPGRADE_INTERRUPTED, self.stage, "task_dropped", "unconfirmed",
-                    "The upgrade task was dropped before the observed stage returned. Shutdown or cancellation may explain this; peer state is unconfirmed.");
-            }
-        });
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -318,80 +148,7 @@ mod tests {
         server.abort();
     }
 
-    #[test]
-    fn upgrade_observes_handshake_handler_failure_and_interruption() {
-        let capture = Box::leak(Box::new(Capture::default()));
-        let trace = LogTrace::from_static(capture);
-        let request = hyper::Request::builder()
-            .header("x-request-id", "11111111111111111111111111111111")
-            .body(())
-            .unwrap();
-        let context =
-            HttpContext::from_request(&request).with_connection(crate::ConnectionId::next());
-        let observation = || UpgradeObservation::new(trace.clone(), context.clone(), "flow_http");
-        let mut completed = observation();
-        completed.handshake_pending();
-        completed.established();
-        completed.returned();
-        drop(completed);
-        let mut failed = observation();
-        failed.handshake_pending();
-        failed.failed();
-        drop(failed);
-        drop(observation());
-        let mut handler = observation();
-        handler.handshake_pending();
-        handler.established();
-        drop(handler);
-        assert!(
-            real_std::panic::catch_unwind(real_std::panic::AssertUnwindSafe(|| {
-                let _observation = observation();
-                core::panic!("private panic");
-            }))
-            .is_err()
-        );
-        let records = capture.0.lock().unwrap();
-        let expected = [
-            ("established", "handshake"),
-            ("returned", "handler"),
-            ("failed", "handshake"),
-            ("interrupted", "upgrade_prepare"),
-            ("established", "handshake"),
-            ("interrupted", "handler"),
-            ("panicked", "upgrade_prepare"),
-        ];
-        assert_eq!(records.len(), expected.len());
-        for ((code, correlation, stage), (suffix, expected_stage)) in records.iter().zip(expected) {
-            assert!(code.ends_with(suffix));
-            assert_eq!(stage, expected_stage);
-            assert_eq!(correlation.request_id, Some(Identifier([0x11; 16])));
-        }
-    }
-
-    #[test]
-    fn panicking_hook_does_not_replace_an_upgrade_panic() {
-        struct Hook;
-        impl EventHook for Hook {
-            fn emit(&self, _: &Event<'_>) -> Result<(), EmitError> {
-                core::panic!("private hook panic")
-            }
-        }
-        let trace = LogTrace::from_static(Box::leak(Box::new(Hook)));
-        let context = HttpContext::from_request(&hyper::Request::new(()));
-        let error = real_std::panic::catch_unwind(real_std::panic::AssertUnwindSafe(|| {
-            let _observation = UpgradeObservation::new(trace, context, "flow_http");
-            core::panic!("private upgrade panic");
-        }))
-        .unwrap_err();
-        assert_eq!(error.downcast_ref::<&str>(), Some(&"private upgrade panic"));
-    }
-
-    #[cfg(all(
-        feature = "framework_flow",
-        feature = "executor_tokio",
-        feature = "ws",
-        not(feature = "flow_axum_compat")
-    ))]
+    #[cfg(all(feature = "framework_flow", feature = "executor_tokio", feature = "ws"))]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn native_flow_websocket_observes_real_handshake_and_handler() {
@@ -401,16 +158,18 @@ mod tests {
         drop(listener);
         let capture = Box::leak(Box::new(Capture::default()));
         let trace = LogTrace::from_static(capture);
-        let mut router = product_os_router::backend::ProductOSRouter::new();
-        router.add_ws_handler_no_state(
+        let mut router = product_os_flow::Router::new();
+        router.add_get(
             "/ws",
-            |upgrade: product_os_router::shared::WebSocketUpgrade| async move {
+            |upgrade: product_os_flow::WebSocketUpgrade| async move {
                 upgrade.on_upgrade(|_| async {})
             },
         );
-        let server = tokio::spawn(crate::flow_http_server::create_flow_http_service(
-            address, router, false, trace,
-        ));
+        let server = tokio::spawn(
+            product_os_flow::server::create_flow_http_service_with_shutdown(
+                address, router, false, trace, None,
+            ),
+        );
         let (socket, response) =
             tokio::time::timeout(real_std::time::Duration::from_secs(5), async {
                 loop {

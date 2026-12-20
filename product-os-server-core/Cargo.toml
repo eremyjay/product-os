@@ -1,0 +1,42 @@
+[package]
+name = "product-os-server-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Shared HTTP transport lifecycle and TLS support for Product OS servers"
+license = "Apache-2.0"
+repository = "https://github.com/eremyjay/product-os"
+
+[dependencies]
+product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-http-body = { version = "0.0.27", features = ["std", "box_body"], default-features = false }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls", "classical_tls", "certificates", "file"], optional = true }
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.43", features = ["rt", "rt-multi-thread", "net", "sync", "time", "io-util", "macros"] }
+hyper = { version = "1.5", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "http1", "http2"] }
+rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"], optional = true }
+
+[features]
+default = []
+tls = ["dep:rustls", "dep:product-os-security"]
+ws = []
+http3 = []
+compression = []
+distributed-tracing = ["product-os-log-trace/opentelemetry"]
+
+[dev-dependencies]
+product-os-async-executor = { version = "0.0.22", default-features = false, features = ["exec_tokio", "hyper_executor"] }
+http-body-util = "0.1"
+hyper = { version = "1.5", features = ["client"] }
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-http = { path = "../product-os-http" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-random = { path = "../product-os-random" }
+
+[workspace]

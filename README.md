@@ -12,7 +12,7 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 
 | If you want to… | Start with |
 | --- | --- |
-| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/) and [Router](product-os-router/) |
+| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/) and [Flow](product-os-flow/) |
 | Call external HTTP APIs | [Request](product-os-request/) |
 | Store application data | [Store](product-os-store/) and [Store Macros](product-os-store-macros/) |
 | Add identity and sign-in | [Authentication](product-os-authentication/) and [OAuth/OIDC](product-os-oauth-oidc/) |
@@ -83,6 +83,12 @@ curl http://localhost:3000/hello
 curl -X POST -d 'Hello' http://localhost:3000/echo
 ```
 
+### Flow or Axum
+
+Use [Flow](product-os-flow/README.md) directly for native routing and standalone listeners. Use [Router](product-os-router/README.md) for native Axum exports. Applications that need to support either backend can use [Routing](product-os-routing/README.md) and its `shared` API with [Server](product-os-server/README.md).
+
+The [separation guide](FLOW-SEPARATION.md) describes the breaking migration, dependency boundaries, and qualification steps.
+
 ## ⚙️ Choosing features
 
 Many crates use Cargo features to enable optional integrations and limit dependencies. Check the individual crate's README and `[features]` section for its defaults, platform requirements, and supported combinations.
@@ -100,7 +106,7 @@ To inspect available features in the local source:
 cargo metadata --no-deps --format-version 1 --manifest-path product-os-configuration/Cargo.toml
 ```
 
-Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Router offer alternative framework selections. Choose one framework as described in their READMEs. Avoid enabling every feature indiscriminately.
+Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Routing offer alternative framework selections. Flow is the default. For Axum, disable default features and enable `framework_axum` consistently across your dependencies. See the [backend guide](product-os-routing/BACKENDS.md). Avoid enabling every feature indiscriminately.
 
 ## 📚 Crate catalog
 
@@ -118,7 +124,10 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-mcp`](product-os-mcp/) | Model Context Protocol client and server composition, tools, resources, and prompts. |
 | [`product-os-openapi`](product-os-openapi/) | OpenAPI specification types with optional serialization support. |
 | [`product-os-request`](product-os-request/) | Async HTTP client with reusable request configuration and selectable backends. |
-| [`product-os-router`](product-os-router/) | Routing helpers for HTTP, WebSockets, and server-sent events. |
+| [`product-os-flow`](product-os-flow/) | Native Flow routing, extractors, middleware, and standalone HTTP, HTTPS, and WebSocket serving. |
+| [`product-os-router`](product-os-router/) | Axum routing exports for native Axum applications. |
+| [`product-os-routing`](product-os-routing/) | Portable handlers and route registration with a choice of Flow or Axum. |
+| [`product-os-server-core`](product-os-server-core/) | Shared listener lifecycle, TLS configuration, and transport observation. |
 | [`product-os-server`](product-os-server/) | Configurable HTTP server with optional TLS, middleware, and service integrations. |
 | [`product-os-service-handler`](product-os-service-handler/) | FeathersJS-compatible HTTP service handlers and query conversion. |
 

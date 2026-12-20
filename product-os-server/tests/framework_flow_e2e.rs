@@ -6,7 +6,7 @@
 #![cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat"),
+    not(any()),
     feature = "core",
     feature = "executor_tokio",
     feature = "ws",

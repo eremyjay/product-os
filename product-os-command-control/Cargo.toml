@@ -1,6 +1,6 @@
 [package]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.41"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # product-os-store 0.0.48 declares Rust 1.94.
@@ -48,8 +48,8 @@ headers = { version = "0.4.0", default-features = false, optional = false }
 # Configure features here in [dependencies] section instead
 product-os-configuration = { version = "0.0.48", default-features = false, optional = false }
 product-os-request = { version = "0.0.66", features = ["request_std", "std_hyper", "json"], default-features = false, optional = false }
-product-os-router = {  version = "0.0.54", features = ["backend-adapter", "core"], default-features = false, optional = false }
-product-os-capabilities = {  version = "0.0.39", default-features = false, optional = false }
+product-os-routing = {  version = "0.1.0", features = ["backend-adapter", "core"], default-features = false, optional = false }
+product-os-capabilities = {  version = "0.0.40", default-features = false, optional = false }
 product-os-security = { version = "0.0.73", features = ["auth_verify", "certificates", "ml_kem_key_store", "thread_send", "quantum_tls", "quantum_jwt"], default-features = false, optional = false }
 product-os-store = { version = "0.0.48", features = ["key_value_store"], default-features = false, optional = false }
 product-os-monitoring = {  version = "0.0.12", default-features = false, optional = true }
@@ -57,6 +57,10 @@ product-os-async-executor = { version = "0.0.22", default-features = false, opti
 
 
 [patch.crates-io]
+product-os-flow = { path = "../product-os-flow" }
+product-os-router = { path = "../product-os-router" }
+product-os-server-core = { path = "../product-os-server-core" }
+product-os-server = { path = "../product-os-server" }
 product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-capabilities = { path = "../product-os-capabilities" }
 product-os-configuration = { path = "../product-os-configuration" }
@@ -66,7 +70,7 @@ product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-monitoring = { path = "../product-os-monitoring" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-router = { path = "../product-os-router" }
+product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
@@ -78,13 +82,13 @@ default = ["std_base", "framework_flow"]
 
 # Everything except framework choice -- consumers can combine with framework_axum or framework_flow.
 std_base = ["no-std-compat/std", "monitor", "product-os-configuration/default", "product-os-request/default",
-            "product-os-router/std",
+            "product-os-routing/std",
             "product-os-capabilities/std_base", "product-os-security/default", "product-os-store/default",
             "product-os-async-executor/default"]
 
 # Framework forwarding: consumers choose which framework the router uses.
-framework_axum = ["product-os-router/framework_axum", "product-os-router/extract_headers_axum", "product-os-capabilities/framework_axum"]
-framework_flow = ["product-os-router/framework_flow", "product-os-router/extract_headers", "product-os-capabilities/framework_flow"]
+framework_axum = ["product-os-routing/framework_axum", "product-os-routing/extract_headers_axum", "product-os-capabilities/framework_axum"]
+framework_flow = ["product-os-routing/framework_flow", "product-os-routing/extract_headers", "product-os-capabilities/framework_flow"]
 monitor = ["product-os-monitoring", "product-os-monitoring/std"]
 tokio = ["product-os-async-executor/exec_tokio"]
 distributed = []

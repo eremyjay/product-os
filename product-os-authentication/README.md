@@ -14,7 +14,7 @@ User authentication, identity storage, and HTTP authentication integrations.
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `core_authentication` | yes | User model, password/email auth, config, store |
-| `capabilities_integration` | no | HTTP Feature handlers via `product-os-router` |
+| `capabilities_integration` | no | HTTP Feature handlers via `product-os-routing` |
 | `authentication_layer` | no | Command-control integration layer |
 | `platform` | no | `core_authentication` + capabilities + auth layer |
 | `issue_token` | no | Token issuance integration |
@@ -71,7 +71,7 @@ failures deny the limited operation rather than falling back to local counters.
 
 ```toml
 [dependencies]
-product-os-authentication = "0.0.17"
+product-os-authentication = "0.0.18"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

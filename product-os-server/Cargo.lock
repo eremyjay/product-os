@@ -2298,7 +2298,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -2308,7 +2308,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -2321,20 +2321,20 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-router",
+ "product-os-routing",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "chrono",
  "cron",
@@ -2349,7 +2349,7 @@ dependencies = [
  "product-os-log-trace",
  "product-os-monitoring",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "serde",
@@ -2367,7 +2367,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "ammonia",
  "async-trait",
@@ -2379,7 +2379,7 @@ dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -2388,6 +2388,50 @@ dependencies = [
  "serde",
  "serde_json",
  "uuid",
+]
+
+[[package]]
+name = "product-os-flow"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "cookie",
+ "futures-core",
+ "futures-sink",
+ "futures-util",
+ "headers",
+ "hmac 0.12.1",
+ "hyper",
+ "hyper-tungstenite",
+ "hyper-util",
+ "memchr",
+ "multer",
+ "pin-project",
+ "product-os-async-executor",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "product-os-security",
+ "product-os-server-core",
+ "prometheus",
+ "rand 0.8.8",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2 0.10.9",
+ "simd-json",
+ "smallvec",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite 0.24.0",
+ "tower",
+ "tower-http",
+ "tower-layer",
+ "tower-service",
+ "validator",
 ]
 
 [[package]]
@@ -2445,7 +2489,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.31"
+version = "0.0.33"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2455,7 +2499,7 @@ dependencies = [
  "product-os-capabilities",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -2510,10 +2554,16 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.0"
+dependencies = [
+ "axum",
+]
+
+[[package]]
+name = "product-os-routing"
+version = "0.1.0"
 dependencies = [
  "async-trait",
- "axum",
  "axum-extra",
  "base64 0.22.1",
  "cookie",
@@ -2527,10 +2577,13 @@ dependencies = [
  "multer",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
+ "product-os-router",
+ "product-os-server-core",
  "prometheus",
  "rand 0.8.8",
  "rustc-hash",
@@ -2574,7 +2627,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.65"
+version = "0.1.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2595,13 +2648,15 @@ dependencies = [
  "product-os-command-control",
  "product-os-configuration",
  "product-os-content",
+ "product-os-flow",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
+ "product-os-server-core",
  "product-os-service-handler",
  "product-os-store",
  "product-os-utilities",
@@ -2621,8 +2676,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-server-core"
+version = "0.1.0"
+dependencies = [
+ "hyper",
+ "hyper-util",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-security",
+ "rustls",
+ "serde",
+ "tokio",
+]
+
+[[package]]
 name = "product-os-service-handler"
-version = "0.0.23"
+version = "0.0.24"
 dependencies = [
  "async-trait",
  "cfg-if",
@@ -2634,7 +2703,7 @@ dependencies = [
  "product-os-command-control",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",

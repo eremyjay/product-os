@@ -1,4 +1,4 @@
-use product_os_router::backend::{
+use product_os_routing::backend::{
     Extension, Method, MethodRouter, ProductOSRouter, Request, StatusCode,
 };
 use std::collections::BTreeMap;
@@ -52,7 +52,7 @@ async fn registration_helpers_share_the_same_contract() {
                 Request::builder()
                     .method(method)
                     .uri(path)
-                    .body(product_os_router::shared::Body::empty())
+                    .body(product_os_routing::shared::Body::empty())
                     .unwrap(),
             )
             .await

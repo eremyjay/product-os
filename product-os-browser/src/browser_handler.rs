@@ -6,9 +6,10 @@ use crate::{Actor, ProductOSBrowser};
 use parking_lot::Mutex;
 use product_os_capabilities::{Feature, What};
 use product_os_request::Method;
-use product_os_router::{
-    extension_layer, Body, Extension, Json, MethodRouter, Response, ServiceBuilder, StatusCode,
+use product_os_routing::backend::{
+    extension_layer, Extension, Json, MethodRouter, Response, ServiceBuilder, StatusCode,
 };
+use product_os_routing::shared::Body;
 use product_os_utilities::ProductOSError;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -55,59 +56,59 @@ impl TryFrom<u8> for HandlerAction {
 
 pub fn browser_handler_mut(
     base_path: String,
-    router: &mut product_os_router::ProductOSRouter,
+    router: &mut product_os_routing::ProductOSRouter,
     browser: Arc<Mutex<dyn Feature>>,
 ) {
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/visit").as_str(),
         MethodRouter::new()
             .post(browser_visit_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/add_actor").as_str(),
         MethodRouter::new()
             .post(add_actor_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/act").as_str(),
         MethodRouter::new()
             .post(browser_act_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/call_actor").as_str(),
         MethodRouter::new()
             .post(call_actor_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/status").as_str(),
         MethodRouter::new()
             .get(browser_status_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/new_client").as_str(),
         MethodRouter::new()
             .post(browser_new_client_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/clients").as_str(),
         MethodRouter::new()
             .get(browser_clients_handler)
             .layer(ServiceBuilder::new().layer(extension_layer(browser.clone()))),
     );
 
-    router.add_route(
+    router.add_backend_route(
         (base_path.to_owned() + "/windows").as_str(),
         MethodRouter::new()
             .get(browser_windows_handler)

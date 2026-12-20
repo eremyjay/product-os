@@ -29,25 +29,23 @@ fn observe_upgrade(request: &Request<Incoming>, trace: &LogTrace, context: &Http
     }
 }
 
-#[cfg(all(
-    feature = "ws",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
 fn attach_shared_upgrade<B>(request: &mut Request<B>) {
     if let Some(upgrade) = request
         .extensions()
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter =
-            product_os_router::shared::ExternalWebSocketUpgrade::new(move |protocols, callback| {
+        let adapter = product_os_routing::shared::ExternalWebSocketUpgrade::new(
+            move |protocols, callback| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| {
-                        callback(product_os_router::shared::WebSocket::from_http3(socket))
+                        callback(product_os_routing::shared::WebSocket::from_http3(socket))
                     })
-                    .map(|_| product_os_router::shared::Body::empty())
-            });
+                    .map(|_| product_os_routing::shared::Body::empty())
+            },
+        );
         request.extensions_mut().insert(adapter);
     }
 }
@@ -73,7 +71,7 @@ async fn axum_dispatch(
             .insert(axum::extract::ConnectInfo(peer));
         request
             .extensions_mut()
-            .insert(product_os_router::shared::ConnectInfo(peer));
+            .insert(product_os_routing::shared::ConnectInfo(peer));
     }
     let request = request.map(|body| {
         axum::body::Body::new(crate::request_body_observation::observe_body(
@@ -94,62 +92,62 @@ async fn axum_dispatch(
 
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
 async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
-    mut router: product_os_router::backend::ProductOSRouter<S>,
+    mut router: product_os_routing::backend::ProductOSRouter<S>,
     mut request: Request<Incoming>,
     peer: SocketAddr,
     id: Option<ConnectionId>,
     connect_info: bool,
     trace: LogTrace,
-) -> Response<ObservedBody<product_os_router::backend::Body>> {
+) -> Response<ObservedBody<product_os_routing::backend::Body>> {
     let context = context(&mut request, id);
     #[cfg(feature = "ws")]
     observe_upgrade(&request, &trace, &context);
-    #[cfg(all(feature = "ws", feature = "flow_axum_compat"))]
+    #[cfg(all(feature = "ws", any()))]
     attach_shared_upgrade(&mut request);
     if connect_info {
         request
             .extensions_mut()
-            .insert(product_os_router::backend::flow_impl::extractors::context::ConnectInfo(peer));
+            .insert(product_os_routing::backend::flow_impl::extractors::context::ConnectInfo(peer));
         request
             .extensions_mut()
-            .insert(product_os_router::shared::ConnectInfo(peer));
-        #[cfg(feature = "flow_axum_compat")]
+            .insert(product_os_routing::shared::ConnectInfo(peer));
+        #[cfg(any())]
         request
             .extensions_mut()
             .insert(axum::extract::ConnectInfo(peer));
     }
-    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    #[cfg(all(feature = "ws", not(any())))]
     if let Some(upgrade) = request
         .extensions()
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter = product_os_router::backend::flow_impl::ws::Http3Upgrade::with_protocols(
+        let adapter = product_os_routing::backend::flow_impl::ws::Http3Upgrade::with_protocols(
             move |handler, protocols| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| async move {
                         handler(
-                            product_os_router::backend::flow_impl::ws::WebSocket::from_http3(
+                            product_os_routing::backend::flow_impl::ws::WebSocket::from_http3(
                                 socket,
                             ),
                         )
                         .await;
                     })
-                    .map(|_| product_os_router::backend::Body::empty())
+                    .map(|_| product_os_routing::backend::Body::empty())
             },
         );
         request.extensions_mut().insert(adapter);
     }
-    #[cfg(feature = "flow_axum_compat")]
+    #[cfg(any())]
     let request = request.map(|body| {
-        product_os_router::backend::Body::new(crate::request_body_observation::observe_body(
+        product_os_routing::backend::Body::new(crate::request_body_observation::observe_body(
             body,
             trace.clone(),
             context.clone(),
         ))
     });
-    #[cfg(not(feature = "flow_axum_compat"))]
+    #[cfg(not(any()))]
     let request = request.map(|body| {
         crate::request_body_observation::observe_flow_body(body, trace.clone(), context.clone())
     });
@@ -232,7 +230,7 @@ where
                     listener,
                     address,
                     tls,
-                    tcp_router,
+                    crate::into_flow_router(tcp_router),
                     connect_info,
                     tcp_trace,
                     Some(shutdown),

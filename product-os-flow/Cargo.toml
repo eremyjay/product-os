@@ -1,0 +1,135 @@
+[package]
+name = "product-os-flow"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.88"
+description = "Native Product OS Flow HTTP routing and serving"
+license = "Apache-2.0"
+repository = "https://github.com/eremyjay/product-os"
+
+[dependencies]
+product-os-http = { version = "0.0.12", features = ["std"], default-features = false }
+product-os-http-body = { version = "0.0.27", features = ["std", "incoming", "box_body"], default-features = false }
+product-os-request = { version = "0.0.66", features = ["method_std", "response_std"], default-features = false }
+product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-server-core = { version = "0.1.0", default-features = false, optional = true }
+product-os-async-executor = { version = "0.0.22", features = ["exec_tokio", "default", "hyper_executor"], default-features = false, optional = true }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls", "classical_tls", "certificates", "file"], optional = true }
+tokio-rustls = { version = "0.26.1", default-features = false, optional = true }
+product-os-io-uring = { version = "0.0.8", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+tower = { version = "0.5.2", features = ["util", "make"], default-features = false }
+tower-service = "0.3.3"
+tower-layer = "0.3.3"
+futures-util = { version = "0.3.31", features = ["std"] }
+pin-project = "1.1.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_urlencoded = "0.7"
+smallvec = "1.13"
+rustc-hash = "2.0"
+memchr = "2.7"
+simd-json = { version = "0.13", optional = true }
+async-trait = "0.1.85"
+tower-http = { version = "0.6.2", default-features = false, optional = true }
+validator = { version = "0.20", optional = true }
+prometheus = { version = "0.14", optional = true }
+headers = { version = "0.4", optional = true }
+multer = { version = "3.1", optional = true }
+cookie = { version = "0.18.3", features = ["private", "percent-encode"], optional = true }
+hmac = { version = "0.12", optional = true }
+sha2 = { version = "0.10", optional = true }
+rand = { version = "0.8", optional = true }
+base64 = { version = "0.22", optional = true }
+tokio = { version = "1.43", features = ["rt", "rt-multi-thread", "net", "macros", "time", "io-util"], default-features = false, optional = true }
+hyper = { version = "1.5", features = ["server", "http1", "http2"], default-features = false, optional = true }
+hyper-util = { version = "0.1", features = ["tokio", "server-auto", "http1", "http2"], default-features = false, optional = true }
+tokio-tungstenite = { version = "0.24", default-features = false, optional = true }
+hyper-tungstenite = { version = "0.15", default-features = false, optional = true }
+futures-core = { version = "0.3", optional = true }
+futures-sink = { version = "0.3", optional = true }
+socket2 = { version = "0.5", features = ["all"], optional = true }
+core_affinity = { version = "0.8", optional = true }
+num_cpus = { version = "1.16", optional = true }
+
+[features]
+default = ["std", "simd-json"]
+std = []
+ws = ["dep:tokio-tungstenite", "dep:hyper-tungstenite", "dep:futures-core", "dep:futures-sink", "dep:tokio", "product-os-server-core?/ws"]
+sse = ["dep:futures-core", "product-os-http-body/stream", "dep:tokio"]
+cors = ["dep:tower-http", "tower-http/cors"]
+csrf = ["dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64"]
+extract_headers = ["dep:headers"]
+form = []
+multipart = ["dep:multer", "product-os-http-body/stream"]
+validation = ["dep:validator"]
+compression = ["dep:tower-http", "tower-http/compression-full", "product-os-http-body/box_body"]
+prometheus = ["dep:prometheus"]
+distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-http-body/box_body", "dep:product-os-server-core", "product-os-server-core/distributed-tracing"]
+server = ["dep:product-os-server-core", "dep:product-os-async-executor", "dep:tokio", "dep:hyper", "dep:hyper-util"]
+tls-nodelay = ["tls"]
+tls = ["server", "product-os-server-core/tls", "dep:product-os-security", "dep:tokio-rustls"]
+static-index = []
+health-concurrent = ["dep:tokio"]
+perf-portable = ["dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "dep:socket2", "dep:core_affinity", "dep:product-os-io-uring"]
+perf-native = ["perf-portable"]
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.8", default-features = false, features = ["tracing"] }
+tokio = { version = "1.43", features = ["full"] }
+futures = "0.3"
+flate2 = "1.0"
+criterion = { version = "0.5", features = ["html_reports"] }
+hyper = { version = "1.5", features = ["client", "http1"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
+tracing-opentelemetry = { version = "0.33", default-features = false }
+opentelemetry = { version = "0.32", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "0.32.1", default-features = false, features = ["trace"] }
+
+[patch.crates-io]
+product-os-server-core = { path = "../product-os-server-core" }
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-security = { path = "../product-os-security" }
+product-os-random = { path = "../product-os-random" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-request = { path = "../product-os-request" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+
+[workspace]
+
+[[bench]]
+name = "flow_benchmarks"
+harness = false
+
+[[bench]]
+name = "health_profile"
+harness = false
+required-features = ["health-concurrent"]
+
+[[bench]]
+name = "helper_profile"
+harness = false
+
+[[bench]]
+name = "json_copy_profile"
+harness = false
+
+[[bench]]
+name = "json_profile"
+harness = false
+required-features = ["simd-json"]
+
+[[bench]]
+name = "routing_candidates"
+harness = false
+
+[[bench]]
+name = "readiness_profile"
+harness = false
+
+[[bench]]
+name = "server_backends"
+harness = false
+required-features = ["perf-portable"]

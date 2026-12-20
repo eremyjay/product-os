@@ -1,12 +1,12 @@
 #![cfg(feature = "prometheus")]
 
 use product_os_http_body::BodyExt;
-use product_os_router::shared::{self, observability::MetricsLayer};
+use product_os_routing::shared::{self, observability::MetricsLayer};
 use tower::{Layer, ServiceExt};
 
 #[tokio::test]
 async fn shared_metrics_collect_without_recording_request_paths() {
-    let mut router = product_os_router::ProductOSRouter::new();
+    let mut router = product_os_routing::ProductOSRouter::new();
     router.add_route(
         "/users/:id",
         shared::MethodRouter::new().get(|| async { "ok" }),

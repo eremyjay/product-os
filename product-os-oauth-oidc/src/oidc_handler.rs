@@ -3,10 +3,10 @@
 use crate::{OAuthResponse, ProductOSOIDCServer, SecurityDecisionOutcome, SecurityDecisionRecord};
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine as _;
-use product_os_router::shared::{
+use product_os_routing::shared::{
     Form, HeaderMap, IntoResponse, Json, MethodRouter, Query, Response, State,
 };
-use product_os_router::{ProductOSRouter, SourceRateLimitLayer};
+use product_os_routing::{ProductOSRouter, SourceRateLimitLayer};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -87,7 +87,7 @@ async fn response(
             .await
             .is_err()
     {
-        output = product_os_router::shared::StatusCode::SERVICE_UNAVAILABLE.into_response();
+        output = product_os_routing::shared::StatusCode::SERVICE_UNAVAILABLE.into_response();
         output
             .headers_mut()
             .insert("cache-control", "no-store".parse().unwrap());
@@ -298,19 +298,19 @@ async fn dcr_register(
     let (registration, storage_detail) = server.register_dynamic_client_observed(body).await;
     let (status, value, reason, internal_failure) = match registration {
         Ok(registration) => (
-            product_os_router::shared::StatusCode::CREATED,
+            product_os_routing::shared::StatusCode::CREATED,
             registration.metadata,
             None,
             false,
         ),
         Err(crate::DcrError::InvalidClientMetadata(reason)) => (
-            product_os_router::shared::StatusCode::BAD_REQUEST,
+            product_os_routing::shared::StatusCode::BAD_REQUEST,
             serde_json::json!({"error":"invalid_client_metadata"}),
             Some(reason),
             false,
         ),
         Err(crate::DcrError::Unavailable(reason)) => (
-            product_os_router::shared::StatusCode::SERVICE_UNAVAILABLE,
+            product_os_routing::shared::StatusCode::SERVICE_UNAVAILABLE,
             serde_json::json!({"error":"server_error"}),
             Some(reason),
             true,
@@ -341,7 +341,7 @@ async fn dcr_register(
         .is_err()
     {
         let mut unavailable =
-            product_os_router::shared::StatusCode::SERVICE_UNAVAILABLE.into_response();
+            product_os_routing::shared::StatusCode::SERVICE_UNAVAILABLE.into_response();
         unavailable
             .headers_mut()
             .insert("cache-control", "no-store".parse().unwrap());

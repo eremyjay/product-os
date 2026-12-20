@@ -1111,7 +1111,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1272,7 +1272,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1736,7 +1736,7 @@ dependencies = [
  "gobject-sys",
  "libc",
  "system-deps 9.0.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3868,16 +3868,16 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-router",
+ "product-os-routing",
 ]
 
 [[package]]
 name = "product-os-browser"
-version = "0.0.46"
+version = "0.0.47"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3895,7 +3895,7 @@ dependencies = [
  "product-os-proxy",
  "product-os-random",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-server",
  "product-os-store",
@@ -3920,20 +3920,20 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-router",
+ "product-os-routing",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "chrono",
  "cron",
@@ -3947,7 +3947,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "serde",
@@ -3965,11 +3965,46 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-router",
+ "product-os-routing",
+]
+
+[[package]]
+name = "product-os-flow"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "futures-core",
+ "futures-sink",
+ "futures-util",
+ "headers",
+ "hyper",
+ "hyper-tungstenite 0.15.0",
+ "hyper-util",
+ "memchr",
+ "pin-project",
+ "product-os-async-executor",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "product-os-security",
+ "product-os-server-core",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "simd-json",
+ "smallvec",
+ "tokio",
+ "tokio-rustls",
+ "tokio-tungstenite 0.24.0",
+ "tower",
+ "tower-layer",
+ "tower-service",
 ]
 
 [[package]]
@@ -4012,7 +4047,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.31"
+version = "0.0.33"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -4022,7 +4057,7 @@ dependencies = [
  "product-os-capabilities",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -4036,7 +4071,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -4086,7 +4121,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -4134,10 +4169,16 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.0"
+dependencies = [
+ "axum",
+]
+
+[[package]]
+name = "product-os-routing"
+version = "0.1.0"
 dependencies = [
  "async-trait",
- "axum",
  "axum-extra",
  "futures-core",
  "futures-sink",
@@ -4147,10 +4188,12 @@ dependencies = [
  "memchr",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
+ "product-os-router",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -4190,7 +4233,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.65"
+version = "0.1.0"
 dependencies = [
  "axum",
  "hyper",
@@ -4202,12 +4245,14 @@ dependencies = [
  "product-os-authentication",
  "product-os-configuration",
  "product-os-content",
+ "product-os-flow",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
+ "product-os-server-core",
  "product-os-service-handler",
  "product-os-utilities",
  "rustls",
@@ -4219,15 +4264,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-server-core"
+version = "0.1.0"
+dependencies = [
+ "hyper",
+ "hyper-util",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-security",
+ "rustls",
+ "serde",
+ "tokio",
+]
+
+[[package]]
 name = "product-os-service-handler"
-version = "0.0.23"
+version = "0.0.24"
 dependencies = [
  "cfg-if",
  "hex",
  "product-os-capabilities",
  "product-os-command-control",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
 ]
 
 [[package]]
@@ -6317,7 +6376,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

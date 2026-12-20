@@ -946,7 +946,7 @@ mod tests {
     use super::*;
     use crate::{setup_oidc_store, CimdPolicy, ProductOSOIDC2Application, ProductOSOIDCServer};
     use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
-    use product_os_router::shared::IntoResponse;
+    use product_os_routing::shared::IntoResponse;
     use product_os_store::{ProductOSRelationalStore, RelationalKind, RelationalStore};
     use sha2::{Digest, Sha256};
     use std::{
@@ -1896,7 +1896,7 @@ mod tests {
             .into_response();
         assert_eq!(
             pending.status(),
-            product_os_router::shared::StatusCode::FOUND
+            product_os_routing::shared::StatusCode::FOUND
         );
         let consent_url =
             Url::parse(pending.headers().get("location").unwrap().to_str().unwrap()).unwrap();
@@ -1934,7 +1934,7 @@ mod tests {
             .into_response();
         assert_eq!(
             decision.status(),
-            product_os_router::shared::StatusCode::FOUND
+            product_os_routing::shared::StatusCode::FOUND
         );
         let callback = Url::parse(
             decision

@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-code-fixer"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "assert_cmd",
  "base64 0.22.1",
@@ -1332,7 +1332,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-model-sandbox"
-version = "0.2.5"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "clap",

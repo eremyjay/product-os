@@ -114,7 +114,9 @@ pub use crate::response::{DownloadedArtifact, ResponseContent, SearchKind};
 use product_os_capabilities::{Feature, RegistryFeature, What};
 use product_os_random::{RandomGenerator, RNG};
 #[cfg(feature = "endpoints")]
-use product_os_router::{Body, Response};
+use product_os_routing::backend::Response;
+#[cfg(feature = "endpoints")]
+use product_os_routing::shared::Body;
 
 pub use crate::actor::{
     actor_script::ActorScript,
@@ -2610,7 +2612,7 @@ impl Feature for ProductOSBrowser {
         &self,
         _feature: Arc<dyn Feature>,
         _base_path: String,
-        _router: &mut product_os_router::ProductOSRouter,
+        _router: &mut product_os_routing::ProductOSRouter,
     ) -> RegistryFeature {
         RegistryFeature {
             identifier: String::new(),
@@ -2624,7 +2626,7 @@ impl Feature for ProductOSBrowser {
         &self,
         feature: Arc<Mutex<dyn Feature>>,
         base_path: String,
-        router: &mut product_os_router::ProductOSRouter,
+        router: &mut product_os_routing::ProductOSRouter,
     ) -> RegistryFeature {
         browser_handler::browser_handler_mut(base_path.to_owned(), router, feature.to_owned());
 

@@ -25,7 +25,7 @@ Content storage, templates, and routing for Product OS Server.
 
 ```toml
 [dependencies]
-product-os-content = "0.0.16"
+product-os-content = "0.0.17"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -53,7 +53,7 @@ Add Product OS : Content to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-content = { version = "0.0.16", features = ["platform"] }
+product-os-content = { version = "0.0.17", features = ["platform"] }
 tokio = { version = "1", features = ["full"] }
 ```
 

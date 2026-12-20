@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-command-control)](https://crates.io/crates/product-os-command-control)
 [![Documentation](https://docs.rs/product-os-command-control/badge.svg)](https://docs.rs/product-os-command-control)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-command-control)
@@ -46,7 +46,7 @@ Add Product OS : Command and Control to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-command-control = { version = "0.0.39" }
+product-os-command-control = { version = "0.0.40" }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

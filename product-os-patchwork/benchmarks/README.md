@@ -754,7 +754,7 @@ python3 product-os-patchwork/scripts/smoke_git_adoption.py \
   --patchwork product-os-patchwork/target/release/pw
 ```
 
-This creates a two-revision Git source, previews and imports it into native `.patchwork/`, verifies the native store, previews and finalizes adoption with the expected source-state ID, confirms the retained source history still resolves to the original tip, and runs `pw verify`, clean status, and offline `cargo check`. The temporary project and retained source directory are removed when the script exits.
+This creates a two-revision Git source, previews and imports it into native `.patchwork/`, verifies the native store, previews and finalizes adoption with the expected source-state ID, confirms the retained source history still resolves to the original tip, and runs `pw verify`, clean status, and offline `cargo check --release`. The temporary project and retained source directory are removed when the script exits.
 
 To exercise Patchwork on a disposable copy of its own Rust package, run:
 

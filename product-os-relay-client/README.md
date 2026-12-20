@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-relay-client)](https://crates.io/crates/product-os-relay-client)
 [![Documentation](https://docs.rs/product-os-relay-client/badge.svg)](https://docs.rs/product-os-relay-client)
-[![Rust 1.81+](https://img.shields.io/badge/rust-1.81%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 `product-os-relay-client` is the Tauri-independent credential and state-machine core. The host
@@ -21,8 +21,8 @@ Add the client core and relay protocol contracts to your application:
 
 ```toml
 [dependencies]
-product-os-relay-client = "0.0.7"
-product-os-relay = "0.0.7"
+product-os-relay-client = "0.0.8"
+product-os-relay = "0.0.8"
 ```
 
 ## Responsibilities
@@ -47,7 +47,7 @@ This private crate is consumed as a path dependency:
 
 ```toml
 [dependencies]
-product-os-relay-client = { version = "0.0.7", path = "../product-os-relay-client" }
+product-os-relay-client = { version = "0.0.8", path = "../product-os-relay-client" }
 ```
 
 Construct a `NativeRelayClient` with a secure-store implementation, then pass host-provided token

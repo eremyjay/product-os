@@ -70,5 +70,6 @@ The MCP stdio tests run with `cargo test --release`. The shared
 `../product-os-vcs-client/tests/real_sshd_dual.sh` harness also exercises
 the coordinator over a temporary authenticated OpenSSH server.
 
-MCP protocol messages use stdout. Diagnostics use stderr. The native CLI
-and MCP packages use GPL-3.0-only. Dependencies retain their own licenses.
+MCP protocol messages use stdout. Diagnostics use stderr. Patchwork and the
+VCS client use Apache-2.0. This MCP package uses GPL-3.0-only. Dependencies
+retain their own licenses.

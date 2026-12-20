@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-models)](https://crates.io/crates/product-os-models)
 [![Documentation](https://docs.rs/product-os-models/badge.svg)](https://docs.rs/product-os-models)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-models)
@@ -48,7 +48,7 @@ Unified ML platform library: LLM inference, classical ML, deep learning training
 
 ```toml
 [dependencies]
-product-os-models = "0.0.13"
+product-os-models = "0.0.14"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -76,7 +76,7 @@ cargo add product-os-models
 or add Product OS : Models to your cargo.toml ```[dependencies]``` section.
 
 ```toml
-product-os-models = { version = "0.0.13", features = [], default-features = true, optional = false }
+product-os-models = { version = "0.0.14", features = [], default-features = true, optional = false }
 ```
 
 ## Features
@@ -114,7 +114,7 @@ The crate provides the following model APIs.
 Enable `web` to publish or consume a runtime-neutral manifest without enabling native inference:
 
 ```toml
-product-os-models = { version = "0.0.13", default-features = false, features = ["web"] }
+product-os-models = { version = "0.0.14", default-features = false, features = ["web"] }
 ```
 
 ```rust
@@ -128,7 +128,7 @@ validate_manifest(&manifest)?;
 When this crate should use a particular browser runtime, pair `web` with that runtime's feature:
 
 ```toml
-product-os-models = { version = "0.0.13", default-features = false, features = ["web", "web-transformers-js"] }
+product-os-models = { version = "0.0.14", default-features = false, features = ["web", "web-transformers-js"] }
 ```
 
 Available runtime features are `web-webllm`, `web-transformers-js`, `web-onnxruntime-web`, and `web-wllama`. Each one includes `web`. Use `validate_manifest_for_enabled_runtimes` to reject manifest variants that this build has not enabled. The `web` feature by itself still supports runtime-neutral manifest validation. These Cargo features do not install browser packages; the web application must also include the JavaScript runtime it uses.
@@ -248,7 +248,7 @@ let response = runner.execute("Your input here", &mut model, false).await?;
 
 To enable:
 ```toml
-product-os-models = { version = "0.0.13", features = ["burn-backend"] }
+product-os-models = { version = "0.0.14", features = ["burn-backend"] }
 ```
 
 ### Default Ports

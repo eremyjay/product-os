@@ -19,9 +19,9 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
 | Automate browser tasks | [Browser](product-os-browser/) and [Crawler](product-os-crawler/) |
-| Manage local version control for agents | [Patchwork](product-os-patchwork/) (GPL-3.0-only) |
-| Route Git requests to Git or Patchwork | [VCS client](product-os-vcs-client/) (GPL-3.0-only, in development) |
-| Run persistent background jobs | [Daemon](product-os-daemon/) |
+| Manage local version control for agents | [Patchwork](product-os-patchwork/) (Apache-2.0) |
+| Route Git requests to Git or Patchwork | [VCS client](product-os-vcs-client/) (Apache-2.0, in development) |
+| Run persistent background jobs | [Jobs](product-os-jobs/) and [Daemon](product-os-daemon/) |
 | Observe application behavior | [Log Trace](product-os-log-trace/) and [Monitoring](product-os-monitoring/) |
 
 ## Getting started
@@ -154,6 +154,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-monitoring`](product-os-monitoring/) | System and process monitoring utilities. |
 | [`product-os-utilities`](product-os-utilities/) | Helpers for files, text, JSON, YAML, networking, and data handling. |
 | [`product-os-daemon`](product-os-daemon/) | Persistent job queue, daemon server, and client SDK. |
+| [`product-os-jobs`](product-os-jobs/) | Scheduling, durable runs, and optional coordinated dispatch. |
 | [`product-os-command-control`](product-os-command-control/) | Coordination across distributed Product OS servers. |
 | [`product-os-code-fixer`](product-os-code-fixer/) | CLI for reporting Rust code-quality findings and suggesting fixes. |
 
@@ -204,14 +205,14 @@ Rust version requirements vary by crate and feature. Check `rust-version` in the
 
 ## Documentation and releases
 
-- **Version audit** — See the [public crate version inventory](VERSION-AUDIT.md) for cached registry versions and checkout versions. Installation examples target this checkout and may require a release first.
+- **Versions** — Each crate declares its checkout version in `Cargo.toml`. Installation examples target this checkout and may require a release first.
 - **Local source** — Use each crate's README, examples, and manifest for the revision in this checkout.
 - **Published packages** — Browse [crates.io](https://crates.io/keywords/product-os) for released versions and [docs.rs](https://docs.rs/releases/search?query=product-os) for their generated API documentation.
 - **Versioning** — A crate name with a publication history may have newer, unreleased source in this checkout. Verify the available registry version before using it in a dependency declaration or publishing a package.
 
 ## License
 
-Product OS crates in this directory declare the Apache License, Version 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Product OS crates in this directory declare the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
 Bundled third-party code retains its original terms. Review the
 [license findings](LICENSE-REVIEW.md) and [dependency audit](LICENSE-AUDIT.md)

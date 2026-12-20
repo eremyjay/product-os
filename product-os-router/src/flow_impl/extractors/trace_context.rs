@@ -67,16 +67,20 @@ where
             .and_then(|v| v.to_str().ok())
             .ok_or(TraceContextRejection("Missing traceparent header"))?;
 
-        let segments: Vec<&str> = header.split('-').collect();
-        if segments.len() != 4 {
+        let mut segments = header.split('-');
+        let (Some(version), Some(trace_id), Some(parent_id), Some(flags), None) = (
+            segments.next(),
+            segments.next(),
+            segments.next(),
+            segments.next(),
+            segments.next(),
+        ) else {
             return Err(TraceContextRejection("Invalid traceparent format"));
-        }
+        };
 
-        let version = u8::from_str_radix(segments[0], 16)
+        let version = u8::from_str_radix(version, 16)
             .map_err(|_| TraceContextRejection("Invalid version"))?;
-        let trace_id = segments[1].to_string();
-        let parent_id = segments[2].to_string();
-        let trace_flags = u8::from_str_radix(segments[3], 16)
+        let trace_flags = u8::from_str_radix(flags, 16)
             .map_err(|_| TraceContextRejection("Invalid trace flags"))?;
 
         if trace_id.len() != 32 || parent_id.len() != 16 {
@@ -91,8 +95,8 @@ where
 
         Ok(TraceContext {
             version,
-            trace_id,
-            parent_id,
+            trace_id: trace_id.to_string(),
+            parent_id: parent_id.to_string(),
             trace_flags,
             trace_state,
         })

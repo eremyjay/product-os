@@ -1,11 +1,12 @@
-//! Optimized radix tree router with method-aware routing and hot caching
+//! Segment-based router with method-aware routing.
 //!
 //! Features:
 //! - Segment-based trie with full-string segment matching
 //! - Method-aware routing (GET, POST, PUT, DELETE, etc. on same path)
-//! - Hot path caching (last 8 lookups cached inline)
-//! - Zero-allocation parameter extraction
+//! - An eight-entry cache populated by mutable lookups
+//! - Parameter values collected only along the matching branch
 
+use product_os_http::HeaderValue;
 use product_os_request::Method;
 use rustc_hash::FxHashMap;
 use smallvec::SmallVec;
@@ -15,12 +16,14 @@ use std::prelude::v1::*;
 #[derive(Clone)]
 pub struct MethodMap<T> {
     entries: SmallVec<[(Method, T, Vec<String>); 4]>,
+    allow: Option<Box<HeaderValue>>,
 }
 
 impl<T: Clone> MethodMap<T> {
     fn new() -> Self {
         Self {
             entries: SmallVec::new(),
+            allow: None,
         }
     }
 
@@ -39,6 +42,26 @@ impl<T: Clone> MethodMap<T> {
             "overlapping method route: handler for {method:?} already exists"
         );
         self.entries.push((method, handler, parameter_names));
+        let mut names: Vec<_> = self
+            .allowed_methods()
+            .into_iter()
+            .filter(|method| *method != Method::ANY)
+            .map(|method| method.to_http_method().as_str().to_owned())
+            .collect();
+        names.sort();
+        self.allow = Some(Box::new(HeaderValue::from_str(&names.join(", ")).unwrap()));
+    }
+
+    fn allowed_methods(&self) -> Vec<Method> {
+        let mut methods: Vec<Method> = self
+            .entries
+            .iter()
+            .map(|(method, _, _)| method.clone())
+            .collect();
+        if methods.contains(&Method::GET) && !methods.contains(&Method::HEAD) {
+            methods.push(Method::HEAD);
+        }
+        methods
     }
 
     fn get(&self, method: &Method, allow_any: bool) -> Option<(&T, &[String])> {
@@ -66,13 +89,13 @@ impl<T: Clone> MethodMap<T> {
 /// while parameter (`:`) and wildcard (`*`) segments have dedicated child
 /// slots.
 ///
-/// # Hot Cache
-///
-/// The last 8 `(path, method)` lookups are cached inline using `SmallVec`,
-/// giving O(1) retrieval for hot paths without heap allocation.
+/// Mutable lookups can populate a bounded eight-entry cache. Shared lookups
+/// read existing entries without modifying the cache.
 pub struct RadixTree<T> {
     root: Node<T>,
     hot_cache: SmallVec<[(String, Method, T); 8]>,
+    #[cfg(feature = "flow_static_index")]
+    static_routes: FxHashMap<String, Vec<(Method, T)>>,
 }
 
 struct Node<T> {
@@ -92,6 +115,8 @@ impl<T: Clone> RadixTree<T> {
         Self {
             root: Node::new(),
             hot_cache: SmallVec::new(),
+            #[cfg(feature = "flow_static_index")]
+            static_routes: FxHashMap::default(),
         }
     }
 
@@ -104,8 +129,19 @@ impl<T: Clone> RadixTree<T> {
             .iter()
             .filter_map(|segment| route_parameter_name(segment))
             .collect();
+        #[cfg(feature = "flow_static_index")]
+        let static_entry = parameter_names
+            .is_empty()
+            .then(|| (method.clone(), handler.clone()));
         self.root
             .insert_segments(&segments, method, handler, &parameter_names);
+        #[cfg(feature = "flow_static_index")]
+        if let Some(entry) = static_entry {
+            self.static_routes
+                .entry(path.to_string())
+                .or_default()
+                .push(entry);
+        }
     }
 
     /// Insert a route handler (defaults to GET)
@@ -141,43 +177,59 @@ impl<T: Clone> RadixTree<T> {
         path: &str,
         method: &Method,
     ) -> Option<(T, Vec<(String, String)>)> {
+        self.resolve(path, method).0
+    }
+
+    /// Resolve the path once, returning allowed methods when only the method misses.
+    pub(crate) fn resolve(
+        &self,
+        path: &str,
+        method: &Method,
+    ) -> (Option<(T, Vec<(String, String)>)>, Option<HeaderValue>) {
         if let Some((_, _, handler)) = self
             .hot_cache
             .iter()
             .find(|(p, m, _)| p == path && m == method)
         {
-            return Some((handler.clone(), vec![]));
+            return (Some((handler.clone(), vec![])), None);
         }
 
-        let segments = path_segments(path);
-        let (node, values) = self.root.lookup_path(&segments)?;
-        let (handler, names) = if *method == Method::HEAD {
-            node.handlers
-                .get(&Method::HEAD, false)
-                .or_else(|| node.handlers.get(&Method::GET, false))
-                .or_else(|| node.handlers.get(method, true))
-        } else {
-            node.handlers.get(method, true)
-        }?;
-        let params = names.iter().cloned().zip(values).collect();
+        #[cfg(feature = "flow_static_index")]
+        if let Some(entries) = self.static_routes.get(path) {
+            let find = |wanted: &Method| {
+                entries
+                    .iter()
+                    .find(|(method, _)| method == wanted)
+                    .map(|(_, handler)| handler)
+            };
+            let handler = if *method == Method::HEAD {
+                find(&Method::HEAD)
+                    .or_else(|| find(&Method::GET))
+                    .or_else(|| find(&Method::ANY))
+            } else {
+                find(method).or_else(|| find(&Method::ANY))
+            };
+            if let Some(handler) = handler {
+                return (Some((handler.clone(), vec![])), None);
+            }
+            // The tree provides the cached Allow header for a method mismatch.
+        }
 
-        Some((handler.clone(), params))
+        let Some((node, mut values)) = self.root.lookup_path(path_remainder(path)) else {
+            return (None, None);
+        };
+        let Some((handler, names)) = node.handler_for(method) else {
+            return (None, node.handlers.allow.as_deref().cloned());
+        };
+        values.reverse();
+        let params = names.iter().cloned().zip(values).collect();
+        (Some((handler.clone(), params)), None)
     }
 
     /// Methods registered for the best matching path, including implicit HEAD for GET.
     pub fn methods_for_path(&self, path: &str) -> Option<Vec<Method>> {
-        let segments = path_segments(path);
-        let (node, _) = self.root.lookup_path(&segments)?;
-        let mut methods: Vec<Method> = node
-            .handlers
-            .entries
-            .iter()
-            .map(|(method, _, _)| method.clone())
-            .collect();
-        if methods.contains(&Method::GET) && !methods.contains(&Method::HEAD) {
-            methods.push(Method::HEAD);
-        }
-        Some(methods)
+        let (node, _) = self.root.lookup_path(path_remainder(path))?;
+        Some(node.allowed_methods())
     }
 
     /// Look up a route (defaults to GET)
@@ -191,6 +243,8 @@ impl<T: Clone> Clone for RadixTree<T> {
         Self {
             root: self.root.clone(),
             hot_cache: self.hot_cache.clone(),
+            #[cfg(feature = "flow_static_index")]
+            static_routes: self.static_routes.clone(),
         }
     }
 }
@@ -281,12 +335,31 @@ impl<T: Clone> Node<T> {
         }
     }
 
-    fn lookup_path<'a>(&'a self, segments: &[&str]) -> Option<(&'a Self, Vec<String>)> {
-        if segments.is_empty() {
-            return (!self.handlers.is_empty()).then(|| (self, Vec::new()));
+    fn handler_for(&self, method: &Method) -> Option<(&T, &[String])> {
+        if *method == Method::HEAD {
+            self.handlers
+                .get(&Method::HEAD, false)
+                .or_else(|| self.handlers.get(&Method::GET, false))
+                .or_else(|| self.handlers.get(method, true))
+        } else {
+            self.handlers.get(method, true)
         }
-        let (segment, rest) = segments.split_first()?;
-        if let Some(child) = self.static_children.get(*segment) {
+    }
+
+    fn allowed_methods(&self) -> Vec<Method> {
+        self.handlers.allowed_methods()
+    }
+
+    // Parameter values are collected in reverse order as recursion unwinds.
+    fn lookup_path(&self, remaining: Option<&str>) -> Option<(&Self, Vec<String>)> {
+        let Some(path) = remaining else {
+            return (!self.handlers.is_empty()).then(|| (self, Vec::new()));
+        };
+        let (segment, rest) = match path.split_once('/') {
+            Some((segment, rest)) => (segment, Some(rest)),
+            None => (path, None),
+        };
+        if let Some(child) = self.static_children.get(segment) {
             if let Some(result) = child.lookup_path(rest) {
                 return Some(result);
             }
@@ -294,19 +367,23 @@ impl<T: Clone> Node<T> {
         if !segment.is_empty() {
             if let Some(child) = &self.param_child {
                 if let Some((node, mut params)) = child.lookup_path(rest) {
-                    params.insert(0, (*segment).to_string());
+                    params.push(segment.to_string());
                     return Some((node, params));
                 }
             }
         }
         if let Some(child) = &self.wildcard_child {
-            let value = segments.join("/");
-            if !value.is_empty() && !child.handlers.is_empty() {
-                return Some((child, vec![value]));
+            if !path.is_empty() && !child.handlers.is_empty() {
+                return Some((child, vec![path.to_string()]));
             }
         }
         None
     }
+}
+
+fn path_remainder(path: &str) -> Option<&str> {
+    let path = path.strip_prefix('/').unwrap_or(path);
+    (!path.is_empty()).then_some(path)
 }
 
 fn path_segments(path: &str) -> Vec<&str> {

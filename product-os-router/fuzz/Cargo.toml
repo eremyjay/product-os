@@ -57,6 +57,6 @@ bench = false
 
 [patch.crates-io]
 product-os-log-trace = { path = "../../product-os-log-trace" }
-product-os-request = { version = "0.0.65", path = "../../product-os-request" }
+product-os-request = { version = "0.0.66", path = "../../product-os-request" }
 product-os-http = { path = "../../product-os-http" }
 product-os-http-body = { path = "../../product-os-http-body" }

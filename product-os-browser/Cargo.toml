@@ -1,9 +1,9 @@
 [package]
 name = "product-os-browser"
-version = "0.0.45"
+version = "0.0.46"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
-rust-version = "1.88" # rust-version - Store 0.0.39 requires Rust 1.88.
+rust-version = "1.94" # Required by product-os-store.
 description = "Browser automation through a proxy and WebSocket control interface."
 documentation = "https://docs.rs/product-os-browser"
 readme = "README.md"
@@ -63,22 +63,22 @@ brotli = { version = "7.0.0", features = [], default-features = true, optional =
 zstd = { version = "0.13", features = [], default-features = true, optional = false }
 
 
-wry = { version = "0.51.2", features = ["os-webview", "mac-proxy", "devtools"], default-features = true, optional = true }
-tao = { version = "0.33.0", features = [], default-features = true, optional = true }
+wry = { version = "0.58.2", features = ["os-webview", "mac-proxy", "devtools"], default-features = true, optional = true }
+tao = { version = "0.38.0", features = [], default-features = true, optional = true }
 
 
-product-os-utilities = {  version = "0.0.38", features = ["files"], default-features = false, optional = false }
-product-os-server = { version = "0.0.64", features = ["core", "middleware", "ws", "extract_headers", "executor_tokio", "tls"], default-features = false, optional = false }
-product-os-log-trace = { version = "0.0.7" }
-product-os-request = { version = "0.0.65", features = [], default-features = true, optional = false }
+product-os-utilities = {  version = "0.0.39", features = ["files"], default-features = false, optional = false }
+product-os-server = { version = "0.0.65", features = ["core", "middleware", "ws", "extract_headers", "executor_tokio", "tls"], default-features = false, optional = false }
+product-os-log-trace = { version = "0.0.8" }
+product-os-request = { version = "0.0.66", features = [], default-features = true, optional = false }
 product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = false }
-product-os-capabilities = {  version = "0.0.38", features = ["std_base"], default-features = false, optional = false }
+product-os-capabilities = {  version = "0.0.39", features = ["std_base"], default-features = false, optional = false }
 product-os-security = { version = "0.0.73", features = ["generator", "hash", "certificates-managed", "quantum_tls"], default-features = true, optional = false }
 product-os-random = { version = "0.0.34", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
-product-os-store = {  version = "0.0.47", features = ["key_value_store"], default-features = true, optional = false }
-product-os-proxy = { version = "0.0.26", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
-product-os-vpn = { version = "0.0.11", features = [], default-features = true, optional = false }
-product-os-router = {  version = "0.0.53", features = ["core", "ws"], default-features = false, optional = false }
+product-os-store = {  version = "0.0.48", features = ["key_value_store"], default-features = true, optional = false }
+product-os-proxy = { version = "0.0.27", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
+product-os-vpn = { version = "0.0.12", features = [], default-features = true, optional = false }
+product-os-router = {  version = "0.0.54", features = ["core", "ws"], default-features = false, optional = false }
 
 base64 = { version = "0.22.1", features = [], default-features = false }
 image = { version = "0.25.5", features = ["png"], default-features = false }
@@ -87,7 +87,6 @@ image = { version = "0.25.5", features = ["png"], default-features = false }
 [patch.crates-io]
 product-os-vm = { path = "../product-os-vm" }
 product-os-relay = { path = "../product-os-relay" }
-product-os-relay-client = { path = "../product-os-relay-client" }
 product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-authentication = { path = "../product-os-authentication" }
 product-os-capabilities = { path = "../product-os-capabilities" }
@@ -96,11 +95,7 @@ product-os-configuration = { path = "../product-os-configuration" }
 product-os-content = { path = "../product-os-content" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { path = "../product-os-io-uring" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
-product-os-messaging = { path = "../product-os-messaging" }
-product-os-monitoring = { path = "../product-os-monitoring" }
 product-os-net = { path = "../product-os-net" }
 product-os-oauth-oidc = { path = "../product-os-oauth-oidc" }
 product-os-proxy = { path = "../product-os-proxy" }
@@ -113,8 +108,8 @@ product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-vpn = { version = "0.0.11", path = "../product-os-vpn" }
-product-os-server = { version = "0.0.64", path = "../product-os-server" }
+product-os-vpn = { version = "0.0.12", path = "../product-os-vpn" }
+product-os-server = { version = "0.0.65", path = "../product-os-server" }
 
 
 [features]

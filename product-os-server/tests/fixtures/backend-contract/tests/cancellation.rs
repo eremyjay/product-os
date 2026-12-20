@@ -36,7 +36,7 @@ async fn dropping_a_streaming_response_releases_its_producer() {
         router.into_service(),
         Request::builder()
             .uri("/pending")
-            .body(Body::empty())
+            .body(product_os_router::shared::Body::empty())
             .unwrap(),
     )
     .await

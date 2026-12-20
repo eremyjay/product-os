@@ -202,6 +202,16 @@ where
             break;
         };
 
+        #[cfg(feature = "flow_tls_nodelay")]
+        if let Err(error) = cnx.set_nodelay(true) {
+            crate::events::emit_connection_io_failed(
+                &log_trace,
+                "flow_https",
+                "tcp_nodelay",
+                &error,
+            );
+        }
+
         let tls_acceptor = tls_acceptor.clone();
         let advertisement = advertisement.clone();
         let connection_permit = match advertisement

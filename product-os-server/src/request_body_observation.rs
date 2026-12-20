@@ -5,11 +5,13 @@ use core::pin::Pin;
 use core::task::{Context, Poll};
 use hyper::body::{Body, Bytes, Frame, SizeHint};
 use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace};
-use real_std::{boxed::Box, time::Instant};
+#[cfg(test)]
+use real_std::boxed::Box;
+use real_std::time::Instant;
 
 use crate::{
     events,
-    response_body_observation::{BoxBodyError, HttpContext},
+    response_body_observation::{BoxBodyError, HttpContext, ObservationFields},
 };
 
 pub(crate) fn observe_body<B: Body<Data = Bytes>>(
@@ -19,7 +21,7 @@ pub(crate) fn observe_body<B: Body<Data = Bytes>>(
 ) -> ObservedRequestBody<B> {
     let empty = body.is_end_stream();
     let mut observed = ObservedRequestBody {
-        inner: Box::pin(body),
+        inner: body,
         log_trace,
         context,
         started: Instant::now(),
@@ -44,7 +46,7 @@ pub(crate) fn observe_flow_body<B>(
     context: HttpContext,
 ) -> product_os_http_body::BodyBytes
 where
-    B: Body<Data = Bytes> + Send + Sync + 'static,
+    B: Body<Data = Bytes> + Unpin + Send + Sync + 'static,
     B::Error: core::fmt::Display + Into<BoxBodyError>,
 {
     use product_os_http_body::{combinators::BoxBody, BodyError, BodyExt};
@@ -55,7 +57,7 @@ where
 }
 
 pub(crate) struct ObservedRequestBody<B> {
-    inner: Pin<Box<B>>,
+    inner: B,
     log_trace: LogTrace,
     context: HttpContext,
     started: Instant,
@@ -99,7 +101,7 @@ impl<B> ObservedRequestBody<B> {
                 "The request body was dropped before end-of-stream was observed. The handler may have consumed a partial body.",
             ),
         };
-        let mut fields = real_std::vec![
+        let mut fields = ObservationFields::new([
             EventField::new("method", FieldValue::Code(self.context.method)),
             EventField::new("stage", FieldValue::Code("request_body")),
             EventField::new("reason", FieldValue::Code(reason)),
@@ -116,7 +118,7 @@ impl<B> ObservedRequestBody<B> {
                     self.started.elapsed().as_millis().min(u64::MAX as u128) as u64
                 ),
             ),
-        ];
+        ]);
         self.context.add_connection_field(&mut fields);
         crate::unwind_observation::emit(
             &self.log_trace,
@@ -135,7 +137,7 @@ impl<B> Drop for PollObservation<'_, B> {
     }
 }
 
-impl<B: Body<Data = Bytes>> Body for ObservedRequestBody<B>
+impl<B: Body<Data = Bytes> + Unpin> Body for ObservedRequestBody<B>
 where
     B::Error: Into<BoxBodyError>,
 {
@@ -153,7 +155,7 @@ where
         this.polled = true;
         let result = {
             let guard = PollObservation(this);
-            guard.0.inner.as_mut().poll_frame(cx)
+            Pin::new(&mut guard.0.inner).poll_frame(cx)
         };
         match result {
             Poll::Ready(Some(Ok(frame))) => {

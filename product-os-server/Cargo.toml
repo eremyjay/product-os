@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.0.64"
+version = "0.0.65"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -56,26 +56,26 @@ tokio-tungstenite = { version = "0.24", default-features = false, optional = tru
 # Optional packages supported by features enabled
 csp = { version = "2.0.0", default-features = false, optional = true }
 tower-http = { version = "0.6.2", default-features = false, optional = true }
-product-os-log-trace = { version = "0.0.7", default-features = false }
+product-os-log-trace = { version = "0.0.8", default-features = false }
 product-os-http-body = { version = "0.0.27", default-features = false }
 
 
 product-os-net = { version = "0.0.4", default-features = true }
-product-os-router = {  version = "0.0.53", default-features = false, features = ["backend-adapter"] }
+product-os-router = {  version = "0.0.54", default-features = false, features = ["backend-adapter"] }
 product-os-configuration = { version = "0.0.48", default-features = true }
 product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
-product-os-utilities = {  version = "0.0.38", features = ["networking_std"], default-features = false }
+product-os-utilities = {  version = "0.0.39", features = ["networking_std"], default-features = false }
 
 product-os-async-executor = { version = "0.0.22", features = ["hyper_executor"], default-features = false }
-product-os-command-control = { version = "0.0.39", features = ["relational_store"], default-features = false, optional = true }
-product-os-store = {  version = "0.0.47", default-features = true, optional = true }
-product-os-capabilities = {  version = "0.0.38", default-features = false, optional = true }
+product-os-command-control = { version = "0.0.40", features = ["relational_store"], default-features = false, optional = true }
+product-os-store = {  version = "0.0.48", default-features = true, optional = true }
+product-os-capabilities = {  version = "0.0.39", default-features = false, optional = true }
 
 # Optional higher-level service dependencies
-product-os-oauth-oidc = { version = "0.0.30", features = ["server"], default-features = false, optional = true }
-product-os-authentication = { version = "0.0.16", default-features = false, optional = true }
-product-os-content = { version = "0.0.15", default-features = false, optional = true }
-product-os-service-handler = { version = "0.0.22", default-features = false, optional = true }
+product-os-oauth-oidc = { version = "0.0.31", features = ["server"], default-features = false, optional = true }
+product-os-authentication = { version = "0.0.17", default-features = false, optional = true }
+product-os-content = { version = "0.0.16", default-features = false, optional = true }
+product-os-service-handler = { version = "0.0.23", default-features = false, optional = true }
 
 
 
@@ -87,10 +87,7 @@ product-os-capabilities = { path = "../product-os-capabilities" }
 product-os-configuration = { path = "../product-os-configuration" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { path = "../product-os-io-uring" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
-product-os-messaging = { path = "../product-os-messaging" }
 product-os-monitoring = { path = "../product-os-monitoring" }
 product-os-net = { path = "../product-os-net" }
 product-os-random = { path = "../product-os-random" }
@@ -101,10 +98,10 @@ product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-command-control = { version = "0.0.39", path = "../product-os-command-control" }
-product-os-oauth-oidc = { version = "0.0.30", path = "../product-os-oauth-oidc" }
-product-os-content = { version = "0.0.15", path = "../product-os-content" }
-product-os-service-handler = { version = "0.0.22", path = "../product-os-service-handler" }
+product-os-command-control = { version = "0.0.40", path = "../product-os-command-control" }
+product-os-oauth-oidc = { version = "0.0.31", path = "../product-os-oauth-oidc" }
+product-os-content = { version = "0.0.16", path = "../product-os-content" }
+product-os-service-handler = { version = "0.0.23", path = "../product-os-service-handler" }
 
 
 
@@ -125,6 +122,10 @@ framework_axum = ["security", "product-os-router/framework_axum", "product-os-oa
     "hyper-util/http1", "hyper-util/http2"]
 framework_flow = ["security", "product-os-http-body/box_body", "product-os-router/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-router/std",
     "hyper-util/http1", "hyper-util/http2", "hyper-util/server-auto", "hyper-util/tokio"]
+flow_static_index = ["product-os-router/flow_static_index"]
+health_concurrent = ["product-os-router/health_concurrent"]
+# Enable TCP_NODELAY on accepted Flow TLS connections.
+flow_tls_nodelay = ["framework_flow"]
 flow_axum_compat = ["framework_flow", "product-os-router/flow_axum_compat", "axum", "axum/tokio"]
 
 # all = ["default", "controller", "tls", "ws", "sse", "cors"]
@@ -246,7 +247,7 @@ tower = { version = "0.5", features = ["util"] }
 tracing-subscriber = { version = "0.3", features = ["fmt"] }
 tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "time", "net"] }
 futures = { version = "0.3" }
-product-os-request = { version = "0.0.65", default-features = false, features = ["http_client", "websocket", "sse", "http3", "classical_tls"] }
+product-os-request = { version = "0.0.66", default-features = false, features = ["http_client", "websocket", "sse", "http3", "classical_tls"] }
 rustls-pemfile = "2"
 hyper = { version = "1.5.2", features = ["client", "http1", "http2"] }
 hyper-util = { version = "0.1.20", features = ["tokio"] }
@@ -254,6 +255,21 @@ tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
 rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"] }
 
 [workspace]
+
+[[bench]]
+name = "http_profile"
+harness = false
+required-features = ["executor_tokio"]
+
+[[bench]]
+name = "tls_profile"
+harness = false
+required-features = ["executor_tokio", "tls"]
+
+[[bench]]
+name = "tls_transport_profile"
+harness = false
+required-features = ["framework_flow", "executor_tokio", "tls"]
 
 
 # Compact default artifacts; full symbols remain available through the repository's

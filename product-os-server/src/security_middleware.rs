@@ -35,7 +35,7 @@ impl SecurityPolicy {
             invalid,
             ..Policy::default()
         };
-        if let Some(security) = security.filter(|security| security.enable) {
+        if let Some(_security) = security.filter(|security| security.enable) {
             let mut add = |name: &'static str, value: &str| {
                 if let Ok(value) = HeaderValue::from_str(value) {
                     next.headers.insert(name, value);
@@ -43,7 +43,7 @@ impl SecurityPolicy {
             };
             #[cfg(feature = "cspolicy")]
             {
-                let config = security
+                let config = _security
                     .csp
                     .as_ref()
                     .map_or_else(product_os_security::CSPConfig::new, Clone::clone);
@@ -62,7 +62,7 @@ impl SecurityPolicy {
             add("x-content-type-options", "nosniff");
             add("x-powered-by", host);
             #[cfg(feature = "csrf")]
-            if security.csrf {
+            if _security.csrf {
                 next.csrf = Some(policy.csrf.clone().unwrap_or_default().with_secure(secure));
             }
         }

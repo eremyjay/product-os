@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-http)](https://crates.io/crates/product-os-http)
 [![Documentation](https://docs.rs/product-os-http/badge.svg)](https://docs.rs/product-os-http)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-http)

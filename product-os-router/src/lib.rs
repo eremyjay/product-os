@@ -1084,8 +1084,30 @@ where
                 });
                 tower::util::BoxCloneService::new(service)
             }
-            #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+            #[cfg(all(
+                feature = "framework_flow",
+                not(feature = "framework_axum"),
+                not(feature = "flow_axum_compat")
+            ))]
             Self::Flow(router) => tower::util::BoxCloneService::new(router),
+            #[cfg(all(
+                feature = "framework_flow",
+                not(feature = "framework_axum"),
+                feature = "flow_axum_compat"
+            ))]
+            Self::Flow(router) => {
+                let service = tower::service_fn(move |request: shared::Request| {
+                    let router = router.clone();
+                    async move {
+                        let request = request.map(axum::body::Body::new);
+                        match tower::ServiceExt::oneshot(router, request).await {
+                            Ok(response) => Ok(response.map(shared::Body::from_send_body)),
+                            Err(never) => match never {},
+                        }
+                    }
+                });
+                tower::util::BoxCloneService::new(service)
+            }
         }
     }
 
@@ -1180,7 +1202,6 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                let request = shared::with_flow_path(request);
                 #[cfg(feature = "flow_axum_compat")]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;
@@ -1294,7 +1315,6 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                let request = shared::with_flow_path(request);
                 #[cfg(feature = "flow_axum_compat")]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;
@@ -1412,7 +1432,6 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                let request = shared::with_flow_path(request);
                 #[cfg(feature = "flow_axum_compat")]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;

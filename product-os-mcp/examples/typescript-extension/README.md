@@ -19,7 +19,7 @@ From the crate root (`product-os-mcp`):
 cd examples/typescript-extension
 npm install
 npm run build
-cargo build --bin product-os-mcp-base
+cargo build --release --bin product-os-mcp-base
 npm run smoke
 ```
 
@@ -71,8 +71,8 @@ See [`packages/mcp-process-handler/README.md`](../../packages/mcp-process-handle
 ## Smoke / CI
 
 - `npm test` — build workspaces, unit-test the helper, run `scripts/smoke-ts-example.sh`
-- `cargo test --test typescript_example_smoke` — Rust subprocess test (skips if `dist/` not built)
-- GitLab job `product-os-mcp` runs `cargo test`, helper `npm test`, and example `npm test`
+- `cargo test --release --test typescript_example_smoke` — Rust subprocess test (skips if `dist/` not built)
+- GitLab job `product-os-mcp` runs `cargo test --release`, helper `npm test`, and example `npm test`
 
 ## Expected smoke output
 

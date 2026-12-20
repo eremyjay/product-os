@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-vpn)](https://crates.io/crates/product-os-vpn)
 [![Documentation](https://docs.rs/product-os-vpn/badge.svg)](https://docs.rs/product-os-vpn)
-[![Rust 1.75+](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-vpn)
@@ -13,7 +13,7 @@ VPN connection and configuration management for tunneling application traffic.
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.11"
+product-os-vpn = "0.0.12"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -46,7 +46,7 @@ Add Product OS : VPN to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.11"
+product-os-vpn = "0.0.12"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -182,7 +182,7 @@ For detailed API documentation, visit [docs.rs/product-os-vpn](https://docs.rs/p
 
 ## Requirements
 
-- Rust 1.75 or higher
+- Rust 1.85 or higher
 - OpenVPN installed on the system
 - Active VPN subscription for your chosen provider
 

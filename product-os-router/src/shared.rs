@@ -602,23 +602,6 @@ pub(crate) async fn with_axum_path<S: Send + Sync>(
     axum::extract::Request::from_parts(parts, body)
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
-pub(crate) fn with_flow_path<B>(
-    mut request: product_os_http::Request<B>,
-) -> product_os_http::Request<B> {
-    if let Some(params) = request
-        .extensions()
-        .get::<crate::flow_impl::router::PathParams>()
-    {
-        let params = PathParameters {
-            values: params.0.clone(),
-            percent_encoded: true,
-        };
-        request.extensions_mut().insert(params);
-    }
-    request
-}
-
 /// Extract route parameters into a deserializable value.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Path<T>(pub T);
@@ -639,9 +622,26 @@ impl<S: Sync, T: serde::de::DeserializeOwned> FromRequestParts<S> for Path<T> {
         parts: &mut product_os_http::request::Parts,
         _: &S,
     ) -> Result<Self, Self::Rejection> {
+        #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+        let fallback = if let Some(params) =
+            parts.extensions.get::<crate::flow_impl::router::PathParams>()
+        {
+            if let Ok(value) = crate::flow_impl::extractors::path::deserialize_params(params) {
+                return Ok(Self(value));
+            }
+            Some(PathParameters {
+                values: params.0.clone(),
+                percent_encoded: true,
+            })
+        } else {
+            None
+        };
+        #[cfg(not(all(feature = "framework_flow", not(feature = "framework_axum"))))]
+        let fallback: Option<PathParameters> = None;
         let params = parts
             .extensions
             .get::<PathParameters>()
+            .or(fallback.as_ref())
             .ok_or(StatusCode::BAD_REQUEST)?;
         let values = if params.percent_encoded {
             params
@@ -1169,7 +1169,16 @@ impl<S: Sync> FromRequest<S> for Multipart {
     }
 }
 
+#[cfg(all(
+    feature = "framework_flow",
+    not(feature = "framework_axum"),
+    not(feature = "flow_axum_compat")
+))]
+pub use crate::flow_impl::extractors::context::ConnectInfo;
 /// Connection metadata inserted by the selected server transport.
+#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+pub use axum::extract::ConnectInfo;
+#[cfg(not(any(feature = "framework_axum", feature = "framework_flow")))]
 #[derive(Debug, Clone)]
 pub struct ConnectInfo<T>(pub T);
 

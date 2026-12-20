@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-connector)](https://crates.io/crates/product-os-connector)
 [![Documentation](https://docs.rs/product-os-connector/badge.svg)](https://docs.rs/product-os-connector)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-connector)
@@ -24,7 +24,7 @@ Configuration-driven API servers, outbound requests, and workflows with OpenAPI 
 
 ```toml
 [dependencies]
-product-os-connector = "0.0.36"
+product-os-connector = "0.0.37"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -51,7 +51,7 @@ Add Product OS : Connector to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-connector = { version = "0.0.36", features = ["connectors", "openapi"] }
+product-os-connector = { version = "0.0.37", features = ["connectors", "openapi"] }
 ```
 
 ## Quick Start

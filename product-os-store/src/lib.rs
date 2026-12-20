@@ -1189,6 +1189,11 @@ fn emit_store_operation<T>(
     );
 }
 
+#[cfg(any(
+    feature = "key_value_store",
+    feature = "queue_store",
+    feature = "relational_store"
+))]
 #[derive(Clone, Copy, Default)]
 struct StoreMeasures {
     statement_count: Option<u64>,

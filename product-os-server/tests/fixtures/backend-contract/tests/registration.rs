@@ -1,5 +1,5 @@
 use product_os_router::backend::{
-    Body, Extension, Method, MethodRouter, ProductOSRouter, Request, StatusCode,
+    Extension, Method, MethodRouter, ProductOSRouter, Request, StatusCode,
 };
 use std::collections::BTreeMap;
 use tower::ServiceExt;
@@ -52,7 +52,7 @@ async fn registration_helpers_share_the_same_contract() {
                 Request::builder()
                     .method(method)
                     .uri(path)
-                    .body(Body::empty())
+                    .body(product_os_router::shared::Body::empty())
                     .unwrap(),
             )
             .await

@@ -135,8 +135,7 @@ def main():
         for crate in CRATES:
             dest = bundle / "licenses" / crate
             dest.mkdir(parents=True)
-            for filename in ("LICENSE", "NOTICE"):
-                shutil.copyfile(PUBLIC / crate / filename, dest / filename)
+            shutil.copyfile(PUBLIC / crate / "LICENSE", dest / "LICENSE")
         dependency_notices(args, target, bundle / "licenses" / "dependencies")
         for document in ("README.md", "RELEASE.md", "COMPATIBILITY.md", "VERIFICATION.md"):
             shutil.copyfile(PUBLIC / CRATES[1] / document, bundle / document)

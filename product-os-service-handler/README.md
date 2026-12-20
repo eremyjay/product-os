@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-service-handler)](https://crates.io/crates/product-os-service-handler)
 [![Documentation](https://docs.rs/product-os-service-handler/badge.svg)](https://docs.rs/product-os-service-handler)
-[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-service-handler)
@@ -24,7 +24,7 @@ The default feature set does not select a database driver. Configure the Product
 
 ```toml
 [dependencies]
-product-os-service-handler = { version = "0.0.22", features = ["postgres_store"] }
+product-os-service-handler = { version = "0.0.23", features = ["postgres_store"] }
 ```
 
 Use `features = ["sqlite_store"]` for SQLite. Keep the crate version aligned with the Product OS dependency set used by your application.

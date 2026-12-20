@@ -59,7 +59,23 @@ macro_rules! middleware_fn {
         }
     };
 }
-middleware_fn!();
+impl<F, Fut, R, S> MiddlewareFn<(), S> for F
+where
+    F: FnOnce(Request<Body>, Next) -> Fut + Clone + Send + Sync + 'static,
+    Fut: Future<Output = R> + Send + 'static,
+    R: IntoResponse + 'static,
+    S: Clone + Send + Sync + 'static,
+{
+    fn run(
+        self,
+        request: Request<Body>,
+        _state: S,
+        next: Next,
+    ) -> Pin<Box<dyn Future<Output = Response> + Send>> {
+        Box::pin(async move { self(request, next).await.into_response() })
+    }
+}
+
 middleware_fn!(A);
 middleware_fn!(A, B);
 middleware_fn!(A, B, C);

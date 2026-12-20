@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-log-trace)](https://crates.io/crates/product-os-log-trace)
 [![Documentation](https://docs.rs/product-os-log-trace/badge.svg)](https://docs.rs/product-os-log-trace)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-log-trace)
@@ -33,7 +33,7 @@ body. Hosts decide which remote contexts and destinations to trust.
 
 ```toml
 [dependencies]
-product-os-log-trace = "0.0.7"
+product-os-log-trace = "0.0.8"
 ```
 
 Use the internal registry or a local path for the staged 0.0.5 candidate until
@@ -256,4 +256,4 @@ of trace sampling and export.
 
 Host applications configure the SDK, sampling, resource identity, OTLP HTTP transport and shutdown.
 
-The event-only core supports Rust 1.69. The OpenTelemetry feature requires Rust 1.75 or newer, subject to resolved dependency versions. The span feature requires alloc.
+The crate requires Rust 1.85 or newer, as declared in Cargo.toml. OpenTelemetry dependency requirements may vary with resolved versions. The span feature requires alloc.

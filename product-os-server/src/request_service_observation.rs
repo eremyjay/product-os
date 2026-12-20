@@ -8,7 +8,10 @@ use hyper::Response;
 use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace};
 use real_std::{boxed::Box, time::Instant};
 
-use crate::{events, response_body_observation::HttpContext};
+use crate::{
+    events,
+    response_body_observation::{HttpContext, ObservationFields},
+};
 
 struct Observation {
     trace: LogTrace,
@@ -62,22 +65,22 @@ impl Observation {
                 "The service future was dropped before response headers were observed. Cancellation or shutdown may explain this. Application effects may be partial.",
             ),
         };
-        let mut fields = real_std::vec![
+        let mut fields = ObservationFields::new([
             EventField::new("method", FieldValue::Code(self.context.method)),
             EventField::new("stage", FieldValue::Code(self.stage)),
             EventField::new("reason", FieldValue::Code(reason)),
             EventField::new("outcome", FieldValue::Code(outcome)),
             EventField::new(
                 "explanation",
-                FieldValue::Explanation(Explanation::from_reviewed(detail).unwrap())
+                FieldValue::Explanation(Explanation::from_reviewed(detail).unwrap()),
             ),
             EventField::new(
                 "duration_ms",
                 FieldValue::DurationMs(
                     self.started.elapsed().as_millis().min(u64::MAX as u128) as u64
-                )
+                ),
             ),
-        ];
+        ]);
         if let Some(status) = status {
             fields.push(EventField::new("status", FieldValue::StatusCode(status)));
         }

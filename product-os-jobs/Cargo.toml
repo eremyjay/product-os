@@ -1,0 +1,65 @@
+[package]
+name = "product-os-jobs"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.94"
+description = "Reusable scheduling and durable job orchestration primitives for Product OS"
+documentation = "https://docs.rs/product-os-jobs"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-jobs"
+repository = "https://github.com/eremyjay/product-os"
+readme = "README.md"
+license = "Apache-2.0"
+authors = ["Jeremy de Oliveira-Kumar"]
+keywords = ["scheduler", "jobs", "cron", "workflow"]
+categories = ["asynchronous", "concurrency"]
+publish = ["crates-io"]
+include = ["Cargo.toml", "README.md", "LICENSE", "src/**", "tests/**", "perf/**"]
+
+[dependencies]
+product-os-log-trace = { version = "0.0.8", default-features = false, features = ["alloc"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = { version = "0.4", features = ["clock", "serde"] }
+chrono-tz = "0.10"
+thiserror = "1.0"
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+tokio = { version = "1", features = ["rt", "sync"], optional = true }
+product-os-daemon = { version = "0.0.7", optional = true }
+product-os-store = { version = "0.0.48", default-features = false, features = ["relational_store"], optional = true }
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-daemon?/distributed-tracing"]
+default = ["daemon"]
+daemon = ["dep:tokio", "dep:product-os-daemon", "tokio/time"]
+relational-store = ["dep:product-os-store", "dep:tokio", "tokio/rt", "tokio/net", "tokio/time"]
+relational-sqlite-tests = ["relational-store", "product-os-store/sqlite_relational_store"]
+
+[dev-dependencies]
+tempfile = "3"
+
+[workspace]
+resolver = "3"
+
+[[bench]]
+name = "run_index_status_counts"
+path = "perf/run_index_status_counts.rs"
+harness = false
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-daemon = { path = "../product-os-daemon" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }

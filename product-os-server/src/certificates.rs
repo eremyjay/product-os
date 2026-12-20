@@ -26,18 +26,6 @@ use serde_json::Value;
 pub struct ProductOSServerCertificates {}
 
 impl ProductOSServerCertificates {
-    pub fn setup_certificates(certificate_config: &Option<Certificate>) -> Certificates {
-        Self::setup_certificates_with_log_trace(certificate_config, LogTrace::noop())
-    }
-
-    /// Sets up TLS certificates and reports the selected certificate path through an explicit hook.
-    pub fn setup_certificates_with_log_trace(
-        certificate_config: &Option<Certificate>,
-        log_trace: LogTrace,
-    ) -> Certificates {
-        Self::setup_certificates_with_mode(certificate_config, log_trace, crate::TlsMode::Quantum)
-    }
-
     pub(crate) fn setup_certificates_with_mode(
         certificate_config: &Option<Certificate>,
         log_trace: LogTrace,

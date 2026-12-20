@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-proxy)](https://crates.io/crates/product-os-proxy)
 [![Documentation](https://docs.rs/product-os-proxy/badge.svg)](https://docs.rs/product-os-proxy)
-[![Rust 1.81+](https://img.shields.io/badge/rust-1.81%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-proxy)
@@ -28,7 +28,7 @@ Product OS : Proxy uses feature flags to minimize dependencies and binary size:
 
 ```toml
 [dependencies]
-product-os-proxy = "0.0.26"
+product-os-proxy = "0.0.27"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -311,7 +311,7 @@ The `Proxy` struct is not `Send` or `Sync` by design, as it manages mutable stat
 
 ## Minimum Supported Rust Version
 
-This crate requires Rust 1.81 or later.
+This crate requires Rust 1.85 or later.
 
 ## Testing
 

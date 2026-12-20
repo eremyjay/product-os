@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-utilities)](https://crates.io/crates/product-os-utilities)
 [![Documentation](https://docs.rs/product-os-utilities/badge.svg)](https://docs.rs/product-os-utilities)
-[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-utilities)
@@ -39,14 +39,14 @@ File, networking, data conversion, JSON, and YAML utilities.
 
 ```toml
 [dependencies]
-product-os-utilities = "0.0.38"
+product-os-utilities = "0.0.39"
 ```
 
 For a `no_std` build, disable default features and select the APIs you need:
 
 ```toml
 [dependencies]
-product-os-utilities = { version = "0.0.38", default-features = false, features = ["json", "text"] }
+product-os-utilities = { version = "0.0.39", default-features = false, features = ["json", "text"] }
 ```
 
 ## Documentation

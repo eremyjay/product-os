@@ -1,6 +1,6 @@
 [package]
 name = "product-os-models"
-version = "0.0.13"
+version = "0.0.14"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -33,7 +33,7 @@ resolver = "2"
 serde = { version = "1.0.219", default-features = false, features = ["derive"] }
 serde_json = { version = "1.0.140", default-features = false, features = ["std"] }
 tracing = { version = "0.1.41", default-features = false }
-product-os-log-trace = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.8" }
 thiserror = "1.0"
 sha2 = "0.10"
 
@@ -54,13 +54,13 @@ tokenizers = { version = "0.21.1", default-features = true, optional = true }
 burn = { version = "0.19", default-features = false, optional = true, features = ["std", "ndarray", "autodiff"] }
 
 # API backends (behind 'llm-api' feature)
-product-os-request = { version = "0.0.65", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
+product-os-request = { version = "0.0.66", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
 
 # Async runtime (experiments metric logger; CLI backends need process/io)
 tokio = { version = "1", default-features = false, features = ["rt", "sync", "process", "io-util", "io-std", "macros", "time"], optional = true }
 
 # Storage (behind 'store' feature)
-product-os-store = { version = "0.0.47", optional = true, features = ["sqlx_sqlite_relational_store", "sqlx-extension"] }
+product-os-store = { version = "0.0.48", optional = true, features = ["sqlx_sqlite_relational_store", "sqlx-extension"] }
 
 # TTS backends (optional; enable one or more so you are not locked to a single model)
 espeak-rs = { version = "0.1.9", optional = true }
@@ -218,13 +218,10 @@ panic = "abort"
 incremental = false
 
 [patch.crates-io]
-product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-configuration = { path = "../product-os-configuration" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
-product-os-urlencoding = { path = "../product-os-urlencoding" }

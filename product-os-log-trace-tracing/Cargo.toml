@@ -1,6 +1,6 @@
 [package]
 name = "product-os-log-trace-tracing"
-version = "0.0.6"
+version = "0.0.7"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -14,11 +14,11 @@ homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-log-trac
 repository = "https://github.com/eremyjay/product-os"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
 
 [dev-dependencies]
 tracing = "0.1"
-product-os-log-trace = { version = "0.0.7", features = ["diagnostics"] }
+product-os-log-trace = { version = "0.0.8", features = ["diagnostics"] }
 serde_json = "1"
 
 [patch.crates-io]

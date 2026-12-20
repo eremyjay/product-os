@@ -1,6 +1,6 @@
 use product_os_http_body::BodyExt;
 use product_os_router::backend::{
-    Body, CsrfConfig, CsrfLayer, CsrfToken, Form, FromRef, HeaderMap, Json, MethodRouter, Path,
+    CsrfConfig, CsrfLayer, CsrfToken, Form, FromRef, HeaderMap, Json, MethodRouter, Path,
     ProductOSRouter, Query, Redirect, Request, State, StatusCode,
 };
 use serde::{Deserialize, Serialize};
@@ -92,7 +92,11 @@ async fn extraction_and_response_contracts() {
         }
         let response = app
             .clone()
-            .oneshot(request.body(Body::from(body)).unwrap())
+            .oneshot(
+                request
+                    .body(product_os_router::shared::Body::from(body))
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(response.status(), status, "{method} {uri}");
@@ -135,7 +139,7 @@ async fn csrf_requires_valid_cookie_and_submitted_token() {
         .oneshot(
             Request::builder()
                 .uri("/issue")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -160,7 +164,7 @@ async fn csrf_requires_valid_cookie_and_submitted_token() {
             .uri("/verify")
             .header("cookie", cookie)
             .header("x-csrf-token", token)
-            .body(Body::empty())
+            .body(product_os_router::shared::Body::empty())
             .unwrap();
         assert_eq!(app.clone().oneshot(request).await.unwrap().status(), status);
     }

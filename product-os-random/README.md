@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-random)](https://crates.io/crates/product-os-random)
 [![Documentation](https://docs.rs/product-os-random/badge.svg)](https://docs.rs/product-os-random)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-random)
@@ -201,7 +201,7 @@ Note: In `constrained` mode, you must provide an RNG to all generation functions
 
 ## Minimum Supported Rust Version (MSRV)
 
-This crate requires Rust 1.69 or later.
+This crate requires Rust 1.85 or later.
 
 ## Testing
 

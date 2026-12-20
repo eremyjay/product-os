@@ -39,7 +39,7 @@ Store backend flags enable the matching Store backend. Command-control backend f
 
 For secure startup, `allow_insecure = true` and `insecure_use_different_port = true` starts cleartext HTTP on `insecure_port` (or redirects it when `insecure_force_secure` is enabled). Setting `insecure_use_different_port = false` selects the legacy TLS listener on `insecure_port` and requires the opt-in `dual_server` feature. Both backend selections follow these modes; the server returns an error before binding if the selected dual listener is unavailable.
 
-The default Flow and explicit Axum server feature sets require Rust 1.88. Integration features that activate `product-os-store` require Rust 1.94, matching Store 0.0.47 and SQLx 0.9. See the backend migration guide for the feature-level MSRV table.
+The default Flow and explicit Axum server feature sets require Rust 1.88. Integration features that activate `product-os-store` require Rust 1.94, matching Store 0.0.48 and SQLx 0.9. See the backend migration guide for the feature-level MSRV table.
 
 The optional `prometheus` feature is shared by Flow and Axum. Apply
 `product_os_server::shared::observability::MetricsLayer` to the shared Tower
@@ -55,7 +55,7 @@ handlers.
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.0.64" }
+product-os-server = { version = "0.0.65" }
 product-os-async-executor = "0.0.22"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ```
@@ -97,7 +97,7 @@ Start with `ServerConfig::new()` and set the network, certificate, compression, 
 
 Full API documentation is available at [docs.rs/product-os-server](https://docs.rs/product-os-server). Server integrates with Product OS Router, Configuration, Security, Store, Capabilities, Command Control, Authentication, and other optional packages through feature flags. See the crate examples for HTTP, JSON, TLS, WebSocket, SSE, and stateful handlers.
 
-The `oidc` integration requires Rust 1.94 because it enables the controller and Product OS Store 0.0.47.
+The `oidc` integration requires Rust 1.94 because it enables the controller and Product OS Store 0.0.48.
 
 ## Testing
 

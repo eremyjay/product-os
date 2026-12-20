@@ -4,7 +4,10 @@ extern crate std as real_std;
 use product_os_log_trace::{Event, EventContext, EventField, Explanation, FieldValue, LogTrace};
 use real_std::time::Instant;
 
-use crate::{events, response_body_observation::HttpContext};
+use crate::{
+    events,
+    response_body_observation::{HttpContext, ObservationFields},
+};
 
 /// Observe an application-owned WebSocket upgrade and its handler lifetime.
 ///
@@ -132,22 +135,22 @@ impl UpgradeObservation {
         outcome: &'static str,
         detail: &'static str,
     ) {
-        let mut fields = real_std::vec![
+        let mut fields = ObservationFields::new([
             EventField::new("transport", FieldValue::Code(self.transport)),
             EventField::new("stage", FieldValue::Code(stage)),
             EventField::new("reason", FieldValue::Code(reason)),
             EventField::new("outcome", FieldValue::Code(outcome)),
             EventField::new(
                 "explanation",
-                FieldValue::Explanation(Explanation::from_reviewed(detail).unwrap())
+                FieldValue::Explanation(Explanation::from_reviewed(detail).unwrap()),
             ),
             EventField::new(
                 "duration_ms",
                 FieldValue::DurationMs(
                     self.started.elapsed().as_millis().min(u64::MAX as u128) as u64
-                )
+                ),
             ),
-        ];
+        ]);
         self.context.add_connection_field(&mut fields);
         crate::unwind_observation::emit(
             &self.trace,
@@ -401,7 +404,9 @@ mod tests {
         let mut router = product_os_router::backend::ProductOSRouter::new();
         router.add_ws_handler_no_state(
             "/ws",
-            |_socket: product_os_router::shared::WebSocketUpgrade| async {},
+            |upgrade: product_os_router::shared::WebSocketUpgrade| async move {
+                upgrade.on_upgrade(|_| async {})
+            },
         );
         let server = tokio::spawn(crate::flow_http_server::create_flow_http_service(
             address, router, false, trace,

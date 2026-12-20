@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-jsonrpc)](https://crates.io/crates/product-os-jsonrpc)
 [![Documentation](https://docs.rs/product-os-jsonrpc/badge.svg)](https://docs.rs/product-os-jsonrpc)
-[![Rust 1.70+](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc)
@@ -20,7 +20,7 @@ Product OS JSON-RPC provides JSON-RPC 2.0 transport and dispatch over stdio for 
 
 ```toml
 [dependencies]
-product-os-jsonrpc = { version = "0.0.5", features = ["stdio", "client"] }
+product-os-jsonrpc = { version = "0.0.6", features = ["stdio", "client"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

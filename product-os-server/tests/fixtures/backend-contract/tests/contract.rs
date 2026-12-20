@@ -1,6 +1,6 @@
 use product_os_backend_contract::{app, AppState, Item};
 use product_os_http_body::BodyExt;
-use product_os_router::backend::{Body, Request, StatusCode};
+use product_os_router::backend::{Request, StatusCode};
 use std::sync::atomic::Ordering;
 use tower::ServiceExt;
 
@@ -73,7 +73,11 @@ async fn route_contract_table() {
         }
         let response = service
             .clone()
-            .oneshot(request.body(Body::empty()).unwrap())
+            .oneshot(
+                request
+                    .body(product_os_router::shared::Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(
@@ -123,7 +127,12 @@ async fn streamed_responses_and_sse() {
     ] {
         let response = service
             .clone()
-            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri(path)
+                    .body(product_os_router::shared::Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
         assert_eq!(response.status(), StatusCode::OK, "{path}");
@@ -143,7 +152,7 @@ async fn typed_response_is_portable() {
             Request::builder()
                 .uri("/items/9")
                 .header("x-test", "label")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await

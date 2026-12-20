@@ -222,3 +222,7 @@ histories require explicit external reconciliation. The dry run reports the
 last observation and a suggested action without contacting servers.
 Apply accepts the full observed IDs and performs only a matching linear
 fast-forward. Changed tips and divergent histories are refused.
+
+## License
+
+Licensed under [Apache License 2.0](LICENSE).

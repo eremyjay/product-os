@@ -24,6 +24,29 @@ pub trait Handler<T, S>: Clone + Send + Sync + Sized + 'static {
     type Future: Future<Output = Response> + Send + 'static;
 
     fn call(self, req: Request<Body>, state: S) -> Self::Future;
+
+    /// Erase the future once when a handler is registered with the router.
+    fn call_boxed(
+        self,
+        req: Request<Body>,
+        state: S,
+    ) -> Pin<Box<dyn Future<Output = Response> + Send>> {
+        Box::pin(self.call(req, state))
+    }
+}
+
+// The built-in implementations already return a boxed future.
+macro_rules! boxed_handler_future {
+    () => {
+        type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+        fn call_boxed(
+            self,
+            req: Request<Body>,
+            state: S,
+        ) -> Pin<Box<dyn Future<Output = Response> + Send>> {
+            self.call(req, state)
+        }
+    };
 }
 
 // --- When flow_axum_compat is enabled, the single-extractor and multi-arg impls
@@ -39,7 +62,7 @@ where
     T::Rejection: Send + IntoResponse,
     S: Clone + Send + Sync + 'static,
 {
-    type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+    boxed_handler_future!();
 
     fn call(self, req: Request<Body>, state: S) -> Self::Future {
         Box::pin(async move {
@@ -70,7 +93,7 @@ where
     T::Rejection: Send + IntoResponse,
     S: Clone + Send + Sync + 'static,
 {
-    type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+    boxed_handler_future!();
 
     fn call(self, req: Request<Body>, state: S) -> Self::Future {
         Box::pin(async move {
@@ -93,7 +116,7 @@ where
     T::Rejection: Send + IntoResponse,
     S: Clone + Send + Sync + 'static,
 {
-    type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+    boxed_handler_future!();
 
     fn call(self, req: Request<Body>, state: S) -> Self::Future {
         Box::pin(async move {
@@ -114,7 +137,7 @@ where
     Res: IntoResponse,
     S: Clone + Send + Sync + 'static,
 {
-    type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+    boxed_handler_future!();
 
     fn call(self, _req: Request<Body>, _state: S) -> Self::Future {
         Box::pin(async move { self().await.into_response() })
@@ -142,7 +165,7 @@ macro_rules! impl_handler {
             TLast: axum::extract::FromRequest<S, M> + Send + 'static,
             TLast::Rejection: Send + IntoResponse,
         {
-            type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+            boxed_handler_future!();
 
             fn call(self, req: Request<Body>, state: S) -> Self::Future {
                 Box::pin(async move {
@@ -177,7 +200,7 @@ macro_rules! impl_handler {
             TLast: super::extract::FromRequest<S> + Send + 'static,
             TLast::Rejection: Send + IntoResponse,
         {
-            type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+            boxed_handler_future!();
 
             fn call(self, req: Request<Body>, state: S) -> Self::Future {
                 Box::pin(async move {
@@ -212,7 +235,7 @@ macro_rules! impl_handler {
             TLast: FromRequestParts<S> + Send + 'static,
             TLast::Rejection: Send + IntoResponse,
         {
-            type Future = Pin<Box<dyn Future<Output = Response> + Send>>;
+            boxed_handler_future!();
 
             fn call(self, req: Request<Body>, state: S) -> Self::Future {
                 Box::pin(async move {

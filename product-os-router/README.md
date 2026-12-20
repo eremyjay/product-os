@@ -46,7 +46,7 @@ comments do not buffer the event stream.
 
 ```toml
 [dependencies]
-product-os-router = { version = "0.0.53", features = ["all"] }
+product-os-router = { version = "0.0.54", features = ["all"] }
 tokio = { version = "1", features = ["full"] }
 ```
 

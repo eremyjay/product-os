@@ -8,7 +8,7 @@ documentation = "https://docs.rs/product-os-patchwork"
 readme = "README.md"
 homepage = "https://github.com/eremyjay/product-os"
 repository = "https://github.com/eremyjay/product-os"
-license = "GPL-3.0-only"
+license = "Apache-2.0"
 exclude = ["deploy/**/data/**", "**/target/**", "**/__pycache__/**", "**/.env", "**/ssh_host_*_key"]
 
 [features]

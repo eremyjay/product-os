@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-authentication)](https://crates.io/crates/product-os-authentication)
 [![Documentation](https://docs.rs/product-os-authentication/badge.svg)](https://docs.rs/product-os-authentication)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-authentication)
@@ -71,7 +71,7 @@ failures deny the limited operation rather than falling back to local counters.
 
 ```toml
 [dependencies]
-product-os-authentication = "0.0.16"
+product-os-authentication = "0.0.17"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

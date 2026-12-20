@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay"
-version = "0.0.7"
+version = "0.0.8"
 authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -32,19 +32,19 @@ unsafe_code = "forbid"
 all = "deny"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.7", default-features = false }
+product-os-log-trace = { version = "0.0.8", default-features = false }
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["derive", "std"] }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 sha2 = { version = "0.10", default-features = false }
 sha1 = { version = "0.10", default-features = false }
 hmac = { version = "0.12", default-features = false }
-product-os-vm = { version = "0.0.6" }
+product-os-vm = { version = "0.0.7" }
 thiserror = { version = "2", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["ws", "json", "http1", "http2"], optional = true }
 futures-util = "0.3"
 tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "macros"] }
-product-os-router = { version = "0.0.53", default-features = false, optional = true }
+product-os-router = { version = "0.0.54", default-features = false, optional = true }
 
 [dev-dependencies]
 http-body-util = "0.1"

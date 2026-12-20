@@ -564,9 +564,9 @@ checksum = "b93853da6d84c2e3c7d730d6473e8817692dd89be387eb01b94d7f108ecb5b8c"
 
 [[package]]
 name = "opentelemetry"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b84bcd6ae87133e903af7ef497404dda70c60d0ea14895fc8a5e6722754fc2a0"
+checksum = "b0142c63252a9e054e68a4c61a5778f7b14f576274d593f8ce883d191a099682"
 dependencies = [
  "futures-core",
  "futures-sink",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "axum",
  "base64",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.65"
+version = "0.0.66"
 dependencies = [
  "product-os-http",
  "product-os-http-body",
@@ -699,7 +699,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.53"
+version = "0.0.54"
 dependencies = [
  "axum",
  "futures-util",
@@ -729,7 +729,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "base64",
  "product-os-security",
@@ -1130,9 +1130,9 @@ dependencies = [
 
 [[package]]
 name = "tracing-opentelemetry"
-version = "0.32.1"
+version = "0.33.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ac28f2d093c6c477eaa76b23525478f38de514fa9aeb1285738d4b97a9552fc"
+checksum = "adbc64cba7137545b8044cb1fe9814f7aacf3c6b5f9b45be8bb5db538befdb26"
 dependencies = [
  "js-sys",
  "opentelemetry",

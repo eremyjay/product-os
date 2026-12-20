@@ -1,6 +1,6 @@
 [package]
 name = "product-os-oauth-oidc"
-version = "0.0.30"
+version = "0.0.31"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88"
@@ -34,11 +34,11 @@ base64 = { version = "0.22", default-features = false, optional = true }
 
 # Product OS integrations
 product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = true }
-product-os-capabilities = {  version = "0.0.38", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.39", features = [], default-features = false, optional = true }
 product-os-security = { version = "0.0.73", features = ["thread_send", "quantum_tls", "quantum_jwt", "generator", "password_hash"], default-features = true, optional = true }
-product-os-store = { version = "0.0.47", features = ["sqlx_postgres_relational_store", "sqlx_sqlite_relational_store"], default-features = true, optional = true }
+product-os-store = { version = "0.0.48", features = ["sqlx_postgres_relational_store", "sqlx_sqlite_relational_store"], default-features = true, optional = true }
 product-os-store-macros = { version = "0.0.12", features = [], default-features = true, optional = true }
-product-os-router = {  version = "0.0.53", features = [], default-features = false, optional = true }
+product-os-router = {  version = "0.0.54", features = [], default-features = false, optional = true }
 
 # Data types
 uuid = { version = "1.11", features = ["serde", "v4"], default-features = false, optional = true }
@@ -46,19 +46,19 @@ sha2 = { version = "0.10", default-features = false, optional = true }
 url = { version = "2.5", features = ["serde"], default-features = false, optional = true }
 chrono = { version = "0.4.38", features = ["serde"], default-features = false, optional = true }
 
-product-os-log-trace = { version = "0.0.7", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.8", default-features = false, optional = true }
 
 # Serialization
 serde = { version = "1.0", features = ["derive"], default-features = false, optional = true }
 serde_json = { version = "1.0", features = ["std"], default-features = false, optional = true }
 
 # Client-side OIDC
-product-os-request = { version = "0.0.65", features = ["http_client"], default-features = false, optional = true }
+product-os-request = { version = "0.0.66", features = ["http_client"], default-features = false, optional = true }
 futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
 
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
 tokio = { version = "1.42", features = ["macros", "rt-multi-thread", "test-util"], default-features = false }
 parking_lot = "0.12"
 base64 = "0.22"
@@ -67,7 +67,7 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc
 rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
 
 product-os-security = { version = "0.0.73", features = ["generator", "quantum_tls", "quantum_jwt", "public_private_sign_verify", "password_hash"], default-features = true }
-product-os-request = { version = "0.0.65", features = [], default-features = true }
+product-os-request = { version = "0.0.66", features = [], default-features = true }
 
 
 [patch.crates-io]
@@ -76,16 +76,13 @@ product-os-capabilities = { path = "../product-os-capabilities" }
 product-os-configuration = { path = "../product-os-configuration" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { path = "../product-os-io-uring" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
 product-os-router = { path = "../product-os-router" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
-product-os-urlencoding = { path = "../product-os-urlencoding" }
 
 
 [features]

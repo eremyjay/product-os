@@ -1,14 +1,15 @@
 //! Alt-Svc publication shared by the coordinated HTTPS and QUIC listeners.
 
 use std::prelude::v1::*;
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc,
-};
+#[cfg(feature = "tls")]
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub(crate) struct Advertisement {
+    #[cfg(feature = "tls")]
     ready: Arc<AtomicBool>,
+    #[cfg(feature = "tls")]
     value: hyper::header::HeaderValue,
     settings: crate::Http3Config,
     requests: Arc<tokio::sync::Semaphore>,
@@ -18,7 +19,9 @@ pub(crate) struct Advertisement {
 impl Advertisement {
     pub(crate) fn limits_only(settings: crate::Http3Config) -> Self {
         Self {
+            #[cfg(feature = "tls")]
             ready: Arc::new(AtomicBool::new(false)),
+            #[cfg(feature = "tls")]
             value: hyper::header::HeaderValue::from_static("h3=\":443\""),
             requests: Arc::new(tokio::sync::Semaphore::new(settings.max_requests)),
             connections: Arc::new(tokio::sync::Semaphore::new(settings.max_connections)),
@@ -105,6 +108,7 @@ impl Advertisement {
         self.ready.store(false, Ordering::Release);
     }
 
+    #[cfg(feature = "tls")]
     pub(crate) fn apply<B>(&self, response: &mut hyper::Response<B>) {
         if self.ready.load(Ordering::Acquire) {
             let values = response.headers_mut();

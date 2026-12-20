@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-crawler)](https://crates.io/crates/product-os-crawler)
 [![Documentation](https://docs.rs/product-os-crawler/badge.svg)](https://docs.rs/product-os-crawler)
-[![Rust 1.82+](https://img.shields.io/badge/rust-1.82%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-crawler)
@@ -25,7 +25,7 @@ Browser-based web crawling with link following, throttling, and content scoring.
 
 ```toml
 [dependencies]
-product-os-crawler = "0.0.22"
+product-os-crawler = "0.0.23"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -49,7 +49,7 @@ or add Product OS : Crawler to your cargo.toml ```[dependencies]``` section.
 
 ```toml
 [dependencies]
-product-os-crawler = { version = "0.0.22", features = [], default-features = true }
+product-os-crawler = { version = "0.0.23", features = [], default-features = true }
 ```
 
 ## Features

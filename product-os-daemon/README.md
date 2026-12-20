@@ -22,7 +22,7 @@ A standalone, domain-agnostic daemon with job queue, persistence, and client SDK
 Enable the backend that matches your build target, for example:
 
 ```toml
-product-os-daemon = { version = "0.0.6", features = ["service-linux"] }
+product-os-daemon = { version = "0.0.7", features = ["service-linux"] }
 ```
 
 ### OS services (systemd / launchd / SCM)
@@ -44,7 +44,7 @@ Use [`product_os_daemon::service`](https://docs.rs/product-os-daemon/latest/prod
 
 ```toml
 [dependencies]
-product-os-daemon = "0.0.6"
+product-os-daemon = "0.0.7"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

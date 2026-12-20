@@ -435,6 +435,15 @@ impl ProductOSStoreError {
     }
 }
 
+#[cfg(any(
+    feature = "redis",
+    feature = "memory_key_value_store",
+    feature = "file_key_value_store",
+    feature = "memory_queue_store",
+    feature = "file_queue_store",
+    feature = "sql_relational_store",
+    feature = "pgvector_vector_store"
+))]
 #[track_caller]
 fn store_caller_location() -> Option<product_os_log_trace::CodeLocation> {
     let caller = std::panic::Location::caller();

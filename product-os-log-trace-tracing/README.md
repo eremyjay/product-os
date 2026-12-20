@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-log-trace-tracing)](https://crates.io/crates/product-os-log-trace-tracing)
 [![Documentation](https://docs.rs/product-os-log-trace-tracing/badge.svg)](https://docs.rs/product-os-log-trace-tracing)
-[![Rust 1.81+](https://img.shields.io/badge/rust-1.81%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-log-trace-tracing)
@@ -25,8 +25,8 @@ This crate has no optional Cargo features. Add `tracing-subscriber` to the host 
 
 ```toml
 [dependencies]
-product-os-log-trace = "0.0.7"
-product-os-log-trace-tracing = "0.0.6"
+product-os-log-trace = "0.0.8"
+product-os-log-trace-tracing = "0.0.7"
 ```
 
 ## Quick start

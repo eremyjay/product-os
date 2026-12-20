@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-store-macros)](https://crates.io/crates/product-os-store-macros)
 [![Documentation](https://docs.rs/product-os-store-macros/badge.svg)](https://docs.rs/product-os-store-macros)
-[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-store-macros)
@@ -29,7 +29,7 @@ Add Product OS : Store Macros to your `Cargo.toml`:
 ```toml
 [dependencies]
 product-os-store-macros = "0.0.12"
-product-os-store = { version = "0.0.47", features = ["relational_store"] }
+product-os-store = { version = "0.0.48", features = ["relational_store"] }
 
 # Required if you use DateTime fields
 chrono = "0.4"

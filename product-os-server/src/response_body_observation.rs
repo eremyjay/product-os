@@ -29,6 +29,34 @@ impl From<&crate::Http3Config> for BodyLimits {
 
 pub(crate) type BoxBodyError = real_std::boxed::Box<dyn real_std::error::Error + Send + Sync>;
 
+// Observation events have a small, fixed set of fields. Keep them on the stack
+// while retaining the same validation and hook dispatch for every trace handle.
+pub(crate) struct ObservationFields {
+    fields: [EventField<'static>; 12],
+    len: usize,
+}
+
+impl ObservationFields {
+    pub(crate) fn new<const N: usize>(base: [EventField<'static>; N]) -> Self {
+        let mut fields = [EventField::new("", FieldValue::Code("")); 12];
+        fields[..N].copy_from_slice(&base);
+        Self { fields, len: N }
+    }
+
+    pub(crate) fn push(&mut self, field: EventField<'static>) {
+        self.fields[self.len] = field;
+        self.len += 1;
+    }
+}
+
+impl core::ops::Deref for ObservationFields {
+    type Target = [EventField<'static>];
+
+    fn deref(&self) -> &Self::Target {
+        &self.fields[..self.len]
+    }
+}
+
 #[derive(Clone)]
 #[cfg_attr(not(feature = "distributed-tracing"), derive(Copy))]
 pub(crate) struct HttpContext {
@@ -249,10 +277,7 @@ impl HttpContext {
         self
     }
 
-    pub(crate) fn add_connection_field(
-        &self,
-        fields: &mut real_std::vec::Vec<EventField<'static>>,
-    ) {
+    pub(crate) fn add_connection_field(&self, fields: &mut ObservationFields) {
         if let Some(protocol) = self.protocol {
             fields.push(EventField::new("protocol", FieldValue::Code(protocol)));
         }
@@ -366,7 +391,7 @@ impl<B> ObservedBody<B> {
                 "The body was dropped before end-of-stream was observed. Cancellation, connection shutdown or an intentionally unused body may explain this; client receipt is unconfirmed.",
             ),
         };
-        let mut fields = real_std::vec![
+        let mut fields = ObservationFields::new([
             EventField::new("method", FieldValue::Code(self.context.method)),
             EventField::new("status", FieldValue::StatusCode(self.status)),
             EventField::new("stage", FieldValue::Code("response_body")),
@@ -384,7 +409,7 @@ impl<B> ObservedBody<B> {
                     self.started.elapsed().as_millis().min(u64::MAX as u128) as u64
                 ),
             ),
-        ];
+        ]);
         self.context.add_connection_field(&mut fields);
         crate::unwind_observation::observe_safely(|| {
             self.context.in_span(|| {

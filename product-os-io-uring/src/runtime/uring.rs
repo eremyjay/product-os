@@ -98,15 +98,20 @@ pub(crate) fn run<H: ConnectionHandler>(
 
                 crate::events::emit_state(&worker_log_trace, "io_uring", true);
                 let mut tasks = tokio::task::JoinSet::new();
-                let result = loop {
-                    let accepted = tokio::select! {
-                        biased;
-                        _ = stop.changed() => break Ok(()),
+                let result = 'accept: loop {
+                    // Keep the submitted accept alive while completed handlers
+                    // are reaped. Dropping it can discard an accepted socket.
+                    let accept = uring_listener.accept();
+                    tokio::pin!(accept);
+                    let accepted = loop {
+                        tokio::select! {
+                            biased;
+                            _ = stop.changed() => break 'accept Ok(()),
                             Some(result) = tasks.join_next(), if !tasks.is_empty() => {
                                 super::connections::observe(result, &worker_log_trace, "io_uring");
-                                continue;
                             }
-                        accepted = uring_listener.accept() => accepted,
+                            accepted = &mut accept => break accepted,
+                        }
                     };
                     match accepted {
                         Ok((stream, peer)) => {

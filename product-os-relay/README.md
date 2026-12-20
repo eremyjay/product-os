@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-relay)](https://crates.io/crates/product-os-relay)
 [![Documentation](https://docs.rs/product-os-relay/badge.svg)](https://docs.rs/product-os-relay)
-[![Rust 1.81+](https://img.shields.io/badge/rust-1.81%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 This crate defines the versioned relay wire protocol, tenant-scoped policy, enrollment claim validation, relay-token contracts, and evidence-capture interfaces. It deliberately opens no sockets and proxies no traffic.
@@ -20,14 +20,14 @@ Add the crate to the host application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-relay = "0.0.7"
+product-os-relay = "0.0.8"
 ```
 
 Enable `gateway` only in the host that mounts the Axum WebSocket router. The default feature set
 contains the protocol and policy contracts without a listener.
 
 ```toml
-product-os-relay = { version = "0.0.7", features = ["gateway"] }
+product-os-relay = { version = "0.0.8", features = ["gateway"] }
 ```
 
 ## Feature flags

@@ -13,7 +13,7 @@ No features are enabled by default. For the managed request builder, enable
 
 ```toml
 [dependencies]
-product-os-request = { version = "0.0.65", default-features = false, features = ["http_client"] }
+product-os-request = { version = "0.0.66", default-features = false, features = ["http_client"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 

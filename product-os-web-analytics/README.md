@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-web-analytics)](https://crates.io/crates/product-os-web-analytics)
 [![Documentation](https://docs.rs/product-os-web-analytics/badge.svg)](https://docs.rs/product-os-web-analytics)
-[![Rust 1.80+](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.85+](https://img.shields.io/badge/rust-1.85%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-web-analytics)
@@ -22,7 +22,7 @@ The default feature set is empty. Enable only the integrations used by the appli
 
 ```toml
 [dependencies]
-product-os-web-analytics = { version = "0.0.9", default-features = false, features = ["ga4", "store-outbox"] }
+product-os-web-analytics = { version = "0.0.10", default-features = false, features = ["ga4", "store-outbox"] }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

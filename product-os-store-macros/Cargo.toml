@@ -39,19 +39,15 @@ proc-macro2 = { version = "1.0.92", features = [], default-features = false }
 
 
 [patch.crates-io]
-product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-random = { path = "../product-os-random" }
-product-os-security = { path = "../product-os-security" }
-product-os-urlencoding = { path = "../product-os-urlencoding" }
-product-os-store = { version = "0.0.47", path = "../product-os-store" }
+product-os-store = { version = "0.0.48", path = "../product-os-store" }
 product-os-configuration = { path = "../product-os-configuration" }
 
 [lib]
 proc-macro = true
 
 [dev-dependencies]
-product-os-store = { version = "0.0.47", features = ["relational_store"] }
+product-os-store = { version = "0.0.48", features = ["relational_store"] }
 
 # Types needed by tests (end-users will need to add these to their own dependencies)
 chrono = { version = "0.4.39", features = ["clock"], default-features = false }

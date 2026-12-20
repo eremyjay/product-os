@@ -1,7 +1,7 @@
 //! Token-bucket rate limiter middleware
 //!
 //! Limits the number of requests per time window using a token-bucket
-//! algorithm. Supports per-key limiting (e.g. by IP or API key).
+//! algorithm. Clones of a layer share one bucket.
 
 use std::convert::Infallible;
 use std::future::Future;
@@ -99,24 +99,26 @@ impl<S> RateLimitService<S> {
             let elapsed = now.saturating_sub(last);
             let refills = elapsed / interval_ms;
             if refills > 0 {
-                let _ = self.bucket.last_refill_ms.compare_exchange(
+                let claimed = self.bucket.last_refill_ms.compare_exchange(
                     last,
-                    last + refills * interval_ms,
+                    last.saturating_add(refills.saturating_mul(interval_ms)),
                     Ordering::AcqRel,
                     Ordering::Relaxed,
                 );
-                let add = refills * self.config.refill_amount;
-                let mut current = self.bucket.tokens.load(Ordering::Relaxed);
-                loop {
-                    let new = (current + add).min(self.config.max_tokens);
-                    match self.bucket.tokens.compare_exchange_weak(
-                        current,
-                        new,
-                        Ordering::AcqRel,
-                        Ordering::Relaxed,
-                    ) {
-                        Ok(_) => break,
-                        Err(c) => current = c,
+                if claimed.is_ok() {
+                    let add = refills.saturating_mul(self.config.refill_amount);
+                    let mut current = self.bucket.tokens.load(Ordering::Relaxed);
+                    loop {
+                        let new = current.saturating_add(add).min(self.config.max_tokens);
+                        match self.bucket.tokens.compare_exchange_weak(
+                            current,
+                            new,
+                            Ordering::AcqRel,
+                            Ordering::Relaxed,
+                        ) {
+                            Ok(_) => break,
+                            Err(c) => current = c,
+                        }
                     }
                 }
             }
@@ -137,6 +139,46 @@ impl<S> RateLimitService<S> {
                 Err(c) => current = c,
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn concurrent_requests_claim_each_refill_once() {
+        let layer = RateLimitLayer::new(RateLimitConfig {
+            max_tokens: 100,
+            refill_amount: 10,
+            refill_interval: Duration::from_secs(60),
+        });
+        layer.bucket.tokens.store(0, Ordering::Relaxed);
+        layer.bucket.last_refill_ms.store(
+            RateLimitLayer::now_ms().saturating_sub(60_000),
+            Ordering::Relaxed,
+        );
+        let service = layer.layer(());
+        let barrier = real_std::sync::Barrier::new(16);
+        let acquired = real_std::thread::scope(|scope| {
+            let tasks: Vec<_> = (0..16)
+                .map(|_| {
+                    scope.spawn(|| {
+                        barrier.wait();
+                        service.try_acquire()
+                    })
+                })
+                .collect();
+            tasks
+                .into_iter()
+                .map(|task| task.join().unwrap())
+                .filter(|acquired| *acquired)
+                .count()
+        });
+        assert_eq!(
+            acquired as u64 + layer.bucket.tokens.load(Ordering::Relaxed),
+            10
+        );
     }
 }
 

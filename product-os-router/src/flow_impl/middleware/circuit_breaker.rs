@@ -135,29 +135,35 @@ impl<S> CircuitBreakerService<S> {
         }
     }
 
-    fn record_success(&self) {
-        self.shared.failure_count.store(0, Ordering::Relaxed);
-        let state = self.shared.state.load(Ordering::Relaxed);
+    fn record_success(shared: &SharedState, config: &CircuitBreakerConfig) {
+        shared.failure_count.store(0, Ordering::Relaxed);
+        let state = shared.state.load(Ordering::Relaxed);
         if state == 2 {
-            let successes = self.shared.success_count.fetch_add(1, Ordering::Relaxed) + 1;
-            if successes >= self.config.half_open_successes {
-                self.shared.state.store(0, Ordering::Release);
-                self.shared.success_count.store(0, Ordering::Relaxed);
+            let successes = shared
+                .success_count
+                .fetch_add(1, Ordering::Relaxed)
+                .saturating_add(1);
+            if successes >= config.half_open_successes {
+                shared.state.store(0, Ordering::Release);
+                shared.success_count.store(0, Ordering::Relaxed);
             }
         }
     }
 
-    fn record_failure(&self) {
-        let failures = self.shared.failure_count.fetch_add(1, Ordering::Relaxed) + 1;
-        let state = self.shared.state.load(Ordering::Relaxed);
+    fn record_failure(shared: &SharedState, config: &CircuitBreakerConfig) {
+        let failures = shared
+            .failure_count
+            .fetch_add(1, Ordering::Relaxed)
+            .saturating_add(1);
+        let state = shared.state.load(Ordering::Relaxed);
         if state == 2 {
-            self.shared.state.store(1, Ordering::Release);
-            self.shared
+            shared.state.store(1, Ordering::Release);
+            shared
                 .opened_at_ms
                 .store(Self::current_millis(), Ordering::Relaxed);
-        } else if failures >= self.config.failure_threshold {
-            self.shared.state.store(1, Ordering::Release);
-            self.shared
+        } else if failures >= config.failure_threshold {
+            shared.state.store(1, Ordering::Release);
+            shared
                 .opened_at_ms
                 .store(Self::current_millis(), Ordering::Relaxed);
         }
@@ -166,7 +172,7 @@ impl<S> CircuitBreakerService<S> {
 
 impl<S> Service<Request<Body>> for CircuitBreakerService<S>
 where
-    S: Service<Request<Body>, Response = Response, Error = Infallible> + Clone + Send + 'static,
+    S: Service<Request<Body>, Response = Response, Error = Infallible> + Send + 'static,
     S::Future: Send,
 {
     type Response = Response;
@@ -183,26 +189,52 @@ where
                 Ok((StatusCode::SERVICE_UNAVAILABLE, "Circuit breaker open").into_response())
             }),
             _ => {
-                let mut svc = self.inner.clone();
                 let shared = self.shared.clone();
                 let config = self.config.clone();
-                let svc_wrapper = CircuitBreakerService {
-                    inner: svc.clone(),
-                    config,
-                    shared,
-                };
-
-                let fut = svc.call(req);
+                let fut = self.inner.call(req);
                 Box::pin(async move {
                     let response = fut.await?;
                     if response.status().is_server_error() {
-                        svc_wrapper.record_failure();
+                        Self::record_failure(&shared, &config);
                     } else {
-                        svc_wrapper.record_success();
+                        Self::record_success(&shared, &config);
                     }
                     Ok(response)
                 })
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tower::ServiceExt;
+
+    // Deliberately not Clone. Readiness belongs to this service instance.
+    struct ReadyOnce(bool);
+
+    impl Service<Request<Body>> for ReadyOnce {
+        type Response = Response;
+        type Error = Infallible;
+        type Future = std::future::Ready<Result<Response, Infallible>>;
+
+        fn poll_ready(&mut self, _: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+            self.0 = true;
+            Poll::Ready(Ok(()))
+        }
+
+        fn call(&mut self, _: Request<Body>) -> Self::Future {
+            assert!(std::mem::replace(&mut self.0, false));
+            std::future::ready(Ok(Response::new(Body::empty())))
+        }
+    }
+
+    #[tokio::test]
+    async fn calls_the_instance_that_was_polled_ready() {
+        let service =
+            CircuitBreakerLayer::new(CircuitBreakerConfig::default()).layer(ReadyOnce(false));
+        let request = Request::builder().body(Body::empty()).unwrap();
+        assert!(service.oneshot(request).await.is_ok());
     }
 }

@@ -25,7 +25,7 @@ The `default` feature set is `["std_base", "framework_axum"]`.
 
 ```toml
 [dependencies]
-product-os-capabilities = "0.0.38"
+product-os-capabilities = "0.0.39"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

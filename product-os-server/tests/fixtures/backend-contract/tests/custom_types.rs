@@ -49,7 +49,7 @@ async fn custom_body_extractor_and_response_conversion() {
                 Request::builder()
                     .method("POST")
                     .uri("/echo")
-                    .body(Body::from(input.to_vec()))
+                    .body(product_os_router::shared::Body::from(input.to_vec()))
                     .unwrap(),
             )
             .await

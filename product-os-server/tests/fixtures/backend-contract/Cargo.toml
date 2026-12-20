@@ -34,7 +34,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-uti
 tokio-tungstenite = { version = "0.24", default-features = false }
 tower = { version = "0.5", features = ["util"] }
 headers = "0.4"
-validator = "0.18"
+validator = "0.20"
 
 [patch.crates-io]
 product-os-async-executor = { path = "../../../../product-os-async-executor" }
@@ -45,11 +45,7 @@ product-os-configuration = { path = "../../../../product-os-configuration" }
 product-os-content = { path = "../../../../product-os-content" }
 product-os-http = { path = "../../../../product-os-http" }
 product-os-http-body = { path = "../../../../product-os-http-body" }
-product-os-io-uring = { path = "../../../../product-os-io-uring" }
 product-os-log-trace = { path = "../../../../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../../../../product-os-log-trace-tracing" }
-product-os-messaging = { path = "../../../../product-os-messaging" }
-product-os-monitoring = { path = "../../../../product-os-monitoring" }
 product-os-net = { path = "../../../../product-os-net" }
 product-os-oauth-oidc = { path = "../../../../product-os-oauth-oidc" }
 product-os-random = { path = "../../../../product-os-random" }

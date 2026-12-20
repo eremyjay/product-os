@@ -218,4 +218,4 @@ cargo test --profile dev-debug --test crash_recovery
 
 ## License
 
-Licensed under [GNU GPLv3](https://www.gnu.org/licenses/gpl-3.0.html).
+Licensed under [Apache License 2.0](LICENSE).

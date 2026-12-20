@@ -694,20 +694,20 @@ impl HttpRequestBuilder {
     }
 
     /// Send the request and return when response headers arrive.
-    pub async fn send(mut self) -> Result<HttpResponse, HttpError> {
+    pub async fn send(self) -> Result<HttpResponse, HttpError> {
         if let Some(error) = self.error {
             return Err(error);
         }
         let url = Url::parse(&self.url).map_err(|_| HttpError::InvalidRequest)?;
         #[cfg(feature = "system_proxy")]
-        {
-            self.client = self.client.for_destination(&url)?;
-        }
+        let client = self.client.for_destination(&url)?;
+        #[cfg(not(feature = "system_proxy"))]
+        let client = self.client;
         let timeout = self.timeout.unwrap_or_else(|| {
-            self.client
+            client
                 .config
                 .timeout_enabled
-                .then_some(self.client.config.timeout)
+                .then_some(client.config.timeout)
         });
         if timeout.is_some_and(|timeout| {
             timeout.as_millis() > i64::MAX as u128
@@ -724,13 +724,12 @@ impl HttpRequestBuilder {
             .body(BodyBytes::new(self.body.unwrap_or_default()))
             .map_err(|_| HttpError::InvalidRequest)?;
         *request.headers_mut() = self.headers;
-        let response = self
-            .client
+        let response = client
             .inner
             .request_stream_raw_with_timeout(request, timeout)
             .await?;
         Ok(HttpResponse {
-            client: self.client,
+            client,
             response,
         })
     }

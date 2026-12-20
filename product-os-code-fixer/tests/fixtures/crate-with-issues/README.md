@@ -11,7 +11,7 @@ Fixture crate for code-fixer tests. Contains intentional issues so that stub det
 Run from code-fixer crate root:
 
 ```bash
-cargo run -p product-os-code-fixer -- --path tests/fixtures/crate-with-issues --format human
+cargo run --release -p product-os-code-fixer -- --path tests/fixtures/crate-with-issues --format human
 ```
 
 Expect at least 3 stub findings (todo, unimplemented, FIXME comment).

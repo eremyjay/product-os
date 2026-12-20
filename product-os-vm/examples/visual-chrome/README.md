@@ -7,7 +7,7 @@ so its TCP, UDP, DNS, and QUIC packets cannot bypass the workload TUN route.
 With the standard Product OS VM environment variables set, run:
 
 ```bash
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-up
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-up
 ```
 
 Start an authenticated SOCKS5 service on the host first. Give this fixture only
@@ -24,13 +24,13 @@ Check this fixture's own Compose project (rather than the generic workload
 project) with:
 
 ```bash
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-status
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-status
 ```
 
 Stop it with:
 
 ```bash
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-down
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-down
 ```
 
 The launcher starts the generic workload through Compose and then attaches the
@@ -50,10 +50,10 @@ bridge on the host:
 
 ```bash
 mkdir -m 700 /path/to/product-os-vm-console
-cargo run --manifest-path product-os-vm/Cargo.toml -- vm-register visual-chrome oci
+cargo run --release --manifest-path product-os-vm/Cargo.toml -- vm-register visual-chrome oci
 PRODUCT_OS_VM_CONSOLE_SOCKET_DIR=/path/to/product-os-vm-console \
 PRODUCT_OS_VM_VISUAL_CONSOLE_VM_ID=visual-chrome \
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-console-serve
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-console-serve
 ```
 
 The bridge creates only `visual-chrome.sock` with owner-only permissions. It

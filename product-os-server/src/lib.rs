@@ -182,6 +182,13 @@ pub use https_server::create_https_tokio_service_with_alpn_and_log_trace_with_sh
     any(feature = "framework_axum", feature = "framework_flow")
 ))]
 mod connection_id;
+#[cfg(any(
+    feature = "controller",
+    all(
+        feature = "executor_tokio",
+        any(feature = "framework_axum", feature = "framework_flow")
+    )
+))]
 mod request_context;
 #[cfg(all(
     feature = "executor_tokio",
@@ -278,6 +285,13 @@ pub use dual_server::create_dual_tokio_service_with_shutdown;
 #[cfg(feature = "controller")]
 mod feature_handler;
 
+#[cfg(any(
+    all(feature = "framework_axum", feature = "core", feature = "controller"),
+    all(
+        feature = "executor_tokio",
+        any(feature = "framework_axum", feature = "framework_flow")
+    )
+))]
 mod server_executor;
 
 #[cfg(any(
@@ -1356,6 +1370,10 @@ where
         );
     }
 
+    #[cfg(any(
+        feature = "framework_axum",
+        all(feature = "framework_flow", feature = "executor_tokio")
+    ))]
     fn validate_security(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         match self.security_error {
             Some(error) => Err(error.into()),
@@ -2266,9 +2284,10 @@ where
                 "https_listener",
                 "tls_feature_disabled",
             );
-            return Err("HTTPS requires the tls Cargo feature".into());
+            Err("HTTPS requires the tls Cargo feature".into())
         }
 
+        #[cfg(feature = "tls")]
         Ok(())
     }
 
@@ -2403,9 +2422,10 @@ where
                 "https_listener",
                 "tls_feature_disabled",
             );
-            return Err("HTTPS requires the tls Cargo feature".into());
+            Err("HTTPS requires the tls Cargo feature".into())
         }
 
+        #[cfg(feature = "tls")]
         Ok(())
     }
 
@@ -2705,9 +2725,10 @@ where
                 "flow_https_listener",
                 "tls_feature_disabled",
             );
-            return Err("HTTPS requires the tls Cargo feature".into());
+            Err("HTTPS requires the tls Cargo feature".into())
         }
 
+        #[cfg(feature = "tls")]
         Ok(())
     }
 

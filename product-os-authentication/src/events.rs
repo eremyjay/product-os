@@ -257,6 +257,7 @@ pub(crate) async fn observe<T, E>(
 }
 
 /// Observe a synchronous operation with the same return and unwind contract.
+#[cfg(feature = "passkeys")]
 pub(crate) fn observe_sync<T, E>(
     trace: &LogTrace,
     operation: &'static str,

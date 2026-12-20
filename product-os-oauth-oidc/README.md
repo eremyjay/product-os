@@ -22,7 +22,7 @@ OAuth 2.0 and OpenID Connect server with authorization code, PKCE, device code, 
 
 ```toml
 [dependencies]
-product-os-oauth-oidc = { version = "0.0.30", features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.31", features = ["server"] }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -37,7 +37,7 @@ Enable the `cimd` feature on the authorization server to let public clients use
 their HTTPS Client Identifier URL as `client_id`:
 
 ```toml
-product-os-oauth-oidc = { version = "0.0.30", features = ["server", "cimd"] }
+product-os-oauth-oidc = { version = "0.0.31", features = ["server", "cimd"] }
 ```
 
 Configure `ProductOSOIDCServer::with_cimd_support(CimdPolicy { .. })` with the

@@ -26,7 +26,9 @@ use product_os_router::shared::{
 };
 use product_os_router::{ProductOSRouter, SourceRateLimitLayer};
 use product_os_store::ProductOSRelationalStore;
-use rand::{rngs::OsRng, Rng, RngCore};
+#[cfg(feature = "email_code_auth")]
+use rand::Rng;
+use rand::{rngs::OsRng, RngCore};
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

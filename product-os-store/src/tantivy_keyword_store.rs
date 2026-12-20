@@ -365,7 +365,7 @@ impl ProductOSKeywordStoreEngine for ProductOSTantivyKeywordStore {
                     None => base,
                 };
                 let hits = searcher
-                    .search(&*query, &TopDocs::with_limit(k))
+                    .search(&*query, &TopDocs::with_limit(k).order_by_score())
                     .map_err(|e| ProductOSStoreError::KeywordStoreError(e.to_string()))?;
                 let mut out = Vec::with_capacity(hits.len());
                 for (score, addr) in hits {

@@ -392,7 +392,7 @@ impl ProductOSHyperClient {
         Self::default()
     }
 
-    #[cfg(feature = "http_client")]
+    #[cfg(any(feature = "sse", feature = "system_proxy"))]
     pub(crate) fn reconfigure_preserving_state(
         &mut self,
         requester: &ProductOSRequester,

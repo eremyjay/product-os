@@ -3,11 +3,11 @@ use product_os_router::backend::{
 };
 use tower::ServiceExt;
 
-fn request(method: &str, path: &str) -> Request<Body> {
+fn request(method: &str, path: &str) -> product_os_router::shared::Request {
     Request::builder()
         .method(method)
         .uri(path)
-        .body(Body::empty())
+        .body(product_os_router::shared::Body::empty())
         .unwrap()
 }
 
@@ -32,7 +32,7 @@ async fn global_cors_has_the_same_wildcard_policy_on_both_backends() {
                 .method("GET")
                 .uri("/resource")
                 .header("origin", "https://client.example")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -56,7 +56,7 @@ async fn global_cors_has_the_same_wildcard_policy_on_both_backends() {
                 .header("origin", "https://client.example")
                 .header("access-control-request-method", "PATCH")
                 .header("access-control-request-headers", "x-custom, content-type")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -94,7 +94,7 @@ async fn global_cors_has_the_same_wildcard_policy_on_both_backends() {
             Request::builder()
                 .uri("/missing")
                 .header("origin", "https://client.example")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -109,7 +109,7 @@ async fn global_cors_has_the_same_wildcard_policy_on_both_backends() {
                 .method("POST")
                 .uri("/resource")
                 .header("origin", "https://client.example")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -132,7 +132,7 @@ async fn route_cors_helpers_use_the_same_policy_as_global_cors() {
                 .method("POST")
                 .uri("/resource")
                 .header("origin", "https://client.example")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -151,7 +151,7 @@ async fn route_cors_helpers_use_the_same_policy_as_global_cors() {
                 .header("origin", "https://client.example")
                 .header("access-control-request-method", "POST")
                 .header("access-control-request-headers", "authorization")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await

@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-print-server)](https://crates.io/crates/product-os-print-server)
 [![Documentation](https://docs.rs/product-os-print-server/badge.svg)](https://docs.rs/product-os-print-server)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-print-server)
@@ -28,7 +28,7 @@ The `default` feature set is `["std", "compression", "discovery", "logging"]`.
 
 ```toml
 [dependencies]
-product-os-print-server = "0.0.9"
+product-os-print-server = "0.0.10"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -54,7 +54,7 @@ cargo add product-os-print-server
 or add Product OS : Print Server to your cargo.toml ```[packages]``` section.
 
 ```rust
-product-os-print-server = { version = "0.0.9", features = [], default-features = true, optional = false }
+product-os-print-server = { version = "0.0.10", features = [], default-features = true, optional = false }
 ```
 
 ## Features

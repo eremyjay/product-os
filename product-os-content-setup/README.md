@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-content-setup)](https://crates.io/crates/product-os-content-setup)
 [![Documentation](https://docs.rs/product-os-content-setup/badge.svg)](https://docs.rs/product-os-content-setup)
-[![Rust 1.69+](https://img.shields.io/badge/rust-1.69%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.94+](https://img.shields.io/badge/rust-1.94%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-content-setup)
@@ -19,7 +19,7 @@ For minimal builds without MIME detection:
 
 ```toml
 [dependencies]
-product-os-content-setup = { version = "0.0.11", default-features = false }
+product-os-content-setup = { version = "0.0.12", default-features = false }
 ```
 
 
@@ -27,7 +27,7 @@ product-os-content-setup = { version = "0.0.11", default-features = false }
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.11"
+product-os-content-setup = "0.0.12"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -65,7 +65,7 @@ or add Product OS : Content Setup to your cargo.toml `[dependencies]` section.
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.11"
+product-os-content-setup = "0.0.12"
 ```
 
 ## Usage

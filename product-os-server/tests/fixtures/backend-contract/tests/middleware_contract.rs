@@ -70,7 +70,12 @@ async fn global_middleware_order_scope_and_short_circuit_match() {
     let service = router.into_service();
     let response = service
         .clone()
-        .oneshot(Request::builder().uri("/ok").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/ok")
+                .body(product_os_router::shared::Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
@@ -91,7 +96,7 @@ async fn global_middleware_order_scope_and_short_circuit_match() {
         .oneshot(
             Request::builder()
                 .uri("/missing")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -115,7 +120,7 @@ async fn global_middleware_order_scope_and_short_circuit_match() {
             Request::builder()
                 .method("POST")
                 .uri("/ok")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -136,7 +141,7 @@ async fn global_middleware_order_scope_and_short_circuit_match() {
         .oneshot(
             Request::builder()
                 .uri("/short")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -230,7 +235,12 @@ async fn middleware_failures_return_generic_server_errors() {
     });
     let response = router
         .into_service()
-        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/")
+                .body(product_os_router::shared::Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
@@ -254,7 +264,12 @@ async fn readiness_errors_return_generic_server_errors_without_calling_service()
     });
     let response = router
         .into_service()
-        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/")
+                .body(product_os_router::shared::Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
@@ -266,7 +281,7 @@ async fn readiness_errors_return_generic_server_errors_without_calling_service()
 #[tokio::test]
 async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers() {
     let mut router = ProductOSRouter::new();
-    router.add_backend_middleware(SourceRateLimitLayer::authentication(vec!["/auth/".into()]));
+    router.add_middleware(SourceRateLimitLayer::authentication(vec!["/auth/".into()]));
     router.add_backend_get("/auth/login", || async { StatusCode::OK });
     let service = router.into_service();
 
@@ -276,7 +291,7 @@ async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers(
         let request = Request::builder()
             .uri("/auth/login")
             .header("x-forwarded-for", format!("198.51.100.{index}"))
-            .body(Body::empty())
+            .body(product_os_router::shared::Body::empty())
             .unwrap();
         assert_eq!(
             service.clone().oneshot(request).await.unwrap().status(),
@@ -289,7 +304,7 @@ async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers(
             Request::builder()
                 .uri("/auth/login")
                 .header("x-forwarded-for", "203.0.113.77")
-                .body(Body::empty())
+                .body(product_os_router::shared::Body::empty())
                 .unwrap(),
         )
         .await
@@ -300,7 +315,7 @@ async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers(
     let mut request = Request::builder()
         .uri("/auth/login")
         .header("x-forwarded-for", "203.0.113.77")
-        .body(Body::empty())
+        .body(product_os_router::shared::Body::empty())
         .unwrap();
     request.extensions_mut().insert(ConnectInfo(
         "192.0.2.10:1234".parse::<std::net::SocketAddr>().unwrap(),
@@ -315,7 +330,7 @@ async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers(
         let mut request = Request::builder()
             .uri("/auth/login")
             .header("x-forwarded-for", format!("198.51.100.{index}"))
-            .body(Body::empty())
+            .body(product_os_router::shared::Body::empty())
             .unwrap();
         request.extensions_mut().insert(ConnectInfo(
             format!("192.0.2.{}:1234", index + 20)
@@ -333,7 +348,7 @@ async fn source_rate_limit_ignores_forwarded_headers_and_prefers_verified_peers(
     let mut request = Request::builder()
         .uri("/auth/login")
         .header("x-forwarded-for", "203.0.113.201")
-        .body(Body::empty())
+        .body(product_os_router::shared::Body::empty())
         .unwrap();
     request.extensions_mut().insert(ConnectInfo(
         "192.0.2.250:1234".parse::<std::net::SocketAddr>().unwrap(),

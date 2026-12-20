@@ -1,6 +1,6 @@
 [package]
 name = "product-os-store"
-version = "0.0.47" # breaking: relational API no longer exposes driver values by default.
+version = "0.0.48" # breaking: relational API no longer exposes driver values by default.
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # SQLx 0.9 requires Rust 1.94.
@@ -50,22 +50,19 @@ tokio = { version = "1", default-features = false, features = ["fs", "rt-multi-t
 pgvector = { version = "0.4.2", features = ["sqlx"], optional = true }
 sha2 = { version = "0.11", default-features = false, optional = true }
 
-tantivy = { version = "0.22", optional = true }
+tantivy = { version = "0.27", optional = true }
 
 serde = { version = "1.0", default-features = false, features = ["derive"], optional = false }
 serde_json = { version = "1.0", default-features = false, features = ["alloc"], optional = true }
 
 product-os-configuration = { version = "0.0.48", default-features = false }
-product-os-log-trace = { version = "0.0.7", default-features = false }
+product-os-log-trace = { version = "0.0.8", default-features = false }
 product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
 
 
 [patch.crates-io]
-product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-random = { path = "../product-os-random" }
 product-os-security = { path = "../product-os-security" }
-product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-configuration = { path = "../product-os-configuration" }
 
 
@@ -129,7 +126,7 @@ analytics_outbox = ["relational_store", "dep:async-trait"]
 
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
 tokio = { version = "1.42", features = ["macros", "rt-multi-thread"] }
 tempfile = "3"
 serde_json = "1"

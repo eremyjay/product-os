@@ -26,12 +26,12 @@ through the TUN.
 ## Run and verify
 
 ```bash
-cargo run --manifest-path product-os-vm/Cargo.toml -- doctor
-cargo run --manifest-path product-os-vm/Cargo.toml -- build
-cargo run --manifest-path product-os-vm/Cargo.toml -- up
+cargo run --release --manifest-path product-os-vm/Cargo.toml -- doctor
+cargo run --release --manifest-path product-os-vm/Cargo.toml -- build
+cargo run --release --manifest-path product-os-vm/Cargo.toml -- up
 
 # Opt-in real Chromium fixture: TCP, DNS and UDP/QUIC share the same TUN route.
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-up
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-up
 ```
 
 Open `chrome://inspect/#devices`, add `localhost:${PRODUCT_OS_VM_VISUAL_DEVTOOLS_PORT}`,
@@ -55,7 +55,7 @@ product-os-vm/scripts/smoke-docker-desktop-visual.sh
 Clean up the fixture with:
 
 ```bash
-cargo run --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-down
+cargo run --release --manifest-path product-os-vm/Cargo.toml --features visual-chrome -- visual-down
 ```
 
 If Docker Desktop restarts, re-resolve its numeric host gateway before

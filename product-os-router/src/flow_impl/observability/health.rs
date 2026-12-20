@@ -11,7 +11,8 @@ use super::super::core::body::{Body, Response};
 use crate::StatusCode;
 
 /// Possible health statuses for a check.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
 pub enum HealthStatus {
     Healthy,
     Degraded,
@@ -29,18 +30,20 @@ impl std::fmt::Display for HealthStatus {
 }
 
 /// Result of a single health check.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct HealthCheck {
     pub name: String,
     pub status: HealthStatus,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub details: Option<String>,
 }
 
 /// Aggregated health report.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct HealthReport {
-    pub checks: Vec<HealthCheck>,
+    #[serde(rename = "status")]
     pub overall_status: HealthStatus,
+    pub checks: Vec<HealthCheck>,
 }
 
 impl HealthReport {
@@ -168,6 +171,40 @@ impl HealthCheckRegistry {
         }
         HealthReport::new(checks)
     }
+
+    /// Run checks concurrently with a bound and an individual timeout.
+    ///
+    /// Timed-out checks are reported as unhealthy. Results retain registration
+    /// order. This method requires a Tokio runtime with its timer enabled.
+    #[cfg(feature = "health_concurrent")]
+    pub async fn aggregate_health_with_limits(
+        &self,
+        concurrency: core::num::NonZeroUsize,
+        timeout: core::time::Duration,
+    ) -> HealthReport {
+        use futures_util::stream::{self, StreamExt};
+
+        let checks = stream::iter(self.checkers.iter().enumerate())
+            .map(|(index, checker)| async move {
+                let check = match tokio::time::timeout(timeout, checker.check()).await {
+                    Ok(check) => check,
+                    Err(_) => HealthCheck {
+                        name: checker.name().to_owned(),
+                        status: HealthStatus::Unhealthy,
+                        details: Some("Health check timed out".to_owned()),
+                    },
+                };
+                (index, check)
+            })
+            .buffer_unordered(concurrency.get());
+        futures_util::pin_mut!(checks);
+        let mut results = Vec::with_capacity(self.checkers.len());
+        while let Some(result) = checks.next().await {
+            results.push(result);
+        }
+        results.sort_unstable_by_key(|(index, _)| *index);
+        HealthReport::new(results.into_iter().map(|(_, check)| check).collect())
+    }
 }
 
 impl Default for HealthCheckRegistry {
@@ -203,29 +240,7 @@ async fn render_health_report(registry: &HealthCheckRegistry) -> Response {
         HealthStatus::Unhealthy => StatusCode::SERVICE_UNAVAILABLE,
     };
 
-    let body = format!(
-        r#"{{"status":"{}","checks":[{}]}}"#,
-        report.overall_status,
-        report
-            .checks
-            .iter()
-            .map(|c| {
-                format!(
-                    r#"{{"name":"{}","status":"{}"{}}}"#,
-                    c.name,
-                    c.status,
-                    c.details
-                        .as_ref()
-                        .map(|d| {
-                            let escaped = d.replace('\\', "\\\\").replace('"', "\\\"");
-                            format!(r#","details":"{}""#, escaped)
-                        })
-                        .unwrap_or_default()
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(",")
-    );
+    let body = serde_json::to_string(&report).expect("health report contains serializable values");
 
     product_os_http::Response::builder()
         .status(status_code)

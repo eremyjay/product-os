@@ -2,7 +2,7 @@
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-mcp)](https://crates.io/crates/product-os-mcp)
 [![Documentation](https://docs.rs/product-os-mcp/badge.svg)](https://docs.rs/product-os-mcp)
-[![Rust 1.70+](https://img.shields.io/badge/rust-1.70%2B-orange.svg)](https://www.rust-lang.org)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-mcp)
@@ -33,7 +33,7 @@ OAuth profiles, MCP Apps behavior, and known gaps.
 
 ```toml
 [dependencies]
-product-os-mcp = { version = "0.0.8", features = ["server", "stdio", "client"] }
+product-os-mcp = { version = "0.0.9", features = ["server", "stdio", "client"] }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

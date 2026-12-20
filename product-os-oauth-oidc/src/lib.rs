@@ -2981,7 +2981,7 @@ impl ProductOSOIDCServer {
                     observation.rejected("resource_binding", "resource_mismatch");
                     return Err(Self::oauth_error("invalid_target"));
                 }
-                if scope.is_some_and(|scope| scope != approved_grant.grant.scope.to_string()) {
+                if scope.is_some_and(|scope| !scope_matches(scope, &approved_grant.grant.scope)) {
                     observation.rejected("scope_validation", "scope_mismatch");
                     return Err(WebError::InternalError(Some(
                         AccessTokenErrorType::InvalidScope.to_string(),

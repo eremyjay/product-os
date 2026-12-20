@@ -36,7 +36,7 @@ product-os-server = { version = "0.0.67", default-features = false, optional = t
 product-os-async-executor = { version = "0.0.22", optional = true, default-features = false }
 product-os-store = { version = "0.0.48", optional = true, default-features = false, features = ["key_value_store", "file_key_value_store", "memory_key_value_store"] }
 product-os-security = { version = "0.0.73", optional = true, default-features = false, features = ["jwt_auth_verify", "generator", "quantum_jwt", "quantum_tls"] }
-product-os-oauth-oidc = { version = "0.0.35", optional = true, default-features = false, features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.36", optional = true, default-features = false, features = ["server"] }
 futures = { version = "0.3", optional = true, default-features = false, features = ["std"] }
 tokio-stream = { version = "0.1", optional = true, default-features = false, features = ["sync"] }
 

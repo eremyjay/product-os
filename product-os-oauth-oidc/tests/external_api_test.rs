@@ -165,7 +165,7 @@ mod server_tests {
                 b"secret".to_vec(),
                 ProductOSOIDCClientAuthenticationMethod::SecretPost,
                 Url::from_str("https://relay.example/callback").unwrap(),
-                Scope::from_str("relay.mobile").unwrap(),
+                Scope::from_str("relay.mobile relay.read").unwrap(),
                 Duration::minutes(5),
                 Duration::minutes(1),
                 Duration::days(30),
@@ -180,7 +180,7 @@ mod server_tests {
                     "grant_type": "client_credentials",
                     "client_id": "relay-mobile",
                     "client_secret": "secret",
-                    "scope": "relay.mobile",
+                    "scope": "relay.mobile relay.read",
                     "audience": "product-os-relay"
                 }),
             )
@@ -199,7 +199,7 @@ mod server_tests {
                     "client_id": "relay-mobile",
                     "client_secret": "secret",
                     "refresh_token": refresh,
-                    "scope": "relay.mobile"
+                    "scope": "relay.read relay.mobile"
                 }),
             )
             .await
@@ -222,7 +222,7 @@ mod server_tests {
                     "client_id": "relay-mobile",
                     "client_secret": "secret",
                     "refresh_token": refresh,
-                    "scope": "relay.mobile"
+                    "scope": "relay.read relay.mobile"
                 }),
             )
             .await

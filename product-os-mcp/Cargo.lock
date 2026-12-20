@@ -760,7 +760,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.19"
+version = "0.0.20"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1927,7 +1927,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "chrono",
  "cron",
@@ -1959,7 +1959,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -1968,7 +1968,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "futures-core",
@@ -2021,7 +2021,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-jsonrpc"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "product-os-log-trace",
  "serde",
@@ -2039,15 +2039,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-mcp"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2056,7 +2049,6 @@ dependencies = [
  "product-os-configuration",
  "product-os-jsonrpc",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-monitoring",
  "product-os-oauth-oidc",
  "product-os-openapi",
@@ -2094,7 +2086,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2174,7 +2166,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "axum-extra",
  "futures-core",
@@ -2226,7 +2218,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"
 dependencies = [
  "axum",
  "hyper",
@@ -2254,7 +2246,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.25"
+version = "0.0.26"
 dependencies = [
  "cfg-if",
  "hex",
@@ -2300,7 +2292,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
@@ -2575,7 +2567,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2851,7 +2843,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "52d1cfed4120b4d927bf7c0f86d2087a4a7d6027c906d9f9d525a80573b9be51"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3123,10 +3115,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

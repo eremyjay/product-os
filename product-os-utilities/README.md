@@ -39,7 +39,7 @@ File, networking, data conversion, JSON, and YAML utilities.
 
 ```toml
 [dependencies]
-product-os-utilities = "0.0.39"
+product-os-utilities = "0.0.40"
 ```
 
 For a `no_std` build, disable default features and select the APIs you need:

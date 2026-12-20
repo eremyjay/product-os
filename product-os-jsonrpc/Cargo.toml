@@ -1,6 +1,6 @@
 [package]
 name = "product-os-jsonrpc"
-version = "0.0.6"
+version = "0.0.7"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -23,7 +23,7 @@ product-os-log-trace = { version = "0.0.8" }
 tokio = { version = "1.43.0", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "io-std", "signal"], default-features = false, optional = true }
 
 [dev-dependencies]
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"], default-features = false }
 tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "io-util", "io-std"] }
 
 [features]
@@ -47,4 +47,3 @@ incremental = false
 
 [patch.crates-io]
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }

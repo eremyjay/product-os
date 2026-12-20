@@ -594,9 +594,9 @@ mod dependency_hook_tests {
     impl EventHook for Capture {
         fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
             event.validate().unwrap();
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 event.descriptor,
-                product_os_log_trace_tracing::product_os_server_default_policy(
+                product_os_log_trace::tracing::product_os_server_default_policy(
                     event.descriptor.code.as_str(),
                 ),
                 &[],
@@ -722,9 +722,9 @@ mod dependency_hook_tests {
             product_os_store::events::ALL,
         ] {
             for descriptor in manifest {
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
-                    product_os_log_trace_tracing::product_os_server_default_policy(
+                    product_os_log_trace::tracing::product_os_server_default_policy(
                         descriptor.code.as_str(),
                     ),
                     &[],

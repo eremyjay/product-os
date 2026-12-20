@@ -1,7 +1,7 @@
 [package]
 exclude = ["**/node_modules/**"]
 name = "product-os-mcp"
-version = "0.0.11"
+version = "0.0.12"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Default Flow graph includes product-os-routing and product-os-server.
@@ -25,26 +25,26 @@ thiserror = { version = "1.0.69", default-features = false }
 async-trait = "0.1"
 tokio = { version = "1.43.0", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "net", "io-std", "process"], default-features = false }
 
-product-os-jsonrpc = { version = "0.0.6", default-features = false, features = ["stdio", "client"] }
+product-os-jsonrpc = { version = "0.0.7", default-features = false, features = ["stdio", "client"] }
 product-os-log-trace = { version = "0.0.8" }
 product-os-configuration = { version = "0.0.48", optional = true }
 product-os-monitoring = { version = "0.0.12", optional = true }
 product-os-openapi = { version = "0.0.7", optional = true }
 product-os-request = { version = "0.0.66", default-features = false, features = ["http_client", "blocking_client", "std_hyper_full"] }
-product-os-routing = { version = "0.0.1", default-features = false, optional = true }
-product-os-server = { version = "0.0.66", default-features = false, optional = true }
+product-os-routing = { version = "0.0.2", default-features = false, optional = true }
+product-os-server = { version = "0.0.67", default-features = false, optional = true }
 product-os-async-executor = { version = "0.0.22", optional = true, default-features = false }
 product-os-store = { version = "0.0.48", optional = true, default-features = false, features = ["key_value_store", "file_key_value_store", "memory_key_value_store"] }
 product-os-security = { version = "0.0.73", optional = true, default-features = false, features = ["jwt_auth_verify", "generator", "quantum_jwt", "quantum_tls"] }
-product-os-oauth-oidc = { version = "0.0.34", optional = true, default-features = false, features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.35", optional = true, default-features = false, features = ["server"] }
 futures = { version = "0.3", optional = true, default-features = false, features = ["std"] }
 tokio-stream = { version = "0.1", optional = true, default-features = false, features = ["sync"] }
 
 [dev-dependencies]
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.8", features = ["tracing"], default-features = false }
 tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "io-std"] }
 tempfile = "3"
-product-os-server = { version = "0.0.66", default-features = false, features = ["core", "executor_tokio", "sse"] }
+product-os-server = { version = "0.0.67", default-features = false, features = ["core", "executor_tokio", "sse"] }
 product-os-async-executor = { version = "0.0.22", features = ["exec_tokio", "default"] }
 product-os-security = { version = "0.0.73", default-features = false, features = ["jwt_auth_verify", "generator", "random", "quantum_tls"] }
 product-os-random = { version = "0.0.34", default-features = false, features = ["core", "constrained"] }
@@ -138,7 +138,6 @@ product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-jsonrpc = { path = "../product-os-jsonrpc" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-monitoring = { path = "../product-os-monitoring" }
 product-os-net = { path = "../product-os-net" }
 product-os-oauth-oidc = { path = "../product-os-oauth-oidc" }

@@ -306,14 +306,14 @@ resolver. This includes gateway stream completion, failure and interruption
 fields, which the shared server resolver does not currently map.
 
 ```rust,ignore
-use product_os_log_trace_tracing::{EventPolicy, TracingEventHook};
+use product_os_log_trace::tracing::{EventPolicy, TracingEventHook};
 use product_os_log_trace::LogTrace;
 
 fn host_policy(code: &str) -> Option<EventPolicy> {
     if code.starts_with("product_os.model_sandbox.") {
         return product_os_model_sandbox::logging::policy_for(code);
     }
-    product_os_log_trace_tracing::product_os_server_default_policy(code)
+    product_os_log_trace::tracing::product_os_server_default_policy(code)
 }
 
 let trace = LogTrace::new(TracingEventHook::new("my_host", host_policy));

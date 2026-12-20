@@ -560,13 +560,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-net"
 version = "0.0.4"
 dependencies = [
@@ -594,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "base64",
  "chrono",
@@ -604,7 +597,6 @@ dependencies = [
  "no-std-compat",
  "pnet",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-net",
  "product-os-security",
  "regex",

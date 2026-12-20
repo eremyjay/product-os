@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay"
-version = "0.0.10"
+version = "0.0.11"
 authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -44,7 +44,7 @@ thiserror = { version = "2", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["ws", "json", "http1", "http2"], optional = true }
 futures-util = "0.3"
 tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "macros"] }
-product-os-routing = { version = "0.0.1", default-features = false, optional = true }
+product-os-routing = { version = "0.0.2", default-features = false, optional = true }
 
 [dev-dependencies]
 http-body-util = "0.1"

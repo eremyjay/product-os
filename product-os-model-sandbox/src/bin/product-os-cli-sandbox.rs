@@ -28,8 +28,8 @@ fn observed_cli_trace() -> &'static (
     TRACE.get_or_init(|| logging::model_sandbox_log_trace().with_statistics())
 }
 
-fn start_cli_dispatch_monitor() -> product_os_log_trace_tracing::DispatchMonitor {
-    product_os_log_trace_tracing::DispatchMonitor::start(
+fn start_cli_dispatch_monitor() -> product_os_log_trace::tracing::DispatchMonitor {
+    product_os_log_trace::tracing::DispatchMonitor::start(
         "product_os_model_sandbox_cli",
         std::sync::Arc::clone(&observed_cli_trace().1),
         std::time::Duration::from_secs(60),

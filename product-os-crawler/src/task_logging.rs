@@ -290,7 +290,7 @@ mod tests {
         assert!(records
             .iter()
             .any(|r| field(r, "reason") == Some("noop_scorer_returned")));
-        use product_os_log_trace_tracing::{product_os_crawler_default_policy, EventLevel};
+        use product_os_log_trace::tracing::{product_os_crawler_default_policy, EventLevel};
         for (descriptor, level) in [
             (&crate::events::TASK_SUBMITTED, EventLevel::Debug),
             (&crate::events::TASK_STARTED, EventLevel::Debug),
@@ -299,9 +299,9 @@ mod tests {
             (&crate::events::TASK_PANICKED, EventLevel::Error),
             (&crate::events::TASK_REJECTED, EventLevel::Error),
         ] {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
-                product_os_log_trace_tracing::product_os_server_default_policy(
+                product_os_log_trace::tracing::product_os_server_default_policy(
                     descriptor.code.as_str(),
                 ),
                 &[],

@@ -86,7 +86,7 @@ unknown methods, invalid parameters, and internal handler errors; internal error
 use failure severity and retain the original handler cause when available.
 Operational events contain reviewed guidance, not peer messages or payloads.
 
-`product_os_log_trace_tracing::product_os_jsonrpc_default_policy` maps normal
+`product_os_log_trace::tracing::product_os_jsonrpc_default_policy` maps normal
 operations to Debug, rejections to Warn, failures to Error, and clean input closure
 to Info. The shared server policy delegates to it. Custom consumers must allow
 `explanation` and `stage`, and validate against `events::ALL`.

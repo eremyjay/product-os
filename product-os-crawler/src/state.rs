@@ -351,7 +351,7 @@ pub(crate) mod tests {
         }
         let mut store = memory_store();
         store.connect().unwrap();
-        let trace = product_os_log_trace_tracing::product_os_server_default_hook("crawler-test");
+        let trace = product_os_log_trace::tracing::product_os_server_default_hook("crawler-test");
         let records = Arc::new(Mutex::new(Vec::new()));
         let emit = || {
             crate::logging::emit_operation_failed(&trace, "link_search");
@@ -451,16 +451,16 @@ pub(crate) mod tests {
             );
         }
         for descriptor in crate::events::ALL {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
-                product_os_log_trace_tracing::product_os_server_default_policy(
+                product_os_log_trace::tracing::product_os_server_default_policy(
                     descriptor.code.as_str(),
                 ),
                 &[],
             )
             .unwrap();
         }
-        use product_os_log_trace_tracing::{product_os_crawler_default_policy, EventLevel};
+        use product_os_log_trace::tracing::{product_os_crawler_default_policy, EventLevel};
         assert_eq!(
             product_os_crawler_default_policy(crate::events::STATE_RETURNED.code.as_str())
                 .unwrap()

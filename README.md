@@ -162,7 +162,6 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-io-uring`](product-os-io-uring/) | I/O runtime facade with Linux io_uring and portable Tokio backends. |
 | [`product-os-jobs`](product-os-jobs/) | Scheduling, durable runs, and optional coordinated dispatch. |
 | [`product-os-log-trace`](product-os-log-trace/) | Typed, structured event contracts with consumer-provided hooks. |
-| [`product-os-log-trace-tracing`](product-os-log-trace-tracing/) | Adapter for routing Log Trace events through Rust's `tracing` ecosystem. |
 | [`product-os-monitoring`](product-os-monitoring/) | System and process monitoring utilities. |
 | [`product-os-utilities`](product-os-utilities/) | Helpers for files, text, JSON, YAML, networking, and data handling. |
 

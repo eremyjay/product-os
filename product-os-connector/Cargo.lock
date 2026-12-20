@@ -1296,7 +1296,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-connector"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -1320,7 +1320,6 @@ dependencies = [
  "parking_lot",
  "product-os-capabilities",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-openapi",
  "product-os-random",
  "product-os-request",
@@ -1336,7 +1335,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "futures-core",
@@ -1398,13 +1397,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-openapi"
 version = "0.0.7"
 dependencies = [
@@ -1459,7 +1451,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "futures-core",
  "futures-sink",
@@ -1505,7 +1497,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "base64",
  "chrono",
@@ -2699,4 +2691,4 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"

@@ -13,7 +13,7 @@ VPN connection and configuration management for tunneling application traffic.
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.12"
+product-os-vpn = "0.0.13"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -46,7 +46,7 @@ Add Product OS : VPN to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.12"
+product-os-vpn = "0.0.13"
 tokio = { version = "1", features = ["full"] }
 ```
 

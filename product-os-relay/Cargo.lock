@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "axum",
  "base64",
@@ -706,7 +706,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "futures-util",
  "no-std-compat",
@@ -1362,8 +1362,8 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-flow"
-version = "0.0.1"
+version = "0.0.3"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.0.66"
+version = "0.0.67"

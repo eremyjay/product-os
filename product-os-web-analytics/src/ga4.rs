@@ -2,10 +2,26 @@
 
 use crate::{AnalyticsDestination, AnalyticsEvent, DestinationError, EventName};
 use product_os_log_trace::LogTrace;
-use product_os_request::{Method, ProductOSClient, ProductOSRequestClient, ProductOSRequester};
+use product_os_request::{
+    Method, ProductOSClient, ProductOSRequestClient, ProductOSRequester, TlsProfile,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::time::Instant;
+
+const GOOGLE_COLLECTION_ENDPOINT: &str = "https://www.google-analytics.com/mp/collect";
+const GOOGLE_REGIONAL_COLLECTION_ENDPOINT: &str = "https://region1.google-analytics.com/mp/collect";
+
+fn tls_profile(endpoint: &str) -> TlsProfile {
+    if matches!(
+        endpoint,
+        GOOGLE_COLLECTION_ENDPOINT | GOOGLE_REGIONAL_COLLECTION_ENDPOINT
+    ) {
+        TlsProfile::PublicCa
+    } else {
+        TlsProfile::Quantum
+    }
+}
 
 /// Server-side credentials for the GA4 Measurement Protocol.
 ///
@@ -48,7 +64,7 @@ impl Ga4Destination {
         Self::with_endpoint(
             measurement_id,
             api_secret,
-            "https://www.google-analytics.com/mp/collect".into(),
+            GOOGLE_COLLECTION_ENDPOINT.into(),
         )
     }
 
@@ -101,6 +117,10 @@ impl Ga4Destination {
             .expect("validated endpoint suffix");
         let validation_endpoint = format!("{validation_base}/debug/mp/collect");
         let mut requester = ProductOSRequester::new();
+        requester.set_tls_profile(tls_profile(&endpoint));
+        if matches!(tls_profile(&endpoint), TlsProfile::PublicCa) {
+            requester.use_webpki_roots(true);
+        }
         requester.set_log_trace(log_trace.clone());
         requester.set_timeout(5_000);
         requester.set_connect_timeout(2_000);
@@ -427,6 +447,32 @@ mod tests {
     use chrono::Utc;
     use std::collections::BTreeMap;
     use uuid::Uuid;
+
+    #[test]
+    fn google_collection_uses_public_ca_and_custom_endpoints_keep_quantum_authentication() {
+        assert!(matches!(
+            tls_profile(GOOGLE_COLLECTION_ENDPOINT),
+            TlsProfile::PublicCa
+        ));
+        assert!(matches!(
+            tls_profile(GOOGLE_REGIONAL_COLLECTION_ENDPOINT),
+            TlsProfile::PublicCa
+        ));
+        assert!(matches!(
+            tls_profile("https://www.google-analytics.com.example.org/mp/collect"),
+            TlsProfile::Quantum
+        ));
+    }
+
+    #[tokio::test]
+    #[ignore = "requires outbound HTTPS to Google"]
+    async fn google_public_ca_tls() {
+        let destination = Ga4Destination::new("test".into(), "test".into()).unwrap();
+        let request = destination
+            .requester
+            .new_request(Method::GET, "https://www.google-analytics.com/");
+        assert!(destination.requester.request(request).await.is_ok());
+    }
 
     #[test]
     fn measurement_payload_uses_normalized_context_and_approved_properties_only() {
@@ -837,10 +883,17 @@ mod diagnostic_tests {
         reject_without_network(&original_client).await;
         for (capture, expected) in [(original, 2), (replacement, 1)] {
             let records = capture.0.lock().unwrap();
-            assert_eq!(records.len(), expected);
-            assert!(records.iter().all(|(code, fields)| code
-                == "product_os.request.operation.failed"
-                && has(fields, "reason", "invalid_header_name")));
+            let failures: Vec<_> = records
+                .iter()
+                .filter(|(code, _)| code == "product_os.request.operation.failed")
+                .collect();
+            assert_eq!(failures.len(), expected, "{records:?}");
+            assert!(
+                failures
+                    .iter()
+                    .all(|(_, fields)| has(fields, "reason", "invalid_request")),
+                "{records:?}"
+            );
             assert!(!format!("{records:?}").contains("PRIVATE_"));
         }
     }

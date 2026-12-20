@@ -22,7 +22,7 @@ The default feature set is empty. Enable only the integrations used by the appli
 
 ```toml
 [dependencies]
-product-os-web-analytics = { version = "0.0.10", default-features = false, features = ["ga4", "store-outbox"] }
+product-os-web-analytics = { version = "0.0.11", default-features = false, features = ["ga4", "store-outbox"] }
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -93,6 +93,9 @@ Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
 
 ### Destination diagnostics
+
+The default Google collection endpoint uses the public-CA TLS profile and
+bundled WebPKI roots. Custom endpoints retain the quantum authentication profile.
 
 The GA4 destination's injected Log Trace hook now emits reviewed reason,
 explanation, stage, outcome, and duration fields. Local validation retains the

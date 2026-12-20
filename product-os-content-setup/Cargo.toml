@@ -74,9 +74,11 @@ product-os-content = { version = "0.0.15", path = "../product-os-content" }
 product-os-command-control = { version = "0.0.39", path = "../product-os-command-control" }
 
 [features]
-default = ["mime-detection"]
+default = ["mime-detection", "framework_flow"]
 mime-detection = ["mime-sniffer", "mime_guess"]
-full = ["mime-detection"]
+framework_flow = ["product-os-content/framework_flow"]
+framework_axum = ["product-os-content/framework_axum"]
+full = ["mime-detection", "framework_flow"]
 
 [workspace]
 

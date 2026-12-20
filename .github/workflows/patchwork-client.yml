@@ -28,7 +28,7 @@ jobs:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/patchwork-client
       RUSTUP_TOOLCHAIN: 1.89.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Rust
         run: rustup toolchain install 1.89.0 --profile minimal --component clippy --component rustfmt
       - name: Check formatting

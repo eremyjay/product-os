@@ -23,7 +23,7 @@ jobs:
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/backend-contract
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Rust
         run: rustup toolchain install 1.94.1 --profile minimal
       - name: Select Rust

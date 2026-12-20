@@ -1,0 +1,1832 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-shared-thread-record-contention",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "parallelism": [
+    1,
+    4,
+    8
+  ],
+  "edit_mode": "same-path",
+  "runs": 10,
+  "setup_outside_timing": true,
+  "results": [
+    {
+      "parallelism": 1,
+      "edit_mode": "same-path",
+      "runs": 10,
+      "median_group_wall_seconds": 0.08856631250819191,
+      "p95_group_wall_seconds_nearest_rank": 0.09603916699416004,
+      "median_records_per_second": 11.292822394148505,
+      "median_conflicts": 0.0,
+      "median_aggregate_child_cpu_seconds": 0.023513,
+      "median_max_child_peak_rss_kib": 5248.0,
+      "trials": [
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.0661822079855483,
+          "throughput_records_per_second": 15.109801114800556,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.01181,
+          "sum_child_peak_rss_kib_upper_bound": 5232.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.06577483299770392
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.06577483299770392,
+              "child_cpu_seconds": 0.01181,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08304858300834894,
+          "throughput_records_per_second": 12.041144638186893,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.01729,
+          "sum_child_peak_rss_kib_upper_bound": 5232.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.08246750000398606
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08246750000398606,
+              "child_cpu_seconds": 0.01729,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.0896991670015268,
+          "throughput_records_per_second": 11.148375547155066,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.020511,
+          "sum_child_peak_rss_kib_upper_bound": 5296.0,
+          "max_child_peak_rss_kib": 5296.0,
+          "child_wall_seconds": [
+            0.08920120800030418
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08920120800030418,
+              "child_cpu_seconds": 0.020511,
+              "peak_rss_kib": 5296.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.09147474999190308,
+          "throughput_records_per_second": 10.931978497765945,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.028007999999999998,
+          "sum_child_peak_rss_kib_upper_bound": 5280.0,
+          "max_child_peak_rss_kib": 5280.0,
+          "child_wall_seconds": [
+            0.09063550000428222
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.09063550000428222,
+              "child_cpu_seconds": 0.028007999999999998,
+              "peak_rss_kib": 5280.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.06598299997858703,
+          "throughput_records_per_second": 15.155418824917366,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.018004,
+          "sum_child_peak_rss_kib_upper_bound": 5248.0,
+          "max_child_peak_rss_kib": 5248.0,
+          "child_wall_seconds": [
+            0.06542120801168494
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.06542120801168494,
+              "child_cpu_seconds": 0.018004,
+              "peak_rss_kib": 5248.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.09553399999276735,
+          "throughput_records_per_second": 10.467477548053129,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.031405999999999996,
+          "sum_child_peak_rss_kib_upper_bound": 5264.0,
+          "max_child_peak_rss_kib": 5264.0,
+          "child_wall_seconds": [
+            0.09463133299141191
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.09463133299141191,
+              "child_cpu_seconds": 0.031405999999999996,
+              "peak_rss_kib": 5264.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08733129198662937,
+          "throughput_records_per_second": 11.450649329144271,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.023267,
+          "sum_child_peak_rss_kib_upper_bound": 5248.0,
+          "max_child_peak_rss_kib": 5248.0,
+          "child_wall_seconds": [
+            0.08658529198146425
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08658529198146425,
+              "child_cpu_seconds": 0.023267,
+              "peak_rss_kib": 5248.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.09603916699416004,
+          "throughput_records_per_second": 10.4124185090111,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.032822,
+          "sum_child_peak_rss_kib_upper_bound": 5280.0,
+          "max_child_peak_rss_kib": 5280.0,
+          "child_wall_seconds": [
+            0.09468520802329294
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.09468520802329294,
+              "child_cpu_seconds": 0.032822,
+              "peak_rss_kib": 5280.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.09059916602564044,
+          "throughput_records_per_second": 11.03762919536136,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.023759,
+          "sum_child_peak_rss_kib_upper_bound": 5216.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.08889129100134596
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08889129100134596,
+              "child_cpu_seconds": 0.023759,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 1,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08743345801485702,
+          "throughput_records_per_second": 11.437269241141946,
+          "winner": 0,
+          "conflict_count": 0,
+          "pending_loser_paths": [],
+          "aggregate_child_cpu_seconds": 0.027905999999999997,
+          "sum_child_peak_rss_kib_upper_bound": 5216.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.08667724998667836
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08667724998667836,
+              "child_cpu_seconds": 0.027905999999999997,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parallelism": 4,
+      "edit_mode": "same-path",
+      "runs": 10,
+      "median_group_wall_seconds": 0.08588622900424525,
+      "p95_group_wall_seconds_nearest_rank": 0.17824579100124538,
+      "median_records_per_second": 11.643326024176769,
+      "median_conflicts": 3.0,
+      "median_aggregate_child_cpu_seconds": 0.06806299999999998,
+      "median_max_child_peak_rss_kib": 5232.0,
+      "trials": [
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08382062500459142,
+          "throughput_records_per_second": 11.930237933029291,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.0676,
+          "sum_child_peak_rss_kib_upper_bound": 19632.0,
+          "max_child_peak_rss_kib": 5264.0,
+          "child_wall_seconds": [
+            0.08245366701157764,
+            0.07733937501325272,
+            0.07988920900970697,
+            0.07477341601043008
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08245366701157764,
+              "child_cpu_seconds": 0.022461,
+              "peak_rss_kib": 5264.0,
+              "stderr": ""
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07733937501325272,
+              "child_cpu_seconds": 0.015772,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07988920900970697,
+              "child_cpu_seconds": 0.015593,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07477341601043008,
+              "child_cpu_seconds": 0.013774,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.09629020799184218,
+          "throughput_records_per_second": 10.385271990322433,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.075276,
+          "sum_child_peak_rss_kib_upper_bound": 19520.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.09449641601531766,
+            0.09150054099154659,
+            0.08936587499920279,
+            0.08686820798902772
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.09449641601531766,
+              "child_cpu_seconds": 0.025539,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.09150054099154659,
+              "child_cpu_seconds": 0.017684,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.08936587499920279,
+              "child_cpu_seconds": 0.016739,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.08686820798902772,
+              "child_cpu_seconds": 0.015314,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.0879713750036899,
+          "throughput_records_per_second": 11.367333976058186,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.07259399999999999,
+          "sum_child_peak_rss_kib_upper_bound": 19520.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.08657487502205186,
+            0.08406733302399516,
+            0.08230420801555738,
+            0.08045958299771883
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08657487502205186,
+              "child_cpu_seconds": 0.024184,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.08406733302399516,
+              "child_cpu_seconds": 0.017356999999999997,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.08230420801555738,
+              "child_cpu_seconds": 0.015728,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.08045958299771883,
+              "child_cpu_seconds": 0.015324999999999998,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08578587500960566,
+          "throughput_records_per_second": 11.656930699698844,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.069362,
+          "sum_child_peak_rss_kib_upper_bound": 19568.0,
+          "max_child_peak_rss_kib": 5248.0,
+          "child_wall_seconds": [
+            0.08424091699998826,
+            0.08215800000471063,
+            0.08006199999363162,
+            0.07824479101691395
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08424091699998826,
+              "child_cpu_seconds": 0.023636,
+              "peak_rss_kib": 5248.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.08215800000471063,
+              "child_cpu_seconds": 0.016080999999999998,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.08006199999363162,
+              "child_cpu_seconds": 0.015039,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07824479101691395,
+              "child_cpu_seconds": 0.014606,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08939879102399573,
+          "throughput_records_per_second": 11.185833595127566,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.06852599999999999,
+          "sum_child_peak_rss_kib_upper_bound": 19504.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.08774579199962318,
+            0.08540854201419279,
+            0.08287787501467392,
+            0.07903525000438094
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08774579199962318,
+              "child_cpu_seconds": 0.023864999999999997,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.08540854201419279,
+              "child_cpu_seconds": 0.015991,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.08287787501467392,
+              "child_cpu_seconds": 0.014776999999999998,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07903525000438094,
+              "child_cpu_seconds": 0.013892999999999999,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.17824579100124538,
+          "throughput_records_per_second": 5.610230650512321,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.053744,
+          "sum_child_peak_rss_kib_upper_bound": 19600.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.1703657500038389,
+            0.16908424999564886,
+            0.1679747909947764,
+            0.17607858299743384
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.1703657500038389,
+              "child_cpu_seconds": 0.01193,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.16908424999564886,
+              "child_cpu_seconds": 0.011231999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.1679747909947764,
+              "child_cpu_seconds": 0.011193,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.17607858299743384,
+              "child_cpu_seconds": 0.019389,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.07767679198877886,
+          "throughput_records_per_second": 12.873858129265423,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.058080999999999994,
+          "sum_child_peak_rss_kib_upper_bound": 19600.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.07617358400602825,
+            0.07348291602102108,
+            0.07148558300104924,
+            0.07045383300282992
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07617358400602825,
+              "child_cpu_seconds": 0.019719999999999998,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07348291602102108,
+              "child_cpu_seconds": 0.013484,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07148558300104924,
+              "child_cpu_seconds": 0.012603,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07045383300282992,
+              "child_cpu_seconds": 0.012274,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08598658299888484,
+          "throughput_records_per_second": 11.629721348654696,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.066952,
+          "sum_child_peak_rss_kib_upper_bound": 19504.0,
+          "max_child_peak_rss_kib": 5200.0,
+          "child_wall_seconds": [
+            0.08431750000454485,
+            0.08226249998551793,
+            0.0801389160042163,
+            0.07823895799810998
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08431750000454485,
+              "child_cpu_seconds": 0.022635999999999996,
+              "peak_rss_kib": 5200.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.08226249998551793,
+              "child_cpu_seconds": 0.015489,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.0801389160042163,
+              "child_cpu_seconds": 0.015057000000000001,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07823895799810998,
+              "child_cpu_seconds": 0.013769999999999998,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.06929787501576357,
+          "throughput_records_per_second": 14.430456919097802,
+          "winner": 1,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.04341,
+          "sum_child_peak_rss_kib_upper_bound": 19584.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.06687637499999255,
+            0.06829566598753445,
+            0.06579424999654293,
+            0.06479254199075513
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 0,
+              "wall_seconds": 0.06687637499999255,
+              "child_cpu_seconds": 0.014332,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            },
+            {
+              "writer": 0,
+              "exit_code": 2,
+              "wall_seconds": 0.06829566598753445,
+              "child_cpu_seconds": 0.010513999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.06579424999654293,
+              "child_cpu_seconds": 0.009582,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06479254199075513,
+              "child_cpu_seconds": 0.008981999999999999,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 4,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08284012498916127,
+          "throughput_records_per_second": 12.07144484790238,
+          "winner": 0,
+          "conflict_count": 3,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.06904,
+          "sum_child_peak_rss_kib_upper_bound": 19568.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.08119591700960882,
+            0.07852145802462474,
+            0.07603933298378251,
+            0.07353458300349303
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.08119591700960882,
+              "child_cpu_seconds": 0.023183000000000002,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07852145802462474,
+              "child_cpu_seconds": 0.01635,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07603933298378251,
+              "child_cpu_seconds": 0.01545,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07353458300349303,
+              "child_cpu_seconds": 0.014057,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "parallelism": 8,
+      "edit_mode": "same-path",
+      "runs": 10,
+      "median_group_wall_seconds": 0.07486885349499062,
+      "p95_group_wall_seconds_nearest_rank": 0.08624891701037996,
+      "median_records_per_second": 13.360486344431346,
+      "median_conflicts": 7.0,
+      "median_aggregate_child_cpu_seconds": 0.11923899999999998,
+      "median_max_child_peak_rss_kib": 5256.0,
+      "trials": [
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.08624891701037996,
+          "throughput_records_per_second": 11.59434848184414,
+          "winner": 1,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.12503,
+          "sum_child_peak_rss_kib_upper_bound": 38736.0,
+          "max_child_peak_rss_kib": 5264.0,
+          "child_wall_seconds": [
+            0.08052304098964669,
+            0.08314187498763204,
+            0.07808645901968703,
+            0.07549437499255873,
+            0.07075279200216755,
+            0.07389191701076925,
+            0.07010716700460762,
+            0.06915333401411772
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 0,
+              "wall_seconds": 0.08052304098964669,
+              "child_cpu_seconds": 0.022285,
+              "peak_rss_kib": 5264.0,
+              "stderr": ""
+            },
+            {
+              "writer": 0,
+              "exit_code": 2,
+              "wall_seconds": 0.08314187498763204,
+              "child_cpu_seconds": 0.018563,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07808645901968703,
+              "child_cpu_seconds": 0.016390000000000002,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07549437499255873,
+              "child_cpu_seconds": 0.015456999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.07075279200216755,
+              "child_cpu_seconds": 0.013238,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.07389191701076925,
+              "child_cpu_seconds": 0.014747,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.07010716700460762,
+              "child_cpu_seconds": 0.012607,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.06915333401411772,
+              "child_cpu_seconds": 0.011742999999999998,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.07308633398497477,
+          "throughput_records_per_second": 13.682448489010024,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.11777399999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38752.0,
+          "max_child_peak_rss_kib": 5248.0,
+          "child_wall_seconds": [
+            0.06923629101947881,
+            0.06712904199957848,
+            0.07139587501296774,
+            0.06469587498577312,
+            0.06301345801330172,
+            0.061664832988753915,
+            0.06022549999761395,
+            0.0583968750142958
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.06923629101947881,
+              "child_cpu_seconds": 0.015861,
+              "peak_rss_kib": 4832.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.06712904199957848,
+              "child_cpu_seconds": 0.015059,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07139587501296774,
+              "child_cpu_seconds": 0.021796,
+              "peak_rss_kib": 5248.0,
+              "stderr": ""
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06469587498577312,
+              "child_cpu_seconds": 0.014782999999999998,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06301345801330172,
+              "child_cpu_seconds": 0.01347,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.061664832988753915,
+              "child_cpu_seconds": 0.012905,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.06022549999761395,
+              "child_cpu_seconds": 0.011997999999999998,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.0583968750142958,
+              "child_cpu_seconds": 0.011902,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.076131040987093,
+          "throughput_records_per_second": 13.135246635725585,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.10406199999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38832.0,
+          "max_child_peak_rss_kib": 5280.0,
+          "child_wall_seconds": [
+            0.07461533299647272,
+            0.07155729099758901,
+            0.07310091698309407,
+            0.07044704098370858,
+            0.06938754199654795,
+            0.06806341602350585,
+            0.06661983398953453,
+            0.0656691670010332
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07461533299647272,
+              "child_cpu_seconds": 0.019039999999999998,
+              "peak_rss_kib": 5280.0,
+              "stderr": ""
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07155729099758901,
+              "child_cpu_seconds": 0.013498,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07310091698309407,
+              "child_cpu_seconds": 0.013489999999999999,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.07044704098370858,
+              "child_cpu_seconds": 0.012794999999999999,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06938754199654795,
+              "child_cpu_seconds": 0.012248,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.06806341602350585,
+              "child_cpu_seconds": 0.011836,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.06661983398953453,
+              "child_cpu_seconds": 0.010841,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.0656691670010332,
+              "child_cpu_seconds": 0.010314,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.06353083299472928,
+          "throughput_records_per_second": 15.740388609149248,
+          "winner": 2,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.067228,
+          "sum_child_peak_rss_kib_upper_bound": 38720.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.06054912498802878,
+            0.0622288330050651,
+            0.061351959011517465,
+            0.06015725000179373,
+            0.05953683299594559,
+            0.05888616701122373,
+            0.05811837498913519,
+            0.057478834001813084
+          ],
+          "processes": [
+            {
+              "writer": 2,
+              "exit_code": 0,
+              "wall_seconds": 0.06054912498802878,
+              "child_cpu_seconds": 0.012015,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            },
+            {
+              "writer": 0,
+              "exit_code": 2,
+              "wall_seconds": 0.0622288330050651,
+              "child_cpu_seconds": 0.008759,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.061351959011517465,
+              "child_cpu_seconds": 0.008258999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06015725000179373,
+              "child_cpu_seconds": 0.007963999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.05953683299594559,
+              "child_cpu_seconds": 0.007795,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.05888616701122373,
+              "child_cpu_seconds": 0.007653999999999999,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.05811837498913519,
+              "child_cpu_seconds": 0.007656,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.057478834001813084,
+              "child_cpu_seconds": 0.0071259999999999995,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.07201658302801661,
+          "throughput_records_per_second": 13.885690738908982,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.12354699999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38784.0,
+          "max_child_peak_rss_kib": 5264.0,
+          "child_wall_seconds": [
+            0.07022679198416881,
+            0.0658345410192851,
+            0.06812920799711719,
+            0.06391574998269789,
+            0.06207516699214466,
+            0.05896558298263699,
+            0.057460624986561015,
+            0.05590249999659136
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07022679198416881,
+              "child_cpu_seconds": 0.022168999999999998,
+              "peak_rss_kib": 5264.0,
+              "stderr": ""
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.0658345410192851,
+              "child_cpu_seconds": 0.015865999999999998,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.06812920799711719,
+              "child_cpu_seconds": 0.016647000000000002,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06391574998269789,
+              "child_cpu_seconds": 0.015215,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06207516699214466,
+              "child_cpu_seconds": 0.01498,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.05896558298263699,
+              "child_cpu_seconds": 0.014237,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.057460624986561015,
+              "child_cpu_seconds": 0.012868,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.05590249999659136,
+              "child_cpu_seconds": 0.011564999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.07668491700314917,
+          "throughput_records_per_second": 13.040374027645276,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.12321,
+          "sum_child_peak_rss_kib_upper_bound": 38784.0,
+          "max_child_peak_rss_kib": 5280.0,
+          "child_wall_seconds": [
+            0.07254754198947921,
+            0.06784804200287908,
+            0.07509041600860655,
+            0.07008879099157639,
+            0.06532866699853912,
+            0.062052916997345164,
+            0.05962191600701772,
+            0.05823366701952182
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07254754198947921,
+              "child_cpu_seconds": 0.017491,
+              "peak_rss_kib": 4832.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06784804200287908,
+              "child_cpu_seconds": 0.015172999999999999,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07509041600860655,
+              "child_cpu_seconds": 0.022253,
+              "peak_rss_kib": 5280.0,
+              "stderr": ""
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07008879099157639,
+              "child_cpu_seconds": 0.014911999999999998,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06532866699853912,
+              "child_cpu_seconds": 0.015014,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.062052916997345164,
+              "child_cpu_seconds": 0.013856,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.05962191600701772,
+              "child_cpu_seconds": 0.012778,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.05823366701952182,
+              "child_cpu_seconds": 0.011733,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.0769073749834206,
+          "throughput_records_per_second": 13.002654169584858,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.12070399999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38784.0,
+          "max_child_peak_rss_kib": 5232.0,
+          "child_wall_seconds": [
+            0.06784825000795536,
+            0.07470774999819696,
+            0.07042395800817758,
+            0.07268670800840482,
+            0.06644854199839756,
+            0.06475812499411404,
+            0.06320999999297783,
+            0.061985834006918594
+          ],
+          "processes": [
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06784825000795536,
+              "child_cpu_seconds": 0.01486,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07470774999819696,
+              "child_cpu_seconds": 0.022150999999999997,
+              "peak_rss_kib": 5232.0,
+              "stderr": ""
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07042395800817758,
+              "child_cpu_seconds": 0.015705999999999998,
+              "peak_rss_kib": 4832.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07268670800840482,
+              "child_cpu_seconds": 0.016499,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06644854199839756,
+              "child_cpu_seconds": 0.014226999999999998,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.06475812499411404,
+              "child_cpu_seconds": 0.013283999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.06320999999297783,
+              "child_cpu_seconds": 0.012410000000000001,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.061985834006918594,
+              "child_cpu_seconds": 0.011567000000000001,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.0770227079920005,
+          "throughput_records_per_second": 12.983184129333116,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.123248,
+          "sum_child_peak_rss_kib_upper_bound": 38832.0,
+          "max_child_peak_rss_kib": 5328.0,
+          "child_wall_seconds": [
+            0.07511299999896437,
+            0.07247991600888781,
+            0.06773729200358503,
+            0.06530612500500865,
+            0.07052287500118837,
+            0.06271283302339725,
+            0.05989166599465534,
+            0.057808833982562646
+          ],
+          "processes": [
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.07511299999896437,
+              "child_cpu_seconds": 0.023299,
+              "peak_rss_kib": 5328.0,
+              "stderr": ""
+            },
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.07247991600888781,
+              "child_cpu_seconds": 0.016179,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06773729200358503,
+              "child_cpu_seconds": 0.014553,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06530612500500865,
+              "child_cpu_seconds": 0.015009999999999999,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.07052287500118837,
+              "child_cpu_seconds": 0.015477999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.06271283302339725,
+              "child_cpu_seconds": 0.013966,
+              "peak_rss_kib": 4816.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.05989166599465534,
+              "child_cpu_seconds": 0.012875000000000001,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.057808833982562646,
+              "child_cpu_seconds": 0.011888,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.061981790990103036,
+          "throughput_records_per_second": 16.133770644989514,
+          "winner": 0,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.07366199999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38720.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.05999691699980758,
+            0.058249417023034766,
+            0.05907866600318812,
+            0.061153208022005856,
+            0.0575452079938259,
+            0.056760459003271535,
+            0.05601066700182855,
+            0.05512866599019617
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 2,
+              "wall_seconds": 0.05999691699980758,
+              "child_cpu_seconds": 0.009099,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.058249417023034766,
+              "child_cpu_seconds": 0.008677999999999998,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.05907866600318812,
+              "child_cpu_seconds": 0.009419,
+              "peak_rss_kib": 4832.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 0,
+              "exit_code": 0,
+              "wall_seconds": 0.061153208022005856,
+              "child_cpu_seconds": 0.013742999999999998,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.0575452079938259,
+              "child_cpu_seconds": 0.008846999999999999,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.056760459003271535,
+              "child_cpu_seconds": 0.008153,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.05601066700182855,
+              "child_cpu_seconds": 0.008114999999999999,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.05512866599019617,
+              "child_cpu_seconds": 0.007608,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        },
+        {
+          "parallelism": 8,
+          "edit_mode": "same-path",
+          "group_wall_seconds": 0.07360666600288823,
+          "throughput_records_per_second": 13.585726053137106,
+          "winner": 1,
+          "conflict_count": 7,
+          "pending_loser_paths": [
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs",
+            "src/generated/unit-00000.rs"
+          ],
+          "aggregate_child_cpu_seconds": 0.11207199999999999,
+          "sum_child_peak_rss_kib_upper_bound": 38672.0,
+          "max_child_peak_rss_kib": 5216.0,
+          "child_wall_seconds": [
+            0.06936274998588488,
+            0.07159266699454747,
+            0.06763637499534525,
+            0.06601049998425879,
+            0.06418858401593752,
+            0.06265100001473911,
+            0.060993833001703024,
+            0.05992958400747739
+          ],
+          "processes": [
+            {
+              "writer": 1,
+              "exit_code": 0,
+              "wall_seconds": 0.06936274998588488,
+              "child_cpu_seconds": 0.019776,
+              "peak_rss_kib": 5216.0,
+              "stderr": ""
+            },
+            {
+              "writer": 0,
+              "exit_code": 2,
+              "wall_seconds": 0.07159266699454747,
+              "child_cpu_seconds": 0.015508,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 2,
+              "exit_code": 2,
+              "wall_seconds": 0.06763637499534525,
+              "child_cpu_seconds": 0.015,
+              "peak_rss_kib": 4800.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 3,
+              "exit_code": 2,
+              "wall_seconds": 0.06601049998425879,
+              "child_cpu_seconds": 0.013523999999999998,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 4,
+              "exit_code": 2,
+              "wall_seconds": 0.06418858401593752,
+              "child_cpu_seconds": 0.013417,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 5,
+              "exit_code": 2,
+              "wall_seconds": 0.06265100001473911,
+              "child_cpu_seconds": 0.012412,
+              "peak_rss_kib": 4784.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 6,
+              "exit_code": 2,
+              "wall_seconds": 0.060993833001703024,
+              "child_cpu_seconds": 0.011477999999999999,
+              "peak_rss_kib": 4768.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            },
+            {
+              "writer": 7,
+              "exit_code": 2,
+              "wall_seconds": 0.05992958400747739,
+              "child_cpu_seconds": 0.010957,
+              "peak_rss_kib": 4752.0,
+              "stderr": "patchwork: thread revision changed before recording; pending changes are preserved\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "single macOS host and filesystem; cache residency is uncontrolled",
+    "10 runs per setting make group p95 an observed tail estimate, not a cross-day or cross-host bound",
+    "summed per-process peak RSS is an upper bound, not simultaneous group RSS",
+    "each run allows exactly one record to win; remaining writers conflict and keep pending work"
+  ]
+}

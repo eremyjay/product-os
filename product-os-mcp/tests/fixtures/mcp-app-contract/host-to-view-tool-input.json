@@ -1,0 +1,5 @@
+{
+  "jsonrpc": "2.0",
+  "method": "ui/notifications/tool-input",
+  "params": { "arguments": { "city": "Paris" } }
+}

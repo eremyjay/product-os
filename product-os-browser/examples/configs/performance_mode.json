@@ -1,0 +1,20 @@
+{
+  "bot_detection_features": {
+    "adaptive_popup_handling": false,
+    "verified_input_retry": false,
+    "enhanced_random_delays": false,
+    "response_monitoring": false,
+    "stealth_script_injection": true
+  },
+  "popup_selectors": {
+    "common": [],
+    "site_specific": {}
+  },
+  "human_behavior": {
+    "typing_min_ms": 0,
+    "typing_max_ms": 10,
+    "action_delay_min_ms": 0,
+    "action_delay_max_ms": 100,
+    "gaussian_noise": false
+  }
+}

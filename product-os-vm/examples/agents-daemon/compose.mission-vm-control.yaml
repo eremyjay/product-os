@@ -1,0 +1,43 @@
+# Dedicated-Mission control plane for Docker Desktop and Linux Docker hosts.
+# Only this controller mounts Docker's socket. The daemon receives one private
+# typed Unix socket through the named volume below; no relay is involved.
+services:
+  agents-daemon:
+    volumes:
+      - mission-vm-control-socket:/run/product-os-vm-control
+    environment:
+      PRODUCT_OS_VM_COMMAND: /usr/local/bin/product-os-vm-mission-control
+      PRODUCT_OS_VM_MISSION_CONTROL_SOCKET: /run/product-os-vm-control/control.sock
+
+  mission-vm-control:
+    image: ${PRODUCT_OS_AGENTS_DAEMON_IMAGE:?set a pinned daemon image}
+    # Root UID is required only for the controller's Docker socket; its
+    # primary GID is the appliance-only `productos` group so the lifecycle
+    # socket it creates is accessible to the unprivileged daemon.
+    user: "0:10001"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - install -d /run/product-os-vm-control /var/lib/product-os-vm && chown root:10001 /run/product-os-vm-control && chmod 770 /run/product-os-vm-control && chmod 700 /var/lib/product-os-vm && rm -f /run/product-os-vm-control/control.sock && exec /usr/local/bin/product-os-vm-mission-control serve
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - mission-vm-control-socket:/run/product-os-vm-control
+      - mission-vm-control-state:/var/lib/product-os-vm
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../mission-workloads/templates.json:/etc/product-os/mission-workload-templates.json:ro
+    environment:
+      PRODUCT_OS_VM_MISSION_CONTROL_SOCKET: /run/product-os-vm-control/control.sock
+      PRODUCT_OS_VM_MISSION_CONTROL_GID: "10001"
+      PRODUCT_OS_VM_CLI: /usr/local/bin/product-os-vm
+      PRODUCT_OS_VM_MISSION_TEMPLATES: /etc/product-os/mission-workload-templates.json
+      PRODUCT_OS_VM_STATE_DIR: /var/lib/product-os-vm
+      PRODUCT_OS_VM_MISSION_WORKSPACE_VOLUME_PREFIX: product-os-mission-workspace-
+    restart: unless-stopped
+
+volumes:
+  mission-vm-control-socket:
+  mission-vm-control-state:

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Popup Test Page</title>
+    <style>
+        .modal { display: none; }
+        .modal.active { display: block; }
+    </style>
+</head>
+<body>
+    <div id="main-content">
+        <h1>Main Content Area</h1>
+        <p>This page contains various popup elements for testing.</p>
+        <button id="show-modal">Show Modal</button>
+    </div>
+    
+    <!-- Cookie consent banner -->
+    <div id="cookie-consent" class="cookie-banner">
+        <div class="cookie-content">
+            <p>This website uses cookies to ensure you get the best experience.</p>
+            <button class="accept-cookies" id="accept-cookies">Accept All</button>
+            <button class="reject-cookies" id="reject-cookies">Reject</button>
+            <button class="close-banner" aria-label="Close cookie banner">×</button>
+        </div>
+    </div>
+    
+    <!-- Newsletter modal -->
+    <div id="newsletter-modal" class="modal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <button class="modal-close" data-dismiss="modal" aria-label="Close modal">×</button>
+                <h2>Subscribe to Our Newsletter</h2>
+                <form id="newsletter-form">
+                    <input type="email" placeholder="Enter your email" required />
+                    <button type="submit">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification toast -->
+    <div id="notification-toast" class="toast">
+        <span class="toast-message">You have a new notification!</span>
+        <button class="dismiss-toast" data-dismiss="toast">Dismiss</button>
+    </div>
+    
+    <!-- Age verification popup -->
+    <div id="age-verification" class="overlay">
+        <div class="age-verification-content">
+            <h2>Age Verification</h2>
+            <p>Are you 18 years or older?</p>
+            <button id="age-yes">Yes, I am 18+</button>
+            <button id="age-no">No, I am under 18</button>
+        </div>
+    </div>
+    
+    <script>
+        // Simple popup trigger logic
+        document.getElementById('show-modal').addEventListener('click', function() {
+            document.getElementById('newsletter-modal').classList.add('active');
+        });
+    </script>
+</body>
+</html>

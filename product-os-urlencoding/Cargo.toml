@@ -1,0 +1,53 @@
+[package]
+name = "product-os-urlencoding"
+version = "0.0.4"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "RFC 3986 percent-encoding and decoding for std and no_std targets."
+documentation = "https://docs.rs/product-os-urlencoding"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-urlencoding"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["url", "encoding", "percent-encoding", "no-std", "web"]
+categories = ["encoding", "web-programming", "no-std"]
+# workspace = ""
+build = false
+# links = ""
+# Only use include OR exclude, not both. Using include for explicit control.
+include = ["src/**/*", "tests/**/*", "Cargo.toml", "readme.md", "LICENSE"]
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+
+[dependencies]
+# Only dependency for no_std compatibility - provides std-like APIs in no_std environments
+no-std-compat = { version = "0.4.1", features = ["alloc"] }
+
+[patch.crates-io]
+
+[features]
+default = ["std"]
+std = []
+
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

@@ -1,0 +1,42 @@
+[package]
+name = "product-os-net"
+version = "0.0.4"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Networking address types re-exported from std::net or no-std-net."
+documentation = "https://docs.rs/product-os-net"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-net"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os", "networking", "no-std", "socket", "ip"]
+categories = ["network-programming", "no-std"]
+exclude = [".github", "tests", ".gitignore"]
+resolver = "2"
+
+[dependencies]
+# Only needed for no_std mode - provides networking types without std
+no-std-net = { version = "0.6.0", optional = false }
+
+[features]
+# Default: use standard library networking
+default = ["std"]
+
+# When enabled, use std::net directly
+# When disabled, automatically uses no-std-net
+std = []
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

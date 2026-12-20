@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-record-intent-recovery",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "crash_injector_binary": "<workspace>/src/product-os-patchwork/target/debug/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_outside_timing": true,
+  "crash_boundary": "after-intent",
+  "recovery_outcome": "rolled back incomplete record; included paths remained pending",
+  "timed_operation": "release binary recover",
+  "runs_detail": [
+    {
+      "recover_after_record_intent_ms": 27.047791983932257
+    },
+    {
+      "recover_after_record_intent_ms": 39.71445802017115
+    },
+    {
+      "recover_after_record_intent_ms": 127.66195798758417
+    }
+  ],
+  "summary": {
+    "median_ms": 39.71445802017115,
+    "min_ms": 27.047791983932257,
+    "max_ms": 127.66195798758417
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem",
+    "three trials are exploratory and cache residency is uncontrolled",
+    "one process-crash boundary for record only",
+    "debug binary injects the crash and release binary times recovery",
+    "no child CPU/RSS measurements"
+  ]
+}

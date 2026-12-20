@@ -1,0 +1,130 @@
+[package]
+name = "product-os-oauth-oidc"
+version = "0.0.30"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.88"
+description = "OAuth 2.0 and OpenID Connect server with authorization code, PKCE, device code, and client credentials flows."
+documentation = "https://docs.rs/product-os-oauth-oidc"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-oauth-oidc"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["oauth2", "oidc", "openid", "authentication", "authorization"]
+categories = ["authentication", "web-programming"]
+build = false
+exclude = ["target/", "*.md", ".gitignore"]
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Core async dependencies
+tokio = { version = "1.42", features = ["sync", "net", "time"], default-features = false, optional = true }
+async-trait = { version = "0.1", default-features = false, optional = true }
+parking_lot = { version = "0.12", features = ["send_guard"], default-features = false, optional = true }
+
+# OAuth/OIDC core library
+oxide-auth = { version = "0.5", default-features = false, optional = true }
+base64 = { version = "0.22", default-features = false, optional = true }
+
+# Product OS integrations
+product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = true }
+product-os-capabilities = {  version = "0.0.38", features = [], default-features = false, optional = true }
+product-os-security = { version = "0.0.73", features = ["thread_send", "quantum_tls", "quantum_jwt", "generator", "password_hash"], default-features = true, optional = true }
+product-os-store = { version = "0.0.47", features = ["sqlx_postgres_relational_store", "sqlx_sqlite_relational_store"], default-features = true, optional = true }
+product-os-store-macros = { version = "0.0.12", features = [], default-features = true, optional = true }
+product-os-router = {  version = "0.0.53", features = [], default-features = false, optional = true }
+
+# Data types
+uuid = { version = "1.11", features = ["serde", "v4"], default-features = false, optional = true }
+sha2 = { version = "0.10", default-features = false, optional = true }
+url = { version = "2.5", features = ["serde"], default-features = false, optional = true }
+chrono = { version = "0.4.38", features = ["serde"], default-features = false, optional = true }
+
+product-os-log-trace = { version = "0.0.7", default-features = false, optional = true }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"], default-features = false, optional = true }
+serde_json = { version = "1.0", features = ["std"], default-features = false, optional = true }
+
+# Client-side OIDC
+product-os-request = { version = "0.0.65", features = ["http_client"], default-features = false, optional = true }
+futures-util = { version = "0.3", default-features = false, features = ["std"], optional = true }
+
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+tokio = { version = "1.42", features = ["macros", "rt-multi-thread", "test-util"], default-features = false }
+parking_lot = "0.12"
+base64 = "0.22"
+sha2 = "0.10"
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
+
+product-os-security = { version = "0.0.73", features = ["generator", "quantum_tls", "quantum_jwt", "public_private_sign_verify", "password_hash"], default-features = true }
+product-os-request = { version = "0.0.65", features = [], default-features = true }
+
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-store-macros = { path = "../product-os-store-macros" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+
+
+[features]
+framework_axum = ["product-os-router?/framework_axum", "product-os-capabilities?/framework_axum"]
+framework_flow = ["product-os-router?/framework_flow", "product-os-capabilities?/framework_flow"]
+
+distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+default = ["framework_flow"]
+
+all = ["server"]
+
+server = ["tokio", "parking_lot", "dep:async-trait", "oxide-auth", "dep:base64",
+          "product-os-router", "dep:product-os-security", "product-os-store",
+          "product-os-router/form",
+          "product-os-configuration", "product-os-store-macros", "product-os-capabilities", "product-os-capabilities/std_base",
+          "uuid", "url", "chrono", "dep:product-os-log-trace", "serde", "serde_json", "dep:sha2"]
+cimd = ["server", "dep:async-trait", "dep:product-os-request", "dep:futures-util", "tokio/net", "tokio/time"]
+# Requires an explicit list of exact client IDs at resolver construction.
+cimd_public_ca = ["cimd"]
+dcr = ["server"]
+
+[[example]]
+name = "server_basic"
+required-features = ["server"]
+
+[[example]]
+name = "pkce_flow"
+required-features = ["server"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

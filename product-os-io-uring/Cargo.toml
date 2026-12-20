@@ -1,0 +1,72 @@
+[package]
+name = "product-os-io-uring"
+version = "0.0.7"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Product OS : IO Uring provides a multi-backend accept/runtime facade — io_uring on Linux (SQPOLL, IOPOLL, registered buffers) and tokio elsewhere."
+documentation = "https://docs.rs/product-os-io-uring"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-io-uring"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os", "io-uring", "async", "networking"]
+categories = ["asynchronous", "network-programming"]
+exclude = [".github"]
+resolver = "2"
+
+[dependencies]
+socket2 = { version = "0.5", features = ["all"] }
+core_affinity = { version = "0.8", optional = true }
+num_cpus = { version = "1.16", optional = true }
+tokio = { version = "1.43", default-features = false, features = ["rt", "net", "macros", "sync", "time", "io-util"], optional = true }
+product-os-log-trace = { version = "0.0.7", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tokio-uring = { version = "0.5" }
+io-uring = { version = "0.6" }
+
+[dev-dependencies]
+product-os-log-trace-tracing = { version = "0.0.6" }
+tokio = { version = "1.43", features = ["rt", "rt-multi-thread", "net", "macros", "time", "io-util"] }
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[features]
+default = ["rt", "net", "portable", "affinity", "advanced"]
+rt = []
+net = ["rt", "num_cpus", "dep:tokio"]
+portable = ["dep:tokio"]
+affinity = ["core_affinity"]
+advanced = []
+bridge_tokio = ["dep:tokio"]
+tracing = [] # deprecated compatibility flag; events use product-os-log-trace
+
+[workspace]
+
+[[bench]]
+name = "buffer_pool"
+harness = false
+
+[[example]]
+name = "echo_accept"
+required-features = ["bridge_tokio"]
+
+[[example]]
+name = "linux_sqpoll_accept"
+required-features = ["bridge_tokio"]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }

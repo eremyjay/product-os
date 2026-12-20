@@ -1,0 +1,59 @@
+[package]
+name = "product-os-daemon"
+version = "0.0.6"
+edition = "2021"
+rust-version = "1.85"
+description = "A standalone, domain-agnostic daemon with job queue, persistence, and client SDK"
+documentation = "https://docs.rs/product-os-daemon"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-daemon"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["daemon", "job-queue", "async", "product-os"]
+categories = ["network-programming", "asynchronous"]
+
+# This crate is an independent project, not a member of the parent workspace.
+[workspace]
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry"]
+default = []
+## Shared types and helpers for registering the daemon with an OS service supervisor.
+service = []
+## systemd user (or system) units on Linux. Implies `service`.
+service-linux = ["service"]
+## launchd LaunchAgents on macOS. Implies `service`.
+service-macos = ["service"]
+## Windows Service Control Manager integration. Implies `service`.
+service-windows = ["service", "dep:windows-service"]
+## Optional `clap` argument group for `service install|start|...` subcommands. Implies `service`.
+service-clap = ["service", "dep:clap"]
+
+[dependencies]
+product-os-log-trace = { version = "0.0.7", default-features = false, features = ["alloc"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "signal", "fs", "io-util", "time"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+uuid = { version = "1", features = ["v4", "serde"] }
+tracing = "0.1"
+clap = { version = "4", features = ["derive"], optional = true }
+windows-service = { version = "0.8", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }

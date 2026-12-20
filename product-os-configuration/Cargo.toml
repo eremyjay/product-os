@@ -1,0 +1,53 @@
+[package]
+name = "product-os-configuration"
+version = "0.0.48"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Configuration traits, validation errors, and JSON file loading for Product OS crates."
+documentation = "https://docs.rs/product-os-configuration"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-configuration"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["config", "data-structures"]
+# workspace = ""
+build = false
+# links = ""
+exclude = ["src/definition.txt"]
+# include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+serde = { version = "1.0.217", features = ["derive"], default-features = false, optional = false }
+serde_json = { version = "1.0.137", features = ["alloc"], default-features = false, optional = false }
+
+[features]
+default = []
+std = ["serde/std", "serde_json/std"]
+config_file = ["std"]
+full = ["std", "config_file"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

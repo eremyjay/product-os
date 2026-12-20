@@ -1,0 +1,168 @@
+[package]
+name = "product-os-store"
+version = "0.0.47" # breaking: relational API no longer exposes driver values by default.
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.94" # SQLx 0.9 requires Rust 1.94.
+description = "Interfaces and backends for key-value, queue, and relational storage."
+documentation = "https://docs.rs/product-os-store"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-store"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["database"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+redis = { version = "1", default-features = false, features = ["tls-rustls", "tls-rustls-webpki-roots"], optional = true }
+redb = { version = "2.4", default-features = false, optional = true }
+heed = { version = "0.22", default-features = false, optional = true }
+
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "tls-rustls-aws-lc-rs"], optional = true }
+rusqlite = { version = "0.41.1", default-features = false, features = ["bundled", "fallible_uint", "chrono"], optional = true }
+
+regex = { version = "1.11", default-features = false, features = ["unicode-perl"], optional = true }
+chrono = { version = "0.4", default-features = false, features = ["alloc"], optional = true }
+uuid = { version = "1.11", default-features = false, optional = true }
+bigdecimal = { version = "0.4", optional = true }
+
+futures = { version = "0.3", default-features = false, optional = true }
+
+async-trait = { version = "0.1", optional = true }
+parking_lot = { version = "0.12", optional = true }
+tokio = { version = "1", default-features = false, features = ["fs", "rt-multi-thread", "macros"], optional = true }
+
+pgvector = { version = "0.4.2", features = ["sqlx"], optional = true }
+sha2 = { version = "0.11", default-features = false, optional = true }
+
+tantivy = { version = "0.22", optional = true }
+
+serde = { version = "1.0", default-features = false, features = ["derive"], optional = false }
+serde_json = { version = "1.0", default-features = false, features = ["alloc"], optional = true }
+
+product-os-configuration = { version = "0.0.48", default-features = false }
+product-os-log-trace = { version = "0.0.7", default-features = false }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
+
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-random = { path = "../product-os-random" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-configuration = { path = "../product-os-configuration" }
+
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry"]
+default = ["product-os-configuration/std"]
+
+# Redis uses Rustls with the process-wide restricted AWS-LC provider.
+redis = ["dep:redis", "dep:product-os-security"]
+
+# Key-Value Store features
+key_value_store = []
+redis_key_value_store = ["key_value_store", "redis"]
+memory_key_value_store = ["key_value_store", "dep:redb", "regex", "regex/std"]
+file_key_value_store = ["key_value_store", "dep:redb", "regex", "regex/std"]
+
+# Queue Store features
+queue_store = []
+redis_queue_store = ["queue_store", "redis"]
+memory_queue_store = ["queue_store", "dep:redb"]
+file_queue_store = ["queue_store", "dep:redb"]
+
+# Memory-Mapped Store features (binary keys, range scans, batch writes)
+memory_mapped_store = []
+memory_memory_mapped_store = ["memory_mapped_store"]
+lmdb_memory_mapped_store = ["memory_mapped_store", "dep:heed"]
+
+# Relational Store features
+relational_store = ["dep:serde_json", "dep:chrono", "chrono/clock", "regex", "regex/std", "dep:uuid", "uuid/serde", "uuid/v4", "dep:bigdecimal"]
+# Driver-neutral relational API.  Driver choice is explicit so applications do not
+# accidentally acquire SQLx merely by requesting SQLite support.
+rusqlite_relational_store = ["relational_store", "dep:rusqlite"]
+# The old feature names remain the internal implementation gates until the SQLx
+# backend has been rewritten against the neutral interface.
+sql_relational_store = ["relational_store", "dep:sqlx", "dep:product-os-security", "regex/std", "dep:futures"]
+postgres_relational_store = ["sql_relational_store", "sqlx/postgres", "sqlx/chrono", "sqlx/uuid", "sqlx/json", "sqlx/bigdecimal", "sqlx/bit-vec", "sqlx/ipnetwork"]
+sqlite_relational_store = ["sql_relational_store", "sqlx/sqlite", "sqlx/chrono", "sqlx/uuid", "sqlx/json"]
+sqlx_relational_store = ["sql_relational_store"]
+sqlx_postgres_relational_store = ["postgres_relational_store"]
+sqlx_sqlite_relational_store = ["sqlite_relational_store"]
+# Opt-in, explicitly non-portable access to SQLx pools, rows, and typed queries.
+sqlx-extension = ["sqlx_relational_store", "sqlx/macros"]
+
+
+# Vector store (dense ANN index)
+vector_store = ["dep:async-trait", "dep:parking_lot", "dep:futures"]
+sink_vector_store = ["vector_store"]
+pgvector_vector_store = [
+  "vector_store", "dep:sqlx", "sqlx/postgres", "dep:pgvector", "dep:tokio", "dep:product-os-security", "dep:sha2",
+]
+
+# Keyword store (BM25 / full-text index)
+keyword_store = ["dep:async-trait", "dep:parking_lot", "dep:tokio", "dep:serde_json"]
+tantivy_keyword_store = ["keyword_store", "dep:tantivy"]
+sink_keyword_store = ["keyword_store"]
+
+# Future store types (not yet implemented)
+document_store = []
+event_store = []
+analytics_outbox = ["relational_store", "dep:async-trait"]
+
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+tokio = { version = "1.42", features = ["macros", "rt-multi-thread"] }
+tempfile = "3"
+serde_json = "1"
+
+[[test]]
+name = "vector_pgvector_tests"
+path = "tests/vector_pgvector_tests.rs"
+required-features = ["pgvector_vector_store"]
+
+[[test]]
+name = "keyword_tantivy_tests"
+path = "tests/keyword_tantivy_tests.rs"
+required-features = ["tantivy_keyword_store"]
+
+[[test]]
+name = "content_digest_tests"
+path = "tests/content_digest_tests.rs"
+required-features = ["memory_mapped_store", "memory_memory_mapped_store"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+# Preserve the host proc-macro dylib's LINKEDIT string pool on macOS.
+[profile.release.package.sqlx-macros]
+strip = "none"

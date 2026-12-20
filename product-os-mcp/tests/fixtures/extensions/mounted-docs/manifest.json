@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "product-os-mcp.extension.v1",
+  "moduleId": "mounted-docs",
+  "version": "0.1.0",
+  "resources": [
+    {
+      "uri": "docs://mounted-docs/readme",
+      "name": "Mounted readme",
+      "description": "Fixture mounted markdown doc.",
+      "path": "docs/readme.md",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "directoryMounts": [
+    {
+      "uriPrefix": "docs://mounted-docs/files",
+      "path": "docs",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "prompts": [
+    {
+      "name": "mounted_docs_greeting",
+      "title": "Mounted docs greeting",
+      "description": "Static prompt from manifest.",
+      "message": "You are reading docs for module {module}.",
+      "arguments": [
+        { "name": "module", "required": true }
+      ]
+    }
+  ]
+}

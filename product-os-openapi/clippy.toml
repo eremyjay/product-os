@@ -1,0 +1,17 @@
+# Clippy configuration for product-os-openapi
+
+# Allow slightly more complex types since we're modeling OpenAPI specs
+type-complexity-threshold = 500
+
+# We use BTreeMap for deterministic ordering in serialization
+# This is intentional for OpenAPI spec consistency
+avoid-breaking-exported-api = true
+
+# Cognitive complexity threshold for complex functions
+cognitive-complexity-threshold = 25
+
+# Maximum number of arguments for a function
+too-many-arguments-threshold = 10
+
+# OpenAPI field names often don't follow Rust conventions
+# (e.g., operationId, requestBody) but we keep them for spec compatibility

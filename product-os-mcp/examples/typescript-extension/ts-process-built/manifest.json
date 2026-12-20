@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "product-os-mcp.extension.v1",
+  "moduleId": "ts-process-built",
+  "version": "0.1.0",
+  "tools": [
+    {
+      "name": "ts_greet",
+      "description": "Greet a name using a compiled TypeScript process handler.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "name": { "type": "string" } }
+      },
+      "handler": {
+        "type": "process",
+        "command": "node",
+        "args": ["dist/handler.js"],
+        "timeoutSecs": 15
+      }
+    },
+    {
+      "name": "ts_sum",
+      "description": "Sum numbers using a compiled TypeScript process handler.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "values": { "type": "array", "items": { "type": "number" } }
+        },
+        "required": ["values"]
+      },
+      "handler": {
+        "type": "process",
+        "command": "node",
+        "args": ["dist/handler.js"],
+        "timeoutSecs": 15
+      }
+    }
+  ]
+}

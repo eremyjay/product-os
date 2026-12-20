@@ -1,0 +1,989 @@
+//! Router implementation
+//!
+//! Main router struct that wraps a method-aware radix tree and provides the
+//! full routing API including middleware pipeline, fallback handlers, default
+//! headers, and CORS support.
+
+use futures_util::lock::Mutex;
+use std::collections::BTreeMap;
+use std::convert::Infallible;
+use std::future::Future;
+use std::pin::Pin;
+use std::prelude::v1::*;
+use std::sync::Arc;
+use std::task::{Context, Poll};
+
+#[cfg(feature = "cors")]
+use tower::Layer as _;
+use tower::Service;
+#[cfg(any(feature = "flow_axum_compat", feature = "cors"))]
+use tower::ServiceExt;
+
+use super::core::body::{Body, Response};
+use crate::{HeaderName, HeaderValue, Request, StatusCode};
+use product_os_request::Method;
+
+use super::core::{Handler, RadixTree};
+
+type HandlerFn<S> =
+    Arc<dyn Fn(Request<Body>, S) -> Pin<Box<dyn Future<Output = Response> + Send>> + Send + Sync>;
+
+/// Stored path parameters injected into request extensions for extractors.
+#[derive(Clone, Debug)]
+pub struct PathParams(pub Vec<(String, String)>);
+
+/// Middleware closure type: takes a request and a "next" callback, returns a response.
+type MiddlewareFn<S> = Arc<
+    dyn Fn(
+            Request<Body>,
+            S,
+            Arc<
+                dyn Fn(Request<Body>, S) -> Pin<Box<dyn Future<Output = Response> + Send>>
+                    + Send
+                    + Sync,
+            >,
+        ) -> Pin<Box<dyn Future<Output = Response> + Send>>
+        + Send
+        + Sync,
+>;
+
+#[derive(Clone)]
+struct Continuation<S> {
+    next: HandlerFn<S>,
+    state: S,
+}
+
+#[derive(Clone)]
+struct DispatchHandler<S>(HandlerFn<S>);
+
+// Poll readiness and call under the same lock. The lock is released before
+// awaiting the response, so independent requests can remain in flight.
+async fn call_ready<Z>(service: Arc<Mutex<Z>>, request: Request<Body>) -> Response
+where
+    Z: Service<Request<Body>, Response = Response, Error = Infallible> + Send,
+    Z::Future: Send,
+{
+    let future = {
+        let mut service = service.lock().await;
+        match std::future::poll_fn(|cx| service.poll_ready(cx)).await {
+            Ok(()) => service.call(request),
+            Err(error) => match error {},
+        }
+    };
+    match future.await {
+        Ok(response) => response,
+        Err(error) => match error {},
+    }
+}
+
+/// Adapter that wraps the Flow middleware "next" callback as a `tower::Service`.
+///
+/// This allows Tower `Layer`s to wrap the next handler in the pipeline,
+/// bridging the gap between Tower's service model and Flow's closure-based
+/// middleware chain.
+pub struct NextService<S> {
+    pub(super) next: Arc<
+        dyn Fn(Request<Body>, S) -> Pin<Box<dyn Future<Output = Response> + Send>> + Send + Sync,
+    >,
+    pub(super) state: S,
+}
+
+impl<S: Clone + Send + Sync + 'static> Clone for NextService<S> {
+    fn clone(&self) -> Self {
+        Self {
+            next: self.next.clone(),
+            state: self.state.clone(),
+        }
+    }
+}
+
+impl<S: Clone + Send + Sync + 'static> tower::Service<Request<Body>> for NextService<S> {
+    type Response = Response;
+    type Error = Infallible;
+    type Future = Pin<Box<dyn Future<Output = Result<Response, Infallible>> + Send>>;
+
+    fn poll_ready(&mut self, _cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+        Poll::Ready(Ok(()))
+    }
+
+    fn call(&mut self, req: Request<Body>) -> Self::Future {
+        let next = self.next.clone();
+        let state = self.state.clone();
+        Box::pin(async move { Ok(next(req, state).await) })
+    }
+}
+
+/// WebSocket handler callback type used for native Flow WS support.
+#[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+pub type WsHandlerCallback =
+    Arc<dyn Fn(super::ws::WebSocket) -> Pin<Box<dyn Future<Output = ()> + Send>> + Send + Sync>;
+
+/// Router implementation
+pub struct Router<S = ()> {
+    tree: Arc<RadixTree<HandlerFn<S>>>,
+    state: S,
+    fallback: Option<HandlerFn<S>>,
+    default_headers: Vec<(String, String)>,
+    middleware_stack: Vec<MiddlewareFn<S>>,
+    middleware_pipeline: Option<HandlerFn<S>>,
+    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    ws_tree: Arc<RadixTree<WsHandlerCallback>>,
+}
+
+impl Router<()> {
+    pub fn new() -> Self {
+        Self::new_with_state(())
+    }
+}
+
+impl Default for Router<()> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl<S: Clone + Send + Sync + 'static> Router<S> {
+    pub fn new_with_state(state: S) -> Self {
+        Self {
+            tree: Arc::new(RadixTree::new()),
+            state,
+            fallback: None,
+            default_headers: Vec::new(),
+            middleware_stack: Vec::new(),
+            middleware_pipeline: None,
+            #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+            ws_tree: Arc::new(RadixTree::new()),
+        }
+    }
+
+    fn push_middleware(&mut self, middleware: MiddlewareFn<S>) {
+        self.middleware_stack.push(middleware);
+        let mut next: HandlerFn<S> = Arc::new(|mut request, state| {
+            let handler = request.extensions_mut().remove::<DispatchHandler<S>>();
+            Box::pin(async move {
+                match handler {
+                    Some(handler) => (handler.0)(request, state).await,
+                    None => product_os_http::Response::builder()
+                        .status(StatusCode::INTERNAL_SERVER_ERROR)
+                        .body(Body::empty())
+                        .unwrap(),
+                }
+            })
+        });
+        for middleware in self.middleware_stack.iter().rev() {
+            let inner = next;
+            let middleware = middleware.clone();
+            next = Arc::new(move |request, state| middleware(request, state, inner.clone()));
+        }
+        self.middleware_pipeline = Some(next);
+    }
+
+    /// Convert Express-style path parameters to the brace-style form used by the router.
+    ///
+    /// `:id` becomes `{id}`, `*path` becomes `{*path}`
+    pub fn param_to_field(path: &str) -> String {
+        crate::route_path::param_to_field(path)
+    }
+
+    pub fn get_router(
+        &self,
+    ) -> impl Service<Request<Body>, Response = Response, Error = Infallible> + Clone {
+        self.clone()
+    }
+
+    pub fn get_router_mut(&mut self) -> &mut Self {
+        self
+    }
+
+    // ========================================================================
+    // Handler registration
+    // ========================================================================
+
+    fn register_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        let path = Self::param_to_field(path);
+        let handler_fn: HandlerFn<S> = Arc::new(move |req: Request<Body>, state: S| {
+            let h = handler.clone();
+            Box::pin(async move { h.call(req, state).await })
+                as Pin<Box<dyn Future<Output = Response> + Send>>
+        });
+        Arc::make_mut(&mut self.tree).insert_with_method(&path, method, handler_fn);
+    }
+
+    pub fn add_get<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_handler(path, Method::GET, handler);
+    }
+
+    pub fn add_post<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_handler(path, Method::POST, handler);
+    }
+
+    pub fn add_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_handler(path, method, handler);
+    }
+
+    pub fn add_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        for (method, handler) in handlers {
+            self.register_handler(path, method, handler);
+        }
+    }
+
+    // ========================================================================
+    // CORS handlers
+    // ========================================================================
+
+    pub fn add_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_cors_handler(path, method, handler);
+        self.upsert_cors_options(path);
+    }
+
+    pub fn add_cors_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        for (method, handler) in handlers {
+            self.register_cors_handler(path, method, handler);
+        }
+        self.upsert_cors_options(path);
+    }
+
+    fn register_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        let path = Self::param_to_field(path);
+        let handler_fn: HandlerFn<S> = Arc::new(move |req: Request<Body>, state: S| {
+            let handler = handler.clone();
+            Box::pin(async move { handler.call(req, state).await })
+                as Pin<Box<dyn Future<Output = Response> + Send>>
+        });
+        Arc::make_mut(&mut self.tree).insert_with_method(
+            &path,
+            method,
+            Self::wrap_cors(handler_fn),
+        );
+    }
+
+    fn upsert_cors_options(&mut self, path: &str) {
+        let converted = Self::param_to_field(path);
+        let mut allowed: Vec<_> = self
+            .tree
+            .methods_for_path(&converted)
+            .unwrap_or_default()
+            .iter()
+            .filter(|method| **method != Method::ANY)
+            .map(|method| method.to_http_method().as_str().to_owned())
+            .collect();
+        allowed.sort();
+        let allowed = allowed.join(", ");
+        let options_handler: HandlerFn<S> = Arc::new(move |_req, _state| {
+            let allowed = allowed.clone();
+            Box::pin(async move {
+                product_os_http::Response::builder()
+                    .status(StatusCode::METHOD_NOT_ALLOWED)
+                    .header("allow", allowed)
+                    .body(Body::empty())
+                    .unwrap()
+            }) as Pin<Box<dyn Future<Output = Response> + Send>>
+        });
+        Arc::make_mut(&mut self.tree).insert_with_method(
+            &converted,
+            Method::OPTIONS,
+            Self::wrap_cors(options_handler),
+        );
+    }
+
+    #[cfg(feature = "cors")]
+    fn wrap_cors(handler: HandlerFn<S>) -> HandlerFn<S> {
+        let cors = crate::cors::permissive_layer();
+        Arc::new(move |request, state| {
+            let handler = handler.clone();
+            let cors = cors.clone();
+            Box::pin(async move {
+                let service = tower::service_fn(move |request| {
+                    let handler = handler.clone();
+                    let state = state.clone();
+                    async move { Ok::<_, Infallible>(handler(request, state).await) }
+                });
+                match cors.layer(service).oneshot(request).await {
+                    Ok(response) => response,
+                    Err(error) => match error {},
+                }
+            }) as Pin<Box<dyn Future<Output = Response> + Send>>
+        })
+    }
+
+    #[cfg(not(feature = "cors"))]
+    fn wrap_cors(handler: HandlerFn<S>) -> HandlerFn<S> {
+        handler
+    }
+
+    #[cfg(feature = "cors")]
+    pub fn add_cors_middleware(&mut self) {
+        self.add_middleware(crate::cors::permissive_layer());
+    }
+
+    // ========================================================================
+    // Services and middleware
+    // ========================================================================
+
+    pub fn add_service<Z>(&mut self, path: &str, service: Z)
+    where
+        Z: tower::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        Z::Future: Send + 'static,
+    {
+        let path = Self::param_to_field(path);
+        let service = Arc::new(Mutex::new(service));
+        let handler_fn: HandlerFn<S> = Arc::new(move |req, _state| {
+            let service = service.clone();
+            Box::pin(async move { call_ready(service, req).await })
+        });
+        Arc::make_mut(&mut self.tree).insert_with_method(&path, Method::ANY, handler_fn);
+    }
+
+    pub fn add_middleware<L>(&mut self, layer: L)
+    where
+        L: tower::Layer<NextService<S>> + Clone + Send + Sync + 'static,
+        L::Service: tower::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        <L::Service as tower::Service<Request<Body>>>::Future: Send + 'static,
+    {
+        let next_svc = NextService {
+            next: Arc::new(|mut request, _state| {
+                Box::pin(async move {
+                    match request.extensions_mut().remove::<Continuation<S>>() {
+                        Some(continuation) => {
+                            (continuation.next)(request, continuation.state).await
+                        }
+                        None => product_os_http::Response::builder()
+                            .status(500)
+                            .body(Body::empty())
+                            .unwrap(),
+                    }
+                })
+            }),
+            state: self.state.clone(),
+        };
+        let layered = Arc::new(Mutex::new(layer.layer(next_svc)));
+        let mw: MiddlewareFn<S> = Arc::new(move |mut req, state, next| {
+            req.extensions_mut().insert(Continuation { next, state });
+            let layered = layered.clone();
+            Box::pin(async move { call_ready(layered, req).await })
+        });
+        self.push_middleware(mw);
+    }
+
+    /// Insert a value into request extensions for all subsequent handlers.
+    pub fn add_extension<T: Clone + Send + Sync + 'static>(&mut self, value: T) {
+        let mw: MiddlewareFn<S> = Arc::new(move |mut req, state, next| {
+            let val = value.clone();
+            Box::pin(async move {
+                req.extensions_mut().insert(val);
+                let next_svc = NextService {
+                    next: next.clone(),
+                    state,
+                };
+                let mut svc = tower::ServiceBuilder::new().service(next_svc);
+                match Service::call(&mut svc, req).await {
+                    Ok(resp) => resp,
+                    Err(e) => match e {},
+                }
+            }) as Pin<Box<dyn Future<Output = Response> + Send>>
+        });
+        self.push_middleware(mw);
+    }
+
+    /// Add a Tower middleware layer whose response body or error may differ from
+    /// `Response<Body>` / `Infallible`. The layer's output is "erased" back to
+    /// `Response<Body>` by mapping through `axum::body::Body::new` and catching
+    /// errors as 500 responses.
+    #[cfg(feature = "flow_axum_compat")]
+    pub fn add_middleware_erased<L, ResBody>(&mut self, layer: L)
+    where
+        L: tower::Layer<NextService<S>> + Clone + Send + Sync + 'static,
+        L::Service: tower::Service<Request<Body>, Response = product_os_http::Response<ResBody>>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        <L::Service as tower::Service<Request<Body>>>::Future: Send + 'static,
+        <L::Service as tower::Service<Request<Body>>>::Error: Into<axum::BoxError> + Send + 'static,
+        ResBody: axum::body::HttpBody<Data = product_os_http_body::Bytes> + Send + 'static,
+        ResBody::Error: Into<axum::BoxError>,
+    {
+        let mw: MiddlewareFn<S> = Arc::new(move |req, state, next| {
+            let next_svc = NextService {
+                next: next.clone(),
+                state,
+            };
+            let layered = layer.clone().layer(next_svc);
+            Box::pin(async move {
+                match layered.oneshot(req).await {
+                    Ok(resp) => resp.map(axum::body::Body::new),
+                    Err(_err) => product_os_http::Response::builder()
+                        .status(500)
+                        .body(Body::from("Internal Server Error"))
+                        .unwrap(),
+                }
+            }) as Pin<Box<dyn Future<Output = Response> + Send>>
+        });
+        self.push_middleware(mw);
+    }
+
+    pub fn add_default_header(&mut self, header_name: &str, header_value: &str) {
+        self.default_headers
+            .push((header_name.to_string(), header_value.to_string()));
+    }
+
+    /// Register a method router at a path.
+    #[cfg(not(feature = "flow_axum_compat"))]
+    pub fn add_route(&mut self, path: &str, method_router: super::method_router::MethodRouter<S>) {
+        let path = Self::param_to_field(path);
+        for (method, endpoint) in method_router.endpoints {
+            Arc::make_mut(&mut self.tree).insert_with_method(&path, method, endpoint);
+        }
+    }
+
+    #[cfg(feature = "flow_axum_compat")]
+    pub fn add_route(&mut self, path: &str, router: axum::routing::MethodRouter<S>) {
+        self.add_service(path, router.with_state(self.state.clone()));
+    }
+
+    pub fn add_state(&mut self, state: S) {
+        self.state = state;
+    }
+
+    pub fn get_state(&self) -> S {
+        self.state.clone()
+    }
+
+    // ========================================================================
+    // WebSocket / SSE
+    // ========================================================================
+
+    #[cfg(all(feature = "ws", feature = "flow_axum_compat"))]
+    pub fn add_ws_handler<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_handler(path, Method::GET, handler);
+    }
+
+    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    pub fn add_ws_handler<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, S>,
+        T: 'static,
+    {
+        self.register_handler(path, Method::GET, handler.clone());
+        self.register_handler(path, Method::CONNECT, handler);
+    }
+
+    /// Register a native Flow WebSocket handler.
+    ///
+    /// The handler receives a `WebSocket` after the HTTP upgrade has been
+    /// performed by the server layer. The path is stored in a separate map
+    /// so the server can intercept upgrade requests before body conversion.
+    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    pub fn add_ws_callback<F, Fut>(&mut self, path: &str, handler: F)
+    where
+        F: Fn(super::ws::WebSocket) -> Fut + Send + Sync + Clone + 'static,
+        Fut: Future<Output = ()> + Send + 'static,
+    {
+        let converted = Self::param_to_field(path);
+        let callback: WsHandlerCallback = Arc::new(move |ws| {
+            let h = handler.clone();
+            Box::pin(async move { h(ws).await }) as Pin<Box<dyn Future<Output = ()> + Send>>
+        });
+        Arc::make_mut(&mut self.ws_tree).insert(&converted, callback.clone());
+        // Both HTTP upgrades and extended CONNECT pass through middleware.
+        let handler: HandlerFn<S> = Arc::new(move |request, _state| {
+            let callback = callback.clone();
+            Box::pin(async move {
+                match request.extensions().get::<super::ws::Http3Upgrade>() {
+                    Some(upgrade) => upgrade.accept(callback),
+                    None => product_os_http::Response::builder()
+                        .status(StatusCode::BAD_REQUEST)
+                        .body(Body::empty())
+                        .unwrap(),
+                }
+            })
+        });
+        Arc::make_mut(&mut self.tree).insert_with_method(&converted, Method::CONNECT, handler);
+    }
+
+    /// Look up a native WebSocket handler for the given path.
+    ///
+    /// Called by the server layer before body conversion to intercept
+    /// upgrade requests. Uses radix tree matching so path parameters work.
+    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    pub fn lookup_ws_handler(&mut self, path: &str) -> Option<WsHandlerCallback> {
+        self.ws_tree
+            .lookup_with_method_shared(path, &Method::GET)
+            .map(|(handler, _params)| handler)
+    }
+
+    #[cfg(feature = "sse")]
+    pub fn add_sse_handler<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.register_handler(path, Method::GET, handler);
+    }
+
+    // ========================================================================
+    // Fallback
+    // ========================================================================
+
+    /// Set a fallback with method-specific handlers.
+    #[cfg(not(feature = "flow_axum_compat"))]
+    pub fn set_fallback(&mut self, router: super::method_router::MethodRouter<S>) {
+        let endpoints = router.endpoints;
+        self.fallback = Some(Arc::new(move |request, state| {
+            let method = Method::from_http_method(request.method());
+            let endpoint = endpoints
+                .get(&method)
+                .or_else(|| {
+                    if method == Method::HEAD {
+                        endpoints.get(&Method::GET)
+                    } else {
+                        None
+                    }
+                })
+                .or_else(|| endpoints.get(&Method::ANY))
+                .cloned();
+            Box::pin(async move {
+                match endpoint {
+                    Some(endpoint) => endpoint(request, state).await,
+                    None => product_os_http::Response::builder()
+                        .status(405)
+                        .body(Body::empty())
+                        .unwrap(),
+                }
+            })
+        }));
+    }
+
+    #[cfg(feature = "flow_axum_compat")]
+    pub fn set_fallback(&mut self, router: axum::routing::MethodRouter<S>) {
+        use tower::ServiceExt;
+        self.fallback = Some(Arc::new(move |request, state| {
+            let router = router.clone().with_state(state);
+            Box::pin(async move {
+                match router.oneshot(request).await {
+                    Ok(response) => response,
+                    Err(error) => match error {},
+                }
+            })
+        }));
+    }
+
+    pub fn set_fallback_handler<H, T>(&mut self, handler: H)
+    where
+        H: Handler<T, S> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.fallback = Some(Arc::new(move |req: Request<Body>, state: S| {
+            let h = handler.clone();
+            Box::pin(async move { h.call(req, state).await })
+                as Pin<Box<dyn Future<Output = Response> + Send>>
+        }));
+    }
+
+    // ========================================================================
+    // Stateless variants
+    // ========================================================================
+
+    pub fn add_service_no_state<Z>(&mut self, path: &str, service: Z)
+    where
+        Z: tower::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        Z::Future: Send + 'static,
+    {
+        self.add_service(path, service);
+    }
+
+    pub fn add_middleware_no_state<L>(&mut self, middleware: L)
+    where
+        L: tower::Layer<NextService<S>> + Clone + Send + Sync + 'static,
+        L::Service: tower::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        <L::Service as tower::Service<Request<Body>>>::Future: Send + 'static,
+    {
+        self.add_middleware(middleware);
+    }
+
+    pub fn add_default_header_no_state(&mut self, header_name: &str, header_value: &str) {
+        self.add_default_header(header_name, header_value);
+    }
+
+    #[cfg(not(feature = "flow_axum_compat"))]
+    pub fn add_route_no_state(
+        &mut self,
+        path: &str,
+        method_router: super::method_router::MethodRouter<S>,
+    ) {
+        self.add_route(path, method_router);
+    }
+
+    #[cfg(feature = "cors")]
+    pub fn add_cors_middleware_no_state(&mut self) {
+        self.add_cors_middleware();
+    }
+
+    pub fn not_implemented() -> Response {
+        product_os_http::Response::builder()
+            .status(StatusCode::NOT_IMPLEMENTED.as_u16())
+            .header("content-type", "application/json")
+            .body(Body::from("{}"))
+            .unwrap()
+    }
+}
+
+// ============================================================================
+// Stateless-only methods (for Router<()>)
+// ============================================================================
+
+impl Router<()> {
+    pub fn add_get_no_state<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_get(path, handler);
+    }
+
+    pub fn add_post_no_state<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_post(path, handler);
+    }
+
+    pub fn add_handler_no_state<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_handler(path, method, handler);
+    }
+
+    pub fn add_cors_handler_no_state<H, T>(&mut self, path: &str, method: Method, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_cors_handler(path, method, handler);
+    }
+
+    #[cfg(all(feature = "ws", feature = "flow_axum_compat"))]
+    pub fn add_ws_handler_no_state<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_ws_handler(path, handler);
+    }
+
+    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    pub fn add_ws_handler_no_state<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, ()>,
+        T: 'static,
+    {
+        self.add_ws_handler(path, handler);
+    }
+
+    #[cfg(feature = "sse")]
+    pub fn add_sse_handler_no_state<H, T>(&mut self, path: &str, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_sse_handler(path, handler);
+    }
+
+    pub fn add_handlers_no_state<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_handlers(path, handlers);
+    }
+
+    pub fn add_cors_handlers_no_state<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.add_cors_handlers(path, handlers);
+    }
+
+    pub fn set_fallback_handler_no_state<H, T>(&mut self, handler: H)
+    where
+        H: Handler<T, ()> + Send + Sync + 'static,
+        T: 'static,
+    {
+        self.set_fallback_handler(handler);
+    }
+}
+
+// ============================================================================
+// Clone
+// ============================================================================
+
+impl<S: Clone + Send + Sync + 'static> Clone for Router<S> {
+    fn clone(&self) -> Self {
+        Self {
+            tree: self.tree.clone(),
+            state: self.state.clone(),
+            fallback: self.fallback.clone(),
+            default_headers: self.default_headers.clone(),
+            middleware_stack: self.middleware_stack.clone(),
+            middleware_pipeline: self.middleware_pipeline.clone(),
+            #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+            ws_tree: self.ws_tree.clone(),
+        }
+    }
+}
+
+// ============================================================================
+// Tower Service impl
+// ============================================================================
+
+impl<S> Service<Request<Body>> for Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future = Pin<Box<dyn Future<Output = Result<Response, Infallible>> + Send>>;
+
+    fn poll_ready(&mut self, _cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+        Poll::Ready(Ok(()))
+    }
+
+    fn call(&mut self, mut req: Request<Body>) -> Self::Future {
+        #[cfg(feature = "distributed-tracing")]
+        let span = if req.extensions().get::<crate::IngressSpanOwned>().is_some() {
+            None
+        } else {
+            let span =
+                crate::distributed_tracing::request_span(req.method().as_str(), req.headers());
+            if span.is_some() {
+                req.extensions_mut().insert(crate::IngressSpanOwned);
+            }
+            span
+        };
+        let head = req.method() == product_os_http::Method::HEAD;
+        let dispatch = || -> Self::Future {
+            let path = req.uri().path().to_string();
+            let method = Method::from_http_method(req.method());
+            let state = self.state.clone();
+            let default_headers = self.default_headers.clone();
+            let middleware_pipeline = self.middleware_pipeline.clone();
+
+            #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+            let socket_handler: Option<HandlerFn<S>> = if req.method()
+                == product_os_http::Method::GET
+                && req.extensions().get::<super::ws::Http3Upgrade>().is_some()
+            {
+                self.ws_tree
+                    .lookup_with_method_shared(&path, &Method::GET)
+                    .map(|(callback, params)| {
+                        if !params.is_empty() {
+                            req.extensions_mut().insert(PathParams(params));
+                        }
+                        Arc::new(move |request: Request<Body>, _state: S| {
+                            let callback = callback.clone();
+                            Box::pin(async move {
+                                match request.extensions().get::<super::ws::Http3Upgrade>() {
+                                    Some(upgrade) => upgrade.accept(callback),
+                                    None => product_os_http::Response::builder()
+                                        .status(StatusCode::BAD_REQUEST)
+                                        .body(Body::empty())
+                                        .unwrap(),
+                                }
+                            })
+                                as Pin<Box<dyn Future<Output = Response> + Send>>
+                        }) as HandlerFn<S>
+                    })
+            } else {
+                None
+            };
+            #[cfg(not(all(feature = "ws", not(feature = "flow_axum_compat"))))]
+            let socket_handler: Option<HandlerFn<S>> = None;
+            let handler_fn = socket_handler.or_else(|| {
+                self.tree
+                    .lookup_with_method_shared(&path, &method)
+                    .map(|(handler, params)| {
+                        if !params.is_empty() {
+                            req.extensions_mut().insert(PathParams(params));
+                        }
+                        handler
+                    })
+            });
+            let allowed = if handler_fn.is_none() {
+                self.tree.methods_for_path(&path)
+            } else {
+                None
+            };
+            let handler_fn = handler_fn.or_else(|| {
+                if allowed.is_none() {
+                    self.fallback.clone()
+                } else {
+                    None
+                }
+            });
+
+            let handler_fn = handler_fn.or_else(|| {
+                let response = if let Some(allowed) = allowed {
+                    let mut names: Vec<_> = allowed
+                        .iter()
+                        .filter(|m| **m != Method::ANY)
+                        .map(|m| m.to_http_method().as_str().to_owned())
+                        .collect();
+                    names.sort();
+                    product_os_http::Response::builder()
+                        .status(StatusCode::METHOD_NOT_ALLOWED)
+                        .header("allow", names.join(", "))
+                        .body(Body::empty())
+                        .unwrap()
+                } else {
+                    product_os_http::Response::builder()
+                        .status(StatusCode::NOT_FOUND)
+                        .body(Body::empty())
+                        .unwrap()
+                };
+                let status = response.status();
+                let headers = response.headers().clone();
+                let handler: HandlerFn<S> = Arc::new(move |_, _| {
+                    let headers = headers.clone();
+                    Box::pin(async move {
+                        let mut response = product_os_http::Response::new(Body::empty());
+                        *response.status_mut() = status;
+                        *response.headers_mut() = headers;
+                        response
+                    })
+                });
+                Some(handler)
+            });
+
+            match handler_fn {
+                Some(handler) => {
+                    let final_handler = if let Some(pipeline) = middleware_pipeline {
+                        req.extensions_mut().insert(DispatchHandler(handler));
+                        pipeline
+                    } else {
+                        handler
+                    };
+                    Box::pin(async move {
+                        let mut response = final_handler(req, state).await;
+                        for (name, value) in &default_headers {
+                            if let (Ok(n), Ok(v)) =
+                                (name.parse::<HeaderName>(), value.parse::<HeaderValue>())
+                            {
+                                if !response.headers().contains_key(&n) {
+                                    response.headers_mut().insert(n, v);
+                                }
+                            }
+                        }
+                        Ok(response)
+                    })
+                }
+                None => Box::pin(async move {
+                    let mut response = product_os_http::Response::builder()
+                        .status(StatusCode::NOT_FOUND)
+                        .body(Body::empty())
+                        .unwrap();
+                    for (name, value) in &default_headers {
+                        if let (Ok(n), Ok(v)) =
+                            (name.parse::<HeaderName>(), value.parse::<HeaderValue>())
+                        {
+                            if !response.headers().contains_key(&n) {
+                                response.headers_mut().insert(n, v);
+                            }
+                        }
+                    }
+                    Ok(response)
+                }),
+            }
+        };
+        #[cfg(feature = "distributed-tracing")]
+        let future = match &span {
+            Some(span) => span.in_scope(dispatch),
+            None => dispatch(),
+        };
+        #[cfg(not(feature = "distributed-tracing"))]
+        let future = dispatch();
+        #[cfg(feature = "distributed-tracing")]
+        let future = Box::pin(async move {
+            let result = match &span {
+                Some(span) => span.scope_future(future).await,
+                None => future.await,
+            };
+            match (result, span) {
+                (Ok(response), Some(span)) => Ok(
+                    crate::distributed_tracing::observe_flow_response(response, span, head),
+                ),
+                (result, _) => result,
+            }
+        });
+        Box::pin(async move {
+            let mut response = future.await?;
+            if head {
+                use product_os_http_body::Body as HttpBody;
+                if !response.headers().contains_key("content-length") {
+                    if let Some(size) = response.body().size_hint().exact() {
+                        if let Ok(value) = size.to_string().parse() {
+                            response.headers_mut().insert("content-length", value);
+                        }
+                    }
+                }
+                response = response.map(|_| Body::empty());
+            }
+            Ok(response)
+        })
+    }
+}

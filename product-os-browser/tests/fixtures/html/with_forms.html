@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Test Page</title>
+</head>
+<body>
+    <h1>Test Forms</h1>
+    
+    <form id="registration-form" action="/register" method="post">
+        <fieldset>
+            <legend>Registration</legend>
+            
+            <label for="first-name">First Name:</label>
+            <input type="text" id="first-name" name="firstName" required />
+            
+            <label for="last-name">Last Name:</label>
+            <input type="text" id="last-name" name="lastName" required />
+            
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required />
+            
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required />
+            
+            <label for="country">Country:</label>
+            <select id="country" name="country">
+                <option value="">Select Country</option>
+                <option value="us">United States</option>
+                <option value="uk">United Kingdom</option>
+                <option value="ca">Canada</option>
+                <option value="au">Australia</option>
+            </select>
+            
+            <label>
+                <input type="checkbox" id="terms" name="terms" required />
+                I agree to the terms and conditions
+            </label>
+            
+            <label>
+                <input type="radio" name="newsletter" value="yes" checked />
+                Subscribe to newsletter
+            </label>
+            <label>
+                <input type="radio" name="newsletter" value="no" />
+                No thanks
+            </label>
+            
+            <button type="submit" id="submit-button">Register</button>
+            <button type="reset" id="reset-button">Reset</button>
+        </fieldset>
+    </form>
+    
+    <form id="search-form" action="/search">
+        <input type="search" id="search-input" name="q" placeholder="Search..." />
+        <button type="submit">Search</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"version":1,"type":"websocket_frame","payload":{"dispatch_id":"ws-1","direction":"response","sequence":0,"opcode":"binary","payload_base64":"AAE=","close_code":null,"close_reason":null,"terminal":false}}

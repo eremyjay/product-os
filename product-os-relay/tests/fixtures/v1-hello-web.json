@@ -1,0 +1,1 @@
+{"version":1,"type":"hello","payload":{"client_kind":"web","capabilities":{"native_http":false,"native_websocket":false,"native_tcp":false,"web_http":true,"web_websocket":true}}}

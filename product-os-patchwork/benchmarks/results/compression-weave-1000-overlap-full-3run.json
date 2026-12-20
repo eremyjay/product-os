@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-compression-weave-workload",
+  "policy": "full",
+  "compression_policy": {
+    "codec": "Zstandard",
+    "level": 1,
+    "selected_environment": {
+      "PATCHWORK_EXPERIMENTAL_SWATCH_COMPRESSION": "off",
+      "PATCHWORK_BENCHMARK_FULL_SWATCH_COMPRESSION": "on"
+    },
+    "full_threshold": "compressed payload plus single-swatch header must be smaller; packed payload must be smaller"
+  },
+  "workload": {
+    "files": 1000,
+    "bytes_per_file": 4096,
+    "case": "overlap",
+    "seed": 20261024,
+    "runs": 3
+  },
+  "codec": "Zstandard level 1",
+  "host": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "filesystem": "apfs"
+  },
+  "build": {
+    "profile": "release",
+    "cargo_flags": "--offline --release --bin pw",
+    "binary_sha256": "a85d894817bac26fe56eb75e3c25a99fbe8d3539a89c5a0c2ab10f67aaadb5f4"
+  },
+  "details": [
+    {
+      "trial": 0,
+      "case": "overlap",
+      "policy": "full",
+      "preview_wall_ms": 706.7902499693446,
+      "preview_child_cpu_ms": 356.549,
+      "preview_peak_rss_kib": 6448.0,
+      "preview_ready": false,
+      "preview_conflicts": [
+        {
+          "base": {
+            "executable": false,
+            "file_id": "e2d2a40e8357ef927109ea64e6e0259baf83b55cc6d5a9946ec453bd394d4a16",
+            "kind": "file"
+          },
+          "path": "src/unit-000001.rs",
+          "text_hunks": null,
+          "thread": {
+            "executable": false,
+            "file_id": "347996ae7352afe3eec604887d2f2ba980bce3d2483f1f97700b0a56c92423b4",
+            "kind": "file"
+          },
+          "workloom": {
+            "executable": false,
+            "file_id": "2902679491e3d22d3729375b538d67855e1b1be86be456e1a7b868be141d0dfc",
+            "kind": "file"
+          }
+        }
+      ],
+      "weave_wall_ms": null,
+      "weave_child_cpu_ms": null,
+      "weave_peak_rss_kib": null,
+      "outcome": "conflict",
+      "expected_outcome": "conflict",
+      "verified": true,
+      "compression_counters": {
+        "preview": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3737612
+        },
+        "weave": null,
+        "verify": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3660752
+        }
+      }
+    },
+    {
+      "trial": 1,
+      "case": "overlap",
+      "policy": "full",
+      "preview_wall_ms": 703.2312499941327,
+      "preview_child_cpu_ms": 355.808,
+      "preview_peak_rss_kib": 6448.0,
+      "preview_ready": false,
+      "preview_conflicts": [
+        {
+          "base": {
+            "executable": false,
+            "file_id": "e2d2a40e8357ef927109ea64e6e0259baf83b55cc6d5a9946ec453bd394d4a16",
+            "kind": "file"
+          },
+          "path": "src/unit-000001.rs",
+          "text_hunks": null,
+          "thread": {
+            "executable": false,
+            "file_id": "347996ae7352afe3eec604887d2f2ba980bce3d2483f1f97700b0a56c92423b4",
+            "kind": "file"
+          },
+          "workloom": {
+            "executable": false,
+            "file_id": "2902679491e3d22d3729375b538d67855e1b1be86be456e1a7b868be141d0dfc",
+            "kind": "file"
+          }
+        }
+      ],
+      "weave_wall_ms": null,
+      "weave_child_cpu_ms": null,
+      "weave_peak_rss_kib": null,
+      "outcome": "conflict",
+      "expected_outcome": "conflict",
+      "verified": true,
+      "compression_counters": {
+        "preview": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3645026
+        },
+        "weave": null,
+        "verify": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3631016
+        }
+      }
+    },
+    {
+      "trial": 2,
+      "case": "overlap",
+      "policy": "full",
+      "preview_wall_ms": 706.0225829482079,
+      "preview_child_cpu_ms": 359.02199999999993,
+      "preview_peak_rss_kib": 6368.0,
+      "preview_ready": false,
+      "preview_conflicts": [
+        {
+          "base": {
+            "executable": false,
+            "file_id": "e2d2a40e8357ef927109ea64e6e0259baf83b55cc6d5a9946ec453bd394d4a16",
+            "kind": "file"
+          },
+          "path": "src/unit-000001.rs",
+          "text_hunks": null,
+          "thread": {
+            "executable": false,
+            "file_id": "347996ae7352afe3eec604887d2f2ba980bce3d2483f1f97700b0a56c92423b4",
+            "kind": "file"
+          },
+          "workloom": {
+            "executable": false,
+            "file_id": "2902679491e3d22d3729375b538d67855e1b1be86be456e1a7b868be141d0dfc",
+            "kind": "file"
+          }
+        }
+      ],
+      "weave_wall_ms": null,
+      "weave_child_cpu_ms": null,
+      "weave_peak_rss_kib": null,
+      "outcome": "conflict",
+      "expected_outcome": "conflict",
+      "verified": true,
+      "compression_counters": {
+        "preview": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3754273
+        },
+        "weave": null,
+        "verify": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 2000,
+          "decompressed_raw_bytes": 8192000,
+          "compressed_input_bytes": 187836,
+          "decompress_ns": 3634583
+        }
+      }
+    }
+  ],
+  "summary": {
+    "preview_wall_ms_median": 706.0225829482079,
+    "weave_wall_ms_median": null
+  },
+  "limitations": [
+    "weave timing is not an isolated microbenchmark; generated text fixture only"
+  ]
+}

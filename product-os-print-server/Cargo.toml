@@ -1,0 +1,115 @@
+[package]
+name = "product-os-print-server"
+version = "0.0.9"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "IPP 1.1 print server with optional mDNS discovery."
+readme = "README.md"
+license = "Apache-2.0"
+keywords = ["ipp", "printing", "printer", "product-os", "server"]
+categories = ["network-programming", "web-programming::http-server"]
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-print-server"
+repository = "https://github.com/eremyjay/product-os"
+documentation = "https://docs.rs/product-os-print-server"
+exclude = ["target/", ".git/", ".gitignore"]
+resolver = "2"
+
+[dependencies]
+product-os-log-trace = { version = "0.0.7" }
+# Core async/serialization
+async-trait = { version = "0.1.53", default-features = false }
+serde = { version = "1.0.132", features = ["derive"], default-features = false }
+serde_json = { version = "1.0.73", default-features = false, features = ["std"] }
+
+# Logging (optional)
+
+# Protocol encoding
+chrono = { version = "0.4.19", default-features = false, features = ["clock", "serde"] }
+
+# Compression (optional)
+flate2 = { version = "1.0.27", default-features = false, features = ["rust_backend"], optional = true }
+
+# Network discovery (optional)
+mdns-sd = { version = "0.23", default-features = false, optional = true }
+hostname = { version = "0.4", optional = true }
+
+# Concurrency
+parking_lot = { version = "0.12.1", default-features = false, features = ["send_guard"] }
+tokio = { version = "1", default-features = false, features = ["sync"] }
+
+# HTTP body handling
+http-body-util = { version = "0.1", default-features = false }
+
+# Product OS dependencies (required for integration)
+product-os-utilities = {  version = "0.0.38", default-features = true, features = ["logging"] }
+product-os-capabilities = {  version = "0.0.38", default-features = false, features = ["std_base"] }
+product-os-request = { version = "0.0.65", default-features = true, features = ["request_std"] }
+product-os-router = {  version = "0.0.53", default-features = false }
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-net = { path = "../product-os-net" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-utilities = { path = "../product-os-utilities" }
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry"]
+framework_flow = ["product-os-router/framework_flow", "product-os-capabilities/framework_flow"]
+framework_axum = ["product-os-router/framework_axum", "product-os-capabilities/framework_axum"]
+# Default features - standard configuration
+default = ["std", "compression", "discovery", "logging", "framework_flow"]
+
+# Std support (required for most use cases)
+std = [
+    "serde/std",
+    "serde_json/std",
+]
+
+# Compression support for IPP data
+compression = ["flate2"]
+
+# Network discovery via pure-Rust mDNS
+discovery = ["dep:mdns-sd", "dep:hostname"]
+
+# Logging support
+logging = []
+
+# Minimal feature set (no optional dependencies)
+minimal = []
+
+# Deprecated: serde/serde_json/chrono are now always included. This feature is a no-op.
+serde-support = []
+
+# Deprecated: job-naming functionality was never implemented. This feature is a no-op.
+job-naming = []
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

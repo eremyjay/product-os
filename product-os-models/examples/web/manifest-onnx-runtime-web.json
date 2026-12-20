@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "example-onnx-classifier",
+  "name": "Example ONNX classifier",
+  "task": "classification",
+  "license": "replace-with-model-license",
+  "capabilities": {},
+  "variants": [{
+    "id": "ort-webgpu-example",
+    "runtime": "onnxruntime-web",
+    "format": "onnx",
+    "assets": [{ "location": "./models/example-classifier.onnx", "role": "weights" }],
+    "requirements": { "webgpu": false, "execution_providers": ["webgpu", "wasm"] },
+    "options": { "input_names": ["input"], "output_names": ["logits"] }
+  }]
+}

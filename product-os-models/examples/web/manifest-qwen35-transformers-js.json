@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "qwen3.5-0.8b-text-instruct",
+  "name": "Qwen3.5 0.8B Text Instruct (Transformers.js ONNX Q4)",
+  "task": "text-generation",
+  "license": "apache-2.0",
+  "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+  "text": { "chat_template": "Use the model's packaged chat template." },
+  "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": false },
+  "variants": [{
+    "id": "transformers-qwen3.5-0.8b-text-onnx-q4",
+    "runtime": "transformers.js",
+    "format": "transformers-onnx",
+    "assets": [{ "location": "https://huggingface.co/onnx-community/Qwen3.5-0.8B-Text-ONNX", "role": "model-repository", "size_bytes": 570485565 }],
+    "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": false },
+    "requirements": { "webgpu": true, "execution_providers": ["webgpu"], "context_length": 4096 },
+    "options": {
+      "model_id": "onnx-community/Qwen3.5-0.8B-Text-ONNX",
+      "pipeline": "text-generation",
+      "dtype": "q4",
+      "cache_key": "transformers-cache",
+      "required_cached_files": ["model_q4.onnx", "model_q4.onnx_data"]
+    }
+  }]
+}

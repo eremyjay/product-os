@@ -1,0 +1,62 @@
+[package]
+name = "product-os-router-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+futures-util = "0.3"
+http-body-util = "0.1"
+product-os-http-body = { path = "../../product-os-http-body", default-features = false, features = ["std"] }
+tokio = { version = "1", features = ["rt"] }
+tower = { version = "0.5", features = ["util"] }
+
+[dependencies.product-os-router]
+path = ".."
+default-features = false
+features = ["std", "multipart", "csrf"]
+
+[features]
+default = ["framework_flow"]
+framework_flow = ["product-os-router/framework_flow"]
+framework_axum = ["product-os-router/framework_axum"]
+
+[[bin]]
+name = "route_path"
+path = "fuzz_targets/route_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "headers"
+path = "fuzz_targets/headers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "multipart"
+path = "fuzz_targets/multipart.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "body_limit"
+path = "fuzz_targets/body_limit.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+
+[patch.crates-io]
+product-os-log-trace = { path = "../../product-os-log-trace" }
+product-os-request = { version = "0.0.65", path = "../../product-os-request" }
+product-os-http = { path = "../../product-os-http" }
+product-os-http-body = { path = "../../product-os-http-body" }

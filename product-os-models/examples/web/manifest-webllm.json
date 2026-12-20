@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "qwen2.5-0.5b-instruct",
+  "name": "Qwen2.5 0.5B Instruct (MLC q4f16)",
+  "task": "chat",
+  "license": "apache-2.0",
+  "source": "https://huggingface.co/mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC",
+  "text": { "chat_template": "Use the model's packaged chat template." },
+  "capabilities": { "text_generation": true, "streaming": true, "cancellation": true, "structured_output": true },
+  "variants": [{
+    "id": "webllm-qwen2.5-0.5b-q4f16",
+    "runtime": "webllm",
+    "format": "mlc",
+    "assets": [{ "location": "https://huggingface.co/mlc-ai/Qwen2.5-0.5B-Instruct-q4f16_1-MLC", "role": "model-package" }],
+    "capabilities": { "text_generation": true, "streaming": true, "cancellation": true, "structured_output": true },
+    "requirements": { "webgpu": true, "execution_providers": ["webgpu"], "context_length": 4096 },
+    "options": { "model_id": "Qwen2.5-0.5B-Instruct-q4f16_1-MLC" }
+  }]
+}

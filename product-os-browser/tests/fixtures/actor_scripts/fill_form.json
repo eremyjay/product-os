@@ -1,0 +1,53 @@
+{
+  "name": "FillFormActor",
+  "description": "Actor that fills out a form with user data",
+  "actions": [
+    {
+      "instruction": "wait",
+      "duration_ms": 500
+    },
+    {
+      "instruction": "search",
+      "search_query": "username",
+      "search_kind": "id",
+      "which": 1
+    },
+    {
+      "instruction": "type_text",
+      "target": "found_element",
+      "text": "testuser123"
+    },
+    {
+      "instruction": "search",
+      "search_query": "password",
+      "search_kind": "id",
+      "which": 1
+    },
+    {
+      "instruction": "type_text",
+      "target": "found_element",
+      "text": "SecurePass123!"
+    },
+    {
+      "instruction": "search",
+      "search_query": "test-form",
+      "search_kind": "id",
+      "which": 1
+    },
+    {
+      "instruction": "search",
+      "search_query": "input[type='submit']",
+      "search_kind": "css",
+      "which": 1,
+      "parent": "found_element"
+    },
+    {
+      "instruction": "click",
+      "target": "found_element"
+    },
+    {
+      "instruction": "wait",
+      "duration_ms": 2000
+    }
+  ]
+}

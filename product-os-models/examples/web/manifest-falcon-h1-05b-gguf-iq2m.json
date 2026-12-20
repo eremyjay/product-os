@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "id": "falcon-h1-0.5b-instruct-ud-iq2-m",
+  "name": "Falcon-H1 0.5B Instruct (GGUF UD-IQ2_M)",
+  "task": "text-generation",
+  "license": "falcon-llm-license",
+  "source": "https://huggingface.co/tiiuae/Falcon-H1-0.5B-Instruct",
+  "text": { "chat_template": "Use the GGUF chat template with Jinja enabled." },
+  "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": true },
+  "variants": [{
+    "id": "wllama-falcon-h1-0.5b-instruct-gguf-ud-iq2-m",
+    "runtime": "wllama",
+    "format": "gguf",
+    "assets": [{
+      "location": "https://huggingface.co/unsloth/Falcon-H1-0.5B-Instruct-GGUF/resolve/main/Falcon-H1-0.5B-Instruct-UD-IQ2_M.gguf",
+      "role": "model-weights",
+      "size_bytes": 192509216,
+      "integrity": { "algorithm": "sha256", "value": "e9501f15201b68adf9660a8644f8663a9848d3d8bddb666f495f632e56077b52" }
+    }],
+    "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": true },
+    "requirements": { "context_length": 2048, "notes": "Requires llama.cpp Falcon-H1 architecture support. Enable Jinja for the model chat template. UD-IQ2_M is a low-bit quantization with reduced weight storage. WebGPU requires subgroup WGSL support; the runtime falls back to threaded WASM when the adapter cannot compile its kernels." },
+    "runtime_version": "@wllama/wllama 3.6.1",
+    "options": {
+      "model_url": "https://huggingface.co/unsloth/Falcon-H1-0.5B-Instruct-GGUF/resolve/main/Falcon-H1-0.5B-Instruct-UD-IQ2_M.gguf",
+      "n_ctx": 1024,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "jinja": true,
+      "cache_backend": "opfs"
+    }
+  }]
+}

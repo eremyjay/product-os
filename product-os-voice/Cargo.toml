@@ -1,0 +1,134 @@
+[package]
+name = "product-os-voice"
+version = "0.1.3"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Product OS : Voice provides text-to-speech and voice generation with pluggable backends (local and cloud)."
+documentation = "https://docs.rs/product-os-voice"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-voice"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+exclude = ["target/", ".git/", "*_PLAN.md", "*_FEASIBILITY.md", "*_DEVICE_TEST_PROTOCOL.md", "fixtures/**"]
+keywords = ["tts", "voice", "speech", "audio", "product-os"]
+categories = ["multimedia::audio", "text-processing"]
+resolver = "2"
+
+[dependencies]
+thiserror = "1.0"
+libc = "0.2"
+
+# eSpeak NG: no extra deps (subprocess)
+# AWS Polly: optional
+aws-config = { version = "1.4", default-features = false, features = ["behavior-version-latest"], optional = true }
+aws-credential-types = { version = "1.2", optional = true }
+aws-sdk-polly = { version = "1.54", default-features = false, optional = true }
+tokio = { version = "1", features = ["rt"], optional = true }
+uniffi = { version = "0.27", optional = true, features = ["cli"] }
+# Piper embedded: in-process ONNX via piper-rs (requires config .onnx.json + .onnx in same dir)
+# Pin ort/ort-sys so ndarray stays 0.16 (ort 2.0.0-rc.12+ uses ndarray 0.17 and breaks piper-rs).
+# Keep mobile ONNX Runtime statically linked by default. The upstream `ort`
+# defaults include `load-dynamic`, which imports dlopen/dlsym even when this
+# crate's `ort_dynamic` feature is absent. Development builds opt in below.
+ort = { version = "=2.0.0-rc.9", optional = true, default-features = false, features = ["ndarray"] }
+ort-sys = { version = "=2.0.0-rc.9", optional = true }
+piper-rs = { version = "0.1.9", default-features = false, optional = true }
+# Kokoro embedded: ONNX + eSpeak phonemization (same layout as Piper-style model dir).
+espeak-rs = { version = "0.1.9", optional = true }
+serde_json = { version = "1", optional = true, default-features = false, features = ["std"] }
+# Edge TTS: subprocess + MP3 decode
+tempfile = { version = "3", optional = true }
+minimp3 = { version = "0.5", optional = true }
+# TTS via product-os-models: path-based load for embedded iOS/Android (Kokoro ONNX, Sherpa/XTTS/RHVoice runtimes; Kokoro uses ONNX like Piper).
+product-os-models = { version = "0.0.13", optional = true, default-features = false }
+
+[lib]
+# cdylib for uniffi-bindgen and Android; staticlib for iOS (.a) so the app links the native TTS lib
+crate-type = ["cdylib", "rlib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["ffi"]
+
+[[example]]
+name = "try_parakeet"
+path = "examples/try_parakeet.rs"
+required-features = ["models_voice"]
+
+[features]
+default = ["process_tts"]
+# File/process-based adapters are for desktop hosts only. Mobile build scripts
+# explicitly disable default features so a submitted app cannot accidentally
+# carry subprocess or host-runner capabilities.
+process_tts = []
+# Piper TTS backend (requires piper binary on PATH and a .onnx model)
+piper = []
+# Piper TTS embedded (ONNX in-process via piper-rs; config_path to .onnx.json, .onnx alongside)
+piper_embedded = ["piper-rs", "ort", "ort-sys"]
+# eSpeak NG backend (requires espeak-ng binary on PATH)
+espeak = []
+# AWS Polly cloud TTS (requires AWS credentials and network)
+aws_polly = ["aws-config", "aws-credential-types", "aws-sdk-polly", "tokio"]
+# Edge TTS (Microsoft, free; requires edge-tts CLI: pip install edge-tts or pipx install edge-tts)
+edge_tts = ["tempfile", "minimp3"]
+# TTS via product-os-models (safetensors from path; for embedded iOS/Android)
+models_tts = ["product-os-models", "product-os-models/tts", "product-os-models/tts-kokoro", "product-os-models/tts-kokoro-embedded", "product-os-models/tts-sherpa", "product-os-models/tts-xtts", "product-os-models/tts-rhvoice"]
+# Voice model catalogue and local speech-to-text contracts exposed by product-os-models.
+# The actual model runner is supplied by the host application (NeMo, ONNX, or native binary).
+models_voice = ["product-os-models"]
+# Backward-compatible narrow alias for consumers interested only in speech recognition.
+models_speech = ["models_voice"]
+# Embedded Kokoro ONNX in-process (ort + espeak-rs); no product-os-models.
+kokoro_embedded = ["ort", "ort-sys", "dep:espeak-rs", "dep:serde_json"]
+# Sherpa-ONNX offline TTS (C API); link merged static libs from SHERPA_ONNX_LIB_DIR.
+sherpa_embedded = ["ort", "ort-sys"]
+# Qwen3-TTS 0.6B through a statically linked C runtime. The host build supplies
+# QWEN_TTS_LIB_DIR after building the pinned runtime; no subprocess is used.
+qwen_embedded = []
+# VibeVoice Realtime through a statically linked C++/ggml C ABI. The host supplies
+# VIBEVOICE_LIB_DIR after building the pinned runner; no dynamic loading is used.
+vibevoice_embedded = []
+# CosyVoice3 through the pinned static C++/GGML core. COSYVOICE_LIB_DIR must
+# contain the archive built by scripts/build-cosyvoice-static.sh.
+cosyvoice_embedded = []
+# Chatterbox Multilingual through a patched static C++/ONNX C ABI. The pinned mobile
+# build removes upstream model downloading and accepts completed local bundles only.
+chatterbox_embedded = []
+# TTS via product-os-models with Metal acceleration (macOS / Apple Silicon).
+models_tts_metal = ["models_tts", "product-os-models/metal"]
+# FFI facade for mobile (iOS/Android) and uniffi binding generation
+ffi = ["uniffi"]
+# Runtime load of ONNX Runtime .so/.dylib (Android). Omit on iOS so ort uses static link.
+ort_dynamic = ["ort/load-dynamic"]
+
+[workspace]
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter"] }
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-models = { path = "../product-os-models" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }

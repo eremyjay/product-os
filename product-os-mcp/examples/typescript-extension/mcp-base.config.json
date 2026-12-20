@@ -1,0 +1,12 @@
+{
+  "name": "typescript-extension-example",
+  "version": "0.1.0",
+  "instructions": "Example base server extended by TypeScript handlers.",
+  "clientProfile": "cursor",
+  "extensions": {
+    "manifests": [
+      "ts-process/manifest.json",
+      "ts-mcp-child/manifest.json"
+    ]
+  }
+}

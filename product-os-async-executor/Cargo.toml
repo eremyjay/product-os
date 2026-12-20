@@ -1,0 +1,66 @@
+[package]
+name = "product-os-async-executor"
+version = "0.0.22"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Async executor and timer traits with selectable runtime implementations."
+documentation = "https://docs.rs/product-os-async-executor"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-async-executor"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os"]
+categories = ["asynchronous", "concurrency"]
+build = false
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+[dependencies]
+bytes = { version = "1.8.0", default-features = false }
+
+# Async executors
+tokio = { version = "1.42.0", default-features = false, optional = true }
+smol = { version = "2.0.2", default-features = false, optional = true }
+async-std = { version = "1.13.0", default-features = false, optional = true }
+embassy-executor = { version = "0.7.0", default-features = true, optional = true }
+embassy-time = { version = "0.4.0", default-features = true, optional = true }
+
+chrono = { version = "0.4.39", default-features = false }
+
+hyper = { version = "1.5.2", default-features = false, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1.42.0", features = ["rt", "rt-multi-thread", "macros", "time"], default-features = false }
+smol = { version = "2.0.2", default-features = false }
+async-std = { version = "1.13.0", features = ["default"], default-features = false }
+
+[features]
+default = ["chrono/clock"]
+
+moment = ["chrono/alloc"]
+
+exec_tokio = ["tokio", "tokio/time", "tokio/rt"]
+exec_smol = ["smol"]
+exec_async_std = ["async-std", "async-std/default"]
+exec_embassy = ["embassy-executor", "embassy-time"]
+
+hyper_executor = ["hyper"]
+
+# Intentionally declared as a workspace to prevent being included as a workspace member
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

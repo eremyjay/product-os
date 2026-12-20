@@ -1,0 +1,748 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-compression-change-workload",
+  "policy": "selective",
+  "compression_policy": {
+    "codec": "Zstandard",
+    "level": 1,
+    "zstd_version": "1.5.7 (bundled zstd-sys)",
+    "full_threshold": "store when compressed payload is smaller; single-swatch envelope overhead included",
+    "selective_threshold": "16 KiB source minimum and 4 KiB minimum savings"
+  },
+  "workload": {
+    "files": 1000,
+    "profile": "binary",
+    "bytes_per_file": 4096,
+    "changed_percent": 1.0,
+    "edit_percent": 1.0,
+    "edit_bytes": 4096,
+    "full_rewrite": true,
+    "revisions": 5,
+    "seed": 73191
+  },
+  "host": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.5",
+    "filesystem": "apfs",
+    "temporary_directory": "/var/folders/rg/r5fh2ksn32z86jqvlplmkg0h0000gn/T"
+  },
+  "build": {
+    "profile": "release",
+    "cargo_flags": "--offline --release --bin pw",
+    "binary_sha256": "a85d894817bac26fe56eb75e3c25a99fbe8d3539a89c5a0c2ab10f67aaadb5f4"
+  },
+  "runs": 3,
+  "details": [
+    {
+      "trial": 0,
+      "revision": 1,
+      "include_wall_ms": 75.64070803346112,
+      "include_child_cpu_ms": 14.353,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 70.0755410362035,
+      "record_child_cpu_ms": 29.899999999999995,
+      "record_peak_rss_kib": 5856.0,
+      "logical_repository_bytes": 4593106,
+      "logical_bytes_added": 153588,
+      "allocated_block_bytes_estimate": 4636672
+    },
+    {
+      "trial": 0,
+      "revision": 2,
+      "include_wall_ms": 129.26095799775794,
+      "include_child_cpu_ms": 19.244999999999997,
+      "include_peak_rss_kib": 5808.0,
+      "record_wall_ms": 174.43795799044892,
+      "record_child_cpu_ms": 36.178000000000004,
+      "record_peak_rss_kib": 5824.0,
+      "logical_repository_bytes": 4684926,
+      "logical_bytes_added": 91820,
+      "allocated_block_bytes_estimate": 4739072
+    },
+    {
+      "trial": 0,
+      "revision": 3,
+      "include_wall_ms": 1207.4249170254916,
+      "include_child_cpu_ms": 25.343,
+      "include_peak_rss_kib": 5744.0,
+      "record_wall_ms": 379.098667006474,
+      "record_child_cpu_ms": 39.686,
+      "record_peak_rss_kib": 5776.0,
+      "logical_repository_bytes": 4776772,
+      "logical_bytes_added": 91846,
+      "allocated_block_bytes_estimate": 4841472
+    },
+    {
+      "trial": 0,
+      "revision": 4,
+      "include_wall_ms": 1126.2805000296794,
+      "include_child_cpu_ms": 21.708,
+      "include_peak_rss_kib": 6112.0,
+      "record_wall_ms": 158.0768749699928,
+      "record_child_cpu_ms": 36.161,
+      "record_peak_rss_kib": 5776.0,
+      "logical_repository_bytes": 4868649,
+      "logical_bytes_added": 91877,
+      "allocated_block_bytes_estimate": 4943872
+    },
+    {
+      "trial": 0,
+      "revision": 5,
+      "include_wall_ms": 130.47520798863843,
+      "include_child_cpu_ms": 18.918,
+      "include_peak_rss_kib": 6096.0,
+      "record_wall_ms": 120.05604198202491,
+      "record_child_cpu_ms": 35.136,
+      "record_peak_rss_kib": 5824.0,
+      "logical_repository_bytes": 4960482,
+      "logical_bytes_added": 91833,
+      "allocated_block_bytes_estimate": 5046272,
+      "initial_include": {
+        "wall_ms": 2506.5899999463,
+        "child_cpu_ms": 531.6189999999999,
+        "peak_rss_kib": 13712.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_record": {
+        "wall_ms": 90.89704102370888,
+        "child_cpu_ms": 17.124,
+        "peak_rss_kib": 4928.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_logical_bytes": 4439518,
+      "baseline_allocated_block_bytes_estimate": 4468736,
+      "newest_workloom_wall_ms": 332.54158397903666,
+      "newest_workloom_child_cpu_ms": 316.85999999999996,
+      "newest_workloom_peak_rss_kib": 4992.0,
+      "compression_counters": {
+        "attempted": 0,
+        "stored": 0,
+        "raw_bytes": 0,
+        "compressed_bytes": 0,
+        "compress_ns": 0,
+        "decompressions": 0,
+        "decompressed_raw_bytes": 0,
+        "compressed_input_bytes": 0,
+        "decompress_ns": 0
+      },
+      "verified": true,
+      "exact_materialization": true
+    },
+    {
+      "trial": 1,
+      "revision": 1,
+      "include_wall_ms": 57.48949997359887,
+      "include_child_cpu_ms": 11.205,
+      "include_peak_rss_kib": 5744.0,
+      "record_wall_ms": 67.59737501852214,
+      "record_child_cpu_ms": 24.27,
+      "record_peak_rss_kib": 5824.0,
+      "logical_repository_bytes": 4593068,
+      "logical_bytes_added": 153563,
+      "allocated_block_bytes_estimate": 4636672
+    },
+    {
+      "trial": 1,
+      "revision": 2,
+      "include_wall_ms": 64.94254199787974,
+      "include_child_cpu_ms": 12.975999999999999,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 90.3690829873085,
+      "record_child_cpu_ms": 23.742,
+      "record_peak_rss_kib": 5744.0,
+      "logical_repository_bytes": 4684874,
+      "logical_bytes_added": 91806,
+      "allocated_block_bytes_estimate": 4739072
+    },
+    {
+      "trial": 1,
+      "revision": 3,
+      "include_wall_ms": 58.0989170121029,
+      "include_child_cpu_ms": 11.694999999999999,
+      "include_peak_rss_kib": 5712.0,
+      "record_wall_ms": 58.054499968420714,
+      "record_child_cpu_ms": 21.177999999999997,
+      "record_peak_rss_kib": 5696.0,
+      "logical_repository_bytes": 4776723,
+      "logical_bytes_added": 91849,
+      "allocated_block_bytes_estimate": 4841472
+    },
+    {
+      "trial": 1,
+      "revision": 4,
+      "include_wall_ms": 71.94179203361273,
+      "include_child_cpu_ms": 12.751999999999999,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 112.49270796542987,
+      "record_child_cpu_ms": 23.025,
+      "record_peak_rss_kib": 5712.0,
+      "logical_repository_bytes": 4868647,
+      "logical_bytes_added": 91924,
+      "allocated_block_bytes_estimate": 4943872
+    },
+    {
+      "trial": 1,
+      "revision": 5,
+      "include_wall_ms": 81.26958302455023,
+      "include_child_cpu_ms": 12.084999999999999,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 79.99483298044652,
+      "record_child_cpu_ms": 22.985,
+      "record_peak_rss_kib": 5664.0,
+      "logical_repository_bytes": 4960471,
+      "logical_bytes_added": 91824,
+      "allocated_block_bytes_estimate": 5046272,
+      "initial_include": {
+        "wall_ms": 1399.3117079953663,
+        "child_cpu_ms": 389.195,
+        "peak_rss_kib": 13680.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_record": {
+        "wall_ms": 57.43958300445229,
+        "child_cpu_ms": 11.640999999999998,
+        "peak_rss_kib": 4768.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_logical_bytes": 4439505,
+      "baseline_allocated_block_bytes_estimate": 4468736,
+      "newest_workloom_wall_ms": 210.2390420041047,
+      "newest_workloom_child_cpu_ms": 198.15899999999996,
+      "newest_workloom_peak_rss_kib": 4864.0,
+      "compression_counters": {
+        "attempted": 0,
+        "stored": 0,
+        "raw_bytes": 0,
+        "compressed_bytes": 0,
+        "compress_ns": 0,
+        "decompressions": 0,
+        "decompressed_raw_bytes": 0,
+        "compressed_input_bytes": 0,
+        "decompress_ns": 0
+      },
+      "verified": true,
+      "exact_materialization": true
+    },
+    {
+      "trial": 2,
+      "revision": 1,
+      "include_wall_ms": 77.65020901570097,
+      "include_child_cpu_ms": 18.394,
+      "include_peak_rss_kib": 5744.0,
+      "record_wall_ms": 83.45762500539422,
+      "record_child_cpu_ms": 31.043000000000003,
+      "record_peak_rss_kib": 5920.0,
+      "logical_repository_bytes": 4592816,
+      "logical_bytes_added": 153366,
+      "allocated_block_bytes_estimate": 4636672
+    },
+    {
+      "trial": 2,
+      "revision": 2,
+      "include_wall_ms": 90.51962505327538,
+      "include_child_cpu_ms": 14.914999999999997,
+      "include_peak_rss_kib": 5728.0,
+      "record_wall_ms": 63.622458023019135,
+      "record_child_cpu_ms": 24.967999999999996,
+      "record_peak_rss_kib": 5696.0,
+      "logical_repository_bytes": 4684662,
+      "logical_bytes_added": 91846,
+      "allocated_block_bytes_estimate": 4739072
+    },
+    {
+      "trial": 2,
+      "revision": 3,
+      "include_wall_ms": 47.93300002347678,
+      "include_child_cpu_ms": 13.059,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 63.394208962563425,
+      "record_child_cpu_ms": 24.918,
+      "record_peak_rss_kib": 5712.0,
+      "logical_repository_bytes": 4776521,
+      "logical_bytes_added": 91859,
+      "allocated_block_bytes_estimate": 4841472
+    },
+    {
+      "trial": 2,
+      "revision": 4,
+      "include_wall_ms": 70.63645799644291,
+      "include_child_cpu_ms": 14.235,
+      "include_peak_rss_kib": 5728.0,
+      "record_wall_ms": 64.66241698944941,
+      "record_child_cpu_ms": 23.835,
+      "record_peak_rss_kib": 5696.0,
+      "logical_repository_bytes": 4868538,
+      "logical_bytes_added": 92017,
+      "allocated_block_bytes_estimate": 4943872
+    },
+    {
+      "trial": 2,
+      "revision": 5,
+      "include_wall_ms": 55.000416992697865,
+      "include_child_cpu_ms": 12.364,
+      "include_peak_rss_kib": 5776.0,
+      "record_wall_ms": 71.88587501877919,
+      "record_child_cpu_ms": 22.704999999999995,
+      "record_peak_rss_kib": 5696.0,
+      "logical_repository_bytes": 4960214,
+      "logical_bytes_added": 91676,
+      "allocated_block_bytes_estimate": 5046272,
+      "initial_include": {
+        "wall_ms": 3022.916375019122,
+        "child_cpu_ms": 446.249,
+        "peak_rss_kib": 13744.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_record": {
+        "wall_ms": 78.6274999845773,
+        "child_cpu_ms": 17.313,
+        "peak_rss_kib": 4864.0,
+        "compression_metrics": {
+          "attempted": 0,
+          "stored": 0,
+          "raw_bytes": 0,
+          "compressed_bytes": 0,
+          "compress_ns": 0,
+          "decompressions": 0,
+          "decompressed_raw_bytes": 0,
+          "compressed_input_bytes": 0,
+          "decompress_ns": 0
+        },
+        "stdout": ""
+      },
+      "baseline_logical_bytes": 4439450,
+      "baseline_allocated_block_bytes_estimate": 4468736,
+      "newest_workloom_wall_ms": 237.98062501009554,
+      "newest_workloom_child_cpu_ms": 212.831,
+      "newest_workloom_peak_rss_kib": 4912.0,
+      "compression_counters": {
+        "attempted": 0,
+        "stored": 0,
+        "raw_bytes": 0,
+        "compressed_bytes": 0,
+        "compress_ns": 0,
+        "decompressions": 0,
+        "decompressed_raw_bytes": 0,
+        "compressed_input_bytes": 0,
+        "decompress_ns": 0
+      },
+      "verified": true,
+      "exact_materialization": true
+    }
+  ],
+  "summary_by_revision": {
+    "1": {
+      "logical_repository_bytes": {
+        "median": 4593068,
+        "min": 4592816,
+        "max": 4593106
+      },
+      "logical_bytes_added": {
+        "median": 153563,
+        "min": 153366,
+        "max": 153588
+      },
+      "allocated_block_bytes_estimate": {
+        "median": 4636672,
+        "min": 4636672,
+        "max": 4636672
+      },
+      "include_wall_ms": {
+        "median": 75.64070803346112,
+        "min": 57.48949997359887,
+        "max": 77.65020901570097
+      },
+      "include_child_cpu_ms": {
+        "median": 14.353,
+        "min": 11.205,
+        "max": 18.394
+      },
+      "include_peak_rss_kib": {
+        "median": 5744.0,
+        "min": 5744.0,
+        "max": 5776.0
+      },
+      "record_wall_ms": {
+        "median": 70.0755410362035,
+        "min": 67.59737501852214,
+        "max": 83.45762500539422
+      },
+      "record_child_cpu_ms": {
+        "median": 29.899999999999995,
+        "min": 24.27,
+        "max": 31.043000000000003
+      },
+      "record_peak_rss_kib": {
+        "median": 5856.0,
+        "min": 5824.0,
+        "max": 5920.0
+      }
+    },
+    "2": {
+      "logical_repository_bytes": {
+        "median": 4684874,
+        "min": 4684662,
+        "max": 4684926
+      },
+      "logical_bytes_added": {
+        "median": 91820,
+        "min": 91806,
+        "max": 91846
+      },
+      "allocated_block_bytes_estimate": {
+        "median": 4739072,
+        "min": 4739072,
+        "max": 4739072
+      },
+      "include_wall_ms": {
+        "median": 90.51962505327538,
+        "min": 64.94254199787974,
+        "max": 129.26095799775794
+      },
+      "include_child_cpu_ms": {
+        "median": 14.914999999999997,
+        "min": 12.975999999999999,
+        "max": 19.244999999999997
+      },
+      "include_peak_rss_kib": {
+        "median": 5776.0,
+        "min": 5728.0,
+        "max": 5808.0
+      },
+      "record_wall_ms": {
+        "median": 90.3690829873085,
+        "min": 63.622458023019135,
+        "max": 174.43795799044892
+      },
+      "record_child_cpu_ms": {
+        "median": 24.967999999999996,
+        "min": 23.742,
+        "max": 36.178000000000004
+      },
+      "record_peak_rss_kib": {
+        "median": 5744.0,
+        "min": 5696.0,
+        "max": 5824.0
+      }
+    },
+    "3": {
+      "logical_repository_bytes": {
+        "median": 4776723,
+        "min": 4776521,
+        "max": 4776772
+      },
+      "logical_bytes_added": {
+        "median": 91849,
+        "min": 91846,
+        "max": 91859
+      },
+      "allocated_block_bytes_estimate": {
+        "median": 4841472,
+        "min": 4841472,
+        "max": 4841472
+      },
+      "include_wall_ms": {
+        "median": 58.0989170121029,
+        "min": 47.93300002347678,
+        "max": 1207.4249170254916
+      },
+      "include_child_cpu_ms": {
+        "median": 13.059,
+        "min": 11.694999999999999,
+        "max": 25.343
+      },
+      "include_peak_rss_kib": {
+        "median": 5744.0,
+        "min": 5712.0,
+        "max": 5776.0
+      },
+      "record_wall_ms": {
+        "median": 63.394208962563425,
+        "min": 58.054499968420714,
+        "max": 379.098667006474
+      },
+      "record_child_cpu_ms": {
+        "median": 24.918,
+        "min": 21.177999999999997,
+        "max": 39.686
+      },
+      "record_peak_rss_kib": {
+        "median": 5712.0,
+        "min": 5696.0,
+        "max": 5776.0
+      }
+    },
+    "4": {
+      "logical_repository_bytes": {
+        "median": 4868647,
+        "min": 4868538,
+        "max": 4868649
+      },
+      "logical_bytes_added": {
+        "median": 91924,
+        "min": 91877,
+        "max": 92017
+      },
+      "allocated_block_bytes_estimate": {
+        "median": 4943872,
+        "min": 4943872,
+        "max": 4943872
+      },
+      "include_wall_ms": {
+        "median": 71.94179203361273,
+        "min": 70.63645799644291,
+        "max": 1126.2805000296794
+      },
+      "include_child_cpu_ms": {
+        "median": 14.235,
+        "min": 12.751999999999999,
+        "max": 21.708
+      },
+      "include_peak_rss_kib": {
+        "median": 5776.0,
+        "min": 5728.0,
+        "max": 6112.0
+      },
+      "record_wall_ms": {
+        "median": 112.49270796542987,
+        "min": 64.66241698944941,
+        "max": 158.0768749699928
+      },
+      "record_child_cpu_ms": {
+        "median": 23.835,
+        "min": 23.025,
+        "max": 36.161
+      },
+      "record_peak_rss_kib": {
+        "median": 5712.0,
+        "min": 5696.0,
+        "max": 5776.0
+      }
+    },
+    "5": {
+      "logical_repository_bytes": {
+        "median": 4960471,
+        "min": 4960214,
+        "max": 4960482
+      },
+      "logical_bytes_added": {
+        "median": 91824,
+        "min": 91676,
+        "max": 91833
+      },
+      "allocated_block_bytes_estimate": {
+        "median": 5046272,
+        "min": 5046272,
+        "max": 5046272
+      },
+      "include_wall_ms": {
+        "median": 81.26958302455023,
+        "min": 55.000416992697865,
+        "max": 130.47520798863843
+      },
+      "include_child_cpu_ms": {
+        "median": 12.364,
+        "min": 12.084999999999999,
+        "max": 18.918
+      },
+      "include_peak_rss_kib": {
+        "median": 5776.0,
+        "min": 5776.0,
+        "max": 6096.0
+      },
+      "record_wall_ms": {
+        "median": 79.99483298044652,
+        "min": 71.88587501877919,
+        "max": 120.05604198202491
+      },
+      "record_child_cpu_ms": {
+        "median": 22.985,
+        "min": 22.704999999999995,
+        "max": 35.136
+      },
+      "record_peak_rss_kib": {
+        "median": 5696.0,
+        "min": 5664.0,
+        "max": 5824.0
+      }
+    },
+    "workloom_creation": {
+      "newest_workloom_wall_ms": {
+        "median": 237.98062501009554,
+        "min": 210.2390420041047,
+        "max": 332.54158397903666
+      },
+      "newest_workloom_child_cpu_ms": {
+        "median": 212.831,
+        "min": 198.15899999999996,
+        "max": 316.85999999999996
+      },
+      "newest_workloom_peak_rss_kib": {
+        "median": 4912.0,
+        "min": 4864.0,
+        "max": 4992.0
+      }
+    },
+    "baseline_include": {
+      "initial_include": {
+        "median": 2506.5899999463,
+        "min": 1399.3117079953663,
+        "max": 3022.916375019122
+      }
+    },
+    "baseline_record": {
+      "baseline_record": {
+        "median": 78.6274999845773,
+        "min": 57.43958300445229,
+        "max": 90.89704102370888
+      }
+    },
+    "compression_counters": {
+      "attempted": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "compress_ns": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "compressed_bytes": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "compressed_input_bytes": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "decompress_ns": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "decompressed_raw_bytes": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "decompressions": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "raw_bytes": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      },
+      "stored": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    }
+  },
+  "compression_counters_by_trial": [
+    {
+      "trial": 0,
+      "attempted": 0,
+      "stored": 0,
+      "raw_bytes": 0,
+      "compressed_bytes": 0,
+      "compress_ns": 0,
+      "decompressions": 0,
+      "decompressed_raw_bytes": 0,
+      "compressed_input_bytes": 0,
+      "decompress_ns": 0
+    },
+    {
+      "trial": 1,
+      "attempted": 0,
+      "stored": 0,
+      "raw_bytes": 0,
+      "compressed_bytes": 0,
+      "compress_ns": 0,
+      "decompressions": 0,
+      "decompressed_raw_bytes": 0,
+      "compressed_input_bytes": 0,
+      "decompress_ns": 0
+    },
+    {
+      "trial": 2,
+      "attempted": 0,
+      "stored": 0,
+      "raw_bytes": 0,
+      "compressed_bytes": 0,
+      "compress_ns": 0,
+      "decompressions": 0,
+      "decompressed_raw_bytes": 0,
+      "compressed_input_bytes": 0,
+      "decompress_ns": 0
+    }
+  ],
+  "compression_counters": "per-process counters summed across include, record, Workloom creation, and verify in each trial",
+  "limitations": [
+    "logical bytes include repository metadata",
+    "workloom and weave measurements are not part of this cell",
+    "allocated bytes use st_blocks * 512 where available and are estimates, not unique or shared APFS extents"
+  ]
+}

@@ -1,0 +1,3 @@
+[mcp_servers.{{SERVER_NAME}}]
+command = "{{COMMAND}}"
+args = []

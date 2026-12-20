@@ -1,0 +1,11 @@
+{
+  "templates": {
+    "mission-shell-v1": {
+      "image": "product-os-agents-daemon:local",
+      "entrypoint": "/usr/bin/env",
+      "command": ["sleep", "infinity"],
+      "workdir": "/workspace",
+      "environment": {}
+    }
+  }
+}

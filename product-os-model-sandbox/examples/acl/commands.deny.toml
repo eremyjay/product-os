@@ -1,0 +1,12 @@
+# Example ACL: commands denied in the sandbox
+# Uses [[rules]] with command and args for precise matching
+
+[[rules]]
+command = "rm"
+args = ["-rf", "*"]
+
+[[rules]]
+command = "dd"
+
+[[rules]]
+command = "mkfs-*"

@@ -1,0 +1,17 @@
+# Example ACL: commands allowed in the sandbox
+# Uses [[rules]] with command (glob patterns supported) and optional args
+
+[[rules]]
+command = "ls"
+
+[[rules]]
+command = "cat"
+
+[[rules]]
+command = "echo"
+
+[[rules]]
+command = "cargo-*"
+
+[[rules]]
+command = "git"

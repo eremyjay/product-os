@@ -1,0 +1,4 @@
+.git
+target
+deploy/ugreen/data
+deploy/ugreen/.env

@@ -1,0 +1,58 @@
+[package]
+name = "product-os-png-encoder"
+version = "0.0.3"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "PNG encoding and decoding types with CRC-32 support."
+documentation = "https://docs.rs/product-os-png-encoder"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-png-encoder-decoder"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["encoding", "multimedia::images"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+no-std-compat = { version = "0.4.1", features = ["alloc"] }
+# flate2 requires std for ZlibEncoder/ZlibDecoder
+flate2 = { version = "1.1", optional = true }
+
+[patch.crates-io]
+
+[features]
+default = ["std"]
+std = ["no-std-compat/std", "flate2"]
+decoder = [] # Placeholder for future decoder feature
+
+# Note: true no_std support would require replacing flate2 with a no_std compression library
+# Current implementation requires std
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

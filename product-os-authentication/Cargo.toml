@@ -1,0 +1,144 @@
+[package]
+name = "product-os-authentication"
+version = "0.0.16"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.94" # core_authentication enables product-os-store and SQLx 0.9.
+description = "User authentication, identity storage, and HTTP authentication integrations."
+documentation = "https://docs.rs/product-os-authentication"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-authentication"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "authentication", "oauth", "jwt", "user-management"]
+categories = ["authentication", "web-programming"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "time", "sync"], optional = true }
+parking_lot = { version = "0.12.3", features = ["send_guard"], default-features = false, optional = true }
+
+uuid = { version = "1.11.0", features = ["serde", "v4"], default-features = false, optional = true }
+
+chrono = { version = "0.4.39", default-features = false, features = ["serde"], optional = true }
+
+product-os-log-trace = { version = "0.0.7", default-features = false, optional = true }
+
+serde = { version = "1.0.217", features = ["derive"], default-features = false, optional = true } # Support for serialize/deserialize objects
+serde_json = { version = "1.0.135", features = [], default-features = false, optional = true } # Support for JSON structures
+
+product-os-messaging = { version = "0.1.2", optional = true }
+base64 = { version = "0.22", default-features = false, features = ["alloc"], optional = true }
+ciborium = { version = "0.2.2", optional = true }
+hmac = { version = "0.12", optional = true }
+hex = { version = "0.4", default-features = false, features = ["alloc"], optional = true }
+rand = { version = "0.8", optional = true }
+rusqlite = { version = "0.41.1", features = ["bundled", "fallible_uint", "chrono"], optional = true }
+sha2 = { version = "0.10", default-features = false, optional = true }
+url = { version = "2.5", features = ["serde"], default-features = false, optional = true }
+
+# Product OS dependencies - features configured in [patch.crates-io] section are ignored
+# Configure features here in [dependencies] section instead
+product-os-capabilities = {  version = "0.0.38", features = [], default-features = false, optional = true }
+product-os-configuration = { version = ">= 0.0.1", features = [], default-features = true, optional = true }
+product-os-security = { version = "0.0.73", features = ["generator", "password_hash", "thread_send", "quantum_jwt", "public_private_sign_verify"], default-features = false, optional = true }
+product-os-store = { version = "0.0.47", optional = true }
+product-os-store-macros = { version = "0.0.12", default-features = true, optional = true }
+product-os-router = {  version = "0.0.53", features = ["core"], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.39", features = [], default-features = false, optional = true }
+product-os-request = { version = "0.0.65", features = ["json"], default-features = false, optional = true }
+
+[dev-dependencies]
+http-body-util = "0.1"
+product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+tokio = { version = "1", features = ["macros", "rt"] }
+
+
+[patch.crates-io]
+product-os-store-macros = { path = "../product-os-store-macros" }
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-monitoring = { path = "../product-os-monitoring" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-command-control = { version = "0.0.39", path = "../product-os-command-control" }
+product-os-messaging = { version = "0.1.2", path = "../product-os-messaging" }
+
+
+[features]
+framework_axum = ["product-os-router?/framework_axum", "product-os-capabilities?/framework_axum", "product-os-command-control?/framework_axum"]
+framework_flow = ["product-os-router?/framework_flow", "product-os-capabilities?/framework_flow", "product-os-command-control?/framework_flow"]
+
+distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+default = ["core_authentication", "framework_flow"]
+
+# User models, password auth, relational store, config types.
+core_authentication = [
+    "parking_lot", "uuid", "chrono", "dep:product-os-log-trace", "serde", "serde_json",
+    "product-os-security", "dep:sha2", "product-os-store", "product-os-store-macros", "product-os-configuration",
+    "postgres_relational_store",
+]
+
+# Forward store backend flags so ProductOSRelational row mapping cfg is enabled
+# in this crate (derive macros check features on the destination crate).
+postgres_relational_store = ["product-os-store/sqlx_postgres_relational_store"]
+sqlite_relational_store = ["product-os-store/sqlx_sqlite_relational_store"]
+
+# ML-DSA-65-only WebAuthn-compatible browser passkeys.
+passkeys = [
+    "core_authentication", "dep:base64", "dep:ciborium", "dep:hex",
+    "dep:rand", "dep:rusqlite", "dep:sha2", "dep:url", "dep:hmac", "dep:product-os-router",
+    "product-os-security/public_private_sign_verify", "sqlite_relational_store",
+]
+
+# HTTP Feature registry integration with product-os-router.
+capabilities_integration = ["dep:tokio", "core_authentication", "dep:base64", "dep:product-os-capabilities", "product-os-capabilities/std_base", "dep:product-os-router", "dep:product-os-request"]
+
+# Full Product OS auth server stack.
+platform = ["core_authentication", "capabilities_integration", "authentication_layer"]
+
+authentication_layer = ["product-os-command-control", "capabilities_integration"]
+issue_token = ["product-os-command-control", "capabilities_integration"]
+outbound_messaging = ["dep:product-os-messaging"]
+email_code_auth = ["passkeys", "outbound_messaging"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("postgres_relational_store", "sqlite_relational_store", "passkeys"))'] }
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

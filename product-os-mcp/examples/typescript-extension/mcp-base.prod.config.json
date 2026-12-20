@@ -1,0 +1,12 @@
+{
+  "name": "typescript-extension-example",
+  "version": "0.1.0",
+  "instructions": "Production example: compiled TypeScript handlers on product-os-mcp-base.",
+  "clientProfile": "cursor",
+  "extensions": {
+    "manifests": [
+      "ts-process-built/manifest.json",
+      "ts-mcp-child-built/manifest.json"
+    ]
+  }
+}

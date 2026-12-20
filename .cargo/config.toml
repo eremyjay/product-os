@@ -1,0 +1,99 @@
+[package.metadata.cross.target.armv7-unknown-linux-gnueabihf]
+xargo = false
+# image = "test-image"
+# runner = "custom-runner"
+
+[package.metadata.cross.target.aarch64-unknown-linux-gnu]
+xargo = false
+# image = "test-image"
+# runner = "custom-runner"
+
+
+[target.armv7-unknown-linux-gnueabihf]
+linker = "armv7-unknown-linux-gnueabihf-gcc"
+
+[target.aarch64-unknown-linux-gnu]
+linker = "aarch64-unknown-linux-gnu-gcc"
+
+
+# Keep Cargo's bare build and test commands optimized. Agents and scripts should
+# still select `--release` explicitly so artifacts land under target/release.
+[profile.dev]
+opt-level = 3
+debug = 0
+debug-assertions = false
+overflow-checks = false
+strip = "symbols"
+lto = "thin"
+codegen-units = 1
+incremental = false
+panic = "unwind"
+
+[profile.test]
+opt-level = 3
+debug = 0
+debug-assertions = false
+overflow-checks = false
+strip = "symbols"
+lto = "thin"
+codegen-units = 1
+incremental = false
+
+[profile.dev-compact]
+inherits = "dev"
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+# Preserves file/line locations for panic messages and backtraces on the compact
+# profile.
+[profile.dev-line-tables]
+inherits = "dev-compact"
+debug = "line-tables-only"
+strip = "none"
+
+# Full source-level debugging. This intentionally trades artifact size and build
+# time for complete debug metadata and normal panic unwinding.
+[profile.dev-debug]
+inherits = "dev"
+debug = 2
+debug-assertions = true
+overflow-checks = true
+strip = "none"
+opt-level = 0
+codegen-units = 256
+lto = false
+panic = "unwind"
+incremental = true
+
+# Release artifacts use full optimization with thin whole-program LTO. This
+# applies across the independent Cargo workspaces in this repository.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+incremental = false
+
+# Opt-in release profile for size-constrained deployments. It inherits the
+# release speed settings where they remain useful and trades some runtime speed
+# for a smaller artifact.
+[profile.release-size]
+inherits = "release"
+opt-level = "z"
+strip = "symbols"
+panic = "abort"
+
+[alias]
+# Explicit compact artifacts alongside the optimized dev/test defaults.
+build-compact = "build --profile dev-compact"
+test-compact = "test --profile dev-compact"
+build-release-size = "build --profile release-size"
+run-release-size = "run --profile release-size"
+build-line = "build --profile dev-line-tables"
+build-debug = "build --profile dev-debug"
+test-line = "test --profile dev-line-tables"
+test-debug = "test --profile dev-debug"

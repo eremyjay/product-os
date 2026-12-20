@@ -1,0 +1,26 @@
+services:
+  relay-workload:
+    build:
+      # Source-only context: this avoids sending unrelated repository output
+      # (including build artifacts) to the container runtime.
+      context: ../..
+      dockerfile: product-os-vm/container/Dockerfile
+      # Ask Compose not to update a base image as part of an explicit build.
+      # The launcher keeps normal `up` operations separate from rebuilding,
+      # allowing a known-good local workload image to start offline.
+      pull: false
+    # This one-container workload is the isolated VM boundary. `tun2proxy`
+    # installs a fail-closed default route before the configured command starts.
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      # Product OS VM receives an already-authenticated, host-owned SOCKS
+      # endpoint. It never mounts, starts, or configures the relay agent.
+      PRODUCT_OS_VM_SOCKS5_PROXY: ${PRODUCT_OS_VM_SOCKS5_PROXY:?set PRODUCT_OS_VM_SOCKS5_PROXY}
+      PRODUCT_OS_VM_PROXY_BYPASS: ${PRODUCT_OS_VM_PROXY_BYPASS:?set PRODUCT_OS_VM_PROXY_BYPASS}
+      PRODUCT_OS_VM_GATEWAY_BYPASS: ${PRODUCT_OS_VM_GATEWAY_BYPASS:?set PRODUCT_OS_VM_GATEWAY_BYPASS}
+      PRODUCT_OS_VM_SOURCE_APPLICATION_ID: com.productos.vm.workload
+    command: ["/bin/sleep", "infinity"]
+    restart: unless-stopped

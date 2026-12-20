@@ -1,0 +1,74 @@
+[package]
+name = "product-os-store-macros"
+version = "0.0.12"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Procedural macros for generating SQL operations from Rust structs."
+documentation = "https://docs.rs/product-os-store-macros"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-store-macros"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["database", "development-tools::procedural-macro-helpers"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("postgres_relational_store", "sqlite_relational_store"))'] }
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Core procedural macro dependencies
+syn = { version = "2.0.95", features = [], default-features = true }
+quote = { version = "1.0.38", features = [], default-features = false }
+proc-macro2 = { version = "1.0.92", features = [], default-features = false }
+
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-random = { path = "../product-os-random" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-store = { version = "0.0.47", path = "../product-os-store" }
+product-os-configuration = { path = "../product-os-configuration" }
+
+[lib]
+proc-macro = true
+
+[dev-dependencies]
+product-os-store = { version = "0.0.47", features = ["relational_store"] }
+
+# Types needed by tests (end-users will need to add these to their own dependencies)
+chrono = { version = "0.4.39", features = ["clock"], default-features = false }
+uuid = { version = "1.11.0", features = ["serde", "v4"], default-features = false }
+serde = { version = "1.0.217", features = [], default-features = false }
+serde_json = { version = "1.0.135", features = ["alloc"], default-features = false }
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

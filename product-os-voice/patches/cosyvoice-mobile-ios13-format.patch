@@ -1,0 +1,192 @@
+diff --git a/common/gguf_parser.cpp b/common/gguf_parser.cpp
+index 6a916ce..043e05d 100644
+--- a/common/gguf_parser.cpp
++++ b/common/gguf_parser.cpp
+@@ -6,13 +6,14 @@
+ #include <string>
+ #include <vector>
+ #include <cstdio>
+-#include <format>
+ 
+ // ---------------------------------------------------------------------------
+ // Internal helpers
+ // ---------------------------------------------------------------------------
+ 
+-#define LOG_ERROR(fmt, ...) std::fputs(std::format("\033[31m[GGUF] {}: " fmt "\n\033[0m", __func__ __VA_OPT__(,) __VA_ARGS__).c_str(), stderr)
++// Error detail is intentionally kept minimal in the embedded runner. This
++// avoids std::format's iOS 16.3 floating-point availability requirement.
++#define LOG_ERROR(...) std::fprintf(stderr, "\033[31m[GGUF] parse error in %s\n\033[0m", __func__)
+ 
+ static constexpr size_t pad(size_t n, size_t alignment)
+ {
+diff --git a/src/cosyvoice-llm.cpp b/src/cosyvoice-llm.cpp
+index 992b2bd..269fa27 100644
+--- a/src/cosyvoice-llm.cpp
++++ b/src/cosyvoice-llm.cpp
+@@ -5,7 +5,6 @@
+ #include <algorithm>
+ #include <span>
+ #include <ranges>
+-#include <format>
+ 
+ #if defined(__x86_64__) || defined(_M_X64)
+ #include <immintrin.h>
+diff --git a/src/cosyvoice-loader.cpp b/src/cosyvoice-loader.cpp
+index e272c25..93dbf7d 100644
+--- a/src/cosyvoice-loader.cpp
++++ b/src/cosyvoice-loader.cpp
+@@ -7,7 +7,7 @@
+ #include <cstring>
+ #include <limits>
+ #include <stdexcept>
+-#include <format>
++#include <cstdio>
+ #include <span>
+ #include <ranges>
+ 
+@@ -113,17 +113,11 @@ bool backend_looks_uma(ggml_backend_t backend, ggml_backend_buffer* buffer)
+     const auto memcpy_mib_s = memcpy_fit.bandwidth_bytes_per_us * mib_per_us_to_mib_per_s;
+     const auto backend_mib_s = backend_fit.bandwidth_bytes_per_us * mib_per_us_to_mib_per_s;
+     const auto uma = backend_fit.bandwidth_bytes_per_us >= memcpy_fit.bandwidth_bytes_per_us * 0.7;
+-    cosyvoice_call_ggml_log_callback(
+-        GGML_LOG_LEVEL_INFO,
+-        std::format(
+-            "UMA probe: memcpy={:.1f} MiB/s (overhead {:.1f} us), backend={:.1f} MiB/s (overhead {:.1f} us), guess: UMA={}\n",
+-            memcpy_mib_s,
+-            memcpy_fit.overhead_us,
+-            backend_mib_s,
+-            backend_fit.overhead_us,
+-            uma
+-        ).c_str()
+-    );
++    char uma_message[256];
++    std::snprintf(uma_message, sizeof(uma_message),
++        "UMA probe: memcpy=%.1f MiB/s (overhead %.1f us), backend=%.1f MiB/s (overhead %.1f us), guess: UMA=%s\n",
++        memcpy_mib_s, memcpy_fit.overhead_us, backend_mib_s, backend_fit.overhead_us, uma ? "true" : "false");
++    cosyvoice_call_ggml_log_callback(GGML_LOG_LEVEL_INFO, uma_message);
+ 
+     return uma;
+ }
+@@ -254,7 +248,7 @@ void DiT::OnLoad(const gguf_loader& loader, const std::string& prefix)
+     for (int i = 0; i != depth; ++i)
+     {
+         auto& block = transformer_blocks[i];
+-        auto name = std::format("{}.transformer_blocks.{}", prefix, i);
++        auto name = prefix + ".transformer_blocks." + std::to_string(i);
+         block.OnLoad(loader, name);
+         block.attn.heads = heads;
+         submodules[std::move(name)] = &transformer_blocks[i];
+@@ -331,10 +325,10 @@ void ResBlock::OnLoad(const gguf_loader& loader, const std::string& prefix)
+         conv2.causal_type = CausalConv1d::causal_type_t::left;
+         conv2.d = 1;
+ 
+-        LOAD_SUBMODULE_EX(std::format("convs1.{}", i).c_str(), conv1);
+-        LOAD_SUBMODULE_EX(std::format("convs2.{}", i).c_str(), conv2);
+-        LOAD_SUBMODULE_EX(std::format("activations1.{}", i).c_str(), snk1);
+-        LOAD_SUBMODULE_EX(std::format("activations2.{}", i).c_str(), snk2);
++        LOAD_SUBMODULE_EX((std::string("convs1.") + std::to_string(i)).c_str(), conv1);
++        LOAD_SUBMODULE_EX((std::string("convs2.") + std::to_string(i)).c_str(), conv2);
++        LOAD_SUBMODULE_EX((std::string("activations1.") + std::to_string(i)).c_str(), snk1);
++        LOAD_SUBMODULE_EX((std::string("activations2.") + std::to_string(i)).c_str(), snk2);
+     }
+ }
+ 
+@@ -372,7 +366,7 @@ void CausalHiFTGenerator::OnLoad(const gguf_loader& loader, const std::string& p
+         int upsample_rate = upsample_rates[i];
+         scale_factor *= upsample_rate;
+         up.s = upsample_rate;
+-        LOAD_SUBMODULE_EX(std::format("ups.{}", i).c_str(), up);
++        LOAD_SUBMODULE_EX((std::string("ups.") + std::to_string(i)).c_str(), up);
+     }
+     
+     source_downs.resize(layers);
+@@ -385,8 +379,8 @@ void CausalHiFTGenerator::OnLoad(const gguf_loader& loader, const std::string& p
+             down->s *= rate;
+         source_downs[i].reset(down);
+ 
+-        LOAD_SUBMODULE_EX(std::format("source_downs.{}", i).c_str(), *down);
+-        LOAD_SUBMODULE_EX(std::format("source_resblocks.{}", i).c_str(), source_resblocks[i]);
++        LOAD_SUBMODULE_EX((std::string("source_downs.") + std::to_string(i)).c_str(), *down);
++        LOAD_SUBMODULE_EX((std::string("source_resblocks.") + std::to_string(i)).c_str(), source_resblocks[i]);
+     }
+     // Final block.
+     {
+@@ -396,14 +390,14 @@ void CausalHiFTGenerator::OnLoad(const gguf_loader& loader, const std::string& p
+         conv->causal_type = CausalConv1d::causal_type_t::left;
+         source_downs[layer_idx].reset(conv);
+ 
+-        LOAD_SUBMODULE_EX(std::format("source_downs.{}", layer_idx).c_str(), *conv);
+-        LOAD_SUBMODULE_EX(std::format("source_resblocks.{}", layer_idx).c_str(), source_resblocks[layer_idx]);
++        LOAD_SUBMODULE_EX((std::string("source_downs.") + std::to_string(layer_idx)).c_str(), *conv);
++        LOAD_SUBMODULE_EX((std::string("source_resblocks.") + std::to_string(layer_idx)).c_str(), source_resblocks[layer_idx]);
+     }
+ 
+     layers *= num_kernels;
+     resblocks.resize(layers);
+     for (size_t i = 0; i != layers; ++i)
+-        LOAD_SUBMODULE_EX(std::format("resblocks.{}", i).c_str(), resblocks[i]);
++        LOAD_SUBMODULE_EX((std::string("resblocks.") + std::to_string(i)).c_str(), resblocks[i]);
+ 
+     LOAD_SUBMODULE(conv_post);
+     conv_post.causal_type = CausalConv1d::causal_type_t::left;
+@@ -460,7 +454,7 @@ void CosyVoice3LM::OnLoad(const gguf_loader& loader, const std::string& prefix,
+     for (int i = 0; i != num_hidden_layers; ++i)
+     {
+         auto& layer = layers[i];
+-        auto name = std::format("{}.{}", layers_prefix, i);
++        auto name = layers_prefix + "." + std::to_string(i);
+         LOAD_SUBMODULE_EX(name.c_str(), layer);
+     }
+ }
+@@ -908,7 +902,7 @@ void cosyvoice_model_3::load(gguf_loader& loader)
+         auto worker = workers + i;
+ 
+         worker->position_ids = ggml_new_tensor_1d(shared->ctx.get(), GGML_TYPE_I32, shared->params.n_batch);
+-        ggml_set_name(worker->position_ids, std::format("position_ids.{}", i).c_str());
++        ggml_set_name(worker->position_ids, (std::string("position_ids.") + std::to_string(i)).c_str());
+         ggml_backend_tensor_alloc(shared->buffer.get(), worker->position_ids, buffer_base);
+         ggml_set_param(worker->position_ids);
+         buffer_base += get_aligned_size(worker->position_ids->nb[1], alignment);
+diff --git a/src/cosyvoice-loader.h b/src/cosyvoice-loader.h
+index 7403cbf..55a2119 100644
+--- a/src/cosyvoice-loader.h
++++ b/src/cosyvoice-loader.h
+@@ -3,7 +3,6 @@
+ #include <cstdint>
+ #include <string>
+ #include <vector>
+-#include <format>
+ 
+ #include "cosyvoice-internal.h"
+ #include "common.h"
+@@ -15,7 +14,7 @@ std::string combine_prefix(const std::string& prefix, const char* name)
+     if (prefix.empty())
+         return name;
+     else
+-        return std::format("{}.{}", prefix, name);
++        return prefix + "." + name;
+ }
+ 
+ // ---------------------------------------------------------------------------
+diff --git a/src/cosyvoice-tokenizer.cpp b/src/cosyvoice-tokenizer.cpp
+index 068c9c4..11575ea 100644
+--- a/src/cosyvoice-tokenizer.cpp
++++ b/src/cosyvoice-tokenizer.cpp
+@@ -2,7 +2,6 @@
+ #include "cosyvoice-loader.h"
+ #include "unicode.h"
+ 
+-#include <format>
+ #include <algorithm>
+ #include <forward_list>
+ #include <queue>
+@@ -359,7 +358,7 @@ void cosyvoice_vocab::load(gguf_metadata_loader& loader) {
+     for (int i = 0; i != n_tokens; i++) {
+         std::string word(loader.parser.arr_str(token_idx, i));
+         if (word.empty())
+-            word = std::format("[EMPTY_{}]", i);
++            word = "[EMPTY_" + std::to_string(i) + "]";
+ 
+         pimpl_->token_to_id[word] = i;
+
+         auto& token_data = pimpl_->id_to_token[i];

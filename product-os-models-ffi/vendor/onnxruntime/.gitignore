@@ -1,0 +1,2 @@
+# Local onnxruntime git clone + build trees (see scripts/ort/README.txt)
+.build/

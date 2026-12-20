@@ -1,0 +1,49 @@
+[package]
+name = "product-os-web-analytics"
+version = "0.0.9"
+edition = "2021"
+rust-version = "1.85"
+description = "Provider-neutral analytics events, validation, and delivery adapters for Product OS."
+authors = ["Jeremy de Oliveira-Kumar"]
+documentation = "https://docs.rs/product-os-web-analytics"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-web-analytics"
+repository = "https://github.com/eremyjay/product-os"
+keywords = ["product-os", "analytics", "events", "ga4"]
+categories = ["database", "web-programming"]
+license = "Apache-2.0"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde", "clock"] }
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["serde", "v4"] }
+product-os-request = { version = "0.0.65", optional = true, default-features = false, features = ["std_hyper_full", "json"] }
+product-os-store = { version = "0.0.47", optional = true, default-features = false, features = ["analytics_outbox"] }
+product-os-log-trace = { version = "0.0.7", optional = true, default-features = false }
+
+[features]
+default = []
+ga4 = ["dep:product-os-request", "dep:product-os-log-trace"]
+store-outbox = ["dep:product-os-store", "dep:product-os-log-trace"]
+
+[dev-dependencies]
+product-os-log-trace-tracing = { version = "0.0.6" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
+
+[workspace]
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }

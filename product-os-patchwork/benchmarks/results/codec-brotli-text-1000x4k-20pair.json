@@ -1,0 +1,703 @@
+{
+  "benchmark": "patchwork-benchmark-only-swatch-codecs",
+  "codec_settings": {
+    "brotli": {
+      "crate": "brotli 8.0.4",
+      "lgwin": 22,
+      "quality": 4
+    },
+    "zstandard": {
+      "crate": "zstd 0.13",
+      "level": 1
+    }
+  },
+  "format": {
+    "decompression_limit_bytes": 67108864,
+    "envelope_magic": "PWBENCH\\0",
+    "header_bytes": 50,
+    "swatch_identity": "SHA-256 over Patchwork file domain prefix and raw bytes",
+    "version": 1
+  },
+  "process_peak_rss_bytes": 8536064,
+  "schema_version": 1,
+  "summary": {
+    "brotli": {
+      "compressed_bytes": {
+        "max": 120711.0,
+        "median": 120711.0,
+        "min": 120711.0,
+        "nearest_rank_p95": 120711.0
+      },
+      "decode_cpu_ms": {
+        "max": 29.597999999999956,
+        "median": 25.826999999999998,
+        "min": 25.531999999999925,
+        "nearest_rank_p95": 28.79599999999982
+      },
+      "decode_wall_ms": {
+        "max": 58.200333,
+        "median": 25.872042,
+        "min": 25.562125,
+        "nearest_rank_p95": 33.300834
+      },
+      "encode_cpu_ms": {
+        "max": 28.960000000000036,
+        "median": 23.236999999999966,
+        "min": 22.567999999999998,
+        "nearest_rank_p95": 28.396999999999707
+      },
+      "encode_wall_ms": {
+        "max": 81.711167,
+        "median": 23.244833,
+        "min": 22.58475,
+        "nearest_rank_p95": 60.929042
+      },
+      "exact_materialization": true,
+      "stable_swatch_id": true
+    },
+    "interpretation": "benchmark-only codec and envelope result; not an end-to-end Patchwork repository or release-budget acceptance run",
+    "zstandard": {
+      "compressed_bytes": {
+        "max": 141000.0,
+        "median": 141000.0,
+        "min": 141000.0,
+        "nearest_rank_p95": 141000.0
+      },
+      "decode_cpu_ms": {
+        "max": 23.922000000000025,
+        "median": 18.173999999999978,
+        "min": 18.00200000000018,
+        "nearest_rank_p95": 23.68699999999967
+      },
+      "decode_wall_ms": {
+        "max": 247.576459,
+        "median": 18.190667,
+        "min": 18.012541,
+        "nearest_rank_p95": 39.39
+      },
+      "encode_cpu_ms": {
+        "max": 13.064000000000078,
+        "median": 12.201000000000022,
+        "min": 11.990000000000009,
+        "nearest_rank_p95": 12.983999999999924
+      },
+      "encode_wall_ms": {
+        "max": 17.552208,
+        "median": 12.206916999999999,
+        "min": 11.993708,
+        "nearest_rank_p95": 14.155
+      },
+      "exact_materialization": true,
+      "stable_swatch_id": true
+    }
+  },
+  "trials": [
+    {
+      "index": 0,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.491,
+          "decode_ms": 18.524083,
+          "encode_cpu_ms": 12.971000000000004,
+          "encode_ms": 12.977834000000001,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.685999999999993,
+          "decode_ms": 25.706458,
+          "encode_cpu_ms": 23.381,
+          "encode_ms": 23.417209,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 1,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.695999999999998,
+          "decode_ms": 25.796709,
+          "encode_cpu_ms": 22.567999999999998,
+          "encode_ms": 22.58475,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.250999999999976,
+          "decode_ms": 18.421958,
+          "encode_cpu_ms": 11.990000000000009,
+          "encode_ms": 11.993708,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 2,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.177999999999997,
+          "decode_ms": 18.190667,
+          "encode_cpu_ms": 12.238,
+          "encode_ms": 12.264583,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.742999999999995,
+          "decode_ms": 25.754292000000003,
+          "encode_cpu_ms": 23.119,
+          "encode_ms": 23.147875,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 3,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.826999999999998,
+          "decode_ms": 25.875875,
+          "encode_cpu_ms": 22.845000000000027,
+          "encode_ms": 22.847666,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.07099999999997,
+          "decode_ms": 18.082167,
+          "encode_cpu_ms": 12.103000000000009,
+          "encode_ms": 12.1045,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 4,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.045000000000016,
+          "decode_ms": 18.053125,
+          "encode_cpu_ms": 12.201000000000022,
+          "encode_ms": 12.207875,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.973000000000013,
+          "decode_ms": 26.019333,
+          "encode_cpu_ms": 22.923999999999978,
+          "encode_ms": 22.928625,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 5,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.78000000000003,
+          "decode_ms": 25.800292,
+          "encode_cpu_ms": 23.057000000000016,
+          "encode_ms": 23.070458,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.05200000000002,
+          "decode_ms": 18.090124999999997,
+          "encode_cpu_ms": 12.149000000000001,
+          "encode_ms": 12.166708999999999,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 6,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.019999999999982,
+          "decode_ms": 18.07875,
+          "encode_cpu_ms": 12.116999999999962,
+          "encode_ms": 12.163708,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.674000000000092,
+          "decode_ms": 25.693875000000002,
+          "encode_cpu_ms": 23.343000000000075,
+          "encode_ms": 23.571583999999998,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 7,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.531999999999925,
+          "decode_ms": 25.562125,
+          "encode_cpu_ms": 22.845000000000027,
+          "encode_ms": 22.864124999999998,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.070999999999913,
+          "decode_ms": 18.094833,
+          "encode_cpu_ms": 12.173999999999978,
+          "encode_ms": 12.177083999999999,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 8,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.37399999999991,
+          "decode_ms": 18.466084000000002,
+          "encode_cpu_ms": 12.241999999999962,
+          "encode_ms": 12.24075,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 26.33800000000008,
+          "decode_ms": 26.42325,
+          "encode_cpu_ms": 24.165000000000077,
+          "encode_ms": 24.390874999999998,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 9,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.87900000000002,
+          "decode_ms": 25.907417,
+          "encode_cpu_ms": 23.236999999999966,
+          "encode_ms": 23.244833,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.051000000000045,
+          "decode_ms": 18.073,
+          "encode_cpu_ms": 12.204000000000065,
+          "encode_ms": 12.2045,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 10,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.173999999999978,
+          "decode_ms": 18.24325,
+          "encode_cpu_ms": 12.196000000000026,
+          "encode_ms": 12.206916999999999,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 26.19799999999998,
+          "decode_ms": 26.333875,
+          "encode_cpu_ms": 23.799999999999955,
+          "encode_ms": 24.049708,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 11,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.964999999999918,
+          "decode_ms": 26.027542,
+          "encode_cpu_ms": 24.589000000000055,
+          "encode_ms": 25.912875,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.189000000000078,
+          "decode_ms": 18.226459000000002,
+          "encode_cpu_ms": 12.157999999999902,
+          "encode_ms": 12.165916000000001,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 12,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.077999999999975,
+          "decode_ms": 18.101166,
+          "encode_cpu_ms": 12.073000000000093,
+          "encode_ms": 12.071458,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.807999999999993,
+          "decode_ms": 25.821625,
+          "encode_cpu_ms": 22.79300000000012,
+          "encode_ms": 22.823292,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 13,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.822000000000116,
+          "decode_ms": 25.872042,
+          "encode_cpu_ms": 23.11500000000001,
+          "encode_ms": 23.126125000000002,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.05300000000011,
+          "decode_ms": 18.063875,
+          "encode_cpu_ms": 12.164999999999964,
+          "encode_ms": 12.166875000000001,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 14,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.471000000000004,
+          "decode_ms": 18.484083,
+          "encode_cpu_ms": 12.803000000000111,
+          "encode_ms": 12.995415999999999,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.77300000000014,
+          "decode_ms": 25.824709000000002,
+          "encode_cpu_ms": 23.427000000000135,
+          "encode_ms": 23.457833,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 15,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.717999999999847,
+          "decode_ms": 25.750333,
+          "encode_cpu_ms": 22.751999999999725,
+          "encode_ms": 22.797416000000002,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.00200000000018,
+          "decode_ms": 18.012541,
+          "encode_cpu_ms": 12.180999999999813,
+          "encode_ms": 12.185292,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 16,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.05099999999993,
+          "decode_ms": 18.075084,
+          "encode_cpu_ms": 12.229000000000042,
+          "encode_ms": 12.257041999999998,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 25.832000000000107,
+          "decode_ms": 25.858042,
+          "encode_cpu_ms": 22.930999999999813,
+          "encode_ms": 22.965916999999997,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 17,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 29.597999999999956,
+          "decode_ms": 33.300834,
+          "encode_cpu_ms": 28.063000000000102,
+          "encode_ms": 30.690291000000002,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 18.669000000000096,
+          "decode_ms": 18.824292,
+          "encode_cpu_ms": 13.064000000000078,
+          "encode_ms": 13.28025,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 18,
+      "input_order": [
+        "zstandard",
+        "brotli"
+      ],
+      "observations": [
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 23.922000000000025,
+          "decode_ms": 247.576459,
+          "encode_cpu_ms": 12.983999999999924,
+          "encode_ms": 17.552208,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 28.228000000000065,
+          "decode_ms": 31.564458,
+          "encode_cpu_ms": 28.960000000000036,
+          "encode_ms": 81.711167,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    },
+    {
+      "index": 19,
+      "input_order": [
+        "brotli",
+        "zstandard"
+      ],
+      "observations": [
+        {
+          "codec": "brotli",
+          "compressed_bytes": 120711,
+          "decode_cpu_ms": 28.79599999999982,
+          "decode_ms": 58.200333,
+          "encode_cpu_ms": 28.396999999999707,
+          "encode_ms": 60.929042,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        },
+        {
+          "codec": "zstandard",
+          "compressed_bytes": 141000,
+          "decode_cpu_ms": 23.68699999999967,
+          "decode_ms": 39.39,
+          "encode_cpu_ms": 12.951000000000022,
+          "encode_ms": 14.155,
+          "exact_materialization": true,
+          "stable_swatch_id": true
+        }
+      ],
+      "raw_bytes": 4096000
+    }
+  ],
+  "workload": {
+    "bytes_per_file": 4096,
+    "files": 1000,
+    "pairs": 20,
+    "profile": "text",
+    "seed": 20261025
+  }
+}

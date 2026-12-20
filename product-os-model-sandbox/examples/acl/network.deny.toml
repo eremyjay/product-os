@@ -1,0 +1,12 @@
+# Example ACL: network deny rules
+# Structured format with hosts, tcp_ports, ip_addresses
+# Matches NetworkConfig structure (AccessControlList, PortAcl)
+
+[hosts]
+deny = ["*.malware.org"]
+
+[tcp_ports]
+deny = [22]
+
+[ip_addresses]
+deny = ["0.0.0.0/0"]

@@ -1,0 +1,30 @@
+{
+  "name": "@product-os/models-web",
+  "version": "0.1.0",
+  "description": "Browser model manifest validation and worker-friendly inference adapters for Product OS.",
+  "author": "Jeremy de Oliveira-Kumar",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/eremyjay/product-os.git",
+    "directory": "product-os-models/browser"
+  },
+  "homepage": "https://bitbucket.org/eremyjay/product-os/src/main/src/product-os-models/browser/",
+  "keywords": ["product-os", "models", "browser", "transformers", "webllm"],
+  "type": "module",
+  "files": ["dist", "README.md", "LICENSE"],
+  "exports": { ".": "./dist/index.js" },
+  "types": "./dist/index.d.ts",
+  "scripts": { "build": "tsc -p tsconfig.json", "test": "vitest run" },
+  "peerDependencies": {
+    "@mlc-ai/web-llm": ">=0.2.0",
+    "@huggingface/transformers": ">=3.0.0",
+    "onnxruntime-web": ">=1.20.0"
+  },
+  "peerDependenciesMeta": {
+    "@mlc-ai/web-llm": { "optional": true },
+    "@huggingface/transformers": { "optional": true },
+    "onnxruntime-web": { "optional": true }
+  },
+  "devDependencies": { "ajv": "^8.17.1", "ajv-formats": "^3.0.1", "typescript": "~5.6.3", "vitest": "^2.1.8" }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "lfm2.5-350m",
+  "name": "LFM2.5 350M (Transformers.js ONNX)",
+  "task": "text-generation",
+  "license": "lfm1.0",
+  "source": "https://huggingface.co/onnx-community/LFM2.5-350M-ONNX",
+  "capabilities": { "text_generation": true, "streaming": true },
+  "variants": [{
+    "id": "transformers-lfm2.5-350m",
+    "runtime": "transformers.js",
+    "format": "transformers-onnx",
+    "assets": [{ "location": "https://huggingface.co/onnx-community/LFM2.5-350M-ONNX", "role": "model-repository" }],
+    "requirements": { "webgpu": false, "execution_providers": ["webgpu", "wasm"], "context_length": 32768 },
+    "options": { "model_id": "onnx-community/LFM2.5-350M-ONNX", "pipeline": "text-generation" }
+  }]
+}

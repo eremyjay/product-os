@@ -1,0 +1,41 @@
+{
+  "bot_detection_features": {
+    "adaptive_popup_handling": true,
+    "verified_input_retry": true,
+    "enhanced_random_delays": true,
+    "response_monitoring": true,
+    "stealth_script_injection": true
+  },
+  "popup_selectors": {
+    "common": [
+      "button:has-text('Accept')",
+      "button:has-text('Close')",
+      "button:has-text('OK')",
+      "button:has-text('I Accept')",
+      "button:has-text('Accept All')",
+      "button:has-text('Accept Cookies')",
+      "[class*='close']",
+      "[class*='dismiss']",
+      "[class*='cookie-accept']",
+      "[class*='modal-close']",
+      "[data-testid*='close']",
+      "[data-testid*='dismiss']",
+      "[data-testid*='accept']",
+      ".modal-close",
+      ".popup-close",
+      ".cookie-accept",
+      ".cookie-banner-accept",
+      "[aria-label*='close']",
+      "[aria-label*='dismiss']",
+      "[aria-label*='accept']"
+    ],
+    "site_specific": {}
+  },
+  "human_behavior": {
+    "typing_min_ms": 50,
+    "typing_max_ms": 150,
+    "action_delay_min_ms": 500,
+    "action_delay_max_ms": 1500,
+    "gaussian_noise": true
+  }
+}

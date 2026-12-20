@@ -1,0 +1,11 @@
+{
+  "content": [{ "type": "text", "text": "Weather in Paris: clear skies, 18 °C." }],
+  "isError": false,
+  "structuredContent": {
+    "city": "Paris",
+    "conditions": "Clear skies",
+    "temperatureCelsius": 18,
+    "updatedAt": "2026-11-22T00:00:00Z"
+  },
+  "_meta": { "source": "reference-example" }
+}

@@ -1,0 +1,4 @@
+# Pins a default toolchain so `cargo` works without a global `rustup default`
+# (CI/agents and fresh clones). MSRV for this crate remains 1.75+; stable satisfies that.
+[toolchain]
+channel = "stable"

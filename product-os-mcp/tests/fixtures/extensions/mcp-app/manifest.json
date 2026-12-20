@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "product-os-mcp.extension.v1",
+  "moduleId": "example-mcp-app",
+  "version": "0.1.0",
+  "mountRoots": ["."],
+  "resources": [
+    {
+      "uri": "ui://example-mcp-app/view",
+      "name": "Example view",
+      "description": "A small static MCP App view.",
+      "path": "widget.html",
+      "mimeType": "text/html;profile=mcp-app",
+      "_meta": {
+        "ui": {
+          "csp": {
+            "connectDomains": []
+          },
+          "prefersBorder": true
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "example_view_data",
+      "description": "Return data displayed by the example view.",
+      "inputSchema": {"type": "object"},
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://example-mcp-app/view",
+          "visibility": ["model", "app"]
+        }
+      },
+      "handler": {
+        "type": "process",
+        "command": "true"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Align iOS deployment target with native deps (espeak/ORT) so the linker
+# finds ___chkstk_darwin and avoids "object built for newer iOS than being linked".
+[target.aarch64-apple-ios]
+rustflags = ["-C", "link-arg=-mios-version-min=14.0"]
+
+[target.x86_64-apple-ios]
+rustflags = ["-C", "link-arg=-mios-simulator-version-min=14.0"]

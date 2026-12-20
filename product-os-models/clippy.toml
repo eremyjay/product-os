@@ -1,0 +1,7 @@
+# Clippy configuration for product-os-models
+
+# Don't warn about wildcard imports in certain contexts
+too-many-arguments-threshold = 10
+
+# Allow certain patterns
+cognitive-complexity-threshold = 30

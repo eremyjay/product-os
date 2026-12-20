@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "product-os-mcp.extension.v1",
+  "moduleId": "minimal-process",
+  "version": "0.1.0",
+  "tools": [
+    {
+      "name": "fixture_process_echo",
+      "description": "Echo query via process handler fixture.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "query": { "type": "string" } },
+        "required": ["query"]
+      },
+      "handler": {
+        "type": "process",
+        "command": "python3",
+        "args": ["handler.py"],
+        "timeoutSecs": 5
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "granite-4.0-h-350m-instruct",
+  "name": "Granite 4.0 H 350M (ONNX Q4F16)",
+  "task": "text-generation",
+  "license": "apache-2.0",
+  "source": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX",
+  "capabilities": {
+    "text_generation": true,
+    "streaming": false,
+    "structured_output": false,
+    "cancellation": true
+  },
+  "text": {
+    "chat_template": "Use the tokenizer's embedded chat template through the Transformers.js text-generation pipeline.",
+    "default_system_prompt": "Follow the user's instructions and return concise, valid JSON when requested."
+  },
+  "variants": [
+    {
+      "id": "transformers-granite-4.0-h-350m-q4f16-webgpu",
+      "runtime": "transformers.js",
+      "format": "transformers-onnx",
+      "assets": [
+        {
+          "location": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX/resolve/main/onnx/model_q4f16.onnx",
+          "role": "model-weights",
+          "size_bytes": 1910000,
+          "content_type": "application/onnx"
+        },
+        {
+          "location": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX/resolve/main/onnx/model_q4f16.onnx_data",
+          "role": "model-weights",
+          "size_bytes": 236000000,
+          "content_type": "application/octet-stream"
+        }
+      ],
+      "capabilities": { "text_generation": true, "streaming": false, "cancellation": true },
+      "requirements": { "webgpu": true, "execution_providers": ["webgpu"], "context_length": 2048 },
+      "options": {
+        "model_id": "onnx-community/granite-4.0-h-350m-ONNX",
+        "pipeline": "text-generation",
+        "dtype": "q4f16",
+        "device": "webgpu",
+        "weights_file": "onnx/model_q4f16.onnx",
+        "weights_data_file": "onnx/model_q4f16.onnx_data",
+        "context_length": 2048
+      }
+    },
+    {
+      "id": "transformers-granite-4.0-h-350m-q4-wasm",
+      "runtime": "transformers.js",
+      "format": "transformers-onnx",
+      "assets": [
+        {
+          "location": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX/resolve/main/onnx/model_q4.onnx",
+          "role": "model-weights",
+          "size_bytes": 1850000,
+          "content_type": "application/onnx"
+        },
+        {
+          "location": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX/resolve/main/onnx/model_q4.onnx_data",
+          "role": "model-weights",
+          "size_bytes": 259000000,
+          "content_type": "application/octet-stream"
+        }
+      ],
+      "capabilities": { "text_generation": true, "streaming": false, "cancellation": true },
+      "requirements": { "webgpu": false, "execution_providers": ["wasm"], "context_length": 2048 },
+      "options": {
+        "model_id": "onnx-community/granite-4.0-h-350m-ONNX",
+        "pipeline": "text-generation",
+        "dtype": "q4",
+        "device": "wasm",
+        "weights_file": "onnx/model_q4.onnx",
+        "weights_data_file": "onnx/model_q4.onnx_data",
+        "context_length": 2048
+      }
+    }
+  ],
+  "metadata": {
+    "intended_use": "Local short-form task suggestions in a web browser.",
+    "model_card": "https://huggingface.co/onnx-community/granite-4.0-h-350m-ONNX",
+    "quantization": "Q4F16 for WebGPU; Q4 for WASM fallback. Both ONNX graph and external weight data files are required.",
+    "weight_sizes_are_approximate": true
+  }
+}

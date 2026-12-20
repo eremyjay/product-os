@@ -1,0 +1,30 @@
+{
+  "name": "product-os-mcp-typescript-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript extension examples for the product-os-mcp-base runtime.",
+  "type": "module",
+  "workspaces": [
+    "../../packages/mcp-process-handler",
+    "ts-process-built",
+    "ts-mcp-child-built"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:handler": "npm test -w @product-os/mcp-process-handler",
+    "process:smoke": "echo '{\"tool\":\"ts_greet\",\"arguments\":{\"name\":\"world\"},\"context\":{\"protocolVersion\":\"2025-06-18\"}}' | node ts-process/handler.ts",
+    "smoke": "./scripts/smoke-ts-example.sh",
+    "test": "npm run build && npm run test:handler && npm run smoke"
+  },
+  "dependencies": {
+    "@product-os/mcp-process-handler": "file:../../packages/mcp-process-handler"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.5.0"
+  }
+}

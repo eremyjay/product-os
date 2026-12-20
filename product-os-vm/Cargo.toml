@@ -1,0 +1,53 @@
+[package]
+name = "product-os-vm"
+version = "0.0.6"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Isolated Linux workloads routed through Product OS Relay."
+documentation = "https://docs.rs/product-os-vm"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-vm"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os", "virtual-machine", "isolation", "networking"]
+categories = ["command-line-utilities", "network-programming"]
+exclude = [".DS_Store", "target/"]
+[features]
+distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+# Keeps the browser demonstration separate from the application-neutral relay
+# workload runtime. It is intentionally opt-in.
+visual-chrome = []
+
+[dependencies]
+product-os-log-trace = { version = "0.0.7", default-features = false, optional = true }
+base64 = "0.22"
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_jwt"] }
+serde = { version = "1", default-features = false, features = ["derive", "std"] }
+serde_json = "1"
+sha1 = "0.10"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-random = { path = "../product-os-random" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }

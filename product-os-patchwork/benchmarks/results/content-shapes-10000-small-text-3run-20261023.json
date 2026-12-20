@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-content-shape-include-record",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 10000,
+  "profiles": {
+    "small-text": {
+      "bytes_per_file": 64,
+      "payload_bytes": 640000
+    }
+  },
+  "runs": 3,
+  "setup_outside_timing": true,
+  "details": {
+    "small-text": [
+      {
+        "include": {
+          "wall_ms": 31302.622916991822,
+          "child_cpu_ms": 6629.383,
+          "peak_rss_kib": 101056.0
+        },
+        "record": {
+          "wall_ms": 194.82737500220537,
+          "child_cpu_ms": 62.928,
+          "peak_rss_kib": 15312.0
+        }
+      },
+      {
+        "include": {
+          "wall_ms": 32360.295333026443,
+          "child_cpu_ms": 7514.0199999999995,
+          "peak_rss_kib": 102576.0
+        },
+        "record": {
+          "wall_ms": 200.36174997221678,
+          "child_cpu_ms": 62.11,
+          "peak_rss_kib": 15248.0
+        }
+      },
+      {
+        "include": {
+          "wall_ms": 40603.20129201864,
+          "child_cpu_ms": 9282.115999999998,
+          "peak_rss_kib": 103088.0
+        },
+        "record": {
+          "wall_ms": 199.73895899602212,
+          "child_cpu_ms": 63.027,
+          "peak_rss_kib": 15280.0
+        }
+      }
+    ]
+  },
+  "summary": {
+    "small-text": {
+      "include": {
+        "wall_ms": {
+          "median": 32360.295333026443,
+          "min": 31302.622916991822,
+          "max": 40603.20129201864
+        },
+        "child_cpu_ms": {
+          "median": 7514.0199999999995,
+          "min": 6629.383,
+          "max": 9282.115999999998
+        },
+        "peak_rss_kib": {
+          "median": 102576.0,
+          "min": 101056.0,
+          "max": 103088.0
+        }
+      },
+      "record": {
+        "wall_ms": {
+          "median": 199.73895899602212,
+          "min": 194.82737500220537,
+          "max": 200.36174997221678
+        },
+        "child_cpu_ms": {
+          "median": 62.928,
+          "min": 62.11,
+          "max": 63.027
+        },
+        "peak_rss_kib": {
+          "median": 15280.0,
+          "min": 15248.0,
+          "max": 15312.0
+        }
+      }
+    }
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem; cache residency is uncontrolled",
+    "three runs are exploratory and min/max are not stable tail estimates",
+    "Patchwork-only profiles; no Git comparison or physical-extent measurement",
+    "content fixtures are generated and do not represent a complete application codebase"
+  ]
+}

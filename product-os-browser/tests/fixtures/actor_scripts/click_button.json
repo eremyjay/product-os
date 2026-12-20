@@ -1,0 +1,24 @@
+{
+  "name": "ClickButtonActor",
+  "description": "Simple actor that clicks a button",
+  "actions": [
+    {
+      "instruction": "wait",
+      "duration_ms": 500
+    },
+    {
+      "instruction": "search",
+      "search_query": "test-button",
+      "search_kind": "id",
+      "which": 1
+    },
+    {
+      "instruction": "click",
+      "target": "found_element"
+    },
+    {
+      "instruction": "wait",
+      "duration_ms": 1000
+    }
+  ]
+}

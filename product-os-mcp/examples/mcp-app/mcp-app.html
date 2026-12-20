@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MCP Apps reference view</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: var(--font-sans, system-ui, sans-serif);
+        color: var(--color-text-primary, CanvasText);
+        background: var(--color-background-primary, Canvas);
+      }
+
+      body { margin: 0; padding: 1rem; }
+      main { max-width: 38rem; margin: 0 auto; }
+      .row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+      input, button { font: inherit; padding: 0.55rem 0.7rem; }
+      input { min-width: 12rem; flex: 1; }
+      button {
+        color: var(--color-text-primary, CanvasText);
+        background: var(--color-background-secondary, ButtonFace);
+        border: 1px solid var(--color-border-primary, GrayText);
+        border-radius: var(--border-radius-small, 0.4rem);
+        cursor: pointer;
+      }
+      button:disabled { cursor: wait; opacity: 0.6; }
+      #status { min-height: 1.5rem; color: var(--color-text-secondary, GrayText); }
+      #weather { padding: 0.8rem; border: 1px solid var(--color-border-primary, GrayText); border-radius: 0.6rem; }
+      pre { overflow-wrap: anywhere; white-space: pre-wrap; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Weather</h1>
+      <p id="status" role="status" aria-live="polite">Connecting to the host…</p>
+      <section id="weather" aria-label="Weather details">
+        <p id="summary">Call the weather tool to load a forecast.</p>
+        <p id="details"></p>
+      </section>
+      <form id="refresh-form" class="row">
+        <label class="sr-only" for="city">City</label>
+        <input id="city" name="city" value="Reykjavik" autocomplete="address-level2" />
+        <button id="refresh" type="submit">Refresh from server</button>
+      </form>
+      <div id="host-actions" class="row" aria-label="Host-mediated actions" hidden>
+        <button id="share" type="button" hidden>Update model context</button>
+        <button id="message" type="button" hidden>Send message to chat</button>
+        <button id="open-link" type="button" hidden>Open MCP documentation</button>
+        <button id="download" type="button" hidden>Download forecast JSON</button>
+        <button id="display-mode" type="button" hidden>Expand view</button>
+      </div>
+      <p id="host-context" aria-live="polite"></p>
+      <pre id="input-state" hidden></pre>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,74 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 96535b4..a36136a 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -353,9 +353,15 @@ if (GGML_OPENMP_ENABLED)
+     target_link_libraries(ggml-base PRIVATE ${GGML_OPENMP_TARGET_C} ${GGML_OPENMP_TARGET_CXX})
+ endif()
+ 
+-add_library(ggml
+-            ggml-backend-dl.cpp
+-            ggml-backend-reg.cpp)
++if (COSYVOICE_MOBILE_STATIC_ONLY)
++    # The mobile runner links ggml-cpu directly and never discovers plug-in
++    # backends at runtime.
++    add_library(ggml ggml-mobile-static.cpp)
++else()
++    add_library(ggml
++                ggml-backend-dl.cpp
++                ggml-backend-reg.cpp)
++endif()
+ add_library(ggml::ggml ALIAS ggml)
+ 
+ set_target_properties(ggml PROPERTIES
+diff --git a/src/ggml-mobile-static.cpp b/src/ggml-mobile-static.cpp
+new file mode 100644
+--- /dev/null
++++ b/src/ggml-mobile-static.cpp
+@@ -0,0 +1,22 @@
++// Static CPU-only replacement for GGML's desktop backend registry. The
++// normal registry discovers dynamic libraries with dlopen/dlsym; mobile has
++// exactly one compiled-in backend and deliberately exposes no discovery path.
++#include "ggml-backend.h"
++#include "ggml-cpu.h"
++
++extern "C" ggml_backend_t ggml_backend_init_by_type(
++        enum ggml_backend_dev_type type, const char * params) {
++    // The compiled-in CPU backend has no parameter string. Keep the public
++    // helper predictable and refuse non-CPU types rather than falling back to
++    // any dynamically loaded backend.
++    if (type != GGML_BACKEND_DEVICE_TYPE_CPU || params != nullptr) {
++        return nullptr;
++    }
++    return ggml_backend_cpu_init();
++}
++
++extern "C" ggml_backend_t ggml_backend_init_best(void) {
++    return ggml_backend_cpu_init();
++}
++
++extern "C" void ggml_mobile_static_target_marker(void) {}
+diff --git a/src/ggml.c b/src/ggml.c
+index e0b615c..0111966 100644
+--- a/src/ggml.c
++++ b/src/ggml.c
+@@ -155,6 +155,11 @@ static void ggml_print_backtrace_symbols(void) {
+ #endif
+ 
+ void ggml_print_backtrace(void) {
++#if defined(COSYVOICE_MOBILE_STATIC_ONLY)
++    // Do not launch a debugger subprocess in an embedded mobile runner.
++    ggml_print_backtrace_symbols();
++    return;
++#else
+     const char * GGML_NO_BACKTRACE = getenv("GGML_NO_BACKTRACE");
+     if (GGML_NO_BACKTRACE) {
+         return;
+@@ -233,6 +238,7 @@ void ggml_print_backtrace(void) {
+ #endif
+         waitpid(child_pid, NULL, 0);
+     }
++#endif
+ }
+ #else
+ void ggml_print_backtrace(void) {

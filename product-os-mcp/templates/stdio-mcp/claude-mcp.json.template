@@ -1,0 +1,6 @@
+{
+  "{{SERVER_NAME}}": {
+    "command": "{{COMMAND}}",
+    "args": []
+  }
+}

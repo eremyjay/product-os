@@ -1,0 +1,54 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 38e00d3..6b56077 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -36,6 +36,8 @@ include(FetchContent)
+ # -----------------------------------------------------------------------------
+ option(BUILD_SHARED_LIBS "Build shared libraries" ON)
+ option(COSYVOICE_NO_AUDIO "Disable audio API" OFF)
++option(COSYVOICE_BUILD_TOOLS "Build CLI, quantization, and server tools" ON)
++option(COSYVOICE_MOBILE_STATIC_ONLY "Build a static CPU-only mobile runner" OFF)
+ set(COSYVOICE_AUDIO_BACKEND "MINIAUDIO" CACHE STRING "Audio backend: MINIAUDIO or FFMPEG")
+ set_property(CACHE COSYVOICE_AUDIO_BACKEND PROPERTY STRINGS MINIAUDIO FFMPEG)
+ option(COSYVOICE_NO_ICU "Disable ICU dependency" OFF)
+@@ -46,6 +48,12 @@ set(ICU_PREBUILT_DIR "${CMAKE_BINARY_DIR}/_deps/icu" CACHE PATH "Path to custom
+ set(ORT_PREBUILT_DIR "${CMAKE_BINARY_DIR}/_deps/onnxruntime" CACHE PATH "Path to custom prebuilt ONNX Runtime")
+ set(FFMPEG_PREBUILT_DIR "${CMAKE_BINARY_DIR}/_deps/ffmpeg" CACHE PATH "Path to custom prebuilt FFmpeg")
+ 
++if(COSYVOICE_MOBILE_STATIC_ONLY)
++    set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
++    set(GGML_CPU_ALL_VARIANTS OFF CACHE BOOL "" FORCE)
++    add_compile_definitions(COSYVOICE_MOBILE_STATIC_ONLY)
++endif()
++
+ # -----------------------------------------------------------------------------
+ # Dependencies
+ # -----------------------------------------------------------------------------
+@@ -191,7 +199,9 @@ target_link_libraries(cosyvoice PRIVATE ${COSYVOICE_LINK_LIBS})
+ # -----------------------------------------------------------------------------
+ # Tools (Executables)
+ # -----------------------------------------------------------------------------
+-add_subdirectory(tools)
++if(COSYVOICE_BUILD_TOOLS)
++    add_subdirectory(tools)
++endif()
+ 
+ # -----------------------------------------------------------------------------
+ # Post-Build & Installation Rules
+diff --git a/src/cosyvoice.cpp b/src/cosyvoice.cpp
+index 5817d48..a50eaa7 100644
+--- a/src/cosyvoice.cpp
++++ b/src/cosyvoice.cpp
+@@ -101,7 +101,12 @@ void cosyvoice_init_backend()
+ 
+ void cosyvoice_init_backend_from_path(const char* dir_path)
+ {
++#if defined(COSYVOICE_MOBILE_STATIC_ONLY)
++    // Static mobile builds have no backend directory or loader.
++    (void) dir_path;
++#else
+     ggml_backend_load_all_from_path(dir_path);
++#endif
+     cosyvoice_init_backend();
+ }
+ 

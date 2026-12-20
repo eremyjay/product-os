@@ -1,0 +1,172 @@
+[package]
+name = "product-os-request"
+version = "0.0.65"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.88"
+description = "Async HTTP client with Hyper, redirect policies, and certificate configuration."
+documentation = "https://docs.rs/product-os-request"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-request"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["http", "request", "client", "async", "no-std"]
+categories = ["web-programming::http-client", "network-programming", "asynchronous"]
+build = false
+exclude = []
+include = []
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Hyper-based HTTP client dependencies (optional)
+hyper = { version = "1.5", features = ["client", "http1", "http2"], optional = true }
+hyper-util = { version = "0.1.20", features = ["client", "client-legacy", "tokio"], optional = true }
+hyper-rustls = { version = "0.27.10", default-features = false, features = ["http1", "http2", "aws-lc-rs"], optional = true }
+http-body-util = { version = "0.1", features = [], optional = true }
+tower = { version = "0.5", features = ["util"], optional = true }
+async-compression = { version = "0.4", features = ["tokio", "gzip", "brotli"], optional = true }
+tokio-util = { version = "0.7", features = ["io"], optional = true }
+rustls = { version = "0.23.44", features = ["aws_lc_rs", "std"], default-features = false, optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+webpki-roots = { version = "1", optional = true }
+tokio = { version = "1.44", features = ["time", "rt"], optional = true }
+tokio-tungstenite = { version = "0.26.2", default-features = false, features = ["handshake"], optional = true }
+tokio-rustls = { version = "0.26", features = ["aws_lc_rs"], default-features = false, optional = true }
+h3 = { version = "=0.0.9", features = ["i-implement-a-third-party-backend-and-opt-into-breaking-changes"], optional = true }
+h3-quinn = { version = "=0.0.12", optional = true }
+h2 = { version = "0.4", optional = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"], optional = true }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
+cookie_store = { version = "0.21", optional = true }
+publicsuffix = { version = "2.3", optional = true }
+url = { version = "2.5", optional = true }
+mime = { version = "0.3.17", optional = true }
+percent-encoding = { version = "2", optional = true }
+base64 = { version = "0.22", optional = true }
+
+product-os-log-trace = { version = "0.0.7", default-features = false }
+
+serde = { version = "1.0.217", features = [], default-features = false, optional = true } # Support for serialize/deserialize objects
+serde_json = { version = "1.0.137", features = ["alloc"], default-features = false, optional = true } # Support for JSON structures
+serde_urlencoded = { version = "0.7.1", features = [], default-features = false, optional = true } # Support for URL encoded structures
+
+futures-util = { version = "0.3.31", features = [], default-features = false, optional = true }
+bytes = { version = "1.9.0", features = [], default-features = false, optional = true }
+
+product-os-http = { version = "0.0.12", features = [], default-features = false, optional = true }
+product-os-http-body = { version = "0.0.27", features = [], default-features = false, optional = true }
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-security = { path = "../product-os-security" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+
+[dev-dependencies]
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
+futures-util = "0.3.31"
+product-os-log-trace = { version = "0.0.7", features = ["tracing"] }
+product-os-security = { version = "0.0.73", default-features = false, features = ["certificates", "quantum_tls"] }
+tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time"] }
+serde_json = "1.0"
+bytes = "1.9"
+flate2 = "1"
+brotli = "8"
+hyper = { version = "1.5", features = ["server", "http1", "http2"] }
+opentelemetry = { version = "0.31", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "0.31", default-features = false, features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
+tracing-opentelemetry = { version = "0.32", default-features = false }
+
+
+
+[features]
+url = ["dep:url"]
+distributed-tracing = ["product-os-log-trace/opentelemetry", "url"]
+# No features are enabled by default.
+default = []
+
+# Alloc-only types. Network transport requires std_hyper.
+uri = ["product-os-http"]
+method = ["product-os-http", "serde", "serde/derive"]
+response = ["product-os-http", "product-os-http-body"]
+request = ["dep:bytes", "serde", "serde/derive", "method", "response", "product-os-http", "product-os-http-body"]
+
+# Standard-library HTTP types
+method_std = ["product-os-http/std", "serde", "serde/derive"]
+response_std = ["product-os-http/std", "product-os-http-body/std"]
+request_std = ["dep:bytes", "serde", "serde/derive", "method_std", "response_std", "product-os-http/std", "product-os-http-body/std"]
+
+# Base std features (shared)
+std_base = ["request_std", "response_std", "method_std", "serde/derive"]
+
+# Hyper transport with Tokio and Rustls
+std_hyper = [
+    "std_base",
+    "hyper",
+    "hyper-util",
+    "hyper-rustls",
+    "http-body-util",
+    "rustls",
+    "rustls-native-certs",
+    "tokio-rustls",
+    "dep:product-os-security",
+    "tokio",
+    "tower",
+    "tokio/time",
+    "futures-util",
+    "dep:url",
+    "dep:percent-encoding",
+    "dep:base64",
+]
+
+# Hyper optional features
+hyper_compression = ["std_hyper", "dep:async-compression", "dep:tokio-util", "product-os-http-body/stream"]
+hyper_cookies = ["std_hyper", "dep:cookie_store", "dep:publicsuffix", "url"]
+webpki_roots = ["std_hyper", "dep:webpki-roots"]
+http_client = ["std_hyper", "stream_hyper", "webpki_roots", "json", "form"]
+blocking_client = ["http_client", "tokio/rt-multi-thread"]
+sse = ["http_client", "dep:mime", "futures-util/std"]
+websocket = ["std_hyper", "dep:tokio-tungstenite", "tokio/net", "tokio/io-util", "tokio/sync", "tokio/macros", "futures-util/sink", "futures-util/std"]
+system_proxy = ["http_client", "hyper-util/client-proxy", "hyper-util/client-proxy-system"]
+mailbox_public_acme_tls = ["std_hyper", "product-os-security/quantum_tls_mailbox_acme"]
+classical_tls = ["std_hyper", "product-os-security/classical_tls"]
+
+# Hyper with optional compression and cookies
+std_hyper_full = [
+    "std_hyper",
+    "hyper_compression", 
+    "hyper_cookies",
+]
+
+# Opt-in QUIC transport. TCP remains the default until explicitly selected.
+http3 = ["std_hyper", "dep:h3", "dep:h3-quinn", "dep:h2", "dep:quinn", "dep:bytes", "tokio/net", "tokio/sync", "tokio/rt", "tokio/macros", "tokio/io-util", "futures-util/std"]
+
+# Optional serialization support
+json = ["serde_json"]
+form = ["serde_urlencoded", "serde"]
+
+# Streaming body and Hyper streaming methods
+stream = ["product-os-http-body/stream"]
+stream_hyper = ["stream"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

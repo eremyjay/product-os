@@ -1,0 +1,6 @@
+# Example ACL: signals denied
+# Matches SignalConfig structure
+
+[[deny]]
+signal = "SIGKILL"
+target = "any"

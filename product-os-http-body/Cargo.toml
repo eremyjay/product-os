@@ -1,0 +1,91 @@
+[package]
+name = "product-os-http-body"
+version = "0.0.27"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "HTTP body types and streaming adapters for std and no_std targets."
+documentation = "https://docs.rs/product-os-http-body"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-http-body"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["http", "body", "http-body", "no-std", "async"]
+categories = ["web-programming", "network-programming", "no-std", "asynchronous"]
+# workspace = ""
+build = false
+# links = ""
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+[dependencies]
+# Core dependencies
+thiserror = { version = "2.0.11", features = [], default-features = false, optional = false }
+
+bytes = { version = "1.9.0", features = [], default-features = false, optional = false }
+
+axum-core = { version = "0.5.0", features = [], default-features = false, optional = true }
+http-body = { version = "1.0.1", features = [], default-features = false, optional = true }
+http-body-util = { version = "0.1.2", features = [], default-features = false, optional = true }
+
+hyper = { version = "1.5.2", features = [], default-features = false, optional = true }
+
+futures = { version = "0.3.31", features = [], default-features = false, optional = false }
+futures-util = { version = "0.3.31", features = ["alloc"], default-features = false, optional = false }
+pin-project-lite = { version = "0.2.16", features = [], default-features = false, optional = false }
+
+tokio-util = { version = "0.7.15", features = ["io"], default-features = false, optional = true }
+futures-core = { version = "0.3.31", features = [], default-features = false, optional = true }
+sync_wrapper = { version = "1.0.2", features = ["futures"], default-features = false, optional = true }
+tokio = { version = "1.44.2", features = ["fs", "time"], default-features = false, optional = true }
+
+# Product OS dependencies - features configured in [patch.crates-io] section are ignored
+# Configure features here in [dependencies] section instead
+product-os-http = { version = "0.0.12", features = [], default-features = false, optional = false }
+
+[patch.crates-io]
+product-os-http = { path = "../product-os-http" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "sync", "rt-multi-thread"] }
+
+[features]
+default = ["std"]
+std = [
+    "product-os-http/std",
+    "bytes/std",
+    "thiserror/std",
+    "http-body",
+    "http-body-util"
+]
+axum = ["axum-core", "std"]
+box_body = ["std"]
+incoming = ["hyper", "stream"]
+stream = [
+    "hyper",
+    "tokio-util",
+    "futures-core",
+    "sync_wrapper",
+    "tokio",
+    "std"
+]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

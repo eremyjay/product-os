@@ -1,0 +1,54 @@
+# Development-only UX overlay for the Product OS Agents appliance.
+#
+# The production daemon image deliberately contains only the compiled UX. This
+# sidecar keeps the daemon appliance unchanged while serving the mounted Vue
+# source through Vite HMR on the familiar appliance URL, :8741.
+#
+# Usage:
+#   PRODUCT_OS_AGENTS_DAEMON_IMAGE=product-os-agents-daemon:local \
+#   PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE="$HOME/.local/state/product-os/agents-daemon/operator-token" \
+#   docker compose -f compose.yaml -f compose.ux-hot-reload.yaml up -d
+services:
+  agents-daemon:
+    # Replace the static-UX port mapping from compose.yaml. The daemon API
+    # remains host-local on :8740; Vite proxies /api to it over the compose
+    # network and owns host :8741 for HMR.
+    # `!override` replaces the static daemon UI mapping. `!reset` with a
+    # sequence is parsed inconsistently by Compose versions and can remove the
+    # API mapping as well as the static-UX mapping.
+    ports: !override
+      - "127.0.0.1:8740:8740"
+
+  agents-ux-dev:
+    image: node:22-bookworm-slim
+    working_dir: /workspace
+    command:
+      - /bin/sh
+      - -ec
+      - >-
+        test -d node_modules/vite || npm ci;
+        export VITE_POSAGENTS_TOKEN="$$(tr -d '\n' < /run/secrets/product-os-agents-token)";
+        export VITE_DEV_PROXY_TARGET=http://agents-daemon:8740;
+        export VITE_DEV_TOWER_PROXY_TARGET=http://agents-daemon:8740;
+        exec npm run dev -- --host 0.0.0.0
+    ports:
+      - "127.0.0.1:8741:5174"
+    environment:
+      # Docker Desktop file events from bind mounts are not consistently
+      # forwarded into Linux containers. Polling makes source edits reliably
+      # reach Vite's transform and HMR pipeline on every supported host.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+      # Lets the browser configure provider discovery for the appliance rather
+      # than probing its own container-local loopback address.
+      VITE_POSAGENTS_APPLIANCE: "true"
+    volumes:
+      - ../../../product-os-agents-ux/apps/web:/workspace
+      - mission-ux-node-modules:/workspace/node_modules
+      - ${PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE:?set an operator token file}:/run/secrets/product-os-agents-token:ro
+    depends_on:
+      - agents-daemon
+    restart: unless-stopped
+
+volumes:
+  mission-ux-node-modules:

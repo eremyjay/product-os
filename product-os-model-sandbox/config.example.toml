@@ -1,0 +1,157 @@
+# product-os-model-sandbox configuration
+# Copy this file to product-os-model-sandbox.toml (or ~/.config/product-os-model-sandbox/config.toml) and
+# customise to your needs.
+
+[sandbox]
+name = "my-sandbox"
+# Use OS-level sandboxing (seccomp on Linux, sandbox-exec on macOS).
+# Disable if the OS sandbox is not available or not needed.
+os_sandbox = true
+# on_deny: "deny" (default) or "prompt" (4-option interactive prompt)
+# recursive: true enables policy enforcement on child processes
+# config_format: preferred format for new files ("toml", "yaml", "json")
+# inherit: list of profile names to compose
+on_deny = "prompt"
+recursive = false
+config_format = "toml"
+# inherit = ["restrictive", "python-dev"]
+
+[sandbox.session_dir]
+# root_path = "./sandbox-workdir"
+prefix = "sandbox-session-"
+persist = false
+max_size_mb = 500
+
+[sandbox.acl_paths]
+directories = ["~/.config/product-os-model-sandbox/acl", "./sandbox-acl"]
+
+[sandbox.audit]
+enabled = true
+# log_file = "./sandbox-audit.jsonl"
+format = "jsonl"
+# max_entries = 10000
+
+[policy]
+# Default action when no rule matches: "allow", "deny", or "prompt"
+default = "deny"
+
+# Commands that are always allowed.
+[[policy.allow]]
+command = "ls"
+
+[[policy.allow]]
+command = "cat"
+
+[[policy.allow]]
+command = "echo"
+
+# Commands that are always denied.
+[[policy.deny]]
+command = "rm"
+args = ["-rf", "/"]
+
+# Commands that require interactive approval before running.
+[[policy.prompt]]
+command = "curl"
+message = "curl wants to access the network"
+
+[filesystem]
+# Paths the sandbox can read from.
+read = ["/usr", "/etc", "."]
+# Paths the sandbox can write to.
+write = ["/tmp", "./output"]
+# Paths that are always denied (takes precedence).
+deny = ["/etc/shadow", "/etc/passwd"]
+
+[network]
+# Whether outbound network access is allowed at all.
+allow = false
+# If allow = true, restrict to these hosts only (empty = unrestricted).
+# allow_hosts = ["api.example.com", "registry.npmjs.org"]
+# These ACLs are also enforced in the software sandbox layer when the OS-level
+# sandbox cannot enforce host/IP/port rules directly.
+# [network.hosts]
+# allow = ["*.trusted.internal"]
+# deny = ["*.blocked.example"]
+# [network.ip_addresses]
+# deny = ["10.0.0.0/8", "192.168.0.0/16"]
+# [network.tcp_ports]
+# deny = [{ single = 22 }]
+# [network.udp_ports]
+# deny = [{ single = 53 }]
+
+[resources]
+# Maximum number of child processes the sandbox may spawn.
+max_processes = 10
+# Maximum virtual memory (address space) in megabytes.
+max_memory_mb = 512
+# Wall-clock timeout in seconds; the command is killed if it exceeds this.
+timeout_seconds = 30
+# Maximum CPU time in seconds (distinct from wall-clock timeout).
+# Enforced via RLIMIT_CPU on Linux/macOS, PerProcessUserTimeLimit on Windows.
+max_cpu_seconds = 60
+# Maximum size of any single file the process may write (megabytes).
+# Enforced via RLIMIT_FSIZE on Linux/macOS. Not enforced on Windows.
+max_file_size_mb = 100
+# Maximum number of open file descriptors.
+# Enforced via RLIMIT_NOFILE on Linux/macOS. Not enforced on Windows.
+max_open_files = 256
+# Maximum stack size in megabytes.
+# Enforced via RLIMIT_STACK on Linux/macOS. Not enforced on Windows.
+max_stack_size_mb = 8
+# Maximum number of file locks (Linux only; warning on other platforms).
+# max_file_locks = 64
+# Whether core dumps are allowed. Defaults to false (disabled) when OS
+# sandboxing is active, preventing information leaks via crash dumps.
+core_dump = false
+# Kill the process if no stdout/stderr output is produced for this many seconds.
+# Useful for detecting hung processes.
+# idle_timeout_seconds = 30
+
+[permissions]
+# Coarse-grained IO permission toggles.  Each defaults to true (allowed).
+# Setting a permission to false blocks that category regardless of other config.
+# The fine-grained [filesystem], [network], and [resources] sections can further
+# restrict (but not widen) what is allowed here.
+
+# TCP/UDP over inet/inet6 (both inbound and outbound).
+network = true
+# DNS resolution (port 53).  Useful to allow while blocking other network.
+dns = true
+# Filesystem read operations.
+file_read = true
+# Filesystem write operations.
+file_write = true
+# Spawning child processes (exec).
+process_spawn = true
+# Unix domain sockets (AF_UNIX).
+unix_sockets = true
+# Pipes, shared memory, System V IPC, semaphores.
+ipc = true
+# Access to device files (/dev/*).
+device_access = true
+# Reading environment variables (best-effort enforcement).
+env_access = true
+
+[environment]
+# Enabling [environment] replaces the inherited process environment with the
+# filtered set below plus any explicit overrides from [[environment.set]].
+# Safe starting allowlist examples: PATH, HOME, USER, LANG, LC_*, TMPDIR, TEMP.
+# allow = ["PATH", "HOME", "USER", "LANG", "LC_*"]
+# deny = ["AWS_*", "*_SECRET*", "*_TOKEN*"]
+# [[environment.set]]
+# name = "SANDBOX"
+# value = "true"
+
+# Model HTTP gateway (feature `gateway`). The listen socket is served by product-os-server;
+# point clients at this bind address and set upstream to your provider base URL.
+# [gateway]
+# listen = "127.0.0.1:8742"
+# upstream = "https://api.openai.com"
+# path_prefix = "/v1"
+# Set this to the name of an environment variable holding a bearer token when
+# binding beyond loopback. Example: PRODUCT_OS_GATEWAY_TOKEN
+# auth_token_env = "PRODUCT_OS_GATEWAY_TOKEN"
+# max_request_body_bytes = 10485760
+# deny_message_patterns = ["SECRET", "/sk-[a-zA-Z0-9]+/"]
+# output_on_violation = "block"  # or "redact"

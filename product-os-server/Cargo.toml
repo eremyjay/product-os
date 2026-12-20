@@ -1,0 +1,268 @@
+[package]
+name = "product-os-server"
+version = "0.0.64"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
+description = "Configurable HTTP server with routing, TLS, middleware, and Product OS integrations."
+documentation = "https://docs.rs/product-os-server"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-server"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["web-programming", "network-programming"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
+
+# Core dependencies  
+parking_lot = { version = "0.12.3", features = ["send_guard"], default-features = false, optional = true }
+tokio = { version = "1.43.0", features = ["signal"], default-features = false, optional = true } # For async capabilities
+# embassy-executor = { version = "0.3.2", features = ["defmt", "nightly", "integrated-timers", "arch-cortex-m", "executor-thread"], optional = true }
+
+serde = { version = "1.0.217", features = ["derive"], default-features = false } # Support for serialize/deserialize objects
+serde_json = { version = "1.0.137", features = ["alloc"], default-features = false } # Support for JSON structures
+
+hyper = { version = "1.5.2", features = ["client"], default-features = false, optional = true } # For web server capability
+hyper-util = { version = "0.1.10", default-features = false, optional = true }
+hyper-tungstenite = { version = "0.15", default-features = false, optional = true }
+axum = { version = "0.8.1", default-features = false, optional = true } # Web framework using hyper and tower
+
+
+# TLS support
+rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"], optional = true } # TLS library for Rust
+tokio-rustls = { version = "0.26.1", default-features = false, optional = true }
+h3 = { version = "=0.0.9", optional = true }
+h3-quinn = { version = "=0.0.12", optional = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"], optional = true }
+tokio-tungstenite = { version = "0.24", default-features = false, optional = true }
+
+# Optional packages supported by features enabled
+csp = { version = "2.0.0", default-features = false, optional = true }
+tower-http = { version = "0.6.2", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.7", default-features = false }
+product-os-http-body = { version = "0.0.27", default-features = false }
+
+
+product-os-net = { version = "0.0.4", default-features = true }
+product-os-router = {  version = "0.0.53", default-features = false, features = ["backend-adapter"] }
+product-os-configuration = { version = "0.0.48", default-features = true }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
+product-os-utilities = {  version = "0.0.38", features = ["networking_std"], default-features = false }
+
+product-os-async-executor = { version = "0.0.22", features = ["hyper_executor"], default-features = false }
+product-os-command-control = { version = "0.0.39", features = ["relational_store"], default-features = false, optional = true }
+product-os-store = {  version = "0.0.47", default-features = true, optional = true }
+product-os-capabilities = {  version = "0.0.38", default-features = false, optional = true }
+
+# Optional higher-level service dependencies
+product-os-oauth-oidc = { version = "0.0.30", features = ["server"], default-features = false, optional = true }
+product-os-authentication = { version = "0.0.16", default-features = false, optional = true }
+product-os-content = { version = "0.0.15", default-features = false, optional = true }
+product-os-service-handler = { version = "0.0.22", default-features = false, optional = true }
+
+
+
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-authentication = { path = "../product-os-authentication" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-messaging = { path = "../product-os-messaging" }
+product-os-monitoring = { path = "../product-os-monitoring" }
+product-os-net = { path = "../product-os-net" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-store-macros = { path = "../product-os-store-macros" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-utilities = { path = "../product-os-utilities" }
+product-os-command-control = { version = "0.0.39", path = "../product-os-command-control" }
+product-os-oauth-oidc = { version = "0.0.30", path = "../product-os-oauth-oidc" }
+product-os-content = { version = "0.0.15", path = "../product-os-content" }
+product-os-service-handler = { version = "0.0.22", path = "../product-os-service-handler" }
+
+
+
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-router/distributed-tracing"]
+default = ["framework_flow", "core", "executor_tokio"]
+std = []
+legacy-api = ["product-os-router/legacy-api"]
+core = ["parking_lot", "hyper", "hyper-util", "security"]
+security = ["dep:product-os-security", "product-os-security/default"]
+security_certificates = ["security", "product-os-security/certificates", "product-os-security/file"]
+dual_server = ["tls", "executor_tokio", "dep:tower"]
+executor_tokio = ["tokio", "tokio/net", "tokio/io-util", "tokio/rt", "tokio/rt-multi-thread", "tokio/time", "tokio/sync", "tokio/macros", "product-os-async-executor/exec_tokio", "product-os-async-executor/default", "tokio-rustls", "hyper", "hyper-util", "hyper-util/server-auto", "hyper-util/tokio"]
+
+# Framework selection (router + axum/flow only — optional controller stack is separate)
+framework_axum = ["security", "product-os-router/framework_axum", "product-os-oauth-oidc?/framework_axum", "product-os-authentication?/framework_axum", "product-os-content?/framework_axum", "product-os-service-handler?/framework_axum", "product-os-router/std", "axum", "axum/tokio", "axum/http1", "axum/http2",
+    "hyper-util/http1", "hyper-util/http2"]
+framework_flow = ["security", "product-os-http-body/box_body", "product-os-router/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-router/std",
+    "hyper-util/http1", "hyper-util/http2", "hyper-util/server-auto", "hyper-util/tokio"]
+flow_axum_compat = ["framework_flow", "product-os-router/flow_axum_compat", "axum", "axum/tokio"]
+
+# all = ["default", "controller", "tls", "ws", "sse", "cors"]
+
+tls = ["rustls", "hyper-util", "security_certificates", "product-os-security/classical_tls"]
+http3 = ["tls", "executor_tokio", "tokio/io-util", "dep:h3", "dep:h3-quinn", "dep:quinn", "dep:tower"]
+cors = ["tower-http/cors", "product-os-router/cors"]
+cspolicy = ["csp"]
+csrf = ["product-os-router/csrf"]
+prometheus = ["product-os-router/prometheus"]
+ws = ["product-os-router/ws", "hyper-tungstenite", "dep:tokio-tungstenite"]
+sse = ["product-os-router/sse"]
+
+controller = [
+    "core",
+    "product-os-router/extract_headers",
+    "dep:product-os-command-control",
+    "product-os-command-control/std_base",
+    "dep:product-os-capabilities",
+    "product-os-capabilities/std_base",
+    "dep:product-os-store",
+    "product-os-store/relational_store",
+    "security_certificates",
+]
+
+# Align controller stack with framework selection.
+controller_framework_axum = [
+    "controller",
+    "product-os-command-control/framework_axum",
+    "product-os-capabilities/framework_axum",
+]
+controller_framework_flow = [
+    "controller",
+    "product-os-command-control/framework_flow",
+    "product-os-capabilities/framework_flow",
+]
+
+postgres_store = [
+    "dep:product-os-store",
+    "product-os-store/sqlx_postgres_relational_store",
+    "product-os-command-control?/postgres_store",
+]
+sqlite_store = [
+    "dep:product-os-store",
+    "product-os-store/sqlx_sqlite_relational_store",
+    "product-os-command-control?/sqlite_store",
+]
+
+redis_key_value_store = [
+    "dep:product-os-store",
+    "product-os-store/redis_key_value_store",
+    "product-os-command-control?/redis_key_value_store",
+]
+memory_key_value_store = [
+    "dep:product-os-store",
+    "product-os-store/memory_key_value_store",
+    "product-os-command-control?/memory_key_value_store",
+]
+file_key_value_store = [
+    "dep:product-os-store",
+    "product-os-store/file_key_value_store",
+    "product-os-command-control?/file_key_value_store",
+]
+
+redis_queue_store = ["dep:product-os-store", "product-os-store/redis_queue_store"]
+memory_queue_store = ["dep:product-os-store", "product-os-store/memory_queue_store"]
+
+compression = ["tower-http/compression-full", "tower-http/decompression-full", "product-os-router/compression"]
+middleware = ["product-os-router/middleware"]
+multipart = ["product-os-router/multipart"]
+form = ["product-os-router/form"]
+validation = ["product-os-router/validation"]
+
+support_feature_service = ["controller", "product-os-capabilities/feature_service"]
+
+extract_headers = ["product-os-router/extract_headers"]
+
+oidc = ["dep:product-os-oauth-oidc", "controller", "product-os-oauth-oidc/server"]
+authentication = [
+    "dep:product-os-authentication",
+    "product-os-authentication/core_authentication",
+    "postgres_store",
+    "core",
+    "executor_tokio",
+    "controller",
+    "product-os-authentication/platform",
+]
+content = ["dep:product-os-content", "product-os-content/platform", "controller"]
+service_handler = ["dep:product-os-service-handler", "product-os-service-handler/service_handler", "controller"]
+
+# Invoke the axum router without TCP (Vercel Functions, tests, custom adapters).
+serverless-vercel = [
+    "core",
+    "executor_tokio",
+    "dep:vercel_runtime",
+    "dep:tower",
+    "dep:url",
+]
+
+[dependencies.vercel_runtime]
+version = "2.4"
+default-features = false
+optional = true
+
+[dependencies.tower]
+version = "0.5"
+features = ["util"]
+optional = true
+
+[dependencies.url]
+version = "2"
+optional = true
+
+[dev-dependencies]
+base64 = "0.22"
+flate2 = "1"
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "time", "net"] }
+futures = { version = "0.3" }
+product-os-request = { version = "0.0.65", default-features = false, features = ["http_client", "websocket", "sse", "http3", "classical_tls"] }
+rustls-pemfile = "2"
+hyper = { version = "1.5.2", features = ["client", "http1", "http2"] }
+hyper-util = { version = "0.1.20", features = ["tokio"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-webpki-roots"] }
+rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"] }
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

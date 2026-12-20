@@ -1,0 +1,60 @@
+[package]
+name = "product-os-openapi"
+version = "0.0.7"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Rust types for Swagger 2.0 and OpenAPI 3.x specifications."
+documentation = "https://docs.rs/product-os-openapi"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-openapi"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "openapi", "swagger", "api", "specification"]
+categories = ["data-structures", "parsing", "web-programming"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+no-std-compat = { version = "0.4.1", features = ["alloc"], optional = false }
+
+serde = { version = "1.0.219", features = [], default-features = false, optional = true }  # JSON data representation
+serde_json = { version = "1.0.141", features = [], default-features = false, optional = true }  # JSON data representation
+
+[patch.crates-io]
+
+[features]
+default = ["std", "openapi"]
+std = ["no-std-compat/std", "openapi"]
+openapi = ["serde", "serde/derive", "serde_json", "serde_json/alloc"]
+
+[[bench]]
+name = "basic_bench"
+harness = false
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

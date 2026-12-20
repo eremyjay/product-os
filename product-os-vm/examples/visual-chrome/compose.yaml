@@ -1,0 +1,30 @@
+# Opt-in visual browser fixture. It deliberately shares the relay-workload
+# network namespace, so Chromium's TCP and UDP/QUIC traffic takes precisely
+# the same TUN -> SOCKS -> gateway -> mobile path as any other VM workload.
+#
+# It is not part of the generic product-os-vm runtime. Chromium DevTools is
+# exposed only on loopback for local observability.
+services:
+  relay-workload:
+    build:
+      context: ../../..
+      dockerfile: product-os-vm/container/Dockerfile
+      pull: false
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    # The visual sidecar shares this namespace, so this is Chromium's
+    # loopback-only DevTools bridge rather than a host-network escape hatch.
+    ports:
+      # A configurable host bridge lets Docker Desktop and a running Colima or
+      # UTM fixture coexist. The Chromium process still sees only loopback in
+      # the shared workload namespace.
+      - "127.0.0.1:${PRODUCT_OS_VM_VISUAL_DEVTOOLS_PORT:-9224}:9222"
+    environment:
+      PRODUCT_OS_VM_SOCKS5_PROXY: ${PRODUCT_OS_VM_SOCKS5_PROXY:?set PRODUCT_OS_VM_SOCKS5_PROXY}
+      PRODUCT_OS_VM_PROXY_BYPASS: ${PRODUCT_OS_VM_PROXY_BYPASS:?set PRODUCT_OS_VM_PROXY_BYPASS}
+      PRODUCT_OS_VM_GATEWAY_BYPASS: ${PRODUCT_OS_VM_GATEWAY_BYPASS:?set PRODUCT_OS_VM_GATEWAY_BYPASS}
+      PRODUCT_OS_VM_SOURCE_APPLICATION_ID: com.productos.vm.visual_chrome
+    command: ["/bin/sleep", "infinity"]
+    restart: unless-stopped

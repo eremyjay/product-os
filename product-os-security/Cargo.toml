@@ -1,0 +1,157 @@
+[package]
+name = "product-os-security"
+version = "0.0.73"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Cryptographic APIs for hashing, encryption, authentication, signatures, and TLS."
+documentation = "https://docs.rs/product-os-security"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-security"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["cryptography", "authentication"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# Clippy lints for security and code quality
+[lints.clippy]
+# Require explicit error handling
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+# Safety and correctness
+indexing_slicing = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+
+# Performance
+inefficient_to_string = "warn"
+unnecessary_wraps = "warn"
+
+# Style (less strict)
+missing_docs_in_private_items = "allow"  # Too noisy for internal items
+
+[lints.rust]
+unsafe_code = "warn"
+missing_docs = "warn"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+no-std-compat = { version = "0.4.1", features = ["alloc"], optional = false }
+
+blake2 = { version = "0.10.6", features = [], default-features = false, optional = true }
+argon2 = { version = "0.5.3", features = [], default-features = false, optional = true }
+
+orion = { version = "0.17.6", features = [], default-features = false, optional = true }
+aws-lc-rs = { version = "1.18", default-features = false, features = ["aws-lc-sys", "alloc"], optional = true }
+
+hkdf = { version = "0.12.4", features = [], default-features = false, optional = true }
+
+jwt-compact = { version = "0.8.0", features = [], default-features = false, optional = true }
+
+sha2 = { version = "0.10.8", features = [], default-features = false, optional = true }
+hmac = { version = "0.12.1", default-features = false, optional = true }
+sha1 = { version = "0.10.6", default-features = false, optional = true }
+
+serde = { version = "1.0.217", features = ["derive", "alloc"], default-features = false, optional = false }
+serde_json = { version = "1.0.137", features = [], default-features = false, optional = true }  # JSON data representation
+
+# Date and Time Handling
+chrono = { version = "0.4.38", features = [], default-features = false, optional = true }
+
+# TLS support
+rustls = { version = "0.23.44", features = ["aws_lc_rs", "std"], default-features = false, optional = true } # TLS library for Rust
+rustls-pki-types = { version = "1.11.0", features = [], default-features = false, optional = true }
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem", "x509-parser"], optional = true }
+time = { version = "0.3.47", default-features = false, features = ["std"], optional = true }
+x509-parser = { version = "0.16.0", optional = true }
+
+
+product-os-random = { version = "0.0.34", features = [], default-features = false, optional = true }
+libc = { version = "0.2", default-features = false, optional = true }
+product-os-async-executor = { version = "0.0.22", features = [], default-features = false, optional = true }
+product-os-urlencoding = { version = "0.0.4", features = [], default-features = false, optional = true }
+
+
+[patch.crates-io]
+product-os-random = { path = "../product-os-random" }
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+
+
+[features]
+default = ["no-std-compat/std", "product-os-random/default", "os-rng", "product-os-async-executor/default", "chrono/clock"]
+os-rng = ["product-os-random/core", "no-std-compat/std"]
+all = ["default", "generator", "hash", "password_hash", "mac", "auth_verify", "jwt_auth_verify", "jwt_encrypt_decrypt",
+       "ml_kem_key_store", "symmetric_encrypt_decrypt", "public_private_sign_verify", "time_otp", "string_safe", "certificates",
+       "byte_vector", "file", "hmac_sha256"]
+
+generator = ["product-os-random/constrained"]
+mac = ["blake2"]
+password_hash = ["argon2/alloc", "argon2/password-hash", "product-os-random/constrained", "product-os-random/core"]
+hash = ["blake2", "generator"]
+hasher = ["blake2"]
+jwt_encrypt_decrypt = ["orion", "product-os-random/constrained"]
+jwt_auth_verify = ["os-rng", "jwt-compact", "chrono/clock", "generator", "product-os-async-executor/moment", "serde_json/alloc"]
+byte_vector = ["serde_json/alloc"]
+auth_verify = ["hash", "mac", "generator", "serde_json/alloc", "product-os-urlencoding"]
+ml_kem_key_store = ["dep:aws-lc-rs", "product-os-random/constrained", "product-os-random/core", "hkdf", "dep:sha2"]
+symmetric_encrypt_decrypt = ["orion", "product-os-random/constrained"]
+time_otp = ["dep:hmac", "dep:sha1", "dep:sha2", "chrono/clock", "product-os-async-executor/moment"]
+string_safe = ["product-os-urlencoding"]
+random = ["product-os-random/core"]
+thread_send = ["product-os-random/send_only"]
+custom = ["product-os-random/custom"]
+
+# std
+jwt_encrypt_decrypt_std = ["orion/safe_api"]
+public_private_sign_verify = ["dep:aws-lc-rs"]
+hmac_sha256 = ["dep:aws-lc-rs"]
+certificates = ["rustls", "rustls-pki-types", "no-std-compat/std", "dep:rcgen", "dep:time", "dep:aws-lc-rs"]
+quantum_tls = ["rustls", "no-std-compat/std"]
+classical_tls = ["rustls", "no-std-compat/std"]
+quantum_tls_mailbox_acme = ["quantum_tls"]
+quantum_jwt = ["public_private_sign_verify", "serde_json/alloc", "base64url"]
+base64url = []
+certificates-managed = ["certificates", "file", "dep:x509-parser", "dep:sha2", "dep:libc"]
+
+file = []
+
+[dev-dependencies]
+tempfile = "3"
+
+[[test]]
+name = "certificates_managed"
+path = "tests/certificates_managed.rs"
+required-features = ["certificates-managed"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

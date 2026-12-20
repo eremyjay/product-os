@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "method": "ui/notifications/tool-result",
+  "params": {
+    "content": [{ "type": "text", "text": "Weather in Paris: clear skies, 18 °C." }],
+    "structuredContent": {
+      "city": "Paris",
+      "conditions": "Clear skies",
+      "temperatureCelsius": 18,
+      "updatedAt": "2026-11-22T00:00:00Z"
+    },
+    "_meta": { "source": "reference-example" }
+  }
+}

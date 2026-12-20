@@ -1,0 +1,53 @@
+# Run an arbitrary OCI workload in Product OS VM's already-routed network
+# namespace.  The relay-workload container owns /dev/net/tun and NET_ADMIN;
+# relay-app gets neither.  Sharing its network namespace makes every TCP, UDP,
+# DNS, and QUIC packet from relay-app traverse the fail-closed TUN -> SOCKS
+# adapter -> host relay agent path.
+#
+# Usage (after sourcing the generated PRODUCT_OS_VM_* environment):
+#   PRODUCT_OS_WORKLOAD_IMAGE=curlimages/curl:8.12.1 \
+#   PRODUCT_OS_WORKLOAD_COMMAND='curl -fsS https://example.com/' \
+#   docker compose -f examples/workload-sidecar/compose.yaml up --build
+#
+# For Colima containerd replace `docker compose` with `nerdctl compose` inside
+# the Colima guest.  Do not copy PRODUCT_OS_VM_SOCKS5_PROXY into relay-app.
+services:
+  relay-workload:
+    build:
+      context: ../../..
+      dockerfile: product-os-vm/container/Dockerfile
+      pull: false
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      PRODUCT_OS_VM_SOCKS5_PROXY: ${PRODUCT_OS_VM_SOCKS5_PROXY:?source the generated relay VM environment}
+      PRODUCT_OS_VM_PROXY_BYPASS: ${PRODUCT_OS_VM_PROXY_BYPASS:?source the generated relay VM environment}
+      PRODUCT_OS_VM_GATEWAY_BYPASS: ${PRODUCT_OS_VM_GATEWAY_BYPASS:?source the generated relay VM environment}
+      PRODUCT_OS_VM_SOURCE_APPLICATION_ID: com.productos.vm.workload
+    command: ["/bin/sleep", "infinity"]
+    healthcheck:
+      test: ["CMD-SHELL", "ip link show tun0 >/dev/null 2>&1 && (ip route show default | grep -q 'dev tun0' || (ip route show 0.0.0.0/1 | grep -q 'dev tun0' && ip route show 128.0.0.0/1 | grep -q 'dev tun0'))"]
+      interval: 2s
+      timeout: 1s
+      retries: 25
+      start_period: 5s
+
+  relay-app:
+    image: ${PRODUCT_OS_WORKLOAD_IMAGE:?set an immutable workload image reference}
+    network_mode: "service:relay-workload"
+    depends_on:
+      relay-workload:
+        condition: service_healthy
+    # The workload is intentionally not privileged and never receives the
+    # authenticated SOCKS URL, OAuth credentials, relay CA, or device identity.
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    environment:
+      HOME: /tmp
+    command: ["/bin/sh", "-ec", "${PRODUCT_OS_WORKLOAD_COMMAND:?set the workload command}"]
+    restart: "no"

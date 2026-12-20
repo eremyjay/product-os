@@ -1,0 +1,88 @@
+[package]
+name = "product-os-capabilities"
+version = "0.0.38"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.88" # framework_flow and framework_axum both use product-os-router.
+description = "Traits and registries for server features and background services."
+documentation = "https://docs.rs/product-os-capabilities"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-capabilities"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "server", "features", "services", "modular"]
+categories = ["web-programming", "asynchronous", "no-std"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Core dependencies
+no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
+
+serde = { version = "1.0.217", features = ["derive"], default-features = true, optional = false } # Support for serialize/deserialize objects
+serde_json = { version = "1.0.140", features = ["alloc"], default-features = true, optional = false }
+
+parking_lot = { version = "0.12.3", features = ["send_guard"], default-features = false, optional = false }
+
+async-trait = { version = "0.1.85", features = [], default-features = false, optional = false }
+
+matchit = { version = "=0.8.4", features = [], default-features = false, optional = false }
+
+# Product OS dependencies - features configured in [patch.crates-io] section are ignored
+# Configure features here in [dependencies] section instead
+product-os-router = { version = "0.0.53", features = ["core"], default-features = false, optional = false }
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-router = { version = "0.0.53", path = "../product-os-router" }
+
+[dev-dependencies]
+tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
+
+[features]
+default = ["std_base", "framework_flow"]
+
+# Everything except framework choice.
+std_base = ["no-std-compat/std", "product-os-router/std"]
+
+feature_service = []
+
+# Framework forwarding: consumers choose which framework the router uses.
+framework_axum = ["product-os-router/framework_axum"]
+framework_flow = ["product-os-router/framework_flow"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

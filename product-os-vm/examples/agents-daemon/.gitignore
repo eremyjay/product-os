@@ -1,0 +1,2 @@
+# Appliance-local runtime state. Never commit operator credentials or tokens.
+.runtime/

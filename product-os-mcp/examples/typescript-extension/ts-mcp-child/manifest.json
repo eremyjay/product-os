@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "product-os-mcp.extension.v1",
+  "moduleId": "ts-mcp-child",
+  "version": "0.1.0",
+  "tools": [
+    {
+      "name": "ts_tools",
+      "description": "Federate the TypeScript MCP child server (tools are imported from its tools/list).",
+      "inputSchema": { "type": "object" },
+      "handler": {
+        "type": "mcpChild",
+        "command": "node",
+        "args": ["server.ts"],
+        "serverId": "ts-tools",
+        "cwd": "."
+      }
+    }
+  ]
+}

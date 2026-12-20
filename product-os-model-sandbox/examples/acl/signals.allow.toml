@@ -1,0 +1,10 @@
+# Example ACL: signals allowed to be sent
+# Matches SignalConfig structure (signal + target)
+
+[[allow]]
+signal = "SIGTERM"
+target = "children"
+
+[[allow]]
+signal = "SIGINT"
+target = "self"

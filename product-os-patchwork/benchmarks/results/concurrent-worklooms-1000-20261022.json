@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 1000,
+  "bytes_per_file": 4096,
+  "materialization_workers": [
+    2
+  ],
+  "runs": 3,
+  "trace_durability": false,
+  "results": [
+    {
+      "materialization_workers": 2,
+      "parallelism": 1,
+      "trials": [
+        {
+          "wall_seconds": 0.3232116669823881,
+          "aggregate_child_cpu_seconds": 0.233025,
+          "max_child_peak_rss_kib": 4928.0
+        },
+        {
+          "wall_seconds": 0.2402697499783244,
+          "aggregate_child_cpu_seconds": 0.210862,
+          "max_child_peak_rss_kib": 4960.0
+        },
+        {
+          "wall_seconds": 0.21688566700322554,
+          "aggregate_child_cpu_seconds": 0.198006,
+          "max_child_peak_rss_kib": 4928.0
+        }
+      ],
+      "median_wall_seconds": 0.2402697499783244,
+      "median_aggregate_child_cpu_seconds": 0.210862,
+      "median_max_child_peak_rss_kib": 4928.0,
+      "median_worklooms_per_second": 4.1619887650867975
+    },
+    {
+      "materialization_workers": 2,
+      "parallelism": 4,
+      "trials": [
+        {
+          "wall_seconds": 0.545331957982853,
+          "aggregate_child_cpu_seconds": 1.048679,
+          "max_child_peak_rss_kib": 5152.0
+        },
+        {
+          "wall_seconds": 0.5588960829772986,
+          "aggregate_child_cpu_seconds": 1.054993,
+          "max_child_peak_rss_kib": 5040.0
+        },
+        {
+          "wall_seconds": 0.5453685829997994,
+          "aggregate_child_cpu_seconds": 1.040824,
+          "max_child_peak_rss_kib": 5056.0
+        }
+      ],
+      "median_wall_seconds": 0.5453685829997994,
+      "median_aggregate_child_cpu_seconds": 1.048679,
+      "median_max_child_peak_rss_kib": 5056.0,
+      "median_worklooms_per_second": 7.33448923294775
+    },
+    {
+      "materialization_workers": 2,
+      "parallelism": 8,
+      "trials": [
+        {
+          "wall_seconds": 1.4784372499852907,
+          "aggregate_child_cpu_seconds": 2.1744499999999998,
+          "max_child_peak_rss_kib": 5120.0
+        },
+        {
+          "wall_seconds": 1.0108505000243895,
+          "aggregate_child_cpu_seconds": 2.225584,
+          "max_child_peak_rss_kib": 5248.0
+        },
+        {
+          "wall_seconds": 1.1242392919957638,
+          "aggregate_child_cpu_seconds": 2.249716,
+          "max_child_peak_rss_kib": 5168.0
+        }
+      ],
+      "median_wall_seconds": 1.1242392919957638,
+      "median_aggregate_child_cpu_seconds": 2.225584,
+      "median_max_child_peak_rss_kib": 5168.0,
+      "median_worklooms_per_second": 7.115922790599409
+    }
+  ]
+}

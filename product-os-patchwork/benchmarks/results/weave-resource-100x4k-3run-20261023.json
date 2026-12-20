@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-native-weave-preview-apply-resources",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_outside_timing": true,
+  "workload": "two child threads edit disjoint alternating paths; preview and apply weave right into left",
+  "details": [
+    {
+      "run": 1,
+      "preview": {
+        "wall_ms": 84.0972920123022,
+        "child_cpu_ms": 38.767999999999994,
+        "peak_rss_kib": 5024.0
+      },
+      "apply": {
+        "wall_ms": 611.161084001651,
+        "child_cpu_ms": 116.408,
+        "peak_rss_kib": 5488.0
+      }
+    },
+    {
+      "run": 2,
+      "preview": {
+        "wall_ms": 84.63404199574143,
+        "child_cpu_ms": 41.744,
+        "peak_rss_kib": 4960.0
+      },
+      "apply": {
+        "wall_ms": 527.1321249892935,
+        "child_cpu_ms": 99.323,
+        "peak_rss_kib": 5520.0
+      }
+    },
+    {
+      "run": 3,
+      "preview": {
+        "wall_ms": 85.24375001434237,
+        "child_cpu_ms": 42.126999999999995,
+        "peak_rss_kib": 5056.0
+      },
+      "apply": {
+        "wall_ms": 537.9320000065491,
+        "child_cpu_ms": 102.538,
+        "peak_rss_kib": 5472.0
+      }
+    }
+  ],
+  "summary": {
+    "preview": {
+      "wall_ms": {
+        "median": 84.63404199574143,
+        "nearest_rank_p95": 85.24375001434237,
+        "min": 84.0972920123022,
+        "max": 85.24375001434237
+      },
+      "child_cpu_ms": {
+        "median": 41.744,
+        "nearest_rank_p95": 42.126999999999995,
+        "min": 38.767999999999994,
+        "max": 42.126999999999995
+      },
+      "peak_rss_kib": {
+        "median": 5024.0,
+        "nearest_rank_p95": 5056.0,
+        "min": 4960.0,
+        "max": 5056.0
+      }
+    },
+    "apply": {
+      "wall_ms": {
+        "median": 537.9320000065491,
+        "nearest_rank_p95": 611.161084001651,
+        "min": 527.1321249892935,
+        "max": 611.161084001651
+      },
+      "child_cpu_ms": {
+        "median": 102.538,
+        "nearest_rank_p95": 116.408,
+        "min": 99.323,
+        "max": 116.408
+      },
+      "peak_rss_kib": {
+        "median": 5488.0,
+        "nearest_rank_p95": 5520.0,
+        "min": 5472.0,
+        "max": 5520.0
+      }
+    }
+  },
+  "limitations": [
+    "Patchwork-only on one host; no Git comparison",
+    "cache residency is uncontrolled; p95 is an observed tail estimate from a small sample",
+    "the disjoint-edit synthetic workload does not represent other weave shapes",
+    "peak RSS is per command, not simultaneous aggregate process memory"
+  ]
+}

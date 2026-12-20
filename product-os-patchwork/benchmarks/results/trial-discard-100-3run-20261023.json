@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-trial-loom-discard",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_outside_timing": true,
+  "timed_operations": [
+    "loom trial discard --preview --json",
+    "loom trial discard --apply --expect <fingerprint> --json"
+  ],
+  "runs_detail": [
+    {
+      "discard_preview_ms": 79.13108300999738,
+      "discard_apply_ms": 129.90437500411645
+    },
+    {
+      "discard_preview_ms": 89.59154100739397,
+      "discard_apply_ms": 135.98037499468774
+    },
+    {
+      "discard_preview_ms": 76.50479098083451,
+      "discard_apply_ms": 148.51245799218304
+    }
+  ],
+  "summary": {
+    "discard_preview_ms": {
+      "median": 79.13108300999738,
+      "min": 76.50479098083451,
+      "max": 89.59154100739397
+    },
+    "discard_apply_ms": {
+      "median": 135.98037499468774,
+      "min": 129.90437500411645,
+      "max": 148.51245799218304
+    }
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem",
+    "three trials are exploratory and cache residency is uncontrolled",
+    "trial start and verification are outside the timed operations",
+    "prune is excluded because it requires elapsed retention"
+  ]
+}

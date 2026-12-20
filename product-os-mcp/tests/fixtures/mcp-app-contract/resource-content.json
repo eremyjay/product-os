@@ -1,0 +1,11 @@
+{
+  "uri": "ui://example/weather/view",
+  "mimeType": "text/html;profile=mcp-app",
+  "text": "<!doctype html><html lang=\"en\"><body><main>Weather</main></body></html>",
+  "_meta": {
+    "ui": {
+      "csp": {},
+      "prefersBorder": true
+    }
+  }
+}

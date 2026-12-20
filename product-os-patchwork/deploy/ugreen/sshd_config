@@ -1,0 +1,24 @@
+Port 2222
+AddressFamily any
+ListenAddress 0.0.0.0
+HostKey /data/ssh/ssh_host_ed25519_key
+PidFile /run/sshd.pid
+AuthorizedKeysFile /data/ssh/authorized_keys
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AllowUsers patchwork
+ForceCommand /usr/local/bin/patchwork thread exchange serve
+SetEnv PATCHWORK_EXCHANGE_ROOT=/data/repositories PATH=/usr/local/bin:/usr/bin:/bin
+PermitTTY no
+PermitUserRC no
+DisableForwarding yes
+UseDNS no
+StrictModes yes
+LoginGraceTime 30
+MaxAuthTries 3
+MaxSessions 1
+LogLevel VERBOSE

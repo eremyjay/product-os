@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-trial-loom-lifecycle",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_outside_timing": true,
+  "timed_operations": [
+    "loom trial start",
+    "loom trial compare",
+    "loom trial promote"
+  ],
+  "runs_detail": [
+    {
+      "start_ms": 756.679542013444,
+      "compare_ms": 106.11433300073259,
+      "promote_ms": 352.53837500931695
+    },
+    {
+      "start_ms": 847.1553339913953,
+      "compare_ms": 92.18395801144652,
+      "promote_ms": 359.6304999955464
+    },
+    {
+      "start_ms": 730.7351249910425,
+      "compare_ms": 76.42812500125729,
+      "promote_ms": 382.450584002072
+    }
+  ],
+  "summary": {
+    "start_ms": {
+      "median": 756.679542013444,
+      "min": 730.7351249910425,
+      "max": 847.1553339913953
+    },
+    "compare_ms": {
+      "median": 92.18395801144652,
+      "min": 76.42812500125729,
+      "max": 106.11433300073259
+    },
+    "promote_ms": {
+      "median": 359.6304999955464,
+      "min": 352.53837500931695,
+      "max": 382.450584002072
+    }
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem",
+    "three trials are exploratory and cache residency is uncontrolled",
+    "discard, trial editing/recording, and concurrent trials are not timed"
+  ]
+}

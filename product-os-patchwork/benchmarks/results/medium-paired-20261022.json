@@ -1,0 +1,2426 @@
+{
+  "benchmark": "patchwork-vs-git-local-history-and-workloom-baseline",
+  "configuration": {
+    "bytes_per_file": 4096,
+    "content_profile": "mixed",
+    "edited_files_per_revision": 10,
+    "files": 1000,
+    "first_tool": "git",
+    "fixture_files": 6,
+    "fragment_storage": false,
+    "loom_source_reuse": "on",
+    "revision_change_mode": "full-rewrite",
+    "revisions": 2,
+    "runs": 3,
+    "small_file_fragments": false,
+    "swatch_pack_threshold_bytes": 65536,
+    "swatch_shard_width": 1,
+    "swatch_sync_workers": null,
+    "sync_swatch_collection": false,
+    "workload_note": "Each run uses fresh repositories with the same latest revision; matched operations alternate tool order by run; workers are not edited concurrently",
+    "worklooms": 1
+  },
+  "environment": {
+    "durability_trace_enabled": false,
+    "filesystem_and_cache_state": "before each matched command pair the harness reads all regular files in both repositories with a 1 MiB buffer to attempt a warm-cache baseline; host page-cache eviction and residency remain uncontrolled; command order alternates across runs",
+    "first_tool": "git",
+    "fragment_storage": false,
+    "git_storage_maintenance": "git gc --prune=now --quiet after all timed operations and before storage measurement",
+    "git_version": "git version 2.50.1 (Apple Git-155)",
+    "loom_materialization_workers": "8 (source reuse), 2 (single swatches)",
+    "loom_source_reuse": "on",
+    "patchwork_cli": "Patchwork",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.5",
+    "single_swatch_compression": "off (default)",
+    "small_file_fragments": false,
+    "swatch_pack_threshold_bytes": 65536,
+    "swatch_shard_width": 1,
+    "swatch_sync_workers": null,
+    "sync_swatch_collection": false
+  },
+  "limitations": [
+    "Before each matched pair, all regular files in both repositories are read outside the measured interval to attempt a warm-cache baseline; the host may still evict pages, so cache residency is not controlled.",
+    "Generated corpus is deterministic mixed text and high-entropy data by default; fixture files add a small real source project.",
+    "Peak RSS and child CPU use wait4 on POSIX; fallback platforms report these values as unavailable.",
+    "Transfer, remote replication, energy, and concurrent edit throughput are not measured.",
+    "Git storage is measured after git gc --prune=now --quiet, outside the timed command sequence, so it represents packed history rather than only loose objects.",
+    "Allocated block bytes use st_blocks where available; copy-on-write and compression accounting varies by filesystem and may not represent unique physical extents.",
+    "Git and Patchwork storage encodings differ; this measures current prototypes, not the final format."
+  ],
+  "measurements": [
+    {
+      "child_cpu_seconds": 0.036655,
+      "first_tool": "git",
+      "operation": "initialize",
+      "peak_rss_kib": 4480.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.09543037501862273
+    },
+    {
+      "child_cpu_seconds": 0.018421,
+      "first_tool": "git",
+      "operation": "initialize",
+      "peak_rss_kib": 2240.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 163,
+      "tool": "patchwork",
+      "wall_seconds": 0.6441977909998968
+    },
+    {
+      "child_cpu_seconds": 0.028252,
+      "first_tool": "git",
+      "operation": "configure",
+      "peak_rss_kib": 4080.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.06327141699148342
+    },
+    {
+      "child_cpu_seconds": 0.585517,
+      "first_tool": "git",
+      "operation": "baseline-add",
+      "peak_rss_kib": 5632.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.7336279999872204
+    },
+    {
+      "child_cpu_seconds": 0.31821299999999997,
+      "first_tool": "git",
+      "operation": "baseline-include",
+      "peak_rss_kib": 14016.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 34217,
+      "tool": "patchwork",
+      "wall_seconds": 0.5467219999991357
+    },
+    {
+      "child_cpu_seconds": 0.036566,
+      "first_tool": "git",
+      "operation": "baseline-record",
+      "peak_rss_kib": 5872.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.05370079100248404
+    },
+    {
+      "child_cpu_seconds": 0.012607,
+      "first_tool": "git",
+      "operation": "baseline-record",
+      "peak_rss_kib": 4816.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 98,
+      "tool": "patchwork",
+      "wall_seconds": 0.07240620799711905
+    },
+    {
+      "child_cpu_seconds": 0.025837,
+      "first_tool": "git",
+      "operation": "revision-add",
+      "peak_rss_kib": 5504.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.033749291993444785
+    },
+    {
+      "child_cpu_seconds": 0.010599999999999998,
+      "first_tool": "git",
+      "operation": "revision-include",
+      "peak_rss_kib": 5888.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.058482291002292186
+    },
+    {
+      "child_cpu_seconds": 0.035761,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 6176.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.05290291699930094
+    },
+    {
+      "child_cpu_seconds": 0.023535,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 5888.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.0638927920081187
+    },
+    {
+      "child_cpu_seconds": 0.025582,
+      "first_tool": "git",
+      "operation": "revision-add",
+      "peak_rss_kib": 5536.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.03397650000988506
+    },
+    {
+      "child_cpu_seconds": 0.010874,
+      "first_tool": "git",
+      "operation": "revision-include",
+      "peak_rss_kib": 5808.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.0528117089997977
+    },
+    {
+      "child_cpu_seconds": 0.036649,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 6160.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.054862791002960876
+    },
+    {
+      "child_cpu_seconds": 0.022632,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 5712.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.06154445800348185
+    },
+    {
+      "child_cpu_seconds": 0.014799,
+      "first_tool": "git",
+      "operation": "head",
+      "peak_rss_kib": 4096.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 41,
+      "tool": "git",
+      "wall_seconds": 0.024294332979479805
+    },
+    {
+      "child_cpu_seconds": 0.18211699999999997,
+      "first_tool": "git",
+      "operation": "workspace-create",
+      "peak_rss_kib": 5648.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.32937387499259785
+    },
+    {
+      "child_cpu_seconds": 0.20496699999999998,
+      "first_tool": "git",
+      "operation": "workloom-create",
+      "peak_rss_kib": 5184.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 165,
+      "tool": "patchwork",
+      "wall_seconds": 0.21673799998825416
+    },
+    {
+      "child_cpu_seconds": 0.020463,
+      "first_tool": "git",
+      "operation": "status",
+      "peak_rss_kib": 5600.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.029048541007796302
+    },
+    {
+      "child_cpu_seconds": 0.018154999999999998,
+      "first_tool": "git",
+      "operation": "status",
+      "peak_rss_kib": 6032.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.018010375002631918
+    },
+    {
+      "child_cpu_seconds": 0.020762999999999997,
+      "first_tool": "git",
+      "operation": "status-repeat",
+      "peak_rss_kib": 5648.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.02858883299631998
+    },
+    {
+      "child_cpu_seconds": 0.018053,
+      "first_tool": "git",
+      "operation": "status-repeat",
+      "peak_rss_kib": 6032.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.017809834011131898
+    },
+    {
+      "child_cpu_seconds": 0.017826,
+      "first_tool": "git",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 5616.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.025258832989493385
+    },
+    {
+      "child_cpu_seconds": 0.018435,
+      "first_tool": "git",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 6768.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.01871670800028369
+    },
+    {
+      "child_cpu_seconds": 0.018774,
+      "first_tool": "git",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 5632.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.025964542001020163
+    },
+    {
+      "child_cpu_seconds": 0.018815,
+      "first_tool": "git",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 6032.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.018293540982995182
+    },
+    {
+      "child_cpu_seconds": 0.015718999999999997,
+      "first_tool": "git",
+      "operation": "history",
+      "peak_rss_kib": 4864.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 270,
+      "tool": "git",
+      "wall_seconds": 0.02563662498141639
+    },
+    {
+      "child_cpu_seconds": 0.0035399999999999997,
+      "first_tool": "git",
+      "operation": "history",
+      "peak_rss_kib": 2512.0,
+      "run": 1,
+      "stderr_bytes": 0,
+      "stdout_bytes": 1517,
+      "tool": "patchwork",
+      "wall_seconds": 0.006953999982215464
+    },
+    {
+      "child_cpu_seconds": 0.012837,
+      "first_tool": "patchwork",
+      "operation": "initialize",
+      "peak_rss_kib": 2240.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 163,
+      "tool": "patchwork",
+      "wall_seconds": 0.05218324999441393
+    },
+    {
+      "child_cpu_seconds": 0.03897,
+      "first_tool": "patchwork",
+      "operation": "initialize",
+      "peak_rss_kib": 4480.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.09673595798085444
+    },
+    {
+      "child_cpu_seconds": 0.025675999999999997,
+      "first_tool": "patchwork",
+      "operation": "configure",
+      "peak_rss_kib": 4080.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.054847708001034334
+    },
+    {
+      "child_cpu_seconds": 0.32162699999999994,
+      "first_tool": "patchwork",
+      "operation": "baseline-include",
+      "peak_rss_kib": 13952.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 34217,
+      "tool": "patchwork",
+      "wall_seconds": 0.49967466699308716
+    },
+    {
+      "child_cpu_seconds": 0.590243,
+      "first_tool": "patchwork",
+      "operation": "baseline-add",
+      "peak_rss_kib": 5792.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.758349958981853
+    },
+    {
+      "child_cpu_seconds": 0.012493,
+      "first_tool": "patchwork",
+      "operation": "baseline-record",
+      "peak_rss_kib": 4784.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 98,
+      "tool": "patchwork",
+      "wall_seconds": 0.061907999974209815
+    },
+    {
+      "child_cpu_seconds": 0.043433,
+      "first_tool": "patchwork",
+      "operation": "baseline-record",
+      "peak_rss_kib": 5872.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.06268983398331329
+    },
+    {
+      "child_cpu_seconds": 0.011042999999999999,
+      "first_tool": "patchwork",
+      "operation": "revision-include",
+      "peak_rss_kib": 5776.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.053907624998828396
+    },
+    {
+      "child_cpu_seconds": 0.025754,
+      "first_tool": "patchwork",
+      "operation": "revision-add",
+      "peak_rss_kib": 5520.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.033639041997957975
+    },
+    {
+      "child_cpu_seconds": 0.023772,
+      "first_tool": "patchwork",
+      "operation": "revision-record",
+      "peak_rss_kib": 5888.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.06573949998710304
+    },
+    {
+      "child_cpu_seconds": 0.035351999999999995,
+      "first_tool": "patchwork",
+      "operation": "revision-record",
+      "peak_rss_kib": 6144.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.05139162499108352
+    },
+    {
+      "child_cpu_seconds": 0.011835,
+      "first_tool": "patchwork",
+      "operation": "revision-include",
+      "peak_rss_kib": 5808.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.05725591699592769
+    },
+    {
+      "child_cpu_seconds": 0.025875999999999996,
+      "first_tool": "patchwork",
+      "operation": "revision-add",
+      "peak_rss_kib": 5552.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.03390974999638274
+    },
+    {
+      "child_cpu_seconds": 0.022889,
+      "first_tool": "patchwork",
+      "operation": "revision-record",
+      "peak_rss_kib": 5680.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.06685937501606531
+    },
+    {
+      "child_cpu_seconds": 0.035251,
+      "first_tool": "patchwork",
+      "operation": "revision-record",
+      "peak_rss_kib": 6160.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.05252324999310076
+    },
+    {
+      "child_cpu_seconds": 0.014055,
+      "first_tool": "patchwork",
+      "operation": "head",
+      "peak_rss_kib": 4096.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 41,
+      "tool": "git",
+      "wall_seconds": 0.022764499997720122
+    },
+    {
+      "child_cpu_seconds": 0.203365,
+      "first_tool": "patchwork",
+      "operation": "workloom-create",
+      "peak_rss_kib": 5184.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 165,
+      "tool": "patchwork",
+      "wall_seconds": 0.221235417004209
+    },
+    {
+      "child_cpu_seconds": 0.194281,
+      "first_tool": "patchwork",
+      "operation": "workspace-create",
+      "peak_rss_kib": 5712.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.3389006670040544
+    },
+    {
+      "child_cpu_seconds": 0.017964,
+      "first_tool": "patchwork",
+      "operation": "status",
+      "peak_rss_kib": 6000.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.017692291003186256
+    },
+    {
+      "child_cpu_seconds": 0.020149,
+      "first_tool": "patchwork",
+      "operation": "status",
+      "peak_rss_kib": 5616.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.02799137498368509
+    },
+    {
+      "child_cpu_seconds": 0.017705,
+      "first_tool": "patchwork",
+      "operation": "status-repeat",
+      "peak_rss_kib": 6048.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.017567417002283037
+    },
+    {
+      "child_cpu_seconds": 0.020457,
+      "first_tool": "patchwork",
+      "operation": "status-repeat",
+      "peak_rss_kib": 5616.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.028948624996701255
+    },
+    {
+      "child_cpu_seconds": 0.018124,
+      "first_tool": "patchwork",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 6736.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.018635540996911004
+    },
+    {
+      "child_cpu_seconds": 0.020954999999999998,
+      "first_tool": "patchwork",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 5632.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.029135958990082145
+    },
+    {
+      "child_cpu_seconds": 0.01832,
+      "first_tool": "patchwork",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 6016.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.017893249983899295
+    },
+    {
+      "child_cpu_seconds": 0.020104999999999998,
+      "first_tool": "patchwork",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 5632.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.029069875017739832
+    },
+    {
+      "child_cpu_seconds": 0.004097999999999999,
+      "first_tool": "patchwork",
+      "operation": "history",
+      "peak_rss_kib": 2512.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 1517,
+      "tool": "patchwork",
+      "wall_seconds": 0.007309583976166323
+    },
+    {
+      "child_cpu_seconds": 0.015477999999999999,
+      "first_tool": "patchwork",
+      "operation": "history",
+      "peak_rss_kib": 4880.0,
+      "run": 2,
+      "stderr_bytes": 0,
+      "stdout_bytes": 270,
+      "tool": "git",
+      "wall_seconds": 0.02451962497434579
+    },
+    {
+      "child_cpu_seconds": 0.041958999999999996,
+      "first_tool": "git",
+      "operation": "initialize",
+      "peak_rss_kib": 4480.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.1049000830098521
+    },
+    {
+      "child_cpu_seconds": 0.009703,
+      "first_tool": "git",
+      "operation": "initialize",
+      "peak_rss_kib": 2240.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 163,
+      "tool": "patchwork",
+      "wall_seconds": 0.0767608750029467
+    },
+    {
+      "child_cpu_seconds": 0.018792,
+      "first_tool": "git",
+      "operation": "configure",
+      "peak_rss_kib": 4080.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.045057999988785014
+    },
+    {
+      "child_cpu_seconds": 0.6285449999999999,
+      "first_tool": "git",
+      "operation": "baseline-add",
+      "peak_rss_kib": 5792.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.7641930000099819
+    },
+    {
+      "child_cpu_seconds": 0.32302,
+      "first_tool": "git",
+      "operation": "baseline-include",
+      "peak_rss_kib": 14000.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 34217,
+      "tool": "patchwork",
+      "wall_seconds": 0.5293924580037128
+    },
+    {
+      "child_cpu_seconds": 0.040831,
+      "first_tool": "git",
+      "operation": "baseline-record",
+      "peak_rss_kib": 5872.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.06004529201891273
+    },
+    {
+      "child_cpu_seconds": 0.01407,
+      "first_tool": "git",
+      "operation": "baseline-record",
+      "peak_rss_kib": 4960.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 98,
+      "tool": "patchwork",
+      "wall_seconds": 0.0600355830101762
+    },
+    {
+      "child_cpu_seconds": 0.025528999999999996,
+      "first_tool": "git",
+      "operation": "revision-add",
+      "peak_rss_kib": 5504.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.033820082986494526
+    },
+    {
+      "child_cpu_seconds": 0.011218,
+      "first_tool": "git",
+      "operation": "revision-include",
+      "peak_rss_kib": 5904.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.056624165998073295
+    },
+    {
+      "child_cpu_seconds": 0.038909,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 6192.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.05797774999518879
+    },
+    {
+      "child_cpu_seconds": 0.025062,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 5888.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.07137420799699612
+    },
+    {
+      "child_cpu_seconds": 0.027384,
+      "first_tool": "git",
+      "operation": "revision-add",
+      "peak_rss_kib": 5504.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.03675595798995346
+    },
+    {
+      "child_cpu_seconds": 0.011659,
+      "first_tool": "git",
+      "operation": "revision-include",
+      "peak_rss_kib": 5872.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 340,
+      "tool": "patchwork",
+      "wall_seconds": 0.0593494170170743
+    },
+    {
+      "child_cpu_seconds": 0.055167999999999995,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 6160.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.10316770902136341
+    },
+    {
+      "child_cpu_seconds": 0.023592,
+      "first_tool": "git",
+      "operation": "revision-record",
+      "peak_rss_kib": 5712.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 100,
+      "tool": "patchwork",
+      "wall_seconds": 0.06279237501439638
+    },
+    {
+      "child_cpu_seconds": 0.014078,
+      "first_tool": "git",
+      "operation": "head",
+      "peak_rss_kib": 4112.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 41,
+      "tool": "git",
+      "wall_seconds": 0.02362229098798707
+    },
+    {
+      "child_cpu_seconds": 0.19783799999999999,
+      "first_tool": "git",
+      "operation": "workspace-create",
+      "peak_rss_kib": 5712.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.3611739580228459
+    },
+    {
+      "child_cpu_seconds": 0.237119,
+      "first_tool": "git",
+      "operation": "workloom-create",
+      "peak_rss_kib": 5216.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 165,
+      "tool": "patchwork",
+      "wall_seconds": 0.3018972909776494
+    },
+    {
+      "child_cpu_seconds": 0.019857,
+      "first_tool": "git",
+      "operation": "status",
+      "peak_rss_kib": 5616.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.02806091698585078
+    },
+    {
+      "child_cpu_seconds": 0.017685,
+      "first_tool": "git",
+      "operation": "status",
+      "peak_rss_kib": 6032.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.0178510409896262
+    },
+    {
+      "child_cpu_seconds": 0.019104999999999997,
+      "first_tool": "git",
+      "operation": "status-repeat",
+      "peak_rss_kib": 5616.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 0,
+      "tool": "git",
+      "wall_seconds": 0.027232249994995072
+    },
+    {
+      "child_cpu_seconds": 0.01826,
+      "first_tool": "git",
+      "operation": "status-repeat",
+      "peak_rss_kib": 6064.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 354,
+      "tool": "patchwork",
+      "wall_seconds": 0.017960541998036206
+    },
+    {
+      "child_cpu_seconds": 0.019126,
+      "first_tool": "git",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 5632.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.026835666998522356
+    },
+    {
+      "child_cpu_seconds": 0.018491,
+      "first_tool": "git",
+      "operation": "status-after-edit",
+      "peak_rss_kib": 6800.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.019448917009867728
+    },
+    {
+      "child_cpu_seconds": 0.019769,
+      "first_tool": "git",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 5632.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 29,
+      "tool": "git",
+      "wall_seconds": 0.028272374998778105
+    },
+    {
+      "child_cpu_seconds": 0.017847,
+      "first_tool": "git",
+      "operation": "status-repeat-after-edit",
+      "peak_rss_kib": 6048.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 381,
+      "tool": "patchwork",
+      "wall_seconds": 0.017952207999769598
+    },
+    {
+      "child_cpu_seconds": 0.015465,
+      "first_tool": "git",
+      "operation": "history",
+      "peak_rss_kib": 4880.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 270,
+      "tool": "git",
+      "wall_seconds": 0.025349415984237567
+    },
+    {
+      "child_cpu_seconds": 0.0035979999999999996,
+      "first_tool": "git",
+      "operation": "history",
+      "peak_rss_kib": 2512.0,
+      "run": 3,
+      "stderr_bytes": 0,
+      "stdout_bytes": 1517,
+      "tool": "patchwork",
+      "wall_seconds": 0.007077457994455472
+    }
+  ],
+  "schema_version": 2,
+  "storage_by_run": [
+    {
+      "first_tool": "git",
+      "run": 1,
+      "storage_breakdown": {
+        "git": {
+          "control/COMMIT_EDITMSG": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 11
+          },
+          "control/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 21
+          },
+          "control/config": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 155
+          },
+          "control/description": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 73
+          },
+          "control/hooks": {
+            "allocated_block_bytes_estimate": 65536,
+            "logical_bytes": 25827
+          },
+          "control/hooks/applypatch-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 478
+          },
+          "control/hooks/commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 896
+          },
+          "control/hooks/fsmonitor-watchman.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4726
+          },
+          "control/hooks/post-update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 189
+          },
+          "control/hooks/pre-applypatch.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 424
+          },
+          "control/hooks/pre-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1649
+          },
+          "control/hooks/pre-merge-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 416
+          },
+          "control/hooks/pre-push.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1374
+          },
+          "control/hooks/pre-rebase.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4898
+          },
+          "control/hooks/pre-receive.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 544
+          },
+          "control/hooks/prepare-commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1492
+          },
+          "control/hooks/push-to-checkout.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2783
+          },
+          "control/hooks/sendemail-validate.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2308
+          },
+          "control/hooks/update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3650
+          },
+          "control/index": {
+            "allocated_block_bytes_estimate": 90112,
+            "logical_bytes": 88799
+          },
+          "control/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 297
+          },
+          "control/info/exclude": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 240
+          },
+          "control/info/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 57
+          },
+          "control/logs": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1012
+          },
+          "control/logs/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/logs/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/objects": {
+            "allocated_block_bytes_estimate": 1159168,
+            "logical_bytes": 1143625
+          },
+          "control/objects/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1346
+          },
+          "control/objects/pack": {
+            "allocated_block_bytes_estimate": 1150976,
+            "logical_bytes": 1142279
+          },
+          "control/packed-refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 103
+          },
+          "control/refs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/heads": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/tags": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worktrees": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control/worktrees/worker-000": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 1462272,
+            "logical_bytes": 1349077
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        },
+        "patchwork": {
+          "control/active-thread": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4
+          },
+          "control/format.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 152
+          },
+          "control/locks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/protected-thread-policy.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/repository-access.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/swatch-store.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/weft.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-create-82676b73c8bf8b5c3dd53d44503dbfa946c691089b68cb0601da61292061d1a2.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-lifecycle.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-primary.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-marks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-observations.zst": {
+            "allocated_block_bytes_estimate": 49152,
+            "logical_bytes": 47034
+          },
+          "control/loom-policy": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-state.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 145
+          },
+          "control/pending-workloom-creates": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/seams": {
+            "allocated_block_bytes_estimate": 294912,
+            "logical_bytes": 276451
+          },
+          "control/seams/0a284edf05ef4d44d5734673abc493daebb68e456ec18be61330d97156a98a38.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/73703bfedb701460076d39982cd156c9f889f8c84998db681075bf0462a7a8ec.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 320
+          },
+          "control/seams/9689c6296b661d89195ccf89e43e16bdc11919e13e70dfef91fdcd6a42ab0d89.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/991eaf4b95cb7ebb15ced7085856f57e4d7d11bde159b227b2bf7bde0aa930f3.json": {
+            "allocated_block_bytes_estimate": 270336,
+            "logical_bytes": 268999
+          },
+          "control/seams/a4bfaaac1e09187da0d1137a4c3a8c13b93899a530fd10caa6255b55556e0595.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/seams/a9a00972316184486d4965be1f64a3d2edb6203daab6c804aa77fb0abac6aaae.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 432
+          },
+          "control/seams/f845363678622e479378bf44578c542f646bca37517c001801f5af614c6c93f6.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/stitch-checks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/stitch-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/swatches": {
+            "allocated_block_bytes_estimate": 4435968,
+            "logical_bytes": 4394667
+          },
+          "control/swatches/singles": {
+            "allocated_block_bytes_estimate": 4370432,
+            "logical_bytes": 4333051
+          },
+          "control/swatches/swatch-map.sqlite": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4096
+          },
+          "control/swatches/swatch-map.sqlite-shm": {
+            "allocated_block_bytes_estimate": 32768,
+            "logical_bytes": 32768
+          },
+          "control/swatches/swatch-map.sqlite-wal": {
+            "allocated_block_bytes_estimate": 28672,
+            "logical_bytes": 24752
+          },
+          "control/threads": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/threads/weft": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/trial-looms": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-stitches": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-workflows": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worklooms": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control/worklooms/worker-000.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 4800512,
+            "logical_bytes": 4719128
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        }
+      },
+      "storage_bytes": {
+        "git": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4132864,
+            "logical_bytes": 4107171
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 5591040,
+            "logical_bytes": 5456111
+          }
+        },
+        "patchwork": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4145152,
+            "logical_bytes": 4107946
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 8929280,
+            "logical_bytes": 8826162
+          }
+        }
+      }
+    },
+    {
+      "first_tool": "patchwork",
+      "run": 2,
+      "storage_breakdown": {
+        "git": {
+          "control/COMMIT_EDITMSG": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 11
+          },
+          "control/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 21
+          },
+          "control/config": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 155
+          },
+          "control/description": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 73
+          },
+          "control/hooks": {
+            "allocated_block_bytes_estimate": 65536,
+            "logical_bytes": 25827
+          },
+          "control/hooks/applypatch-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 478
+          },
+          "control/hooks/commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 896
+          },
+          "control/hooks/fsmonitor-watchman.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4726
+          },
+          "control/hooks/post-update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 189
+          },
+          "control/hooks/pre-applypatch.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 424
+          },
+          "control/hooks/pre-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1649
+          },
+          "control/hooks/pre-merge-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 416
+          },
+          "control/hooks/pre-push.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1374
+          },
+          "control/hooks/pre-rebase.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4898
+          },
+          "control/hooks/pre-receive.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 544
+          },
+          "control/hooks/prepare-commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1492
+          },
+          "control/hooks/push-to-checkout.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2783
+          },
+          "control/hooks/sendemail-validate.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2308
+          },
+          "control/hooks/update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3650
+          },
+          "control/index": {
+            "allocated_block_bytes_estimate": 90112,
+            "logical_bytes": 88799
+          },
+          "control/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 297
+          },
+          "control/info/exclude": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 240
+          },
+          "control/info/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 57
+          },
+          "control/logs": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1012
+          },
+          "control/logs/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/logs/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/objects": {
+            "allocated_block_bytes_estimate": 1159168,
+            "logical_bytes": 1143679
+          },
+          "control/objects/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1346
+          },
+          "control/objects/pack": {
+            "allocated_block_bytes_estimate": 1150976,
+            "logical_bytes": 1142333
+          },
+          "control/packed-refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 103
+          },
+          "control/refs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/heads": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/tags": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worktrees": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control/worktrees/worker-000": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 1462272,
+            "logical_bytes": 1349131
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        },
+        "patchwork": {
+          "control/active-thread": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4
+          },
+          "control/format.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 152
+          },
+          "control/locks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/protected-thread-policy.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/repository-access.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/swatch-store.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/weft.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-create-b392ba5d09a747bf855475948a07443561a1f83fb8eabd7934d593f0454272fd.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-lifecycle.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-primary.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-marks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-observations.zst": {
+            "allocated_block_bytes_estimate": 49152,
+            "logical_bytes": 46434
+          },
+          "control/loom-policy": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-state.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 145
+          },
+          "control/pending-workloom-creates": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/seams": {
+            "allocated_block_bytes_estimate": 294912,
+            "logical_bytes": 276451
+          },
+          "control/seams/0543ac511033e70b2e67267187ccd7f75ad167c92b72e8f29e630e433e2b23b4.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/287f13e2adef0c5c5a34ad0314ef12bb2be5f077d750664e84f9dd2637310ab5.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/seams/28e64f3a80e4a0bb4a7bde88a17a081b15e43ab0a8c34776976b85876c005230.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/seams/332e81d2e688877804aedaf415e27b0ea9d3ddf93b815001e68c11580acf7235.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 432
+          },
+          "control/seams/a4625313bc3a99cdc85f590fe7a8633cd49375f9dd6e86522559051ab40667cc.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/c1da6f60b0e081392d34f06104e3279ce5eae67be90c3b6dd134d8629202fd88.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 320
+          },
+          "control/seams/f9c5182ed056d23b95f0c0e8938fc9f1f3e3bfa6aba856bbeab53c55d01d9f93.json": {
+            "allocated_block_bytes_estimate": 270336,
+            "logical_bytes": 268999
+          },
+          "control/stitch-checks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/stitch-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/swatches": {
+            "allocated_block_bytes_estimate": 4435968,
+            "logical_bytes": 4394667
+          },
+          "control/swatches/singles": {
+            "allocated_block_bytes_estimate": 4370432,
+            "logical_bytes": 4333051
+          },
+          "control/swatches/swatch-map.sqlite": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4096
+          },
+          "control/swatches/swatch-map.sqlite-shm": {
+            "allocated_block_bytes_estimate": 32768,
+            "logical_bytes": 32768
+          },
+          "control/swatches/swatch-map.sqlite-wal": {
+            "allocated_block_bytes_estimate": 28672,
+            "logical_bytes": 24752
+          },
+          "control/threads": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/threads/weft": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/trial-looms": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-stitches": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-workflows": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worklooms": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control/worklooms/worker-000.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 4800512,
+            "logical_bytes": 4718528
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        }
+      },
+      "storage_bytes": {
+        "git": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4132864,
+            "logical_bytes": 4107171
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 5591040,
+            "logical_bytes": 5456165
+          }
+        },
+        "patchwork": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4145152,
+            "logical_bytes": 4107946
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 8929280,
+            "logical_bytes": 8825562
+          }
+        }
+      }
+    },
+    {
+      "first_tool": "git",
+      "run": 3,
+      "storage_breakdown": {
+        "git": {
+          "control/COMMIT_EDITMSG": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 11
+          },
+          "control/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 21
+          },
+          "control/config": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 155
+          },
+          "control/description": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 73
+          },
+          "control/hooks": {
+            "allocated_block_bytes_estimate": 65536,
+            "logical_bytes": 25827
+          },
+          "control/hooks/applypatch-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 478
+          },
+          "control/hooks/commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 896
+          },
+          "control/hooks/fsmonitor-watchman.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4726
+          },
+          "control/hooks/post-update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 189
+          },
+          "control/hooks/pre-applypatch.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 424
+          },
+          "control/hooks/pre-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1649
+          },
+          "control/hooks/pre-merge-commit.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 416
+          },
+          "control/hooks/pre-push.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1374
+          },
+          "control/hooks/pre-rebase.sample": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 4898
+          },
+          "control/hooks/pre-receive.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 544
+          },
+          "control/hooks/prepare-commit-msg.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 1492
+          },
+          "control/hooks/push-to-checkout.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2783
+          },
+          "control/hooks/sendemail-validate.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 2308
+          },
+          "control/hooks/update.sample": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3650
+          },
+          "control/index": {
+            "allocated_block_bytes_estimate": 90112,
+            "logical_bytes": 88799
+          },
+          "control/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 297
+          },
+          "control/info/exclude": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 240
+          },
+          "control/info/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 57
+          },
+          "control/logs": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1012
+          },
+          "control/logs/HEAD": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/logs/refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 506
+          },
+          "control/objects": {
+            "allocated_block_bytes_estimate": 1159168,
+            "logical_bytes": 1143680
+          },
+          "control/objects/info": {
+            "allocated_block_bytes_estimate": 8192,
+            "logical_bytes": 1346
+          },
+          "control/objects/pack": {
+            "allocated_block_bytes_estimate": 1150976,
+            "logical_bytes": 1142334
+          },
+          "control/packed-refs": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 103
+          },
+          "control/refs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/heads": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/refs/tags": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worktrees": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control/worktrees/worker-000": {
+            "allocated_block_bytes_estimate": 110592,
+            "logical_bytes": 89154
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 1462272,
+            "logical_bytes": 1349132
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        },
+        "patchwork": {
+          "control/active-thread": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4
+          },
+          "control/format.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 152
+          },
+          "control/locks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/protected-thread-policy.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/repository-access.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/swatch-store.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/weft.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-create-4a99be8bfada4c7e6c91ac332ea3ecb7938b780b32a05e78e9ac86d61cc3f98e.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-lifecycle.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/locks/workloom-primary.lock": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-marks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-observations.zst": {
+            "allocated_block_bytes_estimate": 49152,
+            "logical_bytes": 46007
+          },
+          "control/loom-policy": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/loom-state.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 145
+          },
+          "control/pending-workloom-creates": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/seams": {
+            "allocated_block_bytes_estimate": 294912,
+            "logical_bytes": 276451
+          },
+          "control/seams/112afa20e4598ee56832d64639157450c4ce487325dd9333abe8c8f6359ba7b0.json": {
+            "allocated_block_bytes_estimate": 270336,
+            "logical_bytes": 268999
+          },
+          "control/seams/3233ac8e19c3a72eb98a9fc43d4d2875c9d58b4e3703aa63a68359f7737bea80.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/seams/3d11659c23a847ba8af3cf9afe5d3cf038df210d399ccde964f67f75b2c25ac7.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 322
+          },
+          "control/seams/62413d0f3e7e42977457654c00bcec8a9e06acf5538188aeaf3e193f5f1fd566.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 320
+          },
+          "control/seams/83742cdacd8d0b1f1030ba6c2e9be3965531270ddaebf3598e771bd4af080c02.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/8469977b036e8cd613a478006a1f33234ce8f7b2262f8b1962e02fc39fe457f7.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 3028
+          },
+          "control/seams/965d0fec60edd587f4b543ecfc5c0db652a78a7459633c2d13103f83321a49fa.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 432
+          },
+          "control/stitch-checks": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/stitch-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/swatches": {
+            "allocated_block_bytes_estimate": 4435968,
+            "logical_bytes": 4394667
+          },
+          "control/swatches/singles": {
+            "allocated_block_bytes_estimate": 4370432,
+            "logical_bytes": 4333051
+          },
+          "control/swatches/swatch-map.sqlite": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 4096
+          },
+          "control/swatches/swatch-map.sqlite-shm": {
+            "allocated_block_bytes_estimate": 32768,
+            "logical_bytes": 32768
+          },
+          "control/swatches/swatch-map.sqlite-wal": {
+            "allocated_block_bytes_estimate": 28672,
+            "logical_bytes": 24752
+          },
+          "control/threads": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/threads/weft": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 64
+          },
+          "control/trial-looms": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-runs": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-stitches": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/weave-workflows": {
+            "allocated_block_bytes_estimate": 0,
+            "logical_bytes": 0
+          },
+          "control/worklooms": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control/worklooms/worker-000.json": {
+            "allocated_block_bytes_estimate": 4096,
+            "logical_bytes": 611
+          },
+          "control_total": {
+            "allocated_block_bytes_estimate": 4800512,
+            "logical_bytes": 4718101
+          },
+          "working_files": {
+            "allocated_block_bytes_estimate": 4128768,
+            "logical_bytes": 4107034
+          }
+        }
+      },
+      "storage_bytes": {
+        "git": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4132864,
+            "logical_bytes": 4107171
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 5591040,
+            "logical_bytes": 5456166
+          }
+        },
+        "patchwork": {
+          "additional_isolated_workspaces": {
+            "allocated_block_bytes_estimate": 4145152,
+            "logical_bytes": 4107946
+          },
+          "control_and_primary_working_directory": {
+            "allocated_block_bytes_estimate": 8929280,
+            "logical_bytes": 8825135
+          }
+        }
+      }
+    }
+  ],
+  "storage_bytes": {
+    "git": {
+      "additional_isolated_workspaces": {
+        "allocated_block_bytes_estimate": 4132864,
+        "logical_bytes": 4107171
+      },
+      "control_and_primary_working_directory": {
+        "allocated_block_bytes_estimate": 5591040,
+        "logical_bytes": 5456166
+      }
+    },
+    "patchwork": {
+      "additional_isolated_workspaces": {
+        "allocated_block_bytes_estimate": 4145152,
+        "logical_bytes": 4107946
+      },
+      "control_and_primary_working_directory": {
+        "allocated_block_bytes_estimate": 8929280,
+        "logical_bytes": 8825135
+      }
+    }
+  },
+  "storage_summary": {
+    "git": {
+      "additional_isolated_workspaces": {
+        "max_allocated_block_bytes_estimate": 4132864,
+        "max_logical_bytes": 4107171,
+        "median_allocated_block_bytes_estimate": 4132864,
+        "median_logical_bytes": 4107171,
+        "min_allocated_block_bytes_estimate": 4132864,
+        "min_logical_bytes": 4107171
+      },
+      "control_and_primary_working_directory": {
+        "max_allocated_block_bytes_estimate": 5591040,
+        "max_logical_bytes": 5456166,
+        "median_allocated_block_bytes_estimate": 5591040,
+        "median_logical_bytes": 5456165,
+        "min_allocated_block_bytes_estimate": 5591040,
+        "min_logical_bytes": 5456111
+      }
+    },
+    "patchwork": {
+      "additional_isolated_workspaces": {
+        "max_allocated_block_bytes_estimate": 4145152,
+        "max_logical_bytes": 4107946,
+        "median_allocated_block_bytes_estimate": 4145152,
+        "median_logical_bytes": 4107946,
+        "min_allocated_block_bytes_estimate": 4145152,
+        "min_logical_bytes": 4107946
+      },
+      "control_and_primary_working_directory": {
+        "max_allocated_block_bytes_estimate": 8929280,
+        "max_logical_bytes": 8826162,
+        "median_allocated_block_bytes_estimate": 8929280,
+        "median_logical_bytes": 8825562,
+        "min_allocated_block_bytes_estimate": 8929280,
+        "min_logical_bytes": 8825135
+      }
+    }
+  },
+  "summary": {
+    "git": {
+      "baseline-add": {
+        "max_child_cpu_seconds": 0.6285449999999999,
+        "max_peak_rss_kib": 5792.0,
+        "max_wall_seconds": 0.7641930000099819,
+        "median_child_cpu_seconds": 0.590243,
+        "median_peak_rss_kib": 5792.0,
+        "median_wall_seconds": 0.758349958981853,
+        "min_child_cpu_seconds": 0.585517,
+        "min_peak_rss_kib": 5632.0,
+        "min_wall_seconds": 0.7336279999872204,
+        "p95_child_cpu_seconds": 0.6285449999999999,
+        "p95_peak_rss_kib": 5792.0,
+        "p95_wall_seconds": 0.7641930000099819,
+        "runs": 3
+      },
+      "baseline-record": {
+        "max_child_cpu_seconds": 0.043433,
+        "max_peak_rss_kib": 5872.0,
+        "max_wall_seconds": 0.06268983398331329,
+        "median_child_cpu_seconds": 0.040831,
+        "median_peak_rss_kib": 5872.0,
+        "median_wall_seconds": 0.06004529201891273,
+        "min_child_cpu_seconds": 0.036566,
+        "min_peak_rss_kib": 5872.0,
+        "min_wall_seconds": 0.05370079100248404,
+        "p95_child_cpu_seconds": 0.043433,
+        "p95_peak_rss_kib": 5872.0,
+        "p95_wall_seconds": 0.06268983398331329,
+        "runs": 3
+      },
+      "configure": {
+        "max_child_cpu_seconds": 0.028252,
+        "max_peak_rss_kib": 4080.0,
+        "max_wall_seconds": 0.06327141699148342,
+        "median_child_cpu_seconds": 0.025675999999999997,
+        "median_peak_rss_kib": 4080.0,
+        "median_wall_seconds": 0.054847708001034334,
+        "min_child_cpu_seconds": 0.018792,
+        "min_peak_rss_kib": 4080.0,
+        "min_wall_seconds": 0.045057999988785014,
+        "p95_child_cpu_seconds": 0.028252,
+        "p95_peak_rss_kib": 4080.0,
+        "p95_wall_seconds": 0.06327141699148342,
+        "runs": 3
+      },
+      "head": {
+        "max_child_cpu_seconds": 0.014799,
+        "max_peak_rss_kib": 4112.0,
+        "max_wall_seconds": 0.024294332979479805,
+        "median_child_cpu_seconds": 0.014078,
+        "median_peak_rss_kib": 4096.0,
+        "median_wall_seconds": 0.02362229098798707,
+        "min_child_cpu_seconds": 0.014055,
+        "min_peak_rss_kib": 4096.0,
+        "min_wall_seconds": 0.022764499997720122,
+        "p95_child_cpu_seconds": 0.014799,
+        "p95_peak_rss_kib": 4112.0,
+        "p95_wall_seconds": 0.024294332979479805,
+        "runs": 3
+      },
+      "history": {
+        "max_child_cpu_seconds": 0.015718999999999997,
+        "max_peak_rss_kib": 4880.0,
+        "max_wall_seconds": 0.02563662498141639,
+        "median_child_cpu_seconds": 0.015477999999999999,
+        "median_peak_rss_kib": 4880.0,
+        "median_wall_seconds": 0.025349415984237567,
+        "min_child_cpu_seconds": 0.015465,
+        "min_peak_rss_kib": 4864.0,
+        "min_wall_seconds": 0.02451962497434579,
+        "p95_child_cpu_seconds": 0.015718999999999997,
+        "p95_peak_rss_kib": 4880.0,
+        "p95_wall_seconds": 0.02563662498141639,
+        "runs": 3
+      },
+      "initialize": {
+        "max_child_cpu_seconds": 0.041958999999999996,
+        "max_peak_rss_kib": 4480.0,
+        "max_wall_seconds": 0.1049000830098521,
+        "median_child_cpu_seconds": 0.03897,
+        "median_peak_rss_kib": 4480.0,
+        "median_wall_seconds": 0.09673595798085444,
+        "min_child_cpu_seconds": 0.036655,
+        "min_peak_rss_kib": 4480.0,
+        "min_wall_seconds": 0.09543037501862273,
+        "p95_child_cpu_seconds": 0.041958999999999996,
+        "p95_peak_rss_kib": 4480.0,
+        "p95_wall_seconds": 0.1049000830098521,
+        "runs": 3
+      },
+      "revision-add": {
+        "max_child_cpu_seconds": 0.027384,
+        "max_peak_rss_kib": 5552.0,
+        "max_wall_seconds": 0.03675595798995346,
+        "median_child_cpu_seconds": 0.0257955,
+        "median_peak_rss_kib": 5512.0,
+        "median_wall_seconds": 0.033864916491438635,
+        "min_child_cpu_seconds": 0.025528999999999996,
+        "min_peak_rss_kib": 5504.0,
+        "min_wall_seconds": 0.033639041997957975,
+        "p95_child_cpu_seconds": 0.027384,
+        "p95_peak_rss_kib": 5552.0,
+        "p95_wall_seconds": 0.03675595798995346,
+        "runs": 6
+      },
+      "revision-record": {
+        "max_child_cpu_seconds": 0.055167999999999995,
+        "max_peak_rss_kib": 6192.0,
+        "max_wall_seconds": 0.10316770902136341,
+        "median_child_cpu_seconds": 0.036205,
+        "median_peak_rss_kib": 6160.0,
+        "median_wall_seconds": 0.05388285400113091,
+        "min_child_cpu_seconds": 0.035251,
+        "min_peak_rss_kib": 6144.0,
+        "min_wall_seconds": 0.05139162499108352,
+        "p95_child_cpu_seconds": 0.055167999999999995,
+        "p95_peak_rss_kib": 6192.0,
+        "p95_wall_seconds": 0.10316770902136341,
+        "runs": 6
+      },
+      "status": {
+        "max_child_cpu_seconds": 0.020463,
+        "max_peak_rss_kib": 5616.0,
+        "max_wall_seconds": 0.029048541007796302,
+        "median_child_cpu_seconds": 0.020149,
+        "median_peak_rss_kib": 5616.0,
+        "median_wall_seconds": 0.02806091698585078,
+        "min_child_cpu_seconds": 0.019857,
+        "min_peak_rss_kib": 5600.0,
+        "min_wall_seconds": 0.02799137498368509,
+        "p95_child_cpu_seconds": 0.020463,
+        "p95_peak_rss_kib": 5616.0,
+        "p95_wall_seconds": 0.029048541007796302,
+        "runs": 3
+      },
+      "status-after-edit": {
+        "max_child_cpu_seconds": 0.020954999999999998,
+        "max_peak_rss_kib": 5632.0,
+        "max_wall_seconds": 0.029135958990082145,
+        "median_child_cpu_seconds": 0.019126,
+        "median_peak_rss_kib": 5632.0,
+        "median_wall_seconds": 0.026835666998522356,
+        "min_child_cpu_seconds": 0.017826,
+        "min_peak_rss_kib": 5616.0,
+        "min_wall_seconds": 0.025258832989493385,
+        "p95_child_cpu_seconds": 0.020954999999999998,
+        "p95_peak_rss_kib": 5632.0,
+        "p95_wall_seconds": 0.029135958990082145,
+        "runs": 3
+      },
+      "status-repeat": {
+        "max_child_cpu_seconds": 0.020762999999999997,
+        "max_peak_rss_kib": 5648.0,
+        "max_wall_seconds": 0.028948624996701255,
+        "median_child_cpu_seconds": 0.020457,
+        "median_peak_rss_kib": 5616.0,
+        "median_wall_seconds": 0.02858883299631998,
+        "min_child_cpu_seconds": 0.019104999999999997,
+        "min_peak_rss_kib": 5616.0,
+        "min_wall_seconds": 0.027232249994995072,
+        "p95_child_cpu_seconds": 0.020762999999999997,
+        "p95_peak_rss_kib": 5648.0,
+        "p95_wall_seconds": 0.028948624996701255,
+        "runs": 3
+      },
+      "status-repeat-after-edit": {
+        "max_child_cpu_seconds": 0.020104999999999998,
+        "max_peak_rss_kib": 5632.0,
+        "max_wall_seconds": 0.029069875017739832,
+        "median_child_cpu_seconds": 0.019769,
+        "median_peak_rss_kib": 5632.0,
+        "median_wall_seconds": 0.028272374998778105,
+        "min_child_cpu_seconds": 0.018774,
+        "min_peak_rss_kib": 5632.0,
+        "min_wall_seconds": 0.025964542001020163,
+        "p95_child_cpu_seconds": 0.020104999999999998,
+        "p95_peak_rss_kib": 5632.0,
+        "p95_wall_seconds": 0.029069875017739832,
+        "runs": 3
+      },
+      "workspace-create": {
+        "max_child_cpu_seconds": 0.19783799999999999,
+        "max_peak_rss_kib": 5712.0,
+        "max_wall_seconds": 0.3611739580228459,
+        "median_child_cpu_seconds": 0.194281,
+        "median_peak_rss_kib": 5712.0,
+        "median_wall_seconds": 0.3389006670040544,
+        "min_child_cpu_seconds": 0.18211699999999997,
+        "min_peak_rss_kib": 5648.0,
+        "min_wall_seconds": 0.32937387499259785,
+        "p95_child_cpu_seconds": 0.19783799999999999,
+        "p95_peak_rss_kib": 5712.0,
+        "p95_wall_seconds": 0.3611739580228459,
+        "runs": 3
+      }
+    },
+    "patchwork": {
+      "baseline-include": {
+        "max_child_cpu_seconds": 0.32302,
+        "max_peak_rss_kib": 14016.0,
+        "max_wall_seconds": 0.5467219999991357,
+        "median_child_cpu_seconds": 0.32162699999999994,
+        "median_peak_rss_kib": 14000.0,
+        "median_wall_seconds": 0.5293924580037128,
+        "min_child_cpu_seconds": 0.31821299999999997,
+        "min_peak_rss_kib": 13952.0,
+        "min_wall_seconds": 0.49967466699308716,
+        "p95_child_cpu_seconds": 0.32302,
+        "p95_peak_rss_kib": 14016.0,
+        "p95_wall_seconds": 0.5467219999991357,
+        "runs": 3
+      },
+      "baseline-record": {
+        "max_child_cpu_seconds": 0.01407,
+        "max_peak_rss_kib": 4960.0,
+        "max_wall_seconds": 0.07240620799711905,
+        "median_child_cpu_seconds": 0.012607,
+        "median_peak_rss_kib": 4816.0,
+        "median_wall_seconds": 0.061907999974209815,
+        "min_child_cpu_seconds": 0.012493,
+        "min_peak_rss_kib": 4784.0,
+        "min_wall_seconds": 0.0600355830101762,
+        "p95_child_cpu_seconds": 0.01407,
+        "p95_peak_rss_kib": 4960.0,
+        "p95_wall_seconds": 0.07240620799711905,
+        "runs": 3
+      },
+      "history": {
+        "max_child_cpu_seconds": 0.004097999999999999,
+        "max_peak_rss_kib": 2512.0,
+        "max_wall_seconds": 0.007309583976166323,
+        "median_child_cpu_seconds": 0.0035979999999999996,
+        "median_peak_rss_kib": 2512.0,
+        "median_wall_seconds": 0.007077457994455472,
+        "min_child_cpu_seconds": 0.0035399999999999997,
+        "min_peak_rss_kib": 2512.0,
+        "min_wall_seconds": 0.006953999982215464,
+        "p95_child_cpu_seconds": 0.004097999999999999,
+        "p95_peak_rss_kib": 2512.0,
+        "p95_wall_seconds": 0.007309583976166323,
+        "runs": 3
+      },
+      "initialize": {
+        "max_child_cpu_seconds": 0.018421,
+        "max_peak_rss_kib": 2240.0,
+        "max_wall_seconds": 0.6441977909998968,
+        "median_child_cpu_seconds": 0.012837,
+        "median_peak_rss_kib": 2240.0,
+        "median_wall_seconds": 0.0767608750029467,
+        "min_child_cpu_seconds": 0.009703,
+        "min_peak_rss_kib": 2240.0,
+        "min_wall_seconds": 0.05218324999441393,
+        "p95_child_cpu_seconds": 0.018421,
+        "p95_peak_rss_kib": 2240.0,
+        "p95_wall_seconds": 0.6441977909998968,
+        "runs": 3
+      },
+      "revision-include": {
+        "max_child_cpu_seconds": 0.011835,
+        "max_peak_rss_kib": 5904.0,
+        "max_wall_seconds": 0.0593494170170743,
+        "median_child_cpu_seconds": 0.0111305,
+        "median_peak_rss_kib": 5840.0,
+        "median_wall_seconds": 0.05694004149700049,
+        "min_child_cpu_seconds": 0.010599999999999998,
+        "min_peak_rss_kib": 5776.0,
+        "min_wall_seconds": 0.0528117089997977,
+        "p95_child_cpu_seconds": 0.011835,
+        "p95_peak_rss_kib": 5904.0,
+        "p95_wall_seconds": 0.0593494170170743,
+        "runs": 6
+      },
+      "revision-record": {
+        "max_child_cpu_seconds": 0.025062,
+        "max_peak_rss_kib": 5888.0,
+        "max_wall_seconds": 0.07137420799699612,
+        "median_child_cpu_seconds": 0.0235635,
+        "median_peak_rss_kib": 5800.0,
+        "median_wall_seconds": 0.06481614599761087,
+        "min_child_cpu_seconds": 0.022632,
+        "min_peak_rss_kib": 5680.0,
+        "min_wall_seconds": 0.06154445800348185,
+        "p95_child_cpu_seconds": 0.025062,
+        "p95_peak_rss_kib": 5888.0,
+        "p95_wall_seconds": 0.07137420799699612,
+        "runs": 6
+      },
+      "status": {
+        "max_child_cpu_seconds": 0.018154999999999998,
+        "max_peak_rss_kib": 6032.0,
+        "max_wall_seconds": 0.018010375002631918,
+        "median_child_cpu_seconds": 0.017964,
+        "median_peak_rss_kib": 6032.0,
+        "median_wall_seconds": 0.0178510409896262,
+        "min_child_cpu_seconds": 0.017685,
+        "min_peak_rss_kib": 6000.0,
+        "min_wall_seconds": 0.017692291003186256,
+        "p95_child_cpu_seconds": 0.018154999999999998,
+        "p95_peak_rss_kib": 6032.0,
+        "p95_wall_seconds": 0.018010375002631918,
+        "runs": 3
+      },
+      "status-after-edit": {
+        "max_child_cpu_seconds": 0.018491,
+        "max_peak_rss_kib": 6800.0,
+        "max_wall_seconds": 0.019448917009867728,
+        "median_child_cpu_seconds": 0.018435,
+        "median_peak_rss_kib": 6768.0,
+        "median_wall_seconds": 0.01871670800028369,
+        "min_child_cpu_seconds": 0.018124,
+        "min_peak_rss_kib": 6736.0,
+        "min_wall_seconds": 0.018635540996911004,
+        "p95_child_cpu_seconds": 0.018491,
+        "p95_peak_rss_kib": 6800.0,
+        "p95_wall_seconds": 0.019448917009867728,
+        "runs": 3
+      },
+      "status-repeat": {
+        "max_child_cpu_seconds": 0.01826,
+        "max_peak_rss_kib": 6064.0,
+        "max_wall_seconds": 0.017960541998036206,
+        "median_child_cpu_seconds": 0.018053,
+        "median_peak_rss_kib": 6048.0,
+        "median_wall_seconds": 0.017809834011131898,
+        "min_child_cpu_seconds": 0.017705,
+        "min_peak_rss_kib": 6032.0,
+        "min_wall_seconds": 0.017567417002283037,
+        "p95_child_cpu_seconds": 0.01826,
+        "p95_peak_rss_kib": 6064.0,
+        "p95_wall_seconds": 0.017960541998036206,
+        "runs": 3
+      },
+      "status-repeat-after-edit": {
+        "max_child_cpu_seconds": 0.018815,
+        "max_peak_rss_kib": 6048.0,
+        "max_wall_seconds": 0.018293540982995182,
+        "median_child_cpu_seconds": 0.01832,
+        "median_peak_rss_kib": 6032.0,
+        "median_wall_seconds": 0.017952207999769598,
+        "min_child_cpu_seconds": 0.017847,
+        "min_peak_rss_kib": 6016.0,
+        "min_wall_seconds": 0.017893249983899295,
+        "p95_child_cpu_seconds": 0.018815,
+        "p95_peak_rss_kib": 6048.0,
+        "p95_wall_seconds": 0.018293540982995182,
+        "runs": 3
+      },
+      "workloom-create": {
+        "max_child_cpu_seconds": 0.237119,
+        "max_peak_rss_kib": 5216.0,
+        "max_wall_seconds": 0.3018972909776494,
+        "median_child_cpu_seconds": 0.20496699999999998,
+        "median_peak_rss_kib": 5184.0,
+        "median_wall_seconds": 0.221235417004209,
+        "min_child_cpu_seconds": 0.203365,
+        "min_peak_rss_kib": 5184.0,
+        "min_wall_seconds": 0.21673799998825416,
+        "p95_child_cpu_seconds": 0.237119,
+        "p95_peak_rss_kib": 5216.0,
+        "p95_wall_seconds": 0.3018972909776494,
+        "runs": 3
+      }
+    }
+  }
+}

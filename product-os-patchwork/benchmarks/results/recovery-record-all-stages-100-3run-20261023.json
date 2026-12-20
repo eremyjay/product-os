@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-record-stage-recovery-resources",
+  "release_binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "crash_injector": "<workspace>/src/product-os-patchwork/target/debug/patchwork",
+  "crash_boundary": null,
+  "crash_boundaries": [
+    "after-swatch",
+    "after-intent",
+    "after-revision",
+    "after-seam",
+    "record-final-metadata-published-1",
+    "record-final-metadata-directory-sync",
+    "after-pending-change-clear",
+    "after-cleanup"
+  ],
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_and_crash_outside_timing": true,
+  "recovery": {
+    "after-swatch": [
+      {
+        "wall_ms": 18.507625005440786,
+        "child_cpu_ms": 3.836,
+        "peak_rss_kib": 2400.0
+      },
+      {
+        "wall_ms": 8.781250013271347,
+        "child_cpu_ms": 3.751,
+        "peak_rss_kib": 2400.0
+      },
+      {
+        "wall_ms": 8.995417010737583,
+        "child_cpu_ms": 3.6619999999999995,
+        "peak_rss_kib": 2400.0
+      }
+    ],
+    "after-intent": [
+      {
+        "wall_ms": 15.52066599833779,
+        "child_cpu_ms": 5.2989999999999995,
+        "peak_rss_kib": 2496.0
+      },
+      {
+        "wall_ms": 16.985499998554587,
+        "child_cpu_ms": 4.321000000000001,
+        "peak_rss_kib": 2480.0
+      },
+      {
+        "wall_ms": 14.79491699137725,
+        "child_cpu_ms": 3.718,
+        "peak_rss_kib": 2480.0
+      }
+    ],
+    "after-revision": [
+      {
+        "wall_ms": 30.161165981553495,
+        "child_cpu_ms": 5.1129999999999995,
+        "peak_rss_kib": 2976.0
+      },
+      {
+        "wall_ms": 32.32549998210743,
+        "child_cpu_ms": 4.7410000000000005,
+        "peak_rss_kib": 2992.0
+      },
+      {
+        "wall_ms": 30.10945799178444,
+        "child_cpu_ms": 4.629,
+        "peak_rss_kib": 3024.0
+      }
+    ],
+    "after-seam": [
+      {
+        "wall_ms": 28.8552500132937,
+        "child_cpu_ms": 5.27,
+        "peak_rss_kib": 2976.0
+      },
+      {
+        "wall_ms": 29.92833298048936,
+        "child_cpu_ms": 5.928,
+        "peak_rss_kib": 2992.0
+      },
+      {
+        "wall_ms": 26.827874971786514,
+        "child_cpu_ms": 4.968999999999999,
+        "peak_rss_kib": 2976.0
+      }
+    ],
+    "record-final-metadata-published-1": [
+      {
+        "wall_ms": 29.283042007591575,
+        "child_cpu_ms": 4.973,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 33.81858300417662,
+        "child_cpu_ms": 4.904000000000001,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 25.83979201153852,
+        "child_cpu_ms": 4.665,
+        "peak_rss_kib": 2880.0
+      }
+    ],
+    "record-final-metadata-directory-sync": [
+      {
+        "wall_ms": 32.16750000137836,
+        "child_cpu_ms": 5.348999999999999,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 30.055291979806498,
+        "child_cpu_ms": 5.074,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 31.127875001402572,
+        "child_cpu_ms": 4.705,
+        "peak_rss_kib": 2864.0
+      }
+    ],
+    "after-pending-change-clear": [
+      {
+        "wall_ms": 30.908749991795048,
+        "child_cpu_ms": 5.221,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 26.95345800020732,
+        "child_cpu_ms": 4.923,
+        "peak_rss_kib": 2864.0
+      },
+      {
+        "wall_ms": 30.420374998357147,
+        "child_cpu_ms": 4.77,
+        "peak_rss_kib": 2864.0
+      }
+    ],
+    "after-cleanup": [
+      {
+        "wall_ms": 8.516417001374066,
+        "child_cpu_ms": 3.549,
+        "peak_rss_kib": 2400.0
+      },
+      {
+        "wall_ms": 10.689874994568527,
+        "child_cpu_ms": 4.236999999999999,
+        "peak_rss_kib": 2400.0
+      },
+      {
+        "wall_ms": 8.29775002785027,
+        "child_cpu_ms": 3.731,
+        "peak_rss_kib": 2400.0
+      }
+    ]
+  },
+  "summary": {
+    "after-swatch": {
+      "wall_ms": {
+        "median": 8.995417010737583,
+        "min": 8.781250013271347,
+        "max": 18.507625005440786
+      },
+      "child_cpu_ms": {
+        "median": 3.751,
+        "min": 3.6619999999999995,
+        "max": 3.836
+      },
+      "peak_rss_kib": {
+        "median": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0
+      }
+    },
+    "after-intent": {
+      "wall_ms": {
+        "median": 15.52066599833779,
+        "min": 14.79491699137725,
+        "max": 16.985499998554587
+      },
+      "child_cpu_ms": {
+        "median": 4.321000000000001,
+        "min": 3.718,
+        "max": 5.2989999999999995
+      },
+      "peak_rss_kib": {
+        "median": 2480.0,
+        "min": 2480.0,
+        "max": 2496.0
+      }
+    },
+    "after-revision": {
+      "wall_ms": {
+        "median": 30.161165981553495,
+        "min": 30.10945799178444,
+        "max": 32.32549998210743
+      },
+      "child_cpu_ms": {
+        "median": 4.7410000000000005,
+        "min": 4.629,
+        "max": 5.1129999999999995
+      },
+      "peak_rss_kib": {
+        "median": 2992.0,
+        "min": 2976.0,
+        "max": 3024.0
+      }
+    },
+    "after-seam": {
+      "wall_ms": {
+        "median": 28.8552500132937,
+        "min": 26.827874971786514,
+        "max": 29.92833298048936
+      },
+      "child_cpu_ms": {
+        "median": 5.27,
+        "min": 4.968999999999999,
+        "max": 5.928
+      },
+      "peak_rss_kib": {
+        "median": 2976.0,
+        "min": 2976.0,
+        "max": 2992.0
+      }
+    },
+    "record-final-metadata-published-1": {
+      "wall_ms": {
+        "median": 29.283042007591575,
+        "min": 25.83979201153852,
+        "max": 33.81858300417662
+      },
+      "child_cpu_ms": {
+        "median": 4.904000000000001,
+        "min": 4.665,
+        "max": 4.973
+      },
+      "peak_rss_kib": {
+        "median": 2864.0,
+        "min": 2864.0,
+        "max": 2880.0
+      }
+    },
+    "record-final-metadata-directory-sync": {
+      "wall_ms": {
+        "median": 31.127875001402572,
+        "min": 30.055291979806498,
+        "max": 32.16750000137836
+      },
+      "child_cpu_ms": {
+        "median": 5.074,
+        "min": 4.705,
+        "max": 5.348999999999999
+      },
+      "peak_rss_kib": {
+        "median": 2864.0,
+        "min": 2864.0,
+        "max": 2864.0
+      }
+    },
+    "after-pending-change-clear": {
+      "wall_ms": {
+        "median": 30.420374998357147,
+        "min": 26.95345800020732,
+        "max": 30.908749991795048
+      },
+      "child_cpu_ms": {
+        "median": 4.923,
+        "min": 4.77,
+        "max": 5.221
+      },
+      "peak_rss_kib": {
+        "median": 2864.0,
+        "min": 2864.0,
+        "max": 2864.0
+      }
+    },
+    "after-cleanup": {
+      "wall_ms": {
+        "median": 8.516417001374066,
+        "min": 8.29775002785027,
+        "max": 10.689874994568527
+      },
+      "child_cpu_ms": {
+        "median": 3.731,
+        "min": 3.549,
+        "max": 4.236999999999999
+      },
+      "peak_rss_kib": {
+        "median": 2400.0,
+        "min": 2400.0,
+        "max": 2400.0
+      }
+    }
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem; cache residency is uncontrolled",
+    "three runs are exploratory and min/max are not stable tail estimates",
+    "measures selected process-crash boundaries in record, not device failure or power loss",
+    "verification and pending-path checks are outside the timed recovery command"
+  ]
+}

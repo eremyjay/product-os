@@ -1,0 +1,57 @@
+[package]
+name = "product-os-usb-mitm"
+version = "0.0.2"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Experimental Linux USB gadget test program for USB printing and data-transfer relay development."
+documentation = "https://docs.rs/product-os-usb-mitm"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-usb-mitm"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["usb", "usb-gadget", "printer", "data-transfer", "product-os"]
+categories = ["hardware-support"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+tracing = { version = "0.1.29", features = [], default-features = false, optional = false }
+
+tokio = { version = "1.34.0", features = ["sync", "time", "macros", "rt-multi-thread"], default-features = true, optional = false }
+bytes = { version = "1.5.0", features = [], default-features = false, optional = false }
+
+tinyusb-sys-host = { package = "tinyusb-sys", version = "0.1", features = ["host", "msc", "hub", "bcm2835"] }
+
+usb-gadget = { version = "0.6.0", features = ["tokio"], default-features = true, optional = false }
+
+[features]
+default = []
+
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

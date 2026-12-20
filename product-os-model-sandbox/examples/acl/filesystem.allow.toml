@@ -1,0 +1,5 @@
+# Example ACL: filesystem paths allowed for read and write
+# Matches FilesystemConfig structure
+
+read = ["/usr", "/home", "/tmp"]
+write = ["/tmp"]

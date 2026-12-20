@@ -1,0 +1,25 @@
+# Example: run code-fixer in GitHub Actions.
+# Copy to .github/workflows/code-fixer.yml or include in an existing workflow.
+name: code-fixer
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+jobs:
+  code-fixer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - run: cargo install cargo-audit
+      - run: cargo build -p product-os-code-fixer --release
+      - name: Run code-fixer
+        run: ./target/release/code-fixer --path . --no-sandbox --fail-on warning --format human
+      # Optional: produce SARIF and upload for Code Scanning
+      # - run: ./target/release/code-fixer --path . --no-sandbox --fail-on warning --format sarif --output-file report.sarif
+      # - uses: github/codeql-action/upload-sarif@v3
+      #   with:
+      #     sarif_file: report.sarif

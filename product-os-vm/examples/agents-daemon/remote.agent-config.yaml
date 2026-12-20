@@ -1,0 +1,37 @@
+# Copy into a Mission workspace as `product-os-agents.yaml` (or select it as
+# that workspace's agent config) to call a direct model/API outside this VM.
+# Replace `host.docker.internal` with a private IP/DNS name for another VM.
+schema_version: "1"
+workspace:
+  bundled_root: "@crate"
+  tools_pack: "@bundled/bundles/tools"
+  skill_pack: "@bundled/bundles/skills"
+  services_pack: "@bundled/bundles/services"
+models:
+  default: remote_ollama
+  definitions:
+    remote_ollama:
+      backend: ollama
+      external_model_name: "qwen3:8b"
+      root_url: "http://host.docker.internal:11434"
+      stream: true
+      native_tools: false
+      fenced_tool_invoke_only: true
+    # Example for a vLLM/OpenAI-compatible server in another VM. Set this
+    # profile as `models.default` when using it.
+    remote_vllm:
+      backend: vllm
+      external_model_name: "your-model-id"
+      root_url: "http://10.0.10.24:8000/v1"
+      stream: true
+      native_tools: false
+      fenced_tool_invoke_only: true
+    # Direct SSH execution of a Codex CLI installed on another machine.
+    remote_codex:
+      backend: codex_cli
+      external_model_name: ""
+      cli_binary: "/usr/local/bin/product-os-remote-codex"
+      cli_mode: inference_only
+      stream: true
+      native_tools: false
+      fenced_tool_invoke_only: true

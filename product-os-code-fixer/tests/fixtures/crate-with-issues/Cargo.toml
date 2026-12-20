@@ -1,0 +1,5 @@
+[package]
+name = "crate-with-issues"
+version = "0.1.0"
+edition = "2021"
+description = "Fixture crate for code-fixer tests: contains todo!, unimplemented!, and // FIXME."

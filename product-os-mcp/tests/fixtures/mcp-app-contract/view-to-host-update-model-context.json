@@ -1,0 +1,9 @@
+{
+  "jsonrpc": "2.0",
+  "id": 17,
+  "method": "ui/update-model-context",
+  "params": {
+    "content": [{ "type": "text", "text": "Weather selected in the view: Paris, clear skies." }],
+    "structuredContent": { "city": "Paris", "conditions": "Clear skies" }
+  }
+}

@@ -1,0 +1,2 @@
+[patch.crates-io]
+udp-stream = { path = "../udp-stream" }

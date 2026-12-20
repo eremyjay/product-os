@@ -1,0 +1,230 @@
+[package]
+name = "product-os-models"
+version = "0.0.13"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "Unified ML platform library: LLM inference, classical ML, deep learning training, and custom model building"
+documentation = "https://docs.rs/product-os-models"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-models"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["llm", "ai", "ml", "inference", "training"]
+categories = ["science", "api-bindings"]
+# workspace = ""
+build = "build.rs"
+# links = ""
+exclude = ["target/", ".git/", "plans/**", "browser/node_modules/**"]
+# include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Always-required lightweight dependencies
+serde = { version = "1.0.219", default-features = false, features = ["derive"] }
+serde_json = { version = "1.0.140", default-features = false, features = ["std"] }
+tracing = { version = "0.1.41", default-features = false }
+product-os-log-trace = { version = "0.0.7" }
+thiserror = "1.0"
+sha2 = "0.10"
+
+# ---------- Data loading (behind 'data' feature) ----------
+csv = { version = "1.3", optional = true }
+rand = { version = "0.8", optional = true }
+
+# Futures utilities for async-aware Mutex in LlmModelAdapter
+futures-util = { version = "0.3", default-features = false, features = ["alloc", "std"], optional = true }
+
+# ---------- LLM / Candle (now optional, behind 'llm' feature) ----------
+candle-core = { version = "0.9.1", default-features = true, optional = true }
+candle-transformers = { version = "0.9.1", default-features = true, optional = true }
+candle-nn = { version = "0.9.1", default-features = true, optional = true }
+tokenizers = { version = "0.21.1", default-features = true, optional = true }
+
+# Burn backend (behind 'burn-backend' and 'dl-core' features)
+burn = { version = "0.19", default-features = false, optional = true, features = ["std", "ndarray", "autodiff"] }
+
+# API backends (behind 'llm-api' feature)
+product-os-request = { version = "0.0.65", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
+
+# Async runtime (experiments metric logger; CLI backends need process/io)
+tokio = { version = "1", default-features = false, features = ["rt", "sync", "process", "io-util", "io-std", "macros", "time"], optional = true }
+
+# Storage (behind 'store' feature)
+product-os-store = { version = "0.0.47", optional = true, features = ["sqlx_sqlite_relational_store", "sqlx-extension"] }
+
+# TTS backends (optional; enable one or more so you are not locked to a single model)
+espeak-rs = { version = "0.1.9", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Keep the default ONNX Runtime binary CPU-only. Recent upstream CoreML builds require a newer
+# macOS availability symbol than our supported deployment target, which prevents every consumer
+# (including the agents daemon) from linking. CoreML remains available through `ort-coreml`.
+ort = { version = "=2.0.0-rc.9", optional = true, default-features = false, features = ["ndarray", "copy-dylibs"] }
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+ort = { version = "=2.0.0-rc.9", optional = true, default-features = false, features = ["ndarray", "copy-dylibs"] }
+[features]
+default = ["std", "llm", "llm-api"]
+
+# Standard library support (enabled by default)
+std = []
+
+# ---------- Core (lightweight -- just traits, types, errors) ----------
+# No heavy dependencies; suitable for downstream crates that only need
+# the trait definitions and error types.
+core = []
+
+# Browser deployment manifests and validation. Runtime inference stays in
+# JavaScript adapters and does not enable native runtimes or model dependencies.
+web = ["core"]
+# Opt into the browser runtimes whose manifest variants this build can use.
+# These are metadata/runtime-selection flags only; JavaScript runtime packages
+# remain optional dependencies of the consuming browser application.
+web-webllm = ["web"]
+web-transformers-js = ["web"]
+web-onnxruntime-web = ["web"]
+web-wllama = ["web"]
+
+# ONNX Runtime only (shared session load/run; no tokenizers / no domain logic).
+# CPU-only by default. Enable `ort-coreml` explicitly when the target deployment supports it.
+ort-runtime = ["core", "dep:ort"]
+# Apple CoreML execution provider (macOS only; requires an ONNX Runtime build compatible with
+# the target macOS deployment version).
+ort-coreml = ["ort-runtime", "ort/coreml"]
+# NVIDIA CUDA EP (Linux/Windows; rebuild with `--features ort-cuda`).
+ort-cuda = ["ort-runtime", "ort/cuda"]
+
+# ---------- LLM Inference ----------
+# Shared model, response, parameter, and backend traits without local tensor
+# inference. Remote/API and vendor CLI consumers can use this without Candle.
+llm-core = ["std"]
+# Local model execution via Candle. Pulls in candle-core, candle-nn,
+# candle-transformers, tokenizers, and futures-util for local inference.
+local-inference = ["llm-core", "dep:candle-core", "dep:candle-transformers", "dep:candle-nn", "dep:tokenizers", "dep:futures-util"]
+# Backward-compatible umbrella for local inference and shared LLM types.
+llm = ["local-inference"]
+# Opt-in support for quantized GGUF/GGML local LLM loading.
+gguf_llm = ["local-inference"]
+
+# API-based LLM backends (shared plumbing via product-os-request).
+# Enable one or more of llm-ollama, llm-vllm, llm-sglang, llm-max
+# for individual backend support.
+llm-api = ["llm-core", "dep:product-os-request"]
+
+# Individual API backend convenience features (each implies llm-api)
+llm-ollama = ["llm-api"]  # Ollama REST backend
+llm-vllm = ["llm-api"]    # vLLM OpenAI-compat backend
+llm-sglang = ["llm-api"]  # SGLang backend
+llm-max = ["llm-api"]     # MAX backend
+
+# CLI subprocess backends (Codex, Claude, Cursor CLIs).
+llm-cli = ["llm-core", "dep:tokio"]
+llm-codex-cli = ["llm-cli"]
+llm-claude-cli = ["llm-cli"]
+llm-cursor-cli = ["llm-cli"]
+
+# ---------- Hardware Acceleration ----------
+# Each implies `local-inference` so that Candle is available.
+
+# Apple Metal GPU backend (macOS / Apple Silicon)
+metal = ["local-inference", "candle-core/metal", "candle-nn/metal", "candle-transformers/metal"]
+# Apple Accelerate BLAS framework (macOS)
+accelerate = ["local-inference", "candle-core/accelerate", "candle-nn/accelerate", "candle-transformers/accelerate"]
+# NVIDIA CUDA GPU backend (Linux)
+cuda = ["local-inference", "candle-core/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
+
+# ---------- Burn / Deep Learning Backend ----------
+# Burn inference bridge for LLM pipeline (uses NdArray backend; implies llm for candle deps)
+burn-backend = ["dep:burn", "local-inference"]
+
+# ---------- Remote ----------
+# Download models from Hugging Face Hub
+# Remote model downloads are unavailable until their clients support the restricted
+# Product OS hybrid-quantum TLS provider; local files and API-based inference remain available.
+
+# ---------- ML Toolkit Modules (stubs -- implemented in later sub-plans) ----------
+data = ["core", "dep:csv", "dep:rand"]  # SP2: data loading, schema inference
+preprocessing = ["core", "data"] # SP3: feature engineering pipelines
+classical = ["core", "data"]  # SP4: classical ML (self-contained implementations)
+dl-core = ["core", "data", "dep:burn"]  # SP6: deep learning foundation via Burn
+dl-mlp = ["dl-core"]       # SP6: multi-layer perceptron
+dl-cnn = ["dl-core"]       # SP9: convolutional neural network
+dl-rnn = ["dl-core"]       # SP10: recurrent neural network
+dl-transformer = ["dl-core"] # SP11: transformer architecture
+dl-autoencoder = ["dl-core"] # autoencoder / VAE
+dl-embedding = ["dl-core"]   # embedding models (text / image)
+dl-gan = ["dl-core"]         # generative adversarial networks
+dl-segmentation = ["dl-core"] # U-Net semantic segmentation
+dl-seq2seq = ["dl-core", "dl-transformer"] # Encoder-decoder transformer for seq2seq
+dl-detection = ["dl-core"]   # YOLO-style object detection
+dl-gnn = ["dl-core"]         # graph neural networks (GCN, GAT)
+dl-diffusion = ["dl-core"]   # diffusion models (DDPM)
+dl-forecasting = ["dl-core"] # temporal fusion transformer
+dl-multi-task = ["dl-core"]  # multi-task learning heads
+rl = ["core", "data", "dep:rand"] # reinforcement learning (DQN, PPO)
+experiments = ["core", "dep:tokio"]     # SP5: experiment tracking
+store = ["experiments", "dep:product-os-store"] # Persistent experiment store via product-os-store
+tuning = ["core", "experiments", "dep:rand"] # SP12: hyperparameter optimisation
+custom-graph = ["dl-core"] # SP13: custom computational graph builder
+inference = ["core"]       # SP7: inference runtime
+onnx = ["inference"]       # SP7: ONNX export/import
+
+# Moved to product-os-ml-tooling: eda, interpretability, registry
+
+# ---------- TTS (text-to-speech) ----------
+# Path-based TTS for product-os-voice (embedded iOS/Android). Does **not** imply `llm` (Candle);
+# Kokoro/Sherpa/XTTS/RHVoice use ONNX or subprocess CLIs only.
+tts = []
+tts-kokoro = ["tts-kokoro-embedded"]
+tts-kokoro-embedded = ["tts", "ort-runtime", "dep:espeak-rs"]
+tts-sherpa = ["tts"]
+tts-xtts = ["tts"]
+tts-rhvoice = ["tts"]
+
+# ---------- Bundles ----------
+# All ML toolkit modules (no LLM)
+ml-full = ["classical", "dl-mlp", "dl-cnn", "dl-rnn", "dl-transformer", "dl-autoencoder", "dl-embedding", "dl-gan", "dl-segmentation", "dl-seq2seq", "dl-detection", "dl-gnn", "dl-diffusion", "dl-forecasting", "dl-multi-task", "rl", "data", "preprocessing", "experiments", "tuning", "custom-graph", "inference", "onnx"]
+# Everything: ML + LLM + all API backends
+all = ["ml-full", "llm", "llm-api", "llm-ollama", "llm-vllm", "llm-sglang", "llm-max", "llm-cli", "llm-codex-cli", "llm-claude-cli", "llm-cursor-cli"]
+
+
+[dev-dependencies]
+product-os-http-body = { version = "0.0.27", default-features = false, features = ["box_body"] }
+tokio = { version = "1", features = ["rt", "macros", "time"] }
+tempfile = "3"
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-store = { path = "../product-os-store" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }

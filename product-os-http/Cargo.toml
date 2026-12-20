@@ -1,0 +1,54 @@
+[package]
+name = "product-os-http"
+version = "0.0.12"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "HTTP types for std and no_std targets."
+documentation = "https://docs.rs/product-os-http"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-http"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os"]
+categories = ["web-programming", "network-programming"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+
+[dependencies]
+http = { version = "1.2.0", features = [], default-features = true, optional = true }
+
+
+[patch.crates-io]
+
+
+[features]
+default = ["std"]
+std = ["http"]
+
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

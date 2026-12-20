@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "method": "ui/notifications/host-context-changed",
+  "params": {
+    "theme": "dark",
+    "locale": "en-GB",
+    "timeZone": "Europe/London",
+    "displayMode": "inline",
+    "safeAreaInsets": { "top": 0, "right": 0, "bottom": 0, "left": 0 }
+  }
+}

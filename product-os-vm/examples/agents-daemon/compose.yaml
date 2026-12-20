@@ -1,0 +1,42 @@
+# Product OS Agents daemon appliance. This is a self-contained VM workload:
+# it does not share a relay namespace, require SOCKS configuration, or carry
+# relay credentials. Mission policy is the authority for agent network use.
+# For containerized Vite hot reload during UX development, add
+# `-f compose.ux-hot-reload.yaml`; it serves the mounted source on :8741 while
+# this service continues to own only the daemon API on :8740.
+services:
+  agents-daemon:
+    image: ${PRODUCT_OS_AGENTS_DAEMON_IMAGE:?set a pinned daemon image}
+    ports:
+      - "127.0.0.1:8740:8740"
+      - "127.0.0.1:8741:8741"
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    # Direct host access for a model/API running on the machine that hosts the
+    # VM. On Docker Desktop this name already resolves; `host-gateway` makes
+    # the same configuration work on Linux Docker hosts. No relay is used.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    volumes:
+      - mission-state:/var/lib/product-os-agents
+      - mission-worktrees:/workspaces
+      # Explicit host-workspace boundary for the "Local machine" picker. Set
+      # PRODUCT_OS_AGENTS_HOST_WORKSPACE to the directory you want exposed;
+      # the default is a dedicated folder beside this Compose file, never `/`.
+      - ${PRODUCT_OS_AGENTS_HOST_WORKSPACE:-./host-workspaces}:/host-workspaces:rw
+      - ./daemon.appliance.yaml:/etc/product-os/daemon.yaml:ro
+      # A host-provided bearer token is mounted read-only. It is never placed
+      # in a Mission record, environment variable, or container image.
+      - ${PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE:?set an operator token file}:/run/secrets/product-os-agents-token:ro
+    environment:
+      PRODUCT_OS_AGENTS_DAEMON_CONFIG: /etc/product-os/daemon.yaml
+      PRODUCT_OS_AGENTS_LOCAL_WORKSPACE_ROOT: /host-workspaces
+      PRODUCT_OS_AGENTS_VM_WORKSPACE_ROOT: /workspaces
+    restart: unless-stopped
+
+volumes:
+  mission-state:
+  mission-worktrees:

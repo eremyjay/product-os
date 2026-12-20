@@ -1,0 +1,82 @@
+[package]
+name = "product-os-random"
+version = "0.0.34"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Random number, text, key, and name generation with selectable RNGs."
+documentation = "https://docs.rs/product-os-random"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-random"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os", "random", "rng", "generator", "crypto"]
+categories = ["algorithms", "cryptography", "no-std"]
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+[dependencies]
+# Concurrency primitives for no_std environments
+# Optional: Only required when using custom RNG features
+spin = { version = "0.9.8", default-features = false, optional = true }
+
+# Random number generation core
+# Optional: Required by most features except pure no_std usage
+rand = { version = "0.8.5", default-features = false, optional = true }
+
+# Custom getrandom implementation support
+# Optional: Only required for custom RNG implementations
+getrandom = { version = "0.2.15", default-features = false, optional = true }
+
+
+[patch.crates-io]
+
+
+[features]
+# Default feature set: Basic random generation with standard RNG
+default = ["rand", "rand/getrandom"]
+
+# Full standard library support with multiple RNG backends
+core = ["rand", "rand/std", "rand/std_rng", "rand/getrandom"]
+
+# Send-safe RNG support only (for concurrent scenarios)
+send_only = ["rand", "rand/std", "rand/std_rng", "rand/getrandom"]
+
+# All features enabled
+all = ["core", "constrained", "custom", "words", "nouns", "adjectives", "names", "first_names", "last_names"]
+
+# Allocation-only mode (no default RNG, user must provide)
+constrained = ["rand", "rand/alloc"]
+
+# Custom RNG support with spin locks for no_std
+custom = ["rand", "rand/alloc", "getrandom", "getrandom/custom", "spin", "spin/spin_mutex", "spin/mutex"]
+
+# Custom Send-safe RNG support
+custom_send_only = ["rand", "rand/std", "rand/std_rng", "rand/getrandom", "spin", "spin/spin_mutex", "spin/mutex"]
+
+# Dataset features (add minimal overhead, just enable modules)
+words = []
+nouns = []
+adjectives = []
+names = []
+
+# Name generation features
+first_names = []
+last_names = []
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "benchmark": "patchwork-trial-loom-process-resources",
+  "binary": "<workspace>/src/product-os-patchwork/target/release/pw",
+  "files": 100,
+  "bytes_per_file": 4096,
+  "runs": 3,
+  "setup_outside_timing": true,
+  "retention_simulation": "disposable trial record updated_at set to 1 before prune",
+  "operations": {
+    "start": [
+      {
+        "wall_ms": 12630.133958999068,
+        "child_cpu_ms": 141.429,
+        "peak_rss_kib": 5408.0
+      },
+      {
+        "wall_ms": 544.104000000516,
+        "child_cpu_ms": 48.715,
+        "peak_rss_kib": 5648.0
+      },
+      {
+        "wall_ms": 326.74987497739494,
+        "child_cpu_ms": 53.202,
+        "peak_rss_kib": 5680.0
+      }
+    ],
+    "compare": [
+      {
+        "wall_ms": 632.3311669984832,
+        "child_cpu_ms": 100.815,
+        "peak_rss_kib": 5136.0
+      },
+      {
+        "wall_ms": 89.04516699840315,
+        "child_cpu_ms": 29.962999999999997,
+        "peak_rss_kib": 4992.0
+      },
+      {
+        "wall_ms": 49.192958016647026,
+        "child_cpu_ms": 25.897999999999996,
+        "peak_rss_kib": 4976.0
+      }
+    ],
+    "promote": [
+      {
+        "wall_ms": 3288.571916986257,
+        "child_cpu_ms": 544.829,
+        "peak_rss_kib": 5872.0
+      },
+      {
+        "wall_ms": 404.4348750030622,
+        "child_cpu_ms": 159.673,
+        "peak_rss_kib": 5840.0
+      },
+      {
+        "wall_ms": 399.17891699587926,
+        "child_cpu_ms": 151.094,
+        "peak_rss_kib": 5808.0
+      }
+    ],
+    "discard_preview": [
+      {
+        "wall_ms": 674.880958016729,
+        "child_cpu_ms": 53.151,
+        "peak_rss_kib": 5552.0
+      },
+      {
+        "wall_ms": 77.25595799274743,
+        "child_cpu_ms": 24.142999999999997,
+        "peak_rss_kib": 5504.0
+      },
+      {
+        "wall_ms": 46.64983300608583,
+        "child_cpu_ms": 18.824,
+        "peak_rss_kib": 5504.0
+      }
+    ],
+    "discard_apply": [
+      {
+        "wall_ms": 1702.0580420212355,
+        "child_cpu_ms": 153.01,
+        "peak_rss_kib": 6000.0
+      },
+      {
+        "wall_ms": 157.23062501638196,
+        "child_cpu_ms": 57.0,
+        "peak_rss_kib": 5920.0
+      },
+      {
+        "wall_ms": 147.57391597959213,
+        "child_cpu_ms": 44.735,
+        "peak_rss_kib": 6000.0
+      }
+    ],
+    "prune_preview": [
+      {
+        "wall_ms": 60.6662500067614,
+        "child_cpu_ms": 25.195000000000004,
+        "peak_rss_kib": 5168.0
+      },
+      {
+        "wall_ms": 86.63387500564568,
+        "child_cpu_ms": 32.012,
+        "peak_rss_kib": 5200.0
+      },
+      {
+        "wall_ms": 58.09775000670925,
+        "child_cpu_ms": 22.034,
+        "peak_rss_kib": 5168.0
+      }
+    ],
+    "prune_apply": [
+      {
+        "wall_ms": 121.07104199822061,
+        "child_cpu_ms": 50.65,
+        "peak_rss_kib": 5408.0
+      },
+      {
+        "wall_ms": 141.8769589799922,
+        "child_cpu_ms": 57.353,
+        "peak_rss_kib": 5408.0
+      },
+      {
+        "wall_ms": 106.57204198651016,
+        "child_cpu_ms": 45.11,
+        "peak_rss_kib": 5408.0
+      }
+    ]
+  },
+  "summary": {
+    "start": {
+      "wall_ms": {
+        "median": 544.104000000516,
+        "min": 326.74987497739494,
+        "max": 12630.133958999068
+      },
+      "child_cpu_ms": {
+        "median": 53.202,
+        "min": 48.715,
+        "max": 141.429
+      },
+      "peak_rss_kib": {
+        "median": 5648.0,
+        "min": 5408.0,
+        "max": 5680.0
+      }
+    },
+    "compare": {
+      "wall_ms": {
+        "median": 89.04516699840315,
+        "min": 49.192958016647026,
+        "max": 632.3311669984832
+      },
+      "child_cpu_ms": {
+        "median": 29.962999999999997,
+        "min": 25.897999999999996,
+        "max": 100.815
+      },
+      "peak_rss_kib": {
+        "median": 4992.0,
+        "min": 4976.0,
+        "max": 5136.0
+      }
+    },
+    "promote": {
+      "wall_ms": {
+        "median": 404.4348750030622,
+        "min": 399.17891699587926,
+        "max": 3288.571916986257
+      },
+      "child_cpu_ms": {
+        "median": 159.673,
+        "min": 151.094,
+        "max": 544.829
+      },
+      "peak_rss_kib": {
+        "median": 5840.0,
+        "min": 5808.0,
+        "max": 5872.0
+      }
+    },
+    "discard_preview": {
+      "wall_ms": {
+        "median": 77.25595799274743,
+        "min": 46.64983300608583,
+        "max": 674.880958016729
+      },
+      "child_cpu_ms": {
+        "median": 24.142999999999997,
+        "min": 18.824,
+        "max": 53.151
+      },
+      "peak_rss_kib": {
+        "median": 5504.0,
+        "min": 5504.0,
+        "max": 5552.0
+      }
+    },
+    "discard_apply": {
+      "wall_ms": {
+        "median": 157.23062501638196,
+        "min": 147.57391597959213,
+        "max": 1702.0580420212355
+      },
+      "child_cpu_ms": {
+        "median": 57.0,
+        "min": 44.735,
+        "max": 153.01
+      },
+      "peak_rss_kib": {
+        "median": 6000.0,
+        "min": 5920.0,
+        "max": 6000.0
+      }
+    },
+    "prune_preview": {
+      "wall_ms": {
+        "median": 60.6662500067614,
+        "min": 58.09775000670925,
+        "max": 86.63387500564568
+      },
+      "child_cpu_ms": {
+        "median": 25.195000000000004,
+        "min": 22.034,
+        "max": 32.012
+      },
+      "peak_rss_kib": {
+        "median": 5168.0,
+        "min": 5168.0,
+        "max": 5200.0
+      }
+    },
+    "prune_apply": {
+      "wall_ms": {
+        "median": 121.07104199822061,
+        "min": 106.57204198651016,
+        "max": 141.8769589799922
+      },
+      "child_cpu_ms": {
+        "median": 50.65,
+        "min": 45.11,
+        "max": 57.353
+      },
+      "peak_rss_kib": {
+        "median": 5408.0,
+        "min": 5408.0,
+        "max": 5408.0
+      }
+    }
+  },
+  "limitations": [
+    "single macOS arm64 host and APFS filesystem; cache residency is uncontrolled",
+    "three runs are exploratory and min/max are not stable tail estimates",
+    "prune retention expiry is simulated on a disposable repository",
+    "per-command peak RSS does not measure simultaneous workflow or group memory",
+    "Patchwork-only measurements are not a Git comparison"
+  ]
+}

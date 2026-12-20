@@ -1,0 +1,50 @@
+[package]
+name = "product-os-jsonrpc"
+version = "0.0.5"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Product OS: JSON-RPC 2.0 transport and dispatch over stdio (newline-delimited and Content-Length framing)."
+documentation = "https://docs.rs/product-os-jsonrpc"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc"
+repository = "https://github.com/eremyjay/product-os"
+keywords = ["product-os", "jsonrpc", "mcp", "stdio"]
+categories = ["asynchronous", "network-programming"]
+readme = "README.md"
+license = "Apache-2.0"
+build = false
+resolver = "2"
+
+[dependencies]
+serde = { version = "1.0.217", features = ["derive"] }
+serde_json = { version = "1.0.137", default-features = false, features = ["std"] }
+thiserror = { version = "1.0.69", default-features = false }
+product-os-log-trace = { version = "0.0.7" }
+tokio = { version = "1.43.0", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "io-std", "signal"], default-features = false, optional = true }
+
+[dev-dependencies]
+product-os-log-trace-tracing = { version = "0.0.6" }
+tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "io-util", "io-std"] }
+
+[features]
+default = ["stdio"]
+stdio = ["dep:tokio"]
+client = ["stdio"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }

@@ -1,0 +1,109 @@
+[package]
+name = "product-os-utilities"
+version = "0.0.38"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "File, networking, data conversion, JSON, and YAML utilities."
+documentation = "https://docs.rs/product-os-utilities"
+readme = "README.md"
+repository = "https://github.com/eremyjay/product-os"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-utilities"
+license = "Apache-2.0"
+keywords = ["product-os", "utilities", "json", "yaml", "data"]
+categories = ["data-structures", "encoding", "filesystem", "network-programming", "parser-implementations"]
+exclude = [".github", ".gitignore"]
+resolver = "2"
+
+[dependencies]
+no-std-compat = { version = "0.4.1", features = ["alloc"], optional = false }
+
+# Logging
+tracing = { version = "0.1.41", default-features = false, optional = true }
+tracing-subscriber = { version = "0.3.19", default-features = false, optional = true }
+
+# Serialization
+serde = { version = "1.0.217", features = ["derive"], default-features = false }
+serde_json = { version = "1.0.134", features = ["alloc"], default-features = false, optional = true }
+serde_yaml = { version = "0.9.33", default-features = false, optional = true }
+# Text processing and validation
+regex = { version = "1.11.1", features = ["unicode-perl", "unicode-case"], default-features = false, optional = true }
+chrono = { version = "0.4.39", default-features = false, optional = true }
+
+# Content detection
+mime-sniffer = { version = "0.1.2", default-features = false, optional = true }
+content_inspector = { version = "0.2.4", default-features = false, optional = true }
+xml-rs = { version = "0.8.24", default-features = false, optional = true }
+
+# File system
+walkdir = { version = "2.5.0", optional = true }
+
+
+# Networking
+dns-lookup = { version = "2.0.4", optional = true }
+pnet = { version = "0.34.0", optional = true }
+
+# Encoding
+base64 = { version = "0.22.1", default-features = false, features = ["alloc"], optional = true }
+
+# Product OS dependencies
+product-os-log-trace = { version = "0.0.7", default-features = false, optional = true }
+product-os-net = { version = "0.0.4", default-features = true, optional = true }
+product-os-security = { version = "0.0.73", features = ["generator", "byte_vector"], default-features = false }
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-random = { path = "../product-os-random" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+# Development patches for local dependencies
+product-os-net = { path = "../product-os-net" }
+product-os-security = { version = "0.0.73", path = "../product-os-security" }
+
+[features]
+# Default features work in no_std environments
+default = ["no-std-compat/std", "product-os-security/default"]
+
+# All features (requires std)
+all = ["default", "files", "logging_std", "networking_std", "networking_advanced", "json", "content", "xml", "text", "yaml", "data"]
+
+# Core features (no_std compatible)
+text = []
+json = ["no-std-compat/std", "regex", "chrono/alloc", "serde_json"]
+
+# Basic logging (no_std compatible with alloc)
+logging = ["tracing", "tracing-subscriber/alloc"]
+
+# Networking features (no_std compatible)
+networking = ["product-os-net"]
+
+# Enable std and std::error::Error impl for ProductOSError (for ? and Box<dyn Error>)
+std = ["no-std-compat/std"]
+
+# Features requiring std
+data = ["no-std-compat/std", "json", "yaml", "xml", "text", "tracing", "base64", "chrono", "chrono/serde", "dep:product-os-log-trace"]
+xml = ["xml-rs"]
+yaml = ["serde_yaml", "text"]
+content = ["mime-sniffer", "content_inspector"]
+logging_std = ["logging", "tracing-subscriber/fmt"]
+networking_std = ["no-std-compat/std", "networking", "product-os-net/std", "dns-lookup", "tracing", "dep:product-os-log-trace"]
+networking_advanced = ["networking_std", "pnet"]
+files = ["no-std-compat/std", "walkdir", "tracing"]
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[dev-dependencies]
+product-os-log-trace-tracing = { version = "0.0.6" }

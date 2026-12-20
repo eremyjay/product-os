@@ -1,0 +1,52 @@
+[package]
+name = "product-os-escp-parser"
+version = "0.0.2"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "ESC/P, ESC/P2, ESC/POS, and 9-pin printer protocol parser for no_std targets."
+documentation = "https://docs.rs/product-os-escp-parser"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-escp-parser"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "escpos", "escp", "printer", "parser"]
+categories = ["parsing", "no-std", "embedded"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Core dependencies
+downcast-rs = { version = "1.2", default-features = false, optional = false }
+
+[patch.crates-io]
+
+[features]
+default = []
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

@@ -1,0 +1,81 @@
+[package]
+name = "product-os-compute"
+version = "0.0.2"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85"
+description = "Product OS portable compute runtime: SIMD CPU, CUDA, and Metal backends with a unified device/buffer/kernel API."
+documentation = "https://docs.rs/product-os-compute"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-compute"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["simd", "cuda", "metal", "gpu", "compute"]
+categories = ["hardware-support", "science"]
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+build = "build.rs"
+
+[dependencies]
+bitflags = "2.9"
+wide = { version = "0.7", default-features = false, optional = true }
+
+[build-dependencies]
+bindgen = "0.71"
+cc = "1.2"
+
+[features]
+default = ["runtime", "backend_cpu_simd"]
+
+runtime = []
+
+backend_cpu_simd = ["dep:wide", "wide/std"]
+
+backend_cuda = ["runtime"]
+
+backend_metal = ["runtime"]
+
+# Phase 2: stubs only (no external ROCm / PJRT deps yet)
+backend_amd = ["runtime"]
+backend_tpu = ["runtime"]
+backend_nvptx = ["runtime"]
+
+[[test]]
+name = "cuda_smoke"
+path = "tests/cuda_smoke.rs"
+required-features = ["backend_cuda"]
+
+[[test]]
+name = "metal_smoke"
+path = "tests/metal_smoke.rs"
+required-features = ["backend_metal"]
+
+[[example]]
+name = "metal_vector_add"
+required-features = ["backend_metal"]
+
+[[example]]
+name = "cuda_vector_add"
+required-features = ["backend_cuda"]
+
+[[example]]
+name = "gemm_reuse"
+required-features = ["backend_cpu_simd"]
+
+# This crate is an independent project, not a member of the parent workspace.
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

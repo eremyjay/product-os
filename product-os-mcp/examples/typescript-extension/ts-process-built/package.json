@@ -1,0 +1,13 @@
+{
+  "name": "ts-process-built",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@product-os/mcp-process-handler": "file:../../../packages/mcp-process-handler"
+  }
+}

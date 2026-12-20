@@ -1,0 +1,41 @@
+[package]
+name = "product-os-log-trace"
+version = "0.0.7"
+edition = "2021"
+license = "Apache-2.0"
+description = "Consumer-configured structured event hooks for Product OS crates"
+authors = ["Jeremy de Oliveira-Kumar"]
+documentation = "https://docs.rs/product-os-log-trace"
+readme = "README.md"
+include = ["Cargo.toml", "README.md", "src/**", "tests/**", "benches/**"]
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-log-trace"
+repository = "https://github.com/eremyjay/product-os"
+rust-version = "1.85"
+keywords = ["product-os", "tracing", "events", "observability"]
+categories = ["development-tools::debugging", "no-std"]
+
+[features]
+default = ["std"]
+alloc = []
+# Explicit opt-in; does not affect default std or no-allocation builds.
+diagnostics = ["alloc"]
+std = ["alloc"]
+tracing = ["std", "dep:tracing", "dep:serde_json"]
+spans = ["alloc"]
+opentelemetry = ["std", "spans", "tracing", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+
+[dependencies]
+tracing = { version = "0.1", optional = true }
+serde_json = { version = "1", optional = true }
+opentelemetry = { version = "0.31", default-features = false, features = ["trace"], optional = true }
+tracing-opentelemetry = { version = "0.32", default-features = false, optional = true }
+
+[dev-dependencies]
+opentelemetry_sdk = { version = "0.31", default-features = false, features = ["trace"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
+
+[[bench]]
+name = "span_overhead"
+path = "benches/span_overhead.rs"
+harness = false
+required-features = ["opentelemetry"]

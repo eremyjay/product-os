@@ -1,0 +1,109 @@
+{
+  "bundle_file_bytes": 32,
+  "bundle_probe_files": 1000,
+  "date": "2026-10-22",
+  "fixture": "<workspace>/src/product-os-patchwork/examples/sample-codebase",
+  "host": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "large_files": 1,
+  "measurement_notes": [
+    "Peak RSS is collected from wait4 ru_maxrss where available; null means unsupported.",
+    "Throughput divides total payload bytes by operation wall time; create and restore also write files.",
+    "Restored payloads are compared fully; path-count probes are checked in a spread sample of up to 64 after Patchwork verifies the complete bundle.",
+    "This harness measures one run and does not control filesystem cache state.",
+    "When verification worker pairs are requested, each pair verifies the same immutable bundle in alternating one/eight-worker order."
+  ],
+  "measurements": {
+    "create": {
+      "child_cpu_seconds": 0.6447189999999999,
+      "payload_mib_per_second": 15.49,
+      "peak_rss_kib": 8544.0,
+      "stdout": "Created and verified Patchwork swatch bundle at /private/var/folders/rg/r5fh2ksn32z86jqvlplmkg0h0000gn/T/patchwork-swatch-bundle-benchmark-z3mt5q53/sample-swatch-bundle",
+      "wall_seconds": 1.0327727499825414
+    },
+    "restore": {
+      "child_cpu_seconds": 0.412815,
+      "payload_mib_per_second": 62.15,
+      "peak_rss_kib": 6240.0,
+      "stdout": "Restored and verified Patchwork repository at /private/var/folders/rg/r5fh2ksn32z86jqvlplmkg0h0000gn/T/patchwork-swatch-bundle-benchmark-z3mt5q53/restored/repository",
+      "wall_seconds": 0.2574325829918962
+    },
+    "verify": {
+      "child_cpu_seconds": 0.140723,
+      "pair": 1,
+      "payload_mib_per_second": 110.69,
+      "peak_rss_kib": 5584.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.1445427910075523,
+      "workers": 8
+    }
+  },
+  "mib_per_file": 16,
+  "patchwork_executable": "<workspace>/src/product-os-patchwork/target/release/patchwork",
+  "payload_bytes": 16777216,
+  "schema_version": 1,
+  "swatch_bundle_files": 1071,
+  "swatch_bundle_logical_bytes": 19882781,
+  "verification_worker_summary": {
+    "eight_worker_median_peak_rss_kib": 5632.0,
+    "eight_worker_median_wall_seconds": 0.11184341600164771,
+    "median_paired_one_to_eight_wall_ratio": 1.6523100719546506,
+    "one_worker_median_peak_rss_kib": 5568.0,
+    "one_worker_median_wall_seconds": 0.18338266600039788,
+    "paired_wall_ratios": [
+      2.0383655244242402,
+      1.5599841654600568,
+      1.6523100719546506
+    ]
+  },
+  "verification_worker_trials": [
+    {
+      "child_cpu_seconds": 0.140723,
+      "pair": 1,
+      "payload_mib_per_second": 110.69,
+      "peak_rss_kib": 5584.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.1445427910075523,
+      "workers": 8
+    },
+    {
+      "child_cpu_seconds": 0.101213,
+      "pair": 1,
+      "peak_rss_kib": 5552.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.2946310419938527,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 0.09756699999999999,
+      "pair": 2,
+      "peak_rss_kib": 5648.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.17447395797353238,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 0.126599,
+      "pair": 2,
+      "peak_rss_kib": 5632.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.11184341600164771,
+      "workers": 8
+    },
+    {
+      "child_cpu_seconds": 0.114173,
+      "pair": 3,
+      "peak_rss_kib": 5648.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.11098562498227693,
+      "workers": 8
+    },
+    {
+      "child_cpu_seconds": 0.09398799999999999,
+      "pair": 3,
+      "peak_rss_kib": 5568.0,
+      "stdout": "Verified Patchwork swatch bundle: 1066 files, 0 Worklooms",
+      "wall_seconds": 0.18338266600039788,
+      "workers": 1
+    }
+  ]
+}

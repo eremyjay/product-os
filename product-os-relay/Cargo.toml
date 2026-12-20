@@ -1,0 +1,75 @@
+[package]
+name = "product-os-relay"
+version = "0.0.7"
+authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
+edition = "2021"
+rust-version = "1.85"
+description = "Policy, gateway, and protocol contracts for the Product OS relay."
+documentation = "https://docs.rs/product-os-relay"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["product-os", "relay", "protocol", "networking"]
+categories = ["network-programming", "asynchronous"]
+exclude = ["target/"]
+resolver = "2"
+
+[features]
+distributed-tracing = ["product-os-log-trace/opentelemetry"]
+default = []
+# Reserved for a future server implementation. This crate intentionally has no listener.
+gateway = ["dep:axum"]
+# Adapts the optional gateway router to the Product OS router abstraction. The relay core stays
+# independent of the host server and router unless an embedding application opts in.
+product-os-router = ["gateway", "dep:product-os-router", "product-os-router/framework_axum"]
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"
+
+[dependencies]
+product-os-log-trace = { version = "0.0.7", default-features = false }
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+serde = { version = "1", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+sha2 = { version = "0.10", default-features = false }
+sha1 = { version = "0.10", default-features = false }
+hmac = { version = "0.12", default-features = false }
+product-os-vm = { version = "0.0.6" }
+thiserror = { version = "2", default-features = false }
+axum = { version = "0.8", default-features = false, features = ["ws", "json", "http1", "http2"], optional = true }
+futures-util = "0.3"
+tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "macros"] }
+product-os-router = { version = "0.0.53", default-features = false, optional = true }
+
+[dev-dependencies]
+http-body-util = "0.1"
+hyper = { version = "1", default-features = false, features = ["client", "http2"] }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio", "server-auto", "http2"] }
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect"] }
+tower = "0.5"
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[patch.crates-io]
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-request = { path = "../product-os-request" }
+product-os-security = { path = "../product-os-security" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-vm = { path = "../product-os-vm" }
+product-os-router = { path = "../product-os-router" }

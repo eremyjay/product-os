@@ -1,0 +1,316 @@
+#!/usr/bin/env bash
+# Product OS Agents appliance operator CLI.
+# Run this file from any directory; it always targets this compose project.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCE_DIR="$(cd "$SCRIPT_DIR/../../.." && pwd)"
+
+IMAGE="${PRODUCT_OS_AGENTS_DAEMON_IMAGE:-product-os-agents-daemon:local}"
+STATE_DIR="${XDG_STATE_HOME:-${HOME:?HOME must be set}/.local/state}"
+TOKEN_FILE="${PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE:-$STATE_DIR/product-os/agents-daemon/operator-token}"
+case "$TOKEN_FILE" in
+  /*) ;;
+  *) TOKEN_FILE="$PWD/$TOKEN_FILE" ;;
+esac
+HOST_WORKSPACE="${PRODUCT_OS_AGENTS_HOST_WORKSPACE:-$SCRIPT_DIR/host-workspaces}"
+DEV_MODE=0
+REMOTE_CLI=0
+MISSION_VM_CONTROL=1
+
+usage() {
+  cat <<'EOF'
+Product OS Agents appliance operator
+
+Usage: ./agents-daemon [options] <command> [arguments]
+
+Options:
+  --dev                    Serve the UX through Vite HMR on http://127.0.0.1:8741
+  --remote-cli             Enable the opt-in SSH-backed Codex/Claude/Cursor adapters
+  --no-mission-vm-control  Do not start the dedicated Mission VM controller
+
+Commands:
+  start                    Create the operator token if needed, then start the appliance
+  stop                     Stop services while preserving Mission data and workspaces
+  restart                  Stop and start the appliance
+  pause                    Freeze all appliance containers without removing them
+  resume                   Unfreeze paused appliance containers
+  status                   Show Compose service state and an authenticated health check
+  health                   Run an authenticated daemon health check
+  urls                     Print API, UX, Agents, and Missions URLs and exposed ports
+  logs [service] [args]    Show logs (for example: logs agents-daemon --follow)
+  doctor                   Check Docker, token, configuration, workspace, ports, and health
+  build                    Build the local daemon image from this repository's src/ directory
+  token status             Show token presence and fingerprint (never prints the token)
+  token ensure             Create a secure token if absent and repair safe file permissions
+  token rotate --yes       Replace the API token (existing browser/API sessions will need it)
+  config show              Print resolved runtime configuration and compose overlays
+  config path              Print the appliance configuration file path
+  config edit              Open the appliance configuration in $EDITOR (or vi)
+  config validate          Validate the resolved Docker Compose configuration
+  compose <args...>        Pass arguments directly to the resolved docker compose command
+  help                     Show this help
+
+Examples:
+  ./agents-daemon start --dev
+  ./agents-daemon status
+  ./agents-daemon logs agents-daemon --follow
+  ./agents-daemon token ensure
+  ./agents-daemon compose ps
+
+The daemon API is loopback-only and requires the operator token. The UX carries
+that token for local browser use; do not expose port 8740 beyond the host.
+EOF
+}
+
+fail() { printf 'error: %s\n' "$*" >&2; exit 1; }
+note() { printf '%s\n' "$*"; }
+
+require_docker() {
+  command -v docker >/dev/null 2>&1 || fail "Docker CLI is not installed or is not on PATH."
+  docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is unavailable. Install/enable 'docker compose'."
+}
+
+ensure_runtime_dir() {
+  umask 077
+  local token_dir
+  token_dir="$(dirname "$TOKEN_FILE")"
+  if [ ! -d "$token_dir" ]; then
+    mkdir -p "$token_dir"
+    chmod 700 "$token_dir"
+  fi
+}
+
+token_fingerprint() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$TOKEN_FILE" | awk '{print substr($1, 1, 12)}'
+  else
+    openssl dgst -sha256 "$TOKEN_FILE" | awk '{print substr($NF, 1, 12)}'
+  fi
+}
+
+ensure_token() {
+  ensure_runtime_dir
+  if [ ! -s "$TOKEN_FILE" ]; then
+    command -v openssl >/dev/null 2>&1 || fail "openssl is required to create an operator token."
+    umask 077
+    openssl rand -base64 32 | tr -d '\n' > "$TOKEN_FILE"
+    printf '\n' >> "$TOKEN_FILE"
+    note "Created operator token: $TOKEN_FILE"
+  fi
+  chmod 600 "$TOKEN_FILE"
+}
+
+token_status() {
+  if [ ! -s "$TOKEN_FILE" ]; then
+    note "Token: missing ($TOKEN_FILE)"
+    return 1
+  fi
+  local mode
+  mode="$(stat -f '%Lp' "$TOKEN_FILE" 2>/dev/null || stat -c '%a' "$TOKEN_FILE" 2>/dev/null || printf '?')"
+  note "Token: present ($TOKEN_FILE)"
+  note "Permissions: $mode (expected 600)"
+  note "Fingerprint: $(token_fingerprint)"
+  [ "$mode" = "600" ]
+}
+
+compose_files() {
+  COMPOSE_FILES=( -f "$SCRIPT_DIR/compose.yaml" )
+  if [ "$MISSION_VM_CONTROL" -eq 1 ]; then
+    COMPOSE_FILES+=( -f "$SCRIPT_DIR/compose.mission-vm-control.yaml" )
+  fi
+  if [ "$DEV_MODE" -eq 1 ]; then
+    COMPOSE_FILES+=( -f "$SCRIPT_DIR/compose.ux-hot-reload.yaml" )
+  fi
+  if [ "$REMOTE_CLI" -eq 1 ]; then
+    COMPOSE_FILES+=( -f "$SCRIPT_DIR/compose.remote-cli.yaml" )
+  fi
+}
+
+compose() {
+  require_docker
+  compose_files
+  PRODUCT_OS_AGENTS_DAEMON_IMAGE="$IMAGE" \
+  PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE="$TOKEN_FILE" \
+  PRODUCT_OS_AGENTS_HOST_WORKSPACE="$HOST_WORKSPACE" \
+    docker compose "${COMPOSE_FILES[@]}" "$@"
+}
+
+detect_live_dev_mode() {
+  # Lifecycle commands should manage the Vite sidecar too when the appliance
+  # is already running in dev mode, even if the operator omits `--dev`.
+  [ "$DEV_MODE" -eq 0 ] || return 0
+  command -v docker >/dev/null 2>&1 || return 0
+  if PRODUCT_OS_AGENTS_DAEMON_IMAGE="$IMAGE" \
+    PRODUCT_OS_AGENTS_DAEMON_TOKEN_FILE="$TOKEN_FILE" \
+    PRODUCT_OS_AGENTS_HOST_WORKSPACE="$HOST_WORKSPACE" \
+    docker compose -f "$SCRIPT_DIR/compose.yaml" ps --services --status running 2>/dev/null | grep -qx 'agents-ux-dev'; then
+    DEV_MODE=1
+  fi
+}
+
+api_curl() {
+  [ -s "$TOKEN_FILE" ] || fail "Operator token is missing. Run: $0 token ensure"
+  local token
+  token="$(tr -d '\r\n' < "$TOKEN_FILE")"
+  curl --silent --show-error --fail --connect-timeout 2 --max-time 5 \
+    -H "Authorization: Bearer $token" "http://127.0.0.1:8740/health"
+}
+
+urls() {
+  cat <<'EOF'
+Product OS Agents appliance (host-loopback only)
+
+UX:       http://127.0.0.1:8741
+Dashboard: http://127.0.0.1:8741/
+Agents:   http://127.0.0.1:8741/agents
+Missions: http://127.0.0.1:8741/missions
+API:      http://127.0.0.1:8740 (bearer token required)
+Health:   http://127.0.0.1:8740/health (bearer token required)
+
+Ports: 8740 daemon API; 8741 UX (Vite HMR when started with --dev).
+EOF
+}
+
+show_config() {
+  compose_files
+  note "Image:              $IMAGE"
+  note "Daemon config:      $SCRIPT_DIR/daemon.appliance.yaml"
+  note "Operator token:     $TOKEN_FILE"
+  note "Host workspaces:    $HOST_WORKSPACE"
+  note "Mission VM control: $([ "$MISSION_VM_CONTROL" -eq 1 ] && printf enabled || printf disabled)"
+  note "UX mode:            $([ "$DEV_MODE" -eq 1 ] && printf 'Vite HMR' || printf 'built-in static UX')"
+  note "Remote CLI:         $([ "$REMOTE_CLI" -eq 1 ] && printf enabled || printf disabled)"
+  note "Compose files:"
+  local file
+  for file in "${COMPOSE_FILES[@]}"; do
+    [ "$file" = "-f" ] || note "  $file"
+  done
+}
+
+doctor() {
+  local result=0
+  note "Product OS Agents appliance doctor"
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    note "✓ Docker daemon is reachable"
+  else
+    note "✗ Docker daemon is not reachable"
+    result=1
+  fi
+  if [ -f "$SCRIPT_DIR/daemon.appliance.yaml" ]; then note "✓ Appliance config exists"; else note "✗ Appliance config is missing"; result=1; fi
+  if token_status; then note "✓ Operator token is ready"; else note "✗ Operator token is not ready (run: $0 token ensure)"; result=1; fi
+  if [ -d "$HOST_WORKSPACE" ] && [ -w "$HOST_WORKSPACE" ]; then
+    note "✓ Host workspace directory is writable: $HOST_WORKSPACE"
+  else
+    note "! Host workspace directory will be created on start: $HOST_WORKSPACE"
+  fi
+  if command -v curl >/dev/null 2>&1 && api_curl >/dev/null 2>&1; then
+    note "✓ Authenticated daemon health check passed"
+  else
+    note "! Daemon health endpoint is not available yet"
+    result=1
+  fi
+  return "$result"
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dev) DEV_MODE=1; shift ;;
+    --remote-cli) REMOTE_CLI=1; shift ;;
+    --no-mission-vm-control) MISSION_VM_CONTROL=0; shift ;;
+    -h|--help|help) usage; exit 0 ;;
+    --) shift; break ;;
+    -*) fail "Unknown option: $1" ;;
+    *) break ;;
+  esac
+done
+
+COMMAND="${1:-help}"
+[ "$#" -gt 0 ] && shift
+
+# Accept appliance options in the natural `start --dev` form as well as before
+# the command. Stop at the first command-specific argument (such as a service
+# name for `logs`) so Compose arguments pass through unchanged.
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --dev) DEV_MODE=1; shift ;;
+    --remote-cli) REMOTE_CLI=1; shift ;;
+    --no-mission-vm-control) MISSION_VM_CONTROL=0; shift ;;
+    *) break ;;
+  esac
+done
+
+case "$COMMAND" in
+  start)
+    [ "$REMOTE_CLI" -eq 0 ] || [ -n "${PRODUCT_OS_AGENTS_SSH_DIR:-}" ] || fail "--remote-cli requires PRODUCT_OS_AGENTS_SSH_DIR."
+    ensure_token
+    mkdir -p "$HOST_WORKSPACE"
+    compose up -d
+    urls
+    note "Run '$0 status' to verify authenticated health."
+    ;;
+  stop)
+    detect_live_dev_mode
+    compose stop "$@"
+    ;;
+  restart)
+    detect_live_dev_mode
+    compose stop
+    ensure_token
+    mkdir -p "$HOST_WORKSPACE"
+    compose up -d
+    ;;
+  pause)
+    detect_live_dev_mode
+    compose pause "$@"
+    ;;
+  resume|unpause)
+    detect_live_dev_mode
+    compose unpause "$@"
+    ;;
+  status)
+    detect_live_dev_mode
+    compose ps
+    printf '\nAuthenticated health:\n'
+    api_curl || true
+    printf '\n'
+    ;;
+  health) api_curl; printf '\n' ;;
+  urls) urls ;;
+  logs)
+    detect_live_dev_mode
+    compose logs "$@"
+    ;;
+  doctor) doctor ;;
+  build)
+    require_docker
+    docker build -f "$SOURCE_DIR/product-os-agents-daemon/Dockerfile" -t "$IMAGE" "$SOURCE_DIR"
+    ;;
+  token)
+    case "${1:-status}" in
+      status) token_status ;;
+      ensure) ensure_token; token_status ;;
+      rotate)
+        [ "${2:-}" = "--yes" ] || fail "Token rotation invalidates existing API/browser sessions. Re-run: $0 token rotate --yes"
+        ensure_runtime_dir
+        rm -f "$TOKEN_FILE"
+        ensure_token
+        token_status
+        note "Restart the appliance to refresh the daemon and Vite UX token: $0 restart"
+        ;;
+      *) fail "Usage: $0 token {status|ensure|rotate --yes}" ;;
+    esac
+    ;;
+  config)
+    case "${1:-show}" in
+      show) show_config ;;
+      path) note "$SCRIPT_DIR/daemon.appliance.yaml" ;;
+      edit) "${EDITOR:-vi}" "$SCRIPT_DIR/daemon.appliance.yaml" ;;
+      validate) compose config --quiet; note "Compose configuration is valid." ;;
+      *) fail "Usage: $0 config {show|path|edit|validate}" ;;
+    esac
+    ;;
+  compose) compose "$@" ;;
+  help) usage ;;
+  *) fail "Unknown command: $COMMAND (run '$0 help')" ;;
+esac

@@ -1,0 +1,9 @@
+# Opt-in overlay for direct SSH-backed CLI profiles.
+services:
+  agents-daemon:
+    environment:
+      PRODUCT_OS_REMOTE_CODEX_SSH_TARGET: ${PRODUCT_OS_REMOTE_CODEX_SSH_TARGET:-}
+      PRODUCT_OS_REMOTE_CLAUDE_SSH_TARGET: ${PRODUCT_OS_REMOTE_CLAUDE_SSH_TARGET:-}
+      PRODUCT_OS_REMOTE_CURSOR_SSH_TARGET: ${PRODUCT_OS_REMOTE_CURSOR_SSH_TARGET:-}
+    volumes:
+      - ${PRODUCT_OS_AGENTS_SSH_DIR:?set a directory containing SSH credentials}:/var/lib/product-os-agents/home/.ssh:ro

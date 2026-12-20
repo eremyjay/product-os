@@ -1,0 +1,26 @@
+# Clippy configuration for product-os-command-control
+
+# Cognitive complexity threshold
+cognitive-complexity-threshold = 50
+
+# Documentation lints
+doc-valid-idents = [
+    "TLS", "SSL", "HMAC", "UUID", "HTTP", "HTTPS", "URI", "URL",
+    "JSON", "API", "OS", "TCP", "UDP", "IP", "DNS"
+]
+
+# Allow certain naming patterns
+allowed-prefixes = ["Product", "OS"]
+
+# Type complexity threshold
+type-complexity-threshold = 500
+
+# Too many arguments threshold
+too-many-arguments-threshold = 8
+
+# Too many lines threshold  
+too-many-lines-threshold = 200
+
+
+
+

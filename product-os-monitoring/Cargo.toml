@@ -1,0 +1,71 @@
+[package]
+name = "product-os-monitoring"
+version = "0.0.11"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
+description = "A lightweight, no_std compatible system and process monitoring library for Rust with structured return types and efficient byte formatting."
+documentation = "https://docs.rs/product-os-monitoring"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-monitoring"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "monitoring", "system", "process", "memory"]
+categories = ["os", "development-tools::profiling", "no-std"]
+# workspace = ""
+build = false
+# links = ""
+exclude = []
+include = []
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+libc = { version = "0.2", default-features = false }
+product-os-log-trace = { version = "0.0.7", default-features = false }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+mach2 = "0.4"
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+
+[features]
+default = ["std"]
+std = []
+logging = [] # deprecated compatibility feature; use hook-aware sampling APIs
+
+[[example]]
+name = "basic_usage"
+required-features = ["std"]
+
+[[example]]
+name = "custom_formatting"
+required-features = ["std"]
+
+[[example]]
+name = "error_handling"
+required-features = ["std"]
+
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

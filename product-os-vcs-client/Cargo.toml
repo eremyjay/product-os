@@ -1,0 +1,33 @@
+[package]
+name = "product-os-vcs-client"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+description = "Directory-routed Git and Patchwork client"
+license = "GPL-3.0-only"
+readme = "README.md"
+repository = "https://github.com/eremyjay/product-os"
+
+[lib]
+name = "product_os_vcs_client"
+
+[[bin]]
+name = "git"
+path = "src/bin/git.rs"
+
+[[bin]]
+name = "vcs-client"
+path = "src/bin/vcs-client.rs"
+
+[dependencies]
+libc = "0.2"
+product-os-patchwork = { version = "0.1.0", path = "../product-os-patchwork", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.8"
+
+[dev-dependencies]
+tempfile = "3"
+
+[workspace]

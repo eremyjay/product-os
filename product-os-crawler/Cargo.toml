@@ -1,0 +1,128 @@
+[package]
+name = "product-os-crawler"
+version = "0.0.22"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2021"
+rust-version = "1.85" # rust-version - The minimal supported Rust version.
+description = "Browser-based web crawling with link following, throttling, and content scoring."
+documentation = "https://docs.rs/product-os-crawler"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-crawler"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+# license-file = "license.txt"
+keywords = ["product-os", "crawler", "web-crawler", "browser-automation"]
+categories = ["web-programming", "network-programming"]
+# workspace = ""
+build = false
+# links = ""
+# publish = []
+# default-run = ""
+autobins = true
+autoexamples = true
+autotests = true
+autobenches = true
+resolver = "2"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+# Core dependencies
+product-os-log-trace = { version = "0.0.7" }
+serde = { version = "1.0.217", features = ["derive"] } # Support for serialize/deserialize objects
+serde_json = { version = "1.0.137", features = [], default-features = false }  # JSON data representation
+
+subprocess = { version = "0.2.9", features = [], optional = false }
+
+regex = { version = "1.11.1", features = ["std", "unicode-perl", "unicode-case"], default-features = false, optional = false }
+
+chrono = { version = "0.4.39", features = ["serde"], optional = false }
+
+tokio = { version = "1.43.0", features = ["sync"], default-features = false, optional = false } # For async capabilities
+
+parking_lot = { version = "0.12.3", features = ["send_guard"], default-features = false, optional = false }
+async-trait = { version = "0.1.85", features = [], default-features = true, optional = false }
+
+uuid = { version = "1.12.1", features = ["serde", "v4"], default-features = false, optional = false }
+
+url = { version = "2.5.4", features = ["serde"], default-features = false, optional = false }
+
+sxd-document = { version = "0.3.2", features = [], optional = false }
+sxd-xpath = { version = "0.4.2", features = [], optional = false }
+
+urlencoding = { version = "2.1.3", features = [], default-features = false, optional = false }
+
+# Product OS dependencies - features configured in [patch.crates-io] section are ignored
+# Configure features here in [dependencies] section instead
+product-os-server = { version = "0.0.64", features = ["core", "executor_tokio", "middleware", "hyper"], default-features = false, optional = false }
+product-os-request = { version = "0.0.65", features = ["request"], default-features = true, optional = false }
+product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = false }
+product-os-capabilities = {  version = "0.0.38", features = ["std_base"], default-features = false, optional = false }
+product-os-security = { version = "0.0.73", features = ["generator", "hash"], default-features = true, optional = false }
+product-os-random = { version = "0.0.34", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
+product-os-store = {  version = "0.0.47", features = ["key_value_store", "queue_store"], default-features = true, optional = false }
+product-os-proxy = { version = "0.0.26", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
+product-os-browser = { version = "0.0.45", features = ["local_search"], default-features = false, optional = false }
+
+
+[patch.crates-io]
+product-os-relay = { path = "../product-os-relay" }
+product-os-relay-client = { path = "../product-os-relay-client" }
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-authentication = { path = "../product-os-authentication" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-command-control = { path = "../product-os-command-control" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-content = { path = "../product-os-content" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-messaging = { path = "../product-os-messaging" }
+product-os-monitoring = { path = "../product-os-monitoring" }
+product-os-net = { path = "../product-os-net" }
+product-os-oauth-oidc = { path = "../product-os-oauth-oidc" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-service-handler = { path = "../product-os-service-handler" }
+product-os-store = { path = "../product-os-store" }
+product-os-store-macros = { path = "../product-os-store-macros" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-utilities = { path = "../product-os-utilities" }
+product-os-server = { version = "0.0.64", path = "../product-os-server" }
+product-os-proxy = { version = "0.0.26", path = "../product-os-proxy" }
+product-os-browser = { version = "0.0.45", path = "../product-os-browser" }
+product-os-vpn = { version = "0.0.11", path = "../product-os-vpn" }
+
+[dev-dependencies]
+tracing = "0.1"
+product-os-store = {  version = "0.0.47", default-features = false, features = ["memory_key_value_store", "memory_queue_store"] }
+product-os-log-trace-tracing = { version = "0.0.6" }
+tokio = { version = "1.43.0", features = ["full", "test-util"], optional = false }
+tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = false }
+
+[features]
+default = ["scoring", "following", "throttling", "actor-support", "framework_flow"]
+framework_flow = ["product-os-server/framework_flow", "product-os-capabilities/framework_flow", "product-os-proxy/framework_flow", "product-os-browser/framework_flow"]
+framework_axum = ["product-os-server/framework_axum", "product-os-capabilities/framework_axum", "product-os-proxy/framework_axum", "product-os-browser/framework_axum"]
+scoring = [] # Enable content scoring functionality
+following = [] # Enable link following and extraction
+throttling = [] # Enable request throttling and rate limiting
+actor-support = [] # Enable actor-based content processing
+
+[workspace]
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

@@ -1,0 +1,125 @@
+[package]
+name = "product-os-model-sandbox"
+version = "0.2.4"
+authors = ["Jeremy de Oliveira-Kumar"]
+edition = "2024"
+rust-version = "1.85"
+description = "Sandboxed CLI and optional gateway for isolated model and tool execution"
+documentation = "https://docs.rs/product-os-model-sandbox"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os/tree/main/product-os-model-sandbox"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+keywords = ["sandbox", "process", "security", "product-os"]
+categories = ["development-tools", "os"]
+
+[features]
+default = ["gateway", "framework_flow"]
+framework_flow = ["product-os-server?/framework_flow"]
+framework_axum = ["product-os-server?/framework_axum"]
+gateway = [
+    "dep:tokio",
+    "dep:tokio-stream",
+    "dep:product-os-server",
+    "dep:product-os-request",
+    "dep:product-os-http-body",
+    "dep:futures-util",
+    "dep:bytes",
+    "dep:http",
+    "dep:http-body-util",
+]
+
+[[bin]]
+name = "product-os-model-sandbox"
+path = "src/bin/product-os-cli-sandbox.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+toml = "0.8"
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dialoguer = "0.11"
+regex = "1"
+glob = "0.3"
+tempfile = "3"
+chrono = { version = "0.4", features = ["serde"] }
+which = "7"
+uuid = { version = "1", features = ["v4"] }
+ipnet = "2"
+url = "2"
+
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "net"], optional = true }
+tokio-stream = { version = "0.1", optional = true }
+product-os-server = { version = "0.0.64", default-features = false, features = ["core", "executor_tokio"], optional = true }
+product-os-log-trace-tracing = { version = "0.0.6" }
+product-os-log-trace = { version = "0.0.7" }
+product-os-request = { version = "0.0.65", optional = true, default-features = false, features = ["std_hyper_full", "json", "stream_hyper"] }
+product-os-http-body = { version = "0.0.27", optional = true, default-features = true, features = ["stream"] }
+futures-util = { version = "0.3", optional = true }
+bytes = { version = "1", optional = true }
+http = { version = "1", optional = true }
+http-body-util = { version = "0.1", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.29", features = ["process", "signal", "feature"] }
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+portable-pty = "0.9"
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The Linux sandbox implementation builds a seccomp BPF program and probes
+# Landlock. Keep these target-scoped so macOS/Windows consumers do not acquire
+# Linux system-library requirements.
+libseccomp = "0.3"
+landlock = "0.4"
+
+[dev-dependencies]
+assert_cmd = "2"
+predicates = "3"
+tempfile = "3"
+
+# Align with product-os-server so path dependencies resolve when building this crate standalone.
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-authentication = { path = "../product-os-authentication" }
+product-os-capabilities = { path = "../product-os-capabilities" }
+product-os-command-control = { path = "../product-os-command-control" }
+product-os-configuration = { path = "../product-os-configuration" }
+product-os-content = { path = "../product-os-content" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
+product-os-messaging = { path = "../product-os-messaging" }
+product-os-monitoring = { path = "../product-os-monitoring" }
+product-os-net = { path = "../product-os-net" }
+product-os-oauth-oidc = { path = "../product-os-oauth-oidc" }
+product-os-random = { path = "../product-os-random" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-server = { path = "../product-os-server" }
+product-os-service-handler = { path = "../product-os-service-handler" }
+product-os-store = { path = "../product-os-store" }
+product-os-store-macros = { path = "../product-os-store-macros" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-utilities = { path = "../product-os-utilities" }
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

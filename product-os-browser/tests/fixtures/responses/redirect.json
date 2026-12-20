@@ -1,0 +1,7 @@
+[
+  {
+    "ActionType": "GoToUrl",
+    "url": "https://example.com/data",
+    "method": "GET"
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "liquid-lfm2.5-230m-instruct-q4-km",
+  "name": "Liquid AI LFM2.5 230M (GGUF Q4_K_M)",
+  "task": "text-generation",
+  "license": "lfm1.0",
+  "source": "https://huggingface.co/LiquidAI/LFM2.5-230M",
+  "text": { "chat_template": "Use the chat template packaged in the GGUF file." },
+  "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": true },
+  "variants": [{
+    "id": "wllama-lfm2.5-230m-gguf-q4-km-webgpu",
+    "runtime": "wllama",
+    "format": "gguf",
+    "assets": [{
+      "location": "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
+      "role": "model-weights",
+      "size_bytes": 153406304,
+      "integrity": { "algorithm": "sha256", "value": "7bbd90384d3deffe4c646ec9643b212802d32d4ce417c90a1ec9282100650062" }
+    }],
+    "capabilities": { "text_generation": true, "streaming": false, "cancellation": true, "structured_output": true },
+    "requirements": { "context_length": 2048, "notes": "WebGPU is preferred when available; Wllama can also run this GGUF model on CPU." },
+    "runtime_version": "@wllama/wllama 3.6.1",
+    "options": {
+      "model_url": "https://huggingface.co/LiquidAI/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf",
+      "n_ctx": 2048,
+      "n_gpu_layers": 8,
+      "n_threads": 1,
+      "n_batch": 128,
+      "n_ubatch": 128,
+      "cache_backend": "opfs"
+    }
+  }]
+}

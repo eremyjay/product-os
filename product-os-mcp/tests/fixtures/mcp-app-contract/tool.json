@@ -1,0 +1,23 @@
+{
+  "name": "get_weather",
+  "title": "Get weather",
+  "description": "Return a readable weather summary and structured data for the interactive view.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "city": { "type": "string" } },
+    "required": ["city"]
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "city": { "type": "string" },
+      "conditions": { "type": "string" },
+      "temperatureCelsius": { "type": "number" },
+      "updatedAt": { "type": "string" }
+    },
+    "required": ["city", "conditions", "temperatureCelsius", "updatedAt"]
+  },
+  "_meta": {
+    "ui": { "resourceUri": "ui://example/weather/view" }
+  }
+}

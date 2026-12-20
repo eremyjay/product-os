@@ -1,0 +1,12 @@
+{
+  "name": "refresh_weather",
+  "title": "Refresh weather",
+  "description": "Refresh the interactive view.",
+  "inputSchema": { "type": "object", "properties": { "city": { "type": "string" } } },
+  "_meta": {
+    "ui": {
+      "resourceUri": "ui://example/weather/view",
+      "visibility": ["app"]
+    }
+  }
+}

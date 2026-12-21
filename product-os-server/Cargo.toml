@@ -246,6 +246,9 @@ version = "2"
 optional = true
 
 [dev-dependencies]
+futures-util = "0.3"
+headers = "0.4"
+validator = "0.20"
 base64 = "0.22"
 flate2 = "1"
 http-body-util = "0.1"

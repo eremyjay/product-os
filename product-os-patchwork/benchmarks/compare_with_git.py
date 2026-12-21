@@ -203,6 +203,8 @@ def write_corpus(
         if not source.is_file() or "target" in source.parts or source.name.startswith("."):
             continue
         relative = Path("sample-codebase") / source.relative_to(fixture)
+        if relative.name in ("Cargo.toml.in", "Cargo.lock.in"):
+            relative = relative.with_suffix("")
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
@@ -430,7 +432,7 @@ def main() -> int:
     parser.add_argument(
         "--fixture",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "examples/sample-codebase",
+        default=Path(__file__).resolve().parents[1] / "fixtures/sample-codebase",
         help="small real codebase copied into both benchmark repositories",
     )
     parser.add_argument("--json-out", type=Path)

@@ -3,16 +3,15 @@
 #![allow(clippy::unwrap_used)]
 
 use assert_cmd::cargo::cargo_bin_cmd;
-use std::path::PathBuf;
+#[path = "support/issue_fixture.rs"]
+mod issue_fixture;
 
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/crate-with-issues")
-}
 
 /// Full run with default checkers (stub, clippy, rustfmt, audit); assert we get stub findings at least.
 #[test]
 fn run_default_checkers_finds_stubs() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     assert!(path.join("Cargo.toml").exists(), "fixture crate must exist");
 
     let output = cargo_bin_cmd!("code-fixer")
@@ -42,7 +41,8 @@ fn run_default_checkers_finds_stubs() {
 /// JSON output contains category and optional remediation_url.
 #[test]
 fn run_json_contains_category() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     let output = cargo_bin_cmd!("code-fixer")
         .arg("--path")
         .arg(&path)
@@ -64,7 +64,8 @@ fn run_json_contains_category() {
 /// Suggest mode runs and prints suggestions.
 #[test]
 fn run_suggest_mode() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     let output = cargo_bin_cmd!("code-fixer")
         .arg("--path")
         .arg(&path)
@@ -85,7 +86,8 @@ fn run_suggest_mode() {
 /// Dry-run apply prints "Would run" and does not run fixers.
 #[test]
 fn run_apply_dry_run() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     let output = cargo_bin_cmd!("code-fixer")
         .arg("--path")
         .arg(&path)
@@ -114,7 +116,8 @@ fn run_apply_dry_run() {
 /// --format suggestions-json outputs valid JSON array; each element has path, range.start_line, description.
 #[test]
 fn run_format_suggestions_json() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     let output = cargo_bin_cmd!("code-fixer")
         .arg("--path")
         .arg(&path)
@@ -144,7 +147,8 @@ fn run_format_suggestions_json() {
 /// --no-cache does not change semantics: run with and without --no-cache, findings count should match.
 #[test]
 fn run_no_cache_semantics() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     let out_without = cargo_bin_cmd!("code-fixer")
         .arg("--path")
         .arg(&path)

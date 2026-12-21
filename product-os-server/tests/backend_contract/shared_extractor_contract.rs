@@ -237,7 +237,6 @@ async fn shared_redirects_and_optional_responses_match_common_http_semantics() {
     assert_eq!(response.status(), shared::StatusCode::NOT_FOUND);
 }
 
-#[cfg(feature = "portable_extractors")]
 #[tokio::test]
 async fn shared_typed_header_and_validated_json_use_portable_rejections() {
     #[derive(Deserialize)]
@@ -299,7 +298,6 @@ async fn shared_typed_header_and_validated_json_use_portable_rejections() {
     }
 }
 
-#[cfg(feature = "portable_extractors")]
 #[tokio::test]
 async fn shared_multipart_preserves_field_metadata_limits_and_cancellation() {
     async fn upload(mut multipart: shared::Multipart) -> Result<String, shared::MultipartError> {

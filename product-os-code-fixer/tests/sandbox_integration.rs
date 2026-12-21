@@ -3,16 +3,15 @@
 #![allow(clippy::unwrap_used)]
 
 use assert_cmd::cargo::cargo_bin_cmd;
-use std::path::PathBuf;
+#[path = "support/issue_fixture.rs"]
+mod issue_fixture;
 
-fn fixture_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/crate-with-issues")
-}
 
 /// Run code-fixer with --no-sandbox on fixture crate; assert stub findings in output.
 #[test]
 fn run_no_sandbox_finds_stubs() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     assert!(path.join("Cargo.toml").exists(), "fixture crate must exist");
 
     let output = cargo_bin_cmd!("code-fixer")
@@ -42,7 +41,8 @@ fn run_no_sandbox_finds_stubs() {
 /// Run code-fixer without --no-sandbox (sandbox when feature enabled); same stub assertions.
 #[test]
 fn run_with_sandbox_or_fallback_finds_stubs() {
-    let path = fixture_path();
+    let fixture = issue_fixture::create();
+    let path = fixture.path();
     assert!(path.join("Cargo.toml").exists(), "fixture crate must exist");
 
     let output = cargo_bin_cmd!("code-fixer")

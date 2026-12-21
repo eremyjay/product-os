@@ -15,9 +15,12 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from sample_fixture import copy_sample
+
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_ROOT = PACKAGE_ROOT / "examples" / "sample-codebase"
+SAMPLE_ROOT = PACKAGE_ROOT / "fixtures" / "sample-codebase"
 
 
 def run(command: list[str], cwd: Path, environment: dict[str, str]) -> str:
@@ -98,7 +101,7 @@ def main() -> int:
         project = container / "sample-codebase"
         trial_loom = container / "trial-loom-experiment"
         cargo_target = container / "cargo-target"
-        shutil.copytree(SAMPLE_ROOT, project)
+        copy_sample(SAMPLE_ROOT, project)
         environment = os.environ.copy()
         if args.fragment_storage:
             environment["PATCHWORK_EXPERIMENTAL_FRAGMENT_STORAGE"] = "1"
@@ -158,7 +161,7 @@ def main() -> int:
             )
 
         rename_probe = container / "rename-sample-codebase"
-        shutil.copytree(SAMPLE_ROOT, rename_probe)
+        copy_sample(SAMPLE_ROOT, rename_probe)
 
         def probe(*arguments: str) -> str:
             return run([str(patchwork), *arguments], rename_probe, environment)
@@ -492,7 +495,7 @@ def main() -> int:
 
         source = project / "src" / "main.rs"
         baseline = source.read_text(encoding="utf-8")
-        original_line = '    println!("{}", patchwork_sample::headline());\n'
+        original_line = '    println!("{}", sample_project::headline());\n'
         if original_line not in baseline:
             raise RuntimeError("sample source no longer matches the expected fixture")
 
@@ -829,7 +832,7 @@ def main() -> int:
 
         exchange_package = container / "sample-agent-thread-exchange"
         received_project = container / "received-sample-codebase"
-        shutil.copytree(SAMPLE_ROOT, received_project)
+        copy_sample(SAMPLE_ROOT, received_project)
         if args.fragment_storage:
             received_fragment = received_project / "assets" / "fragmentation-probe.bin"
             received_fragment.parent.mkdir(parents=True, exist_ok=True)

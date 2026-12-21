@@ -11,7 +11,7 @@ Product OS Server is a configurable Rust server library built on Hyper with Flow
 
 ## Feature flags
 
-The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-router/BACKENDS.md).
+The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-routing/BACKENDS.md).
 
 | Feature | Purpose |
 |---|---|
@@ -19,7 +19,10 @@ The default features enable Flow, core server functionality, and Tokio. To selec
 | `std` | Standard library compatibility support |
 | `framework_axum` | Axum router and framework integration |
 | `framework_flow` | Product OS Flow framework integration |
-| `flow_axum_compat` | Flow router with Axum-compatible handlers |
+| `flow_static_index` | Optional Flow static-route index |
+| `flow_compiled_routes` | Optional contiguous Flow route index, prepared at startup |
+| `flow_borrowed_captures` | Compact or URI-backed Flow path captures |
+| `http3` | HTTP/3 over TLS using QUIC |
 | `executor_tokio` | Tokio executor support |
 | `tls`, `dual_server` | HTTPS and the optional legacy dual TLS listener |
 | `ws`, `sse` | WebSocket and Server-Sent Events support |
@@ -34,6 +37,23 @@ The default features enable Flow, core server functionality, and Tokio. To selec
 | `redis_queue_store`, `memory_queue_store` | Queue backends |
 | `oidc`, `authentication`, `content`, `service_handler` | Higher-level Product OS integrations |
 | `serverless-vercel` | Listenerless adapter for Vercel Functions on either backend |
+
+### Flow performance configuration
+
+Start with the default features for general workloads. To evaluate the optional
+route index and capture storage, forward either or both flags through the server.
+
+```toml
+[dependencies]
+product-os-server = { version = "0.1.2", features = ["flow_compiled_routes", "flow_borrowed_captures"] }
+```
+
+The server prepares the Flow index before accepting requests. The index can
+increase memory use, especially for parameter-heavy routes. Borrowed captures
+can reduce allocations and may retain the request URI. Benchmark with your
+route table and traffic. Both options apply to Flow and leave Axum unchanged.
+HTTP/2 is available through the TLS listener. Enable `http3` and configure
+`ServerConfig.http3` for HTTP/3 over TLS.
 
 Store backend flags enable the matching Store backend. Command-control backend forwarding applies when `controller` is also enabled. Select one framework for each application.
 
@@ -61,7 +81,7 @@ handlers.
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.1.1" }
+product-os-server = { version = "0.1.2" }
 product-os-async-executor = "0.0.23"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ```

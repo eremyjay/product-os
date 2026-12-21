@@ -51,3 +51,36 @@ async fn standalone_http_listener_starts_and_drains() {
         .unwrap()
         .unwrap();
 }
+
+#[cfg(all(feature = "flow_compiled_routes", feature = "flow_borrowed_captures"))]
+#[tokio::test]
+async fn configured_server_serves_prepared_parameter_routes() {
+    use product_os_async_executor::TokioExecutor;
+    use product_os_server::{shared::Path, ProductOSServer, ServerConfig};
+
+    let reserved = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = reserved.local_addr().unwrap();
+    drop(reserved);
+    let mut config = ServerConfig::new();
+    config.network.host = "127.0.0.1".into();
+    config.network.port = address.port();
+    let mut server: ProductOSServer<(), TokioExecutor, _> =
+        ProductOSServer::new_with_config(config);
+    server.add_get("/items/{id}", |Path(id): Path<u64>| async move {
+        id.to_string()
+    });
+    server.start(false).await.unwrap();
+    let mut stream = tokio::net::TcpStream::connect(address).await.unwrap();
+    stream
+        .write_all(b"GET /items/42 HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        .await
+        .unwrap();
+    let mut response = String::new();
+    tokio::time::timeout(Duration::from_secs(5), stream.read_to_string(&mut response))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(response.starts_with("HTTP/1.1 200"));
+    assert!(response.ends_with("42"));
+    server.shutdown_handle().unwrap().request();
+}

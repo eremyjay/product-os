@@ -7,6 +7,14 @@ pub(crate) fn param_to_field(path: &str) -> String {
 
     while index < bytes.len() {
         let byte = bytes[index];
+        // Preserve already-braced parameters, including {*rest}.
+        if byte == b'{' {
+            if let Some(end) = path[index..].find('}') {
+                out.push_str(&path[index..=index + end]);
+                index += end + 1;
+                continue;
+            }
+        }
         if (byte == b':' || byte == b'*')
             && index + 1 < bytes.len()
             && bytes[index + 1].is_ascii_alphabetic()
@@ -75,5 +83,6 @@ mod tests {
     fn converting_parameters_preserves_utf8_path_segments() {
         assert_eq!(param_to_field("/café/:id"), "/café/{id}");
         assert_eq!(param_to_field("/docs/雪/*rest"), "/docs/雪/{*rest}");
+        assert_eq!(param_to_field("/docs/{*rest}"), "/docs/{*rest}");
     }
 }

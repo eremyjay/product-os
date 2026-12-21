@@ -1810,6 +1810,20 @@ impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
     }
 }
 
+#[cfg(all(
+    feature = "framework_flow",
+    not(feature = "framework_axum"),
+    feature = "flow_compiled_routes"
+))]
+impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
+    /// Prepare the Flow route index before serving requests.
+    pub fn prepare_routes(&self) {
+        match self {
+            Self::Flow(router) => router.prepare_routes(),
+        }
+    }
+}
+
 // Delegate tower::Service to the inner router variant.
 // This enables `ProductOSRouter` to be used directly with hyper.
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
@@ -1819,9 +1833,7 @@ where
 {
     type Response = flow_impl::core::body::Response;
     type Error = core::convert::Infallible;
-    type Future = core::pin::Pin<
-        Box<dyn core::future::Future<Output = Result<Self::Response, Self::Error>> + Send>,
-    >;
+    type Future = flow_impl::router::RouterFuture;
 
     fn poll_ready(
         &mut self,

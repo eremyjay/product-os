@@ -1,21 +1,22 @@
-# 🦀 Product OS
+# Product OS
 
 **A modular Rust toolkit for building services, applications, and infrastructure.**
 
-Product OS is a collection of independently usable Rust crates for HTTP services, data storage, authentication, observability, machine learning, and more. Start with one crate or combine several to build a larger application.
+Product OS is a collection of independently usable Rust crates for HTTP services, data storage, authentication, observability, machine learning, and infrastructure. Combine crates as needed for your application.
 
 [Crates.io](https://crates.io/keywords/product-os) · [API documentation](https://docs.rs/releases/search?query=product-os) · [Repository license](LICENSE)
 
 ---
 
-## 🧭 What can I build?
+## What can I build?
 
 | If you want to… | Start with |
 | --- | --- |
-| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/) and [Flow](product-os-flow/) |
+| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/), [Routing](product-os-routing/), and [Flow](product-os-flow/) |
 | Call external HTTP APIs | [Request](product-os-request/) |
 | Store application data | [Store](product-os-store/) and [Store Macros](product-os-store-macros/) |
 | Add identity and sign-in | [Authentication](product-os-authentication/) and [OAuth/OIDC](product-os-oauth-oidc/) |
+| Grant temporary access to protected ports | [Port Knock](product-os-port-knock/) |
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
 | Automate browser tasks | [Browser](product-os-browser/) and [Crawler](product-os-crawler/) |
@@ -24,9 +25,9 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 | Run persistent background jobs | [Jobs](product-os-jobs/) and [Daemon](product-os-daemon/) |
 | Observe application behavior | [Log Trace](product-os-log-trace/) and [Monitoring](product-os-monitoring/) |
 
-## 🚀 Getting started
+## Getting started
 
-### 📦 Use a published crate
+### Use a published crate
 
 Install a [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo, then add the crate to your application.
 
@@ -56,63 +57,34 @@ cargo run --release
 
 The output is `Hello%2C%20Product%20OS%21`. See the [URL Encoding README](product-os-urlencoding/README.md) for binary data, UTF-8, and `no_std` usage.
 
-### 📂 Use the source in this repository
+### HTTP services
 
-To try the local source, create an application alongside the crate directories in the repository root and use a path dependency.
+[Server's HTTP example](product-os-server/examples/basic_http.rs) shows how to
+register routes and serve requests. The [Server README](product-os-server/README.md)
+covers configuration and optional integrations.
 
-```toml
-[dependencies]
-product-os-urlencoding = { path = "../product-os-urlencoding" }
-```
+Use [Flow](product-os-flow/README.md) for native routing and standalone listeners.
+Use [Router](product-os-router/README.md) for native Axum exports. Applications
+that support either backend can use [Routing](product-os-routing/README.md).
 
-Each crate has its own `Cargo.toml`. Some manifests include local `[patch.crates-io]` entries for development. Cargo only applies patches from the root of the application or workspace, so a downstream application may need to add its own patches for local sibling crates. Match dependency requirements to the versions in their manifests.
-
-### 🌐 Build an HTTP service
-
-For a fuller example, see [Server's basic HTTP example](product-os-server/examples/basic_http.rs). To run it from the repository root:
-
-```bash
-cargo run --release --manifest-path product-os-server/Cargo.toml --example basic_http
-```
-
-The example listens on port 3000. In another terminal, try these requests.
-
-```bash
-curl http://localhost:3000/
-curl http://localhost:3000/hello
-curl -X POST -d 'Hello' http://localhost:3000/echo
-```
-
-### Flow or Axum
-
-Use [Flow](product-os-flow/README.md) directly for native routing and standalone listeners. Use [Router](product-os-router/README.md) for native Axum exports. Applications that need to support either backend can use [Routing](product-os-routing/README.md) and its `shared` API with [Server](product-os-server/README.md).
-
-The [separation guide](FLOW-SEPARATION.md) describes the breaking migration, dependency boundaries, and qualification steps.
-
-## ⚙️ Choosing features
+## Choosing features
 
 Many crates use Cargo features to enable optional integrations and limit dependencies. Check the individual crate's README and `[features]` section for its defaults, platform requirements, and supported combinations.
 
-For example, enable JSON file configuration when using the local source from a sibling application:
+For example, enable JSON file configuration with the `config_file` feature:
 
 ```toml
 [dependencies]
-product-os-configuration = { path = "../product-os-configuration", features = ["config_file"] }
+product-os-configuration = { version = "0.0.49", features = ["config_file"] }
 ```
 
-To inspect available features in the local source:
+Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Router offer alternative framework selections. Choose one framework as described in their READMEs. Avoid enabling every feature indiscriminately.
 
-```bash
-cargo metadata --no-deps --format-version 1 --manifest-path product-os-configuration/Cargo.toml
-```
+## Crate catalog
 
-Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Routing offer alternative framework selections. Flow is the default. For Axum, disable default features and enable `framework_axum` consistently across your dependencies. See the [backend guide](product-os-routing/BACKENDS.md). Avoid enabling every feature indiscriminately.
+Each link opens the crate directory. Its README and manifest describe how to use it.
 
-## 📚 Crate catalog
-
-Each link opens the crate directory, where you can find its README, manifest, source, and available examples or tests.
-
-### 🌐 HTTP, APIs, and services
+### HTTP, APIs, and services
 
 | Crate | Purpose |
 | --- | --- |
@@ -124,13 +96,11 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-mcp`](product-os-mcp/) | Model Context Protocol client and server composition, tools, resources, and prompts. |
 | [`product-os-openapi`](product-os-openapi/) | OpenAPI specification types with optional serialization support. |
 | [`product-os-request`](product-os-request/) | Async HTTP client with reusable request configuration and selectable backends. |
-| [`product-os-flow`](product-os-flow/) | Native Flow routing, extractors, middleware, and standalone HTTP, HTTPS, and WebSocket serving. |
-| [`product-os-router`](product-os-router/) | Axum routing exports for native Axum applications. |
-| [`product-os-routing`](product-os-routing/) | Portable handlers and route registration with a choice of Flow or Axum. |
+| [`product-os-router`](product-os-router/) | Routing helpers for HTTP, WebSockets, and server-sent events. |
 | [`product-os-server`](product-os-server/) | Configurable HTTP server with optional TLS, middleware, and service integrations. |
 | [`product-os-service-handler`](product-os-service-handler/) | FeathersJS-compatible HTTP service handlers and query conversion. |
 
-### 🗄️ Data, content, and messaging
+### Data, content, and messaging
 
 | Crate | Purpose |
 | --- | --- |
@@ -141,16 +111,17 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-store-macros`](product-os-store-macros/) | Macros for defining SQL queries in Rust with Store. |
 | [`product-os-web-analytics`](product-os-web-analytics/) | Analytics event validation and provider-neutral delivery adapters. |
 
-### 🔐 Identity and security
+### Identity and security
 
 | Crate | Purpose |
 | --- | --- |
 | [`product-os-authentication`](product-os-authentication/) | User authentication, identity management, and associated APIs. |
 | [`product-os-oauth-oidc`](product-os-oauth-oidc/) | OAuth 2.0 and OpenID Connect flows and integrations. |
+| [`product-os-port-knock`](product-os-port-knock/) | Temporary, credential-based firewall access for TCP and UDP services. |
 | [`product-os-random`](product-os-random/) | Random value, text, and key generation utilities. |
 | [`product-os-security`](product-os-security/) | Feature-gated cryptographic helpers for hashing, encryption, tokens, and signatures. |
 
-### ⚙️ Runtime, configuration, and observability
+### Runtime, configuration, and observability
 
 | Crate | Purpose |
 | --- | --- |
@@ -165,7 +136,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-monitoring`](product-os-monitoring/) | System and process monitoring utilities. |
 | [`product-os-utilities`](product-os-utilities/) | Helpers for files, text, JSON, YAML, networking, and data handling. |
 
-### 🤖 Models, compute, and automation
+### Models, compute, and automation
 
 | Crate | Purpose |
 | --- | --- |
@@ -177,7 +148,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-models-ffi`](product-os-models-ffi/) | Foreign-function interface for using model capabilities on mobile platforms. |
 | [`product-os-voice`](product-os-voice/) | Text-to-speech and voice generation with pluggable backends. |
 
-### 🔌 Networking, infrastructure, and formats
+### Networking, infrastructure, and formats
 
 | Crate | Purpose |
 | --- | --- |
@@ -189,11 +160,11 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-relay`](product-os-relay/) | Relay contracts and gateway with integrated TURN/STUN support. |
 | [`product-os-relay-client`](product-os-relay-client/) | Native relay client and transport. |
 | [`product-os-urlencoding`](product-os-urlencoding/) | RFC 3986 percent-encoding and decoding. |
-| [`product-os-usb-mitm`](product-os-usb-mitm/) | Experimental Linux USB gadget testing for printing and data transfer. |
+| [`product-os-usb-mitm`](product-os-usb-mitm/) | Experimental Linux USB gadget for printing and data transfer. |
 | [`product-os-vm`](product-os-vm/) | Isolated Linux workloads with Product OS Relay integration. |
 | [`product-os-vpn`](product-os-vpn/) | VPN connectivity automation and traffic tunneling integration. |
 
-### 🌿 Version control
+### Version control
 
 | Crate | Purpose |
 | --- | --- |
@@ -201,31 +172,18 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-patchwork-mcp`](product-os-patchwork-mcp/) | MCP server for the Patchwork API and VCS coordination. |
 | [`product-os-vcs-client`](product-os-vcs-client/) | Client for routing supported Git and Patchwork operations. |
 
-## 🛠️ Developing in this repository
+## Requirements
 
-Run commands from the repository root and select the crate you want to work on. There is no single root Cargo workspace for all crates.
+Rust requirements vary by crate and feature. See the crate's `rust-version`
+and `[features]` entries in `Cargo.toml` for its supported configuration.
 
-```bash
-# Build and test one crate
-cargo build --release --manifest-path product-os-urlencoding/Cargo.toml
-cargo test --release --manifest-path product-os-urlencoding/Cargo.toml
+## Documentation and releases
 
-# Check formatting, lint, and generate local API docs
-cargo fmt --manifest-path product-os-urlencoding/Cargo.toml -- --check
-cargo clippy --release --manifest-path product-os-urlencoding/Cargo.toml
-cargo doc --release --no-deps --open --manifest-path product-os-urlencoding/Cargo.toml
-```
+Find published versions on [crates.io](https://crates.io/keywords/product-os)
+and API documentation on [docs.rs](https://docs.rs/releases/search?query=product-os).
+Check the registry for the published version of each crate.
 
-Rust version requirements vary by crate and feature. Check `rust-version` in the relevant manifest and the crate README for additional prerequisites. Some integration tests need external services or platform-specific dependencies.
-
-## 📖 Documentation and releases
-
-- **Versions** — Each crate declares its checkout version in `Cargo.toml`. Installation examples target this checkout and may require a release first.
-- **Local source** — Use each crate's README, examples, and manifest for the revision in this checkout.
-- **Published packages** — Browse [crates.io](https://crates.io/keywords/product-os) for released versions and [docs.rs](https://docs.rs/releases/search?query=product-os) for their generated API documentation.
-- **Versioning** — A crate name with a publication history may have newer, unreleased source in this checkout. Verify the available registry version before using it in a dependency declaration or publishing a package.
-
-## 📄 License
+## License
 
 See the repository [LICENSE](LICENSE). Individual crates and bundled
 third-party code may have different terms. Check each crate's manifest and

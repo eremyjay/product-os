@@ -7,20 +7,20 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc)
 
-Product OS JSON-RPC provides JSON-RPC 2.0 transport and dispatch over stdio for Product OS MCP servers and clients.
+JSON-RPC 2.0 transport and dispatch over standard I/O for Product OS MCP servers and clients.
 
 ## Feature flags
 
 | Feature | Default | Description |
 |---|---|---|
 | `stdio` | Yes | Newline-delimited and `Content-Length` stdio transport and dispatch |
-| `client` | No | Child-process client support; also enables `stdio` |
+| `client` | No | Child-process client support. Also enables `stdio` |
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-jsonrpc = { version = "0.0.6", features = ["stdio", "client"] }
+product-os-jsonrpc = { version = "0.0.7", features = ["stdio", "client"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -58,64 +58,32 @@ async fn main() -> Result<()> {
 
 The transport supports newline-delimited and `Content-Length` framing, graceful shutdown, and an optional child-process client. Messages are limited to 8 MiB and headers to 8 KiB by default. JSON parse and invalid-message errors do not end the loop, so later complete frames on the same connection can still be handled.
 
-Remote JSON-RPC errors use a distinct `RemoteResponse` variant. `is_connection_failure()` identifies selected pipe failures and EOF; it does not mean a request is safe to replay. The caller must know that an operation is read-only or idempotent before retrying it.
+Remote JSON-RPC errors use the `RemoteResponse` variant. `is_connection_failure()` identifies certain pipe failures and EOF. Retry only when the operation is read-only or idempotent.
 
 ## Documentation
 
 See the [API documentation](https://docs.rs/product-os-jsonrpc) for the client, server, framing, and handler APIs.
 
-## Testing
-
-```bash
-cargo test --release --manifest-path product-os-jsonrpc/Cargo.toml
-cargo check --release --manifest-path product-os-jsonrpc/Cargo.toml
-cargo doc --release --manifest-path product-os-jsonrpc/Cargo.toml
-```
-
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-### Structured diagnostics
+## Structured diagnostics
 
-Hook-aware stdio server loops emit required operation, outcome, reason, explanation,
-stage, duration, and framing fields. Framing failures distinguish invalid UTF-8,
-invalid Content-Length, size limits, truncated headers, and incomplete bodies.
-Transport failures preserve typed I/O causes. Standard protocol errors distinguish
-unknown methods, invalid parameters, and internal handler errors; internal errors
-use failure severity and retain the original handler cause when available.
-Operational events contain reviewed guidance, not peer messages or payloads.
+Hook-aware stdio servers report framing and transport failures with a stage,
+reason and outcome. Framing reasons distinguish invalid UTF-8, invalid
+Content-Length, size limits, truncated headers and incomplete bodies.
+Events exclude peer messages and payloads.
 
-`product_os_log_trace::tracing::product_os_jsonrpc_default_policy` maps normal
-operations to Debug, rejections to Warn, failures to Error, and clean input closure
-to Info. The shared server policy delegates to it. Custom consumers must allow
-`explanation` and `stage`, and validate against `events::ALL`.
-`JsonRpcError::Framing` is a new public variant; downstream exhaustive matches
-must handle it. The public dispatch and wire-response contracts are unchanged.
-Client lifecycle, cancellation, overload, source pointers, and optional exception
-reporting still require additional rollout.
+The tracing adapter's `product_os_jsonrpc_default_policy` maps normal operations
+to Debug, rejections to Warn and failures to Error. Clean input closure uses
+Info. Custom policies should cover `events::ALL`.
 
-Rejections and handler errors are recorded before attempting error-response
-writes, so a subsequent output failure does not erase the original cause.
-`transport.lifecycle` reports restart only after response/notification flushing,
-and shutdown as a request rather than proof that the blocking worker has stopped.
-Worker panic/cancellation and signal-registration/wait failures emit separate
-failure reasons/stages. The hook-aware server returns signal failures as errors
-instead of treating them as successful shutdown. The legacy standalone
-`shutdown_signal()` helper retains its unit-returning API.
+Use `spawn_with_options_and_log_trace` to observe client operations. Events
+cover process creation, I/O locks, writes, response reads and child cleanup.
+A flushed notification does not confirm peer acknowledgement. A successful
+spawn does not confirm that the child is ready.
 
-Clients can inject a hook through `spawn_with_options_and_log_trace`; existing
-constructors retain no-op logging. Client events distinguish spawn, I/O locks,
-request writes, response reads, notification writes, and child status/kill/wait.
-Spawn success confirms process creation only. Notification success confirms a
-flush, not peer acknowledgement. Termination reports failures instead of silently
-discarding kill/wait errors, and handles an already-exited child as completed
-cleanup. Spawn failures now retain an I/O error variant for typed diagnostics.
-Commands, arguments, environment, directories, method names outside the allowlist,
-and protocol payloads are excluded from events.
-
-Both client framing modes use the bounded frame reader and dispatch incoming
-notifications to the registered callback. MCP/LSP hosts still need to pass their
-hooks into this new constructor; adding the API alone does not enable logging in
-existing callers. Dedicated timeout/deadline, notification-handler failure, and
-partial process-setup cleanup coverage remain outstanding.
+Both framing modes use a bounded reader and pass notifications to the
+registered callback. Commands, arguments, environment values and protocol
+payloads are excluded from events.

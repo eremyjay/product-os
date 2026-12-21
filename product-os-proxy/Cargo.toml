@@ -52,20 +52,20 @@ parking_lot = { version = "0.12.3", features = ["send_guard"], default-features 
 
 serde = { version = "1.0.217", features = ["derive"] }
 
-product-os-http = { version = "0.0.12", features = [], default-features = true, optional = false }
-product-os-http-body = { version = "0.0.27", features = ["incoming", "box_body"], default-features = true, optional = false }
+product-os-http = { version = "0.0.13", features = [], default-features = true, optional = false }
+product-os-http-body = { version = "0.0.28", features = ["incoming", "box_body"], default-features = true, optional = false }
 
 product-os-request = { version = "0.0.67", features = ["request_std", "std_hyper"], default-features = false, optional = false }
-product-os-configuration = { version = "0.0.48", features = ["full"], default-features = true, optional = false }
+product-os-configuration = { version = "0.0.49", features = ["full"], default-features = true, optional = false }
 product-os-capabilities = { version = "0.0.43", features = ["std_base"], default-features = false, optional = false }
 product-os-vpn = { version = "0.0.13", features = [], default-features = true, optional = false }
 
 product-os-utilities = { version = "0.0.40", features = ["networking"], default-features = true, optional = false }
-product-os-security = { version = "0.0.73", features = ["certificates", "certificates-managed", "file", "quantum_tls"], default-features = true, optional = false }
+product-os-security = { version = "0.0.74", features = ["certificates", "certificates-managed", "file", "quantum_tls"], default-features = true, optional = false }
 clap = { version = "4", features = ["derive"], optional = true }
 dialoguer = { version = "0.11", optional = true }
 console = { version = "0.15", optional = true }
-product-os-server = { version = "0.0.67", features = ["middleware"], default-features = false, optional = false }
+product-os-server = { version = "0.1.1", features = ["middleware"], default-features = false, optional = false }
 product-os-log-trace = { version = "0.0.9" }
 product-os-relay = { version = "0.0.11", features = ["gateway"], optional = true }
 
@@ -118,7 +118,7 @@ product-os-utilities = { path = "../product-os-utilities" }
 product-os-vpn = { version = "0.0.13", path = "../product-os-vpn" }
 
 
-product-os-server = { version = "0.0.67", path = "../product-os-server" }
+product-os-server = { version = "0.1.1", path = "../product-os-server" }
 
 
 

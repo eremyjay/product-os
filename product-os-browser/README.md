@@ -1,4 +1,4 @@
-# Product OS : Browser
+# Product OS Browser
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-browser)](https://crates.io/crates/product-os-browser)
 [![Documentation](https://docs.rs/product-os-browser/badge.svg)](https://docs.rs/product-os-browser)
@@ -9,7 +9,7 @@
 
 Browser automation through a proxy and WebSocket control interface.
 
-## Feature Flags
+## Feature flags
 
 - `default`: No features enabled by default
 - `endpoints`: HTTP endpoint handlers for browser control via API (`/visit`, `/add_actor`, `/act`, `/status`, etc.)
@@ -19,15 +19,12 @@ Browser automation through a proxy and WebSocket control interface.
 - `webview`: Native WebView support via `wry` and `tao`
 - `relay`: Product OS Relay transport integration through the configured proxy
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-browser = "0.0.47"
+product-os-browser = "0.0.49"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
@@ -35,7 +32,12 @@ Full API documentation is available at [docs.rs/product-os-browser](https://docs
 
 ## Browser script assets
 
-The JavaScript automation assets are proprietary and are excluded from the published Cargo package. They are also required for the default automation-script profile. Obtain the authorized asset bundle separately, place the scripts in a controlled directory, and set `Browser.scripts_path` to that directory before starting browser automation. The crate package does not contain a fallback copy of those assets.
+The JavaScript automation assets are proprietary and are excluded from the published Cargo
+package. They are also required for the default automation-script profile.
+
+Obtain the authorized asset bundle separately, place the scripts in a controlled
+directory, and set `Browser.scripts_path` to that directory before starting browser
+automation. The crate package does not contain a fallback copy of those assets.
 
 ## Usage
 
@@ -58,13 +60,11 @@ async fn start_browser() -> Result<(), product_os_browser::ProductOSError> {
 }
 ```
 
-The `endpoints` feature adds HTTP handlers; enable `webview` only for native WebView support. See the feature table and [Shadow Mode](#shadow-mode) before enabling optional integrations.
-
-
+The `endpoints` feature adds HTTP handlers. Enable `webview` only for native WebView support. See the feature table and [Shadow Mode](#shadow-mode) before enabling optional integrations.
 
 ## Features
 
-- **Browser Controller**: Control browsers without the need for Selenium, using living-off-the-land techniques
+- **Browser Controller**: Control browsers without Selenium
 - **Instruction Language**: Define page actions in an instruction language
 - **Multi-Engine Support**: Chromium-based (Chrome, Edge), Gecko-based (Firefox), and native WebView engines
 - **Shadow Mode**: User-invisible headed automation (`offscreen` default) plus legacy engine headless and visible debug modes
@@ -79,8 +79,7 @@ The `endpoints` feature adds HTTP handlers; enable `webview` only for native Web
 
 ## Shadow Mode
 
-**Shadow Mode** hides the browser window from the user while keeping a **headed** engine (not
-`--headless=new`). This is the recommended default for agent automation on anti-bot sites.
+**Shadow Mode** runs a headed browser with its window hidden from the user.
 
 | `shadow_mode` | User sees window? | Engine |
 |---------------|-------------------|--------|
@@ -144,7 +143,7 @@ All bot detection features can be individually enabled or disabled:
 |---------|---------|-------------|-----------------|
 | `adaptive_popup_handling` | `true` | Automatically detects and dismisses popups with frequency reduction | Site has no popups or causes conflicts |
 | `verified_input_retry` | `true` | Verifies text actually entered into fields and retries on failure | Simple sites where verification adds overhead |
-| `enhanced_random_delays` | `true` | Adds gaussian noise to delays for more human-like variation | Performance testing or debugging |
+| `enhanced_random_delays` | `true` | Adds gaussian noise to delays for more human-like variation | Performance tuning or debugging |
 | `response_monitoring` | `true` | Intelligently classifies redirect vs data responses | All responses should be captured as-is |
 | `stealth_script_injection` | `true` | Injects runtime scripts to mask automation signals | Already handled by launch flags or causes issues |
 
@@ -181,7 +180,7 @@ Minimal overhead, only essential features:
 ```
 
 #### Debugging Mode
-Predictable behavior for testing:
+Use this mode for predictable debugging behavior:
 
 ```json
 {
@@ -229,7 +228,7 @@ Define selectors for automatic popup dismissal:
 
 ### Response Monitoring
 
-The response monitor helps distinguish between redirect instructions and actual data:
+The response monitor distinguishes redirects from data.
 
 ```rust
 use product_os_browser::response::{ResponseMonitor, classify_response};
@@ -253,7 +252,7 @@ The monitor tracks:
 
 ## Architecture
 
-The browser is built on:
+The browser uses the following components.
 
 - **Product OS Proxy**: HTTP/HTTPS proxy with middleware for content manipulation
 - **WebSocket**: Real-time bidirectional communication with browser extensions/scripts
@@ -263,7 +262,7 @@ The browser is built on:
 
 ## Integration
 
-Product OS Browser integrates with:
+Product OS Browser integrates with the following services.
 
 - **Product OS Proxy**: HTTP/HTTPS proxy tunneling and content manipulation
 - **Product OS Server**: WebSocket server and HTTP endpoint hosting
@@ -276,88 +275,21 @@ Product OS Browser integrates with:
 - **Product OS Capabilities**: Service and feature registration
 - **Product OS Utilities**: File operations and error types
 
-## Testing
-
-```bash
-# Run all tests
-cargo test --release --all-features
-
-# Check specific feature combinations
-cargo check --release --features "endpoints,redis"
-cargo check --release --features "endpoints,memory"
-cargo check --release --features "local_search"
-cargo check --release --features "webview"
-
-# Generate documentation
-cargo doc --all-features --open
-```
-
-### Agents Daemon UI E2E
-
-The crate also includes ignored real-browser tests for the Product OS agents
-daemon UI in `tests/e2e_browser_tests.rs`.
-These tests can now launch the Rust daemon backend and Vue preview stack
-automatically before opening a real browser.
-
-Example:
-
-```bash
-RUN_E2E_TESTS=1 \
-cargo test --release --test e2e_browser_tests -- --ignored --test-threads=1
-```
-
-Useful environment overrides:
-
-- `POS_AGENTS_DAEMON_UI_E2E_START_STACK=0` to point at an already-running stack
-- `POS_AGENTS_DAEMON_UI_E2E_URL=http://127.0.0.1:4173` to override the UI URL
-- `POS_AGENTS_DAEMON_E2E_PORT=7676` to override the daemon port
-- `POS_AGENTS_DAEMON_UI_E2E_PORT=4173` to override the UI preview port
-- `POS_AGENTS_DAEMON_UI_E2E_BROWSER_KIND=chromium`
-- `POS_AGENTS_DAEMON_UI_E2E_BROWSER_BINARY=/path/to/browser`
-
-Optional environment variables:
-
-- `POS_AGENTS_DAEMON_UI_E2E_BROWSER_KIND` default: `chromium`
-- `POS_AGENTS_DAEMON_UI_E2E_BROWSER_BINARY` to point at a specific browser executable
-- `POS_AGENTS_DAEMON_UI_E2E_HEADLESS` default: `true`
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-### Operational event detail (partial coverage)
+## Operational events
 
-Proxy/engine/initialization failures, retry entries and session-readiness events
-include required reviewed explanations and reasons. Explanations distinguish known
-outcomes from possible causes: a readiness timeout does not confirm termination,
-and retry entry does not confirm recovery. Agents Browser preserves these fields
-in its consumer policy. Existing generic startup errors still need typed cause
-propagation; the new explanations do not claim to supply that missing evidence.
+Browser events include reasons and explanations for startup, retries,
+readiness and transport state. A readiness timeout does not confirm that the
+browser stopped.
 
-Chromium/Gecko startup through `BrowserEngine::start_with_log_trace` retains typed
-OS spawn failures in `engine.spawn_failed` before public error conversion. Missing
-resources, permissions, invalid inputs and resource pressure are distinguished
-without logging paths, arguments or raw OS messages. The outer startup failure
-remains a separate operation summary. The legacy `start` method uses no-op logging.
+`BrowserEngine::start_with_log_trace` reports typed spawn failures without
+logging paths, arguments or raw OS messages. Child termination events distinguish
+an observed exit, no owned child and a failure. They do not confirm that
+detached descendants stopped.
 
-Owned-child termination now propagates kill/wait errors instead of reporting false
-success. Its events distinguish observed child exit, no owned child and failure,
-with elapsed time and typed cause categories. The outer stop event describes the
-adapter return; it does not confirm detached descendants or native webview shutdown.
-
-Instance/client/window registration, proxy/listener startup and page-reported
-transport states now include required reasons and explanations. These distinguish
-local readiness observations from completed navigation or actions. Disconnect and
-replacement records leave in-flight outcomes unconfirmed; inspect their state and
-session-generation fields before replaying actions.
-
-All browser event descriptors require a reason and explanation. Legacy action/script
-`submitted` codes describe entry into the request method before dispatch; they do
-not confirm sending or page effects. Navigation completion means content became
-available, and capture byte totals do not establish visual correctness or delivery.
-This contract coverage does not imply every failure/cancellation path emits an event.
-
-Socket request loops now report terminal responses, recovery-wait expiry, exhausted
-attempts, non-retryable errors and dropped/unconfirmed operations. Records include
-elapsed time, last entered stage and attempts entered. These do not establish safe
-replay or remote cancellation, and a returned payload is not application success.
+Action and script submission events mark entry into the request method.
+Navigation completion means content became available. Capture byte counts do
+not establish visual correctness or delivery.

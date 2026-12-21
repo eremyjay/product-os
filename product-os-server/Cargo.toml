@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.0.67"
+version = "0.1.1"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -58,16 +58,16 @@ tokio-tungstenite = { version = "0.24", default-features = false, optional = tru
 csp = { version = "2.0.0", default-features = false, optional = true }
 tower-http = { version = "0.6.2", default-features = false, optional = true }
 product-os-log-trace = { version = "0.0.9", default-features = false }
-product-os-http-body = { version = "0.0.27", features = ["std", "box_body"], default-features = false }
+product-os-http-body = { version = "0.0.28", features = ["std", "box_body"], default-features = false }
 
 
-product-os-net = { version = "0.0.4", default-features = true }
-product-os-routing = {  version = "0.0.3", default-features = false, features = ["backend-adapter"] }
-product-os-configuration = { version = "0.0.48", default-features = true }
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
+product-os-net = { version = "0.0.5", default-features = true }
+product-os-routing = {  version = "0.1.1", default-features = false, features = ["backend-adapter"] }
+product-os-configuration = { version = "0.0.49", default-features = true }
+product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"], optional = true }
 product-os-utilities = {  version = "0.0.40", features = ["networking_std"], default-features = false }
 
-product-os-async-executor = { version = "0.0.22", features = ["hyper_executor"], default-features = false }
+product-os-async-executor = { version = "0.0.23", features = ["hyper_executor"], default-features = false }
 product-os-command-control = { version = "0.0.43", features = ["relational_store"], default-features = false, optional = true }
 product-os-store = {  version = "0.0.49", default-features = true, optional = true }
 product-os-capabilities = {  version = "0.0.43", default-features = false, optional = true }

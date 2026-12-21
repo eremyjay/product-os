@@ -1,4 +1,4 @@
-# Product OS : Openapi
+# Product OS OpenAPI
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-openapi)](https://crates.io/crates/product-os-openapi)
 [![Documentation](https://docs.rs/product-os-openapi/badge.svg)](https://docs.rs/product-os-openapi)
@@ -9,7 +9,7 @@
 
 Rust types for Swagger 2.0 and OpenAPI 3.x specifications.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -18,47 +18,26 @@ Rust types for Swagger 2.0 and OpenAPI 3.x specifications.
 
 **`default` features:** `std`, `openapi`
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-openapi = "0.0.7"
+product-os-openapi = "0.0.8"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-openapi](https://docs.rs/product-os-openapi).
 
-
 ## Overview
 
-A `no_std` compatible Rust library for working with OpenAPI/Swagger specifications.
-
+The crate supports OpenAPI and Swagger specifications in `no_std` environments.
 
 ## Features
 
-- **Dual Version Support**: Works with both Swagger 2.0 and OpenAPI 3.x specifications
-- **`no_std` Compatible**: Can be used in embedded and constrained environments
-- **Rust types**: Structs for specification fields
-- **Serde Integration**: Full JSON serialization/deserialization support
-
-## Installation
-
-Add this to your `Cargo.toml`:
-
-```toml
-[dependencies]
-product-os-openapi = "0.0.7"
-```
-
-Or use cargo add:
-
-```bash
-cargo add product-os-openapi
-```
+- Represent Swagger 2.0 and OpenAPI 3.x specifications as Rust types.
+- Enable `openapi` for Serde JSON serialization and deserialization.
+- Use `alloc` in `no_std` environments.
 
 ## Usage
 
@@ -158,18 +137,18 @@ let spec = ProductOSOpenAPI {
 let json = serde_json::to_string_pretty(&spec)?;
 ```
 
-## OpenAPI v2 vs v3
+## Swagger 2.0 and OpenAPI 3.x
 
 This crate supports both versions by including fields from both specifications:
 
-### OpenAPI v3 Specific Fields
+### OpenAPI 3.x fields
 - `openapi` - Version string (e.g., "3.0.0")
 - `servers` - Server connectivity information
 - `components` - Reusable components
 - `webhooks` - Incoming webhook definitions (v3.1+)
 - `json_schema_dialect` - JSON Schema dialect URI (v3.1+)
 
-### Swagger v2 Specific Fields
+### Swagger 2.0 fields
 - `swagger` - Version string (must be "2.0")
 - `host` - API host
 - `base_path` - Base path for endpoints
@@ -178,7 +157,7 @@ This crate supports both versions by including fields from both specifications:
 - `produces` - Global MIME types produced
 - `definitions` - Data type definitions
 
-### Shared Fields (Both Versions)
+### Shared fields
 - `info` - API metadata (required)
 - `paths` - API paths and operations
 - `security` - Security requirements
@@ -187,7 +166,7 @@ This crate supports both versions by including fields from both specifications:
 
 ## Helper Methods
 
-The library provides convenient helper methods:
+The library provides the following helper methods.
 
 ```rust
 // Check specification version
@@ -205,50 +184,19 @@ if let Some(version) = spec.version() {
 }
 ```
 
-## Performance
-
-Benchmarks on a modern CPU show:
-- Deserialization: ~6µs per operation
-- Serialization: ~3µs per operation
-
-Run benchmarks with:
-```bash
-cargo bench --release
-```
-
 ## `no_std` Support
 
 This crate is `no_std` compatible. When using without the standard library, you need to enable the `openapi` feature which provides `alloc` support:
 
 ```toml
 [dependencies]
-product-os-openapi = { version = "0.0.7", default-features = false, features = ["openapi"] }
+product-os-openapi = { version = "0.0.8", default-features = false, features = ["openapi"] }
 ```
-
-## Features
-
-- `default` - Enables `std` and `openapi` features
-- `std` - Enables standard library support
-- `openapi` - Enables serde serialization/deserialization (requires `alloc`)
 
 ## Related Crates
 
 This crate is part of the Product OS ecosystem and is designed to work with:
 - `product-os-connector` - Framework for defining APIs using OpenAPI specs
-
-## Documentation
-
-Full documentation is available at [docs.rs/product-os-openapi](https://docs.rs/product-os-openapi).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

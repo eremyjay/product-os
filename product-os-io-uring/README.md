@@ -1,4 +1,4 @@
-# Product OS : IO Uring
+# Product OS IO Uring
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-io-uring)](https://crates.io/crates/product-os-io-uring)
 [![Documentation](https://docs.rs/product-os-io-uring/badge.svg)](https://docs.rs/product-os-io-uring)
@@ -7,14 +7,14 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-io-uring)
 
-Multi-backend TCP accept / runtime foundation for Product OS:
+A TCP listener and worker runtime for Product OS.
 
 - **Linux**: `io_uring` via `tokio-uring`, with optional **SQPOLL**, **IOPOLL**, and **kernel-registered buffers**
-- **macOS / Windows**: portable **tokio** workers (kqueue / IOCP) under the **same** `AcceptServer` API
+- **macOS and Windows**: Portable Tokio workers using kqueue or IOCP
 
-This crate is **not** an async task executor. Use [`product-os-async-executor`](https://crates.io/crates/product-os-async-executor) for spawn/timers. This crate does **not** depend on Flow or hyper — HTTP servers integrate via [`ConnectionHandler`](https://docs.rs/product-os-io-uring).
+Use [`product-os-async-executor`](https://crates.io/crates/product-os-async-executor) for task spawning and timers. HTTP servers can integrate through [`ConnectionHandler`](https://docs.rs/product-os-io-uring) without a dependency on Flow or Hyper.
 
-## What this is / is not
+## Scope
 
 | Is | Is not |
 |----|--------|
@@ -50,7 +50,7 @@ This crate is **not** an async task executor. Use [`product-os-async-executor`](
 
 ```toml
 [dependencies]
-product-os-io-uring = { version = "0.0.8", features = ["bridge_tokio"] }
+product-os-io-uring = { version = "0.0.10", features = ["bridge_tokio"] }
 ```
 
 ```rust,no_run
@@ -89,7 +89,7 @@ Uses a kernel thread to poll the submission queue (higher CPU, fewer syscalls). 
 RuntimeConfig::builder().iopoll(true).build();
 ```
 
-Busy-waits completions. Intended for **`O_DIRECT` block/file** workloads — leave **off** for typical TCP accept servers.
+Busy-waits completions. Intended for **`O_DIRECT` block/file** workloads. Leave it off for typical TCP servers.
 
 ### Registered buffers
 
@@ -103,7 +103,7 @@ RuntimeConfig::builder()
 
 Registers a fixed buffer pool with each worker ring at start. Use the userspace [`buffer`](https://docs.rs/product-os-io-uring/latest/product_os_io_uring/fn.get_buffer.html) pool on all platforms for allocation reuse without kernel registration.
 
-## Integrating (Flow / hyper example)
+## Flow and Hyper integration
 
 Enable `bridge_tokio`, convert the stream, then serve with hyper:
 
@@ -121,7 +121,6 @@ server.run(addr, FnHandler::new(move |stream, _peer| {
 }))?;
 ```
 
-Product OS Router `flow_perf_native` uses this pattern.
 
 ## Kernel requirements
 
@@ -131,70 +130,28 @@ Product OS Router `flow_perf_native` uses this pattern.
 | Unprivileged SQPOLL | 5.11+ / 5.13+ (see kernel docs) |
 | Provided / fixed buffers | 5.7+ (varies by API) |
 
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
-
 ## License
 
 Apache License 2.0. See [LICENSE](https://github.com/eremyjay/product-os/blob/main/product-os-io-uring/LICENSE).
 
+## Structured runtime diagnostics
 
-### Structured runtime diagnostics
+Inject a `LogTrace` with `RuntimeConfig::builder().log_trace(hook)`.
+Listener and affinity helpers also offer `_with_log_trace` variants.
+The tracing adapter provides `product_os_io_uring_default_policy`.
 
-Inject a `LogTrace` with `RuntimeConfig::builder().log_trace(hook)`; legacy
-listener and affinity helpers remain silent unless their `_with_log_trace`
-variants are used. The tracing adapter's `product_os_io_uring_default_policy`
-and shared server resolver cover the complete producer manifest.
+Events identify configuration warnings, worker failures and listener stages.
+I/O errors retain their original source. Optional buffer registration failure
+is a warning, while strict mode fails the worker. `Auto` selects a backend by
+platform and does not retry Linux initialization with the portable backend.
 
-- Configuration warnings are Warn with `outcome=continued`; worker failures
-  are Error with `outcome=failed`. Both carry a stable reason and a reviewed
-  string explanation with investigation hints.
-- Listener failures identify socket creation, address reuse, blocking mode,
-  bind, listen, or nonblocking conversion. OS categories are preserved without
-  exporting error strings, addresses, paths, or peer data.
-- Runtime initialization, accept, and thread-spawn errors preserve their
-  original I/O source. Linux registration errors now return `Error::Io` rather
-  than flattening the OS cause into `BufferRegister(String)`; callers matching
-  those variants should account for this more specific classification.
-- Optional Linux buffer-registration failure is a configuration warning;
-  strict mode fails the worker. Backend selection and individual worker
-  readiness are Info events, and neither implies that all workers are ready.
-- `Auto` selects by platform. It does not retry Linux initialization failures
-  with the portable backend. Panic events do not export panic payloads or
-  claim that other workers have stopped.
+### Worker shutdown
 
-Remaining coverage includes native Linux runtime fault injection, task panic
-observation inside connection handlers, per-worker correlation, startup timing,
-shutdown/cancellation (the current API has no graceful shutdown controller),
-sequential join supervision, missing-feature combinations, and host-specific
-filter/delivery verification. Source pointers and opt-in sanitized stack reports
-have not yet been wired into this crate. Ordinary event explanations never
-include a raw stack trace.
-
-
-Runtime configuration, worker-failure, and state descriptors now require all their
-fields, including reason, reviewed explanation, outcome, backend, and the applicable
-operation/stage. Incomplete events fail contract validation. Producer tests remove
-each field from actual emitted events to verify that enforcement, and retain the
-full manifest/default-consumer coverage check. This tightens the local contract;
-custom downstream producers or policies must migrate with the descriptor update.
-
-### Worker shutdown and failure handling
-
-Accept workers are supervised together. A worker exit or panic stops the other
-accept loops and joins their threads. A spawn failure also stops and joins
-workers already started. Panic reporting requires unwinding in the host.
+Accept workers are supervised together. If a worker exits or panics, the
+others stop accepting and their threads are joined. A spawn failure also stops
+workers already started. Panic reporting requires unwinding.
 
 Use `shutdown_channel()` and `AcceptServer::run_with_shutdown` to request
-shutdown from another thread. Workers stop accepting and wait for their active
-handlers for the configured `drain_timeout` (five seconds by default). At the
-deadline, remaining handlers are canceled. Drain events report the observed
-completed, failed and interrupted totals. Handlers must yield to the runtime
-for the deadline to take effect.
+shutdown. Workers wait for active handlers up to `drain_timeout`, which defaults
+to five seconds. At the deadline, remaining handlers are cancelled. Handlers
+must yield to the runtime for the deadline to take effect.

@@ -46,14 +46,14 @@ headers = { version = "0.4.0", default-features = false, optional = false }
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-configuration = { version = "0.0.48", default-features = false, optional = false }
+product-os-configuration = { version = "0.0.49", default-features = false, optional = false }
 product-os-request = { version = "0.0.67", features = ["request_std", "std_hyper", "json"], default-features = false, optional = false }
-product-os-routing = {  version = "0.0.3", features = ["backend-adapter", "core"], default-features = false, optional = false }
+product-os-routing = {  version = "0.1.1", features = ["backend-adapter", "core"], default-features = false, optional = false }
 product-os-capabilities = {  version = "0.0.43", default-features = false, optional = false }
-product-os-security = { version = "0.0.73", features = ["auth_verify", "certificates", "ml_kem_key_store", "thread_send", "quantum_tls", "quantum_jwt"], default-features = false, optional = false }
+product-os-security = { version = "0.0.74", features = ["auth_verify", "certificates", "ml_kem_key_store", "thread_send", "quantum_tls", "quantum_jwt"], default-features = false, optional = false }
 product-os-store = { version = "0.0.49", features = ["key_value_store"], default-features = false, optional = false }
 product-os-monitoring = {  version = "0.0.13", default-features = false, optional = true }
-product-os-async-executor = { version = "0.0.22", default-features = false, optional = false }
+product-os-async-executor = { version = "0.0.23", default-features = false, optional = false }
 
 
 [patch.crates-io]

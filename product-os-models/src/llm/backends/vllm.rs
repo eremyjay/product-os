@@ -22,7 +22,12 @@ pub struct VLlm {
 impl VLlm {
     /// Creates a new vLLM backend with the given parameters.
     pub fn new(params: Parameters) -> Self {
-        let client = ProductOSRequestClient::new();
+        let client = super::http_client::model_http_client(
+            params
+                .root_url
+                .as_deref()
+                .unwrap_or("http://localhost:8000"),
+        );
 
         Self {
             params,

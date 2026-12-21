@@ -1,4 +1,4 @@
-# Product OS : Jobs
+# Product OS Jobs
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-jobs)](https://crates.io/crates/product-os-jobs)
 [![Documentation](https://docs.rs/product-os-jobs/badge.svg)](https://docs.rs/product-os-jobs)
@@ -16,8 +16,6 @@ in-memory, file-backed, or optional relational storage.
 product-os-jobs = "0.0.2"
 serde_json = "1"
 ```
-
-For local source, use a path dependency pointing to this directory.
 
 ## Quick start
 
@@ -57,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The in-memory store is intended for tests and examples. A dispatcher must
+The in-memory store is ephemeral. A dispatcher must
 provide its own execution and completion handling.
 
 ## Features
@@ -73,7 +71,7 @@ Disable default features to omit the daemon integration.
 
 ```toml
 [dependencies]
-product-os-jobs = { version = "0.0.1", default-features = false }
+product-os-jobs = { version = "0.0.2", default-features = false }
 ```
 
 ## Scheduling
@@ -88,7 +86,7 @@ Dispatchers must explicitly opt in to retrying failed operations.
 
 ### Production storage
 
-Use [`IndexedSchedulerStore`](src/indexed_store.rs) for single-writer file-backed deployments. The plain [`FileSchedulerStore`](src/storage.rs) scans all run files on hot paths and is intended for tests only.
+Use [`IndexedSchedulerStore`](src/indexed_store.rs) for single-writer file-backed deployments. The plain [`FileSchedulerStore`](src/storage.rs) scans all run files on hot paths and is unsuitable for busy deployments.
 
 ### Single-writer constraint
 
@@ -126,12 +124,12 @@ Each instance can run the following operations periodically.
    expiry and return the claim identity and execution ID to `complete`.
 
 Implement `IdempotentDispatcher` so repeated delivery of
-`DispatchIntent::idempotency_key()` returns the same execution ID. When a
-claim is replaced, the executor must associate completion with the current
-claim. Retry completion callbacks that arrive before the dispatch receipt is
-persisted. A stale or expired claim cannot complete or renew. Administrative
-`cancel` invalidates the claim; stopping external work remains the executor's
-responsibility.
+`DispatchIntent::idempotency_key()` returns the same execution ID. When a claim is
+replaced, the executor must associate completion with the current claim. Retry completion
+callbacks that arrive before the dispatch receipt is persisted.
+
+A stale or expired claim cannot complete or renew. Administrative `cancel` invalidates the
+claim. Stopping external work remains the executor's responsibility.
 
 The default `daemon` feature provides `DaemonIdempotentDispatcher` for
 `product-os-daemon`. It submits with the run's stable idempotency key and
@@ -164,13 +162,13 @@ cannot deduplicate each other's submissions. Retryable job types can be
 explicitly enabled with `with_retryable_job_types`. Poll often enough to
 renew live claims before expiry.
 
-Schedule revisions, occurrence uniqueness, queue admission, keyed concurrency
-limits, completion effects and outbox state are coordinated in database
-transactions. Lease deadlines use the database clock. Coordinated writes
-serialize on one database row, which limits write throughput. PostgreSQL and
-SQLite share the SQL except for their clock expressions. External side effects
-require executor deduplication or downstream fencing for safe redelivery.
-Validate the PostgreSQL backend against your deployment before production rollout.
+Schedule revisions, occurrence uniqueness, queue admission, keyed concurrency limits,
+completion effects and outbox state are coordinated in database transactions. Lease
+deadlines use the database clock. Coordinated writes serialize on one database row, which
+limits write throughput.
+
+PostgreSQL and SQLite share the SQL except for their clock expressions. External side
+effects require executor deduplication or downstream fencing for safe redelivery.
 
 ## Scheduler diagnostics
 
@@ -182,24 +180,6 @@ Events describe returned dispatch, save, lease, and retry-enqueue calls. A
 dispatch can return before saving the run fails, and lease release can fail
 after a dispatch rejection. These counts do not establish exactly-once
 execution or crash durability. Backend messages and job payloads are excluded.
-
-## Development
-
-Run the checks from this crate’s directory with Rust 1.94 or newer.
-
-```bash
-cargo test --release
-cargo test --release --no-default-features
-cargo test --release --features relational-sqlite-tests
-cargo clippy --release --all-targets --all-features
-cargo package --locked --allow-dirty --no-verify
-```
-
-The opt-in daemon restart test requires permission to bind a local Unix socket.
-
-```bash
-cargo test --release --features relational-sqlite-tests --test daemon_coordination -- --ignored
-```
 
 ## License
 

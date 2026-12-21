@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -561,21 +561,21 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-net",
 ]
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand",
 ]
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "chrono",
  "no-std-compat",

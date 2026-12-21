@@ -48,8 +48,8 @@ base64 = { version = "0.22.1", default-features = false, features = ["alloc"], o
 
 # Product OS dependencies
 product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
-product-os-net = { version = "0.0.4", default-features = true, optional = true }
-product-os-security = { version = "0.0.73", features = ["generator", "byte_vector"], default-features = false }
+product-os-net = { version = "0.0.5", default-features = true, optional = true }
+product-os-security = { version = "0.0.74", features = ["generator", "byte_vector"], default-features = false }
 
 [patch.crates-io]
 product-os-async-executor = { path = "../product-os-async-executor" }
@@ -57,7 +57,7 @@ product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-random = { path = "../product-os-random" }
 # Development patches for local dependencies
 product-os-net = { path = "../product-os-net" }
-product-os-security = { version = "0.0.73", path = "../product-os-security" }
+product-os-security = { version = "0.0.74", path = "../product-os-security" }
 
 [features]
 # Default features work in no_std environments

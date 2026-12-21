@@ -128,6 +128,8 @@ framework_axum = ["security", "product-os-router/framework_axum", "product-os-oa
 framework_flow = ["dep:product-os-flow", "security", "product-os-http-body/box_body", "product-os-router/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-router/std",
     "hyper-util/http1", "hyper-util/http2", "hyper-util/server-auto", "hyper-util/tokio"]
 flow_static_index = ["product-os-router/flow_static_index"]
+flow_compiled_routes = ["product-os-flow?/compiled-routes", "product-os-router/flow_compiled_routes"]
+flow_borrowed_captures = ["product-os-flow?/borrowed-captures", "product-os-router/flow_borrowed_captures"]
 health_concurrent = ["product-os-router/health_concurrent"]
 # Enable TCP_NODELAY on accepted Flow TLS connections.
 flow_tls_nodelay = ["framework_flow"]

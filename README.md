@@ -66,6 +66,8 @@ covers configuration and optional integrations.
 Use [Flow](product-os-flow/README.md) for native routing and standalone listeners.
 Use [Router](product-os-router/README.md) for shared route registration. Flow is
 the default; enable `framework_axum` with default features disabled to use Axum.
+The [Server performance configuration](product-os-server/README.md#flow-performance-configuration)
+covers optional Flow route indexing and capture storage.
 
 ## Choosing features
 

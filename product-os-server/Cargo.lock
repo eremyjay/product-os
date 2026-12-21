@@ -2620,8 +2620,10 @@ dependencies = [
  "csp",
  "flate2",
  "futures",
+ "futures-util",
  "h3",
  "h3-quinn",
+ "headers",
  "http-body-util",
  "hyper",
  "hyper-tungstenite",
@@ -2657,6 +2659,7 @@ dependencies = [
  "tower-http",
  "tracing-subscriber",
  "url",
+ "validator",
  "vercel_runtime",
 ]
 

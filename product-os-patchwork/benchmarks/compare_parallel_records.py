@@ -190,7 +190,7 @@ def main() -> int:
     parser.add_argument(
         "--fixture",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "examples/sample-codebase",
+        default=Path(__file__).resolve().parents[1] / "fixtures/sample-codebase",
     )
     parser.add_argument("--json-out", type=Path)
     args = parser.parse_args()

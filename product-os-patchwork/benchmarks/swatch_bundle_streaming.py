@@ -21,6 +21,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from sample_fixture import copy_sample
 from typing import Any
 
 
@@ -142,7 +145,7 @@ def main() -> int:
     parser.add_argument(
         "--fixture",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "examples/sample-codebase",
+        default=Path(__file__).resolve().parents[1] / "fixtures/sample-codebase",
     )
     parser.add_argument("--large-files", type=int, default=4)
     parser.add_argument("--mib-per-file", type=int, default=64)
@@ -176,7 +179,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="patchwork-swatch-bundle-benchmark-") as temp:
         root = Path(temp)
         project = root / "project"
-        shutil.copytree(args.fixture, project)
+        copy_sample(args.fixture, project)
         project_files = [
             path.relative_to(project).as_posix()
             for path in sorted(project.rglob("*"))

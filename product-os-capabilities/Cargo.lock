@@ -735,14 +735,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -776,14 +776,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.56"
+version = "0.1.1"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.3"
+version = "0.1.1"
 dependencies = [
  "futures-util",
  "memchr",
@@ -1414,4 +1414,4 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.0.67"
+version = "0.1.1"

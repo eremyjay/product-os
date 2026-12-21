@@ -22,7 +22,12 @@ pub struct SGLang {
 impl SGLang {
     /// Creates a new SGLang backend with the given parameters.
     pub fn new(params: Parameters) -> Self {
-        let client = ProductOSRequestClient::new();
+        let client = super::http_client::model_http_client(
+            params
+                .root_url
+                .as_deref()
+                .unwrap_or("http://localhost:30000"),
+        );
 
         Self {
             params,

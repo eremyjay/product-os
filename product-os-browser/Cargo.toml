@@ -56,7 +56,7 @@ sxd_html = { version = "0.1.2", features = [], default-features = true, optional
 sxd-document = { version = "0.3.2", features = [], default-features = true, optional = true }
 sxd-xpath = { version = "0.4.2", features = [], default-features = true, optional = true }
 
-product-os-urlencoding = { version = "0.0.4", features = [], default-features = true, optional = false }
+product-os-urlencoding = { version = "0.0.5", features = [], default-features = true, optional = false }
 
 flate2 = { version = "1.0.35", features = [], default-features = true, optional = false }
 brotli = { version = "7.0.0", features = [], default-features = true, optional = false }
@@ -68,17 +68,17 @@ tao = { version = "0.38.0", features = [], default-features = true, optional = t
 
 
 product-os-utilities = {  version = "0.0.40", features = ["files"], default-features = false, optional = false }
-product-os-server = { version = "0.0.67", features = ["core", "middleware", "ws", "extract_headers", "executor_tokio", "tls"], default-features = false, optional = false }
+product-os-server = { version = "0.1.1", features = ["core", "middleware", "ws", "extract_headers", "executor_tokio", "tls"], default-features = false, optional = false }
 product-os-log-trace = { version = "0.0.9" }
 product-os-request = { version = "0.0.67", features = [], default-features = true, optional = false }
-product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = false }
+product-os-configuration = { version = "0.0.49", features = [], default-features = true, optional = false }
 product-os-capabilities = {  version = "0.0.43", features = ["std_base"], default-features = false, optional = false }
-product-os-security = { version = "0.0.73", features = ["generator", "hash", "certificates-managed", "quantum_tls"], default-features = true, optional = false }
-product-os-random = { version = "0.0.34", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
+product-os-security = { version = "0.0.74", features = ["generator", "hash", "certificates-managed", "quantum_tls"], default-features = true, optional = false }
+product-os-random = { version = "0.0.35", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
 product-os-store = {  version = "0.0.49", features = ["key_value_store"], default-features = true, optional = false }
 product-os-proxy = { version = "0.0.30", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
 product-os-vpn = { version = "0.0.13", features = [], default-features = true, optional = false }
-product-os-routing = {  version = "0.0.3", features = ["core", "ws", "backend-adapter"], default-features = false, optional = false }
+product-os-routing = {  version = "0.1.1", features = ["core", "ws", "backend-adapter"], default-features = false, optional = false }
 
 base64 = { version = "0.22.1", features = [], default-features = false }
 image = { version = "0.25.5", features = ["png"], default-features = false }
@@ -113,7 +113,7 @@ product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
 product-os-vpn = { version = "0.0.13", path = "../product-os-vpn" }
-product-os-server = { version = "0.0.67", path = "../product-os-server" }
+product-os-server = { version = "0.1.1", path = "../product-os-server" }
 
 
 [features]

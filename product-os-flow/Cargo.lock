@@ -1482,14 +1482,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "bytes",
  "futures",
@@ -2752,4 +2752,4 @@ dependencies = [
 
 [[patch.unused]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"

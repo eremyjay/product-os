@@ -695,7 +695,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -703,7 +703,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "getrandom 0.2.17",
  "rand",
@@ -712,7 +712,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -741,7 +741,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]

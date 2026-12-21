@@ -1,4 +1,4 @@
-# Product OS : Http Body
+# Product OS Http Body
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-http-body)](https://crates.io/crates/product-os-http-body)
 [![Documentation](https://docs.rs/product-os-http-body/badge.svg)](https://docs.rs/product-os-http-body)
@@ -9,7 +9,7 @@
 
 HTTP body types and streaming adapters based on `http-body` and `http-body-util` for `std` and `no_std` targets.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Description | Dependencies |
 |---------|-------------|--------------|
@@ -19,57 +19,29 @@ HTTP body types and streaming adapters based on `http-body` and `http-body-util`
 | `box_body` | Boxed body types | Requires `std` |
 | `incoming` | Hyper incoming bodies | Requires `stream` |
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-http-body = "0.0.27"
+product-os-http-body = "0.0.28"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-http-body](https://docs.rs/product-os-http-body).
 
-
-
-
-## Features
-
-- **`std`** (default): Enables standard library support and re-exports `http-body` and `http-body-util`
-- **`stream`**: Enables streaming body support with `tokio` and `hyper`
-- **`axum`**: Provides integration with the Axum web framework  
-- **`box_body`**: Enables boxed body types for type erasure
-- **`incoming`**: Supports `hyper::body::Incoming` body type
-
-## Installation
-
-Use the Rust crate package manager [cargo](https://www.rust-lang.org/tools/install) to install Product OS : Http Body.
-
-```bash
-cargo add product-os-http-body
-```
-
-or add Product OS : Http Body to your `Cargo.toml` `[dependencies]` section:
-
-```toml
-product-os-http-body = "0.0.27"
-```
-
-### For `no_std` environments
+## Installing without `std`
 
 ```toml
 [dependencies]
-product-os-http-body = { version = "0.0.27", default-features = false }
+product-os-http-body = { version = "0.0.28", default-features = false }
 ```
 
 This provides core body types (`Frame`, `Full`, `Empty`, `Collected`, etc.) without requiring the standard library.
 
-## Usage Examples
+## Usage
 
-### Basic Usage (std)
+### Basic usage with `std`
 
 ```rust
 use product-os-http-body::{BodyBytes, Bytes};
@@ -88,7 +60,7 @@ let body_from_string = BodyBytes::from(String::from("owned string"));
 let body_from_bytes = BodyBytes::from(&b"byte slice"[..]);
 ```
 
-### Streaming Bodies
+### Streaming bodies
 
 ```rust
 use product-os-http-body::{BodyBytes, Bytes};
@@ -104,7 +76,7 @@ let stream = stream::iter(chunks.into_iter().map(Ok::<_, std::io::Error>));
 let body = BodyBytes::new_stream(stream);
 ```
 
-### Converting Bodies to Bytes
+### Converting bodies to bytes
 
 ```rust
 use product_os_http_body::BodyBytes;
@@ -116,7 +88,7 @@ assert_eq!(bytes, "response data");
 # });
 ```
 
-### Working with HTTP Requests and Responses
+### HTTP requests and responses
 
 ```rust
 use product_os_http_body::{BodyBytes, Bytes};
@@ -135,7 +107,7 @@ let response = Response::builder()
     .unwrap();
 ```
 
-### no_std Usage
+### Usage without `std`
 
 ```rust
 use product_os_http_body::{Frame, Full, Empty, Bytes};
@@ -168,35 +140,6 @@ fn handler() -> impl IntoResponse {
 
 This crate maintains API compatibility with `http-body` and `http-body-util` when the `std` feature is enabled. You can use it as a drop-in replacement while gaining additional `no_std` support.
 
-## Testing
-
-Run tests with all features:
-
-```bash
-cargo test --release --all-features
-```
-
-Run tests with only default features:
-
-```bash
-cargo test --release
-```
-
-Run tests in no_std mode:
-
-```bash
-cargo test --release --no-default-features
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```

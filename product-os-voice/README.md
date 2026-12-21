@@ -1,4 +1,4 @@
-# Product OS : Voice
+# Product OS Voice
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-voice)](https://crates.io/crates/product-os-voice)
 [![Documentation](https://docs.rs/product-os-voice/badge.svg)](https://docs.rs/product-os-voice)
@@ -7,7 +7,7 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-voice)
 
-Product OS Voice provides a shared Rust API for speech synthesis with host-provided, local, embedded, and cloud backends. Enable features for the backends you use. Its default `process_tts` feature supports a host-provided runner; use `--no-default-features` for builds that should not use process execution, such as mobile builds.
+Product OS Voice provides a shared Rust API for speech synthesis with host-provided, local, embedded, and cloud backends. Enable features for the backends you use. Its default `process_tts` feature supports a host-provided runner. Use `--no-default-features` for builds that should not use process execution, such as mobile builds.
 
 ## Feature flags
 
@@ -36,18 +36,14 @@ Product OS Voice provides a shared Rust API for speech synthesis with host-provi
 
 ```toml
 [dependencies]
-product-os-voice = { version = "0.1.5", features = ["piper"] }
+product-os-voice = { version = "0.1.6", features = ["piper"] }
 ```
 
-## Quick start
+## Piper setup
 
-The Piper backend can download its executable and default voice on first use. Set `PRODUCT_OS_VOICE_DATA` to choose its data directory.
-
-```bash
-cargo run --release --example try_voice --features piper
-```
-
-The example writes `try_voice_output.wav`. For other backends, see the feature table and set the backend-specific options described in the API documentation.
+The Piper backend can download its executable and default voice on first use.
+Set `PRODUCT_OS_VOICE_DATA` to choose its data directory. For other backends,
+see the feature table and API documentation for their options.
 
 ## Local runner protocol
 
@@ -61,22 +57,17 @@ Optional arguments include `--voice`, `--language`, and `--sample-rate`. The app
 
 ## Mobile builds
 
-Enable `ffi` for the UniFFI facade and build with `--no-default-features` so mobile artifacts do not include the process runner by default. The application supplies target-compatible native runtime archives and model files for embedded backends; those binaries and model weights are not included in this crate archive. See [docs/MOBILE.md](https://github.com/eremyjay/product-os/blob/main/product-os-voice/docs/MOBILE.md) for target setup, binding generation, and linking.
+Enable `ffi` for the UniFFI facade and build with `--no-default-features` so mobile
+artifacts do not include the process runner by default. The application supplies
+target-compatible native runtime archives and model files for embedded backends.
+
+Those binaries and model weights are not included in this crate archive. See
+[docs/MOBILE.md](https://github.com/eremyjay/product-os/blob/main/product-os-voice/docs/MOBILE.md)
+for target setup, binding generation, and linking.
 
 ## Documentation
 
 Full API documentation is available on [docs.rs](https://docs.rs/product-os-voice). See [CHANGELOG.md](https://github.com/eremyjay/product-os/blob/main/product-os-voice/CHANGELOG.md) for release history.
-
-## Testing
-
-Run checks from the repository root:
-
-```bash
-cargo check --release --manifest-path product-os-voice/Cargo.toml
-cargo test --release --manifest-path product-os-voice/Cargo.toml
-```
-
-The default test suite does not need a model or cloud credentials. Backend tests that require an external executable or network are gated or ignored; see the crate examples for feature-specific commands.
 
 ## License
 

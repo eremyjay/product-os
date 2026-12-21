@@ -45,7 +45,7 @@ http-body-util = { version = "0.1", default-features = false }
 product-os-utilities = {  version = "0.0.40", default-features = true, features = ["logging"] }
 product-os-capabilities = {  version = "0.0.43", default-features = false, features = ["std_base"] }
 product-os-request = { version = "0.0.67", default-features = true, features = ["request_std"] }
-product-os-routing = {  version = "0.0.3", default-features = false }
+product-os-routing = {  version = "0.1.1", default-features = false }
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.9", features = ["tracing"] }

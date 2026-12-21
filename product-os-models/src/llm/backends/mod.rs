@@ -41,6 +41,9 @@
 //! - **SGLang**: Best for structured output and complex prompting
 //! - **MAX**: Best for modular, cloud-native deployments
 
+#[cfg(feature = "llm-api")]
+mod http_client;
+
 /// MAX HTTP chat API backend.
 #[cfg(feature = "llm-api")]
 pub mod max;

@@ -1,4 +1,4 @@
-# Product OS : Flow
+# Product OS Flow
 
 Flow provides native HTTP routing, request extractors, and middleware for Rust
 applications. Use it directly to register handlers, or use
@@ -18,13 +18,6 @@ Add the published crate to your dependencies.
 product-os-flow = "0.0.4"
 ```
 
-For a local checkout, use a path dependency and adjust the path for your project.
-
-```toml
-[dependencies]
-product-os-flow = { path = "../product-os-flow" }
-```
-
 ## Usage
 
 Register a GET handler on a native router.
@@ -36,9 +29,9 @@ let mut router = Router::new();
 router.add_get("/", || async { "Hello from Flow" });
 ```
 
-For a listening HTTP server, use `product-os-server` with the
-`framework_flow` and `executor_tokio` features. Listener entry points, TLS
-configuration, shutdown, and transport observation live in the server crate.
+To serve requests over HTTP, enable `framework_flow` and `executor_tokio` in
+`product-os-server`. The server crate handles listeners, TLS, shutdown, and
+transport observation.
 
 ## Feature flags
 
@@ -61,13 +54,7 @@ dependencies.
 
 ## Documentation
 
-The [published API documentation](https://docs.rs/product-os-flow) covers the
-latest published release. To build the documentation for this checkout, run
-the following command from the repository root.
-
-```bash
-cargo doc --release --manifest-path product-os-flow/Cargo.toml --no-deps
-```
+See the [API documentation](https://docs.rs/product-os-flow) for the published release.
 
 ## License
 

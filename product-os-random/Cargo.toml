@@ -1,6 +1,6 @@
 [package]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"

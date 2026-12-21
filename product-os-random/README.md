@@ -1,4 +1,4 @@
-# Product OS : Random
+# Product OS Random
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-random)](https://crates.io/crates/product-os-random)
 [![Documentation](https://docs.rs/product-os-random/badge.svg)](https://docs.rs/product-os-random)
@@ -9,9 +9,9 @@
 
 Random number, text, key, and name generation with selectable RNGs.
 
-## Feature Flags
+## Feature flags
 
-### Core Features
+### Core features
 
 - `default` - Basic random generation with `StdRng` and getrandom support
 - `core` - Full standard library support with `StdRng`, `ThreadRng`, and `OsRng`
@@ -20,7 +20,7 @@ Random number, text, key, and name generation with selectable RNGs.
 - `custom` - Custom RNG support with spin locks for `no_std`
 - `custom_send_only` - Custom Send-safe RNG support
 
-### Dataset Features
+### Dataset features
 
 - `words` - Random word generation
 - `nouns` - Random noun generation
@@ -29,11 +29,11 @@ Random number, text, key, and name generation with selectable RNGs.
 - `first_names` - Random first name generation (requires `inflections`)
 - `last_names` - Random last name generation (requires `inflections`)
 
-### Example with Features
+### Feature example
 
 ```toml
 [dependencies]
-product-os-random = { version = "0.0.34", features = ["core", "names", "first_names", "last_names"] }
+product-os-random = { version = "0.0.35", features = ["core", "names", "first_names", "last_names"] }
 ```
 
 ```rust
@@ -59,45 +59,39 @@ let first_name = RandomGenerator::get_simple_random_first_name_one_time();
 let last_name = RandomGenerator::get_simple_random_last_name_one_time();
 ```
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-random = "0.0.34"
+product-os-random = "0.0.35"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-random](https://docs.rs/product-os-random).
 
-
 ## Overview
 
-Random number, text, word, and name generators, with optional cryptographic RNG support and `no_std` configurations.
-
+Generate numbers, text, words, and names with optional cryptographic RNG support and `no_std` configurations.
 
 ## Features
 
-- **Multiple RNG Backends**: Support for `StdRng`, `ThreadRng`, `OsRng`, and custom RNGs
-- **Cryptographic Security**: Dedicated `CryptoRNG` type for security-sensitive operations
-- **`no_std` Support**: Works in embedded and constrained environments
-- **Generators**: Random strings, passwords, keys, usernames, emails, and names
-- **Datasets**: Built-in word lists, names, nouns, and adjectives
-- **Generator APIs**: Both stateful generators and one-time generation functions
+- Choose `StdRng`, `ThreadRng`, `OsRng` or a custom generator.
+- Use `CryptoRNG` for security-sensitive values.
+- Generate strings, passwords, keys, usernames, email addresses and names.
+- Enable datasets for words, names, nouns and adjectives.
+- Use a stateful generator or a one-time function.
 
-## Quick Start
+## Quick start
 
 Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-random = "0.0.34"
+product-os-random = "0.0.35"
 ```
 
-### Basic Usage (Convenience Functions)
+### Basic usage
 
 Use the top-level functions for one-time generation:
 
@@ -168,9 +162,9 @@ let mut key = [0u8; 32];
 rng.fill_bytes(&mut key);
 ```
 
-## Security Considerations
+## Security considerations
 
-### Cryptographic vs Non-Cryptographic RNGs
+### Choosing an RNG
 
 - **`CryptoRNG`**: Use for passwords, keys, tokens, and any security-sensitive data
 - **`RNG`**: Suitable for general-purpose randomness (simulations, games, testing)
@@ -188,30 +182,20 @@ rng.fill_bytes(&mut key);
 - Lock-based custom RNGs may have contention under high concurrency
 - Dataset features add to binary size (~400K lines of data)
 
-## no_std Support
+## `no_std` support
 
 This crate supports `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-random = { version = "0.0.34", default-features = false, features = ["constrained"] }
+product-os-random = { version = "0.0.35", default-features = false, features = ["constrained"] }
 ```
 
 Note: In `constrained` mode, you must provide an RNG to all generation functions.
 
-## Minimum Supported Rust Version (MSRV)
+## Minimum supported Rust version (MSRV)
 
 This crate requires Rust 1.85 or later.
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

@@ -1,4 +1,4 @@
-# Product OS : Png Encoder
+# Product OS PNG Encoder and Decoder
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-png-encoder)](https://crates.io/crates/product-os-png-encoder)
 [![Documentation](https://docs.rs/product-os-png-encoder/badge.svg)](https://docs.rs/product-os-png-encoder)
@@ -9,7 +9,7 @@
 
 PNG encoding and decoding types with CRC-32 support.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -18,52 +18,30 @@ PNG encoding and decoding types with CRC-32 support.
 
 The `default` feature set is `["std"]`.
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-png-encoder = "0.0.3"
+product-os-png-encoder = "0.0.4"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-png-encoder](https://docs.rs/product-os-png-encoder).
 
-
 ## Overview
 
-The crate provides PNG encoding, decoding, and CRC-32 utilities. Encoding and decoding require `std`; CRC-32 is available without it.
-
+The crate provides PNG encoding, decoding, and CRC-32 utilities. Encoding and decoding require `std`. CRC-32 is available without it.
 
 ## Features
 
-### Current
 
 - **Grayscale PNG encoding**: Create 1-bit grayscale PNG images
 - **PNG decoding**: Read PNG chunks and image data
 - **CRC-32 checksums**: Calculate and verify chunk checksums
 - **Decoder filters**: None, Sub, Up, Average, and Paeth
-- **Dependencies**: `flate2` for compression and `no-std-compat` for compatibility
 
-### Planned encoder work
-
-- RGB, RGBA, and indexed-color encoding
-- Additional encoding bit depths
-- Adaptive filter selection
-
-## Installation
-
-Add this to your `Cargo.toml`:
-
-```toml
-[dependencies]
-product-os-png-encoder = "0.0.3"
-```
-
-## Usage Examples
+## Usage examples
 
 ### Creating a Simple Grayscale PNG
 
@@ -144,7 +122,7 @@ println!("Bit depth: {}", decoder.bit_depth());
 let image_data = decoder.image_data()?;
 ```
 
-## API Overview
+## API overview
 
 ### Main Types
 
@@ -203,7 +181,7 @@ The decoder supports non-interlaced PNG images with the following formats:
 - RGB + Alpha (8, 16 bits)
 - All filter types (None, Sub, Up, Average, Paeth)
 
-## Current Limitations
+## Limitations
 
 ### Encoder
 - **Limited Format Support**: Only 1-bit grayscale images are fully functional
@@ -218,47 +196,8 @@ The decoder supports non-interlaced PNG images with the following formats:
 - Some ancillary chunks may be ignored
 
 ### General
-- **`no_std`**: Encoding and decoding require `std`; CRC-32 does not.
-
-## Documentation
-
-Full API documentation is available at [docs.rs/product-os-png-encoder](https://docs.rs/product-os-png-encoder).
-
-Generate documentation locally:
-
-```bash
-cargo doc --no-deps --open
-```
-
-## Development
-
-### Building
-
-```bash
-cargo build --release
-```
-
-### Testing
-
-```bash
-cargo test --release
-```
-
-### Linting
-
-```bash
-cargo clippy --release --all-targets --all-features
-```
+- **`no_std`**: Encoding and decoding require `std`. CRC-32 does not.
 
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```

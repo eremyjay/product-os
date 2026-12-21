@@ -1,4 +1,4 @@
-# Product OS : Store Macros
+# Product OS Store Macros
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-store-macros)](https://crates.io/crates/product-os-store-macros)
 [![Documentation](https://docs.rs/product-os-store-macros/badge.svg)](https://docs.rs/product-os-store-macros)
@@ -11,25 +11,24 @@ Procedural macros for generating SQL operations from Rust structs.
 
 ## Features
 
-- **Type-Safe SQL Generation**: Derive SQL operations from struct definitions
-- **Table Naming**: Automatic pluralization or custom table names
-- **Constraint Support**: Primary keys, foreign keys, unique constraints, and more
-- **Type Mapping**: Convert supported Rust types to SQL types
-- **No-std Compatible**: Works in `no_std` environments with `alloc`
-- **Zero Runtime Overhead**: All code generation happens at compile time
+- Derive SQL operations from Rust structs.
+- Use automatic table-name pluralization or supply a custom name.
+- Declare primary keys, foreign keys and unique constraints.
+- Map supported Rust types to SQL types. Code generation happens at compile time.
+- Use the macros with `no_std` and `alloc`.
 
-## Feature Flags
+## Feature flags
 
-This crate does not define any Cargo feature flags. It is a procedural macro crate -- all code generation happens at compile time.
+This procedural macro crate has no Cargo feature flags. It generates code at compile time.
 
 ## Installation
 
-Add Product OS : Store Macros to your `Cargo.toml`:
+Add Product OS Store Macros to your `Cargo.toml`:
 
 ```toml
 [dependencies]
 product-os-store-macros = "0.0.13"
-product-os-store = { version = "0.0.48", features = ["relational_store"] }
+product-os-store = { version = "0.0.49", features = ["relational_store"] }
 
 # Required if you use DateTime fields
 chrono = "0.4"
@@ -45,7 +44,7 @@ serde_json = "1.0"
 Or use cargo:
 
 ```bash
-cargo add product-os-store-macros@0.0.10
+cargo add product-os-store-macros@0.0.13
 cargo add product-os-store --features relational_store
 
 # Add optional type support as needed
@@ -57,7 +56,7 @@ cargo add serde_json
 
 ### Dependency Notes
 
-The macro itself has minimal dependencies (only `syn`, `quote`, `proc-macro2`, and `Inflector`). However, if your structs use certain types, you'll need to add the corresponding dependencies:
+The macro uses `syn`, `quote`, `proc-macro2`, and `Inflector`. Add the corresponding dependencies when your structs use these types.
 
 | Type Used | Required Dependency |
 |-----------|---------------------|
@@ -72,7 +71,7 @@ If you only use primitive types (`i32`, `String`, `bool`, etc.), you don't need 
 
 Full API documentation is available at [docs.rs/product-os-store-macros](https://docs.rs/product-os-store-macros).
 
-## Quick Start
+## Quick start
 
 ```rust
 use product_os_store_macros::ProductOSRelational;
@@ -107,7 +106,7 @@ fn main() {
 
 ## Table Naming
 
-By default, table names are automatically pluralized using English grammar rules:
+By default, the macro pluralizes table names using English rules.
 
 | Struct Name | Table Name |
 |-------------|------------|
@@ -423,7 +422,7 @@ struct Article {
 }
 ```
 
-## Best Practices
+## Best practices
 
 ### 1. Use Appropriate Types
 
@@ -508,13 +507,12 @@ struct User {
 
 ## Limitations
 
-### Current Limitations
+### Known limitations
 
-1. **DateTime/Uuid**: Some generated code may have issues with type references (being addressed)
+1. **DateTime/Uuid**: Some generated code may have issues with type references
 2. **Identity Columns**: `always_identity` and `default_identity` may generate invalid code in some cases
 3. **i8 Type**: Maps to `Char` but may need parameter adjustment
 
-These limitations are documented and will be addressed in future versions. Most are edge cases that don't affect typical usage.
 
 ## Troubleshooting
 
@@ -543,16 +541,6 @@ use product_os_store::{FromStoreRow, ProductOSRelationalObject, Row};
 #[do_not_pluralize]
 struct Data { /* ... */ }
 ```
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

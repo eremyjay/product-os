@@ -1,4 +1,4 @@
-# Product OS : Async Executor
+# Product OS Async Executor
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-async-executor)](https://crates.io/crates/product-os-async-executor)
 [![Documentation](https://docs.rs/product-os-async-executor/badge.svg)](https://docs.rs/product-os-async-executor)
@@ -9,7 +9,7 @@
 
 Async executor and timer traits with selectable runtime implementations.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -17,48 +17,40 @@ Async executor and timer traits with selectable runtime implementations.
 | `exec_embassy` | no | Enables: embassy-executor, embassy-time |
 | `exec_smol` | no | Enables: smol |
 | `exec_tokio` | no | Enables: tokio, tokio/time, tokio/rt |
-| `hyper_executor` | no | Hyper integration — pair with an `exec_*` feature (e.g. `exec_tokio`) |
+| `hyper_executor` | no | Hyper integration. Pair with an `exec_*` feature (e.g. `exec_tokio`) |
 | `moment` | no | Time abstraction utilities |
 
 **`default` features:** `chrono/clock`
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-async-executor = "0.0.22"
+product-os-async-executor = "0.0.23"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-async-executor](https://docs.rs/product-os-async-executor).
 
-
-
-
 ## Features
 
-- **Generic Executor Traits**: Define common interfaces for working with different async runtimes
-- **Runtime Support**: Select Tokio, Smol, or async-std with feature flags
-- **Timer Support**: One-time and interval timers that work across runtimes
-- **Async I/O Traits**: `AsyncRead` and `AsyncWrite` traits for cross-runtime I/O
-- **No-std Support**: Works in `no_std` environments with alloc
-- **Hyper Integration**: Optional executor integration for Hyper
+- Choose Tokio, Smol or async-std through feature flags.
+- Use common executor, timer and asynchronous I/O traits across runtimes.
+- Enable Hyper integration with an executor feature.
+- Use the core traits with `no_std` and `alloc`.
 
-## Installation
+## Installation examples
 
-Add Product OS : Async Executor to your `Cargo.toml`:
+Add Product OS Async Executor to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-async-executor = { version = "0.0.22", features = ["exec_tokio"] }
+product-os-async-executor = { version = "0.0.23", features = ["exec_tokio"] }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time"] }
 ```
 
-## Quick Start
+## Quick start
 
 ### Using with Tokio
 
@@ -96,7 +88,7 @@ async fn main() {
 }
 ```
 
-## Core Traits
+## Core traits
 
 ### Executor
 
@@ -149,28 +141,6 @@ async fn main() {
 }
 ```
 
-## Testing
-
-```bash
-# Run tests with Tokio executor
-cargo test --release --features exec_tokio
-
-# Run tests with all features
-cargo test --release --all-features
-
-# Generate documentation
-cargo doc --all-features --open
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```

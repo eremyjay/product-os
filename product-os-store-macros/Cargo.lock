@@ -310,7 +310,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-openapi"
-version = "0.0.7"
+version = "0.0.8"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85

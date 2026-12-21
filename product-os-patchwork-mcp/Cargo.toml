@@ -1,6 +1,6 @@
 [package]
 name = "product-os-patchwork-mcp"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.89"
 description = "MCP server for Patchwork Worklooms"
@@ -16,8 +16,8 @@ name = "patchwork-mcp"
 path = "src/main.rs"
 
 [dependencies]
-product-os-patchwork = { version = "0.1.0", path = "../product-os-patchwork", default-features = false }
-product-os-vcs-client = { version = "0.1.0", path = "../product-os-vcs-client" }
+product-os-patchwork = { version = "0.1.1", path = "../product-os-patchwork", default-features = false }
+product-os-vcs-client = { version = "0.1.1", path = "../product-os-vcs-client" }
 libc = "0.2"
 rmcp = { version = "=3.12.1", default-features = false, features = ["server", "macros", "schemars", "transport-io"] }
 tokio = { version = "1", features = ["io-util", "macros", "process", "rt-multi-thread", "time"] }

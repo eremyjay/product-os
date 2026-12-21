@@ -18,4 +18,4 @@ pub mod tls;
 pub mod unwind_observation;
 pub mod upgrade_observation;
 #[cfg(feature = "distributed-tracing")]
-pub use product_os_routing::IngressSpanOwned;
+pub use product_os_router::IngressSpanOwned;

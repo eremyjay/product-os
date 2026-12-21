@@ -1670,13 +1670,13 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.43"
+version = "0.0.44"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-routing",
+ "product-os-router",
  "serde",
  "serde_json",
 ]
@@ -1691,7 +1691,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.4"
+version = "0.0.6"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1751,7 +1751,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.37"
+version = "0.0.38"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1763,7 +1763,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
  "product-os-request",
- "product-os-routing",
+ "product-os-router",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -1814,15 +1814,9 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
-]
-
-[[package]]
-name = "product-os-routing"
-version = "0.1.1"
-dependencies = [
  "futures-util",
  "memchr",
  "no-std-compat",
@@ -1832,7 +1826,6 @@ dependencies = [
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3634,4 +3627,4 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.1"
+version = "0.1.3"

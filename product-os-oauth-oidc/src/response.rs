@@ -1,6 +1,6 @@
 use oxide_auth::frontends::dev::{OAuthError, Url, WebResponse};
 use oxide_auth::frontends::simple::endpoint::Error;
-use product_os_routing::shared::{
+use product_os_router::shared::{
     Body, HeaderMap, HeaderName, HeaderValue, IntoResponse, Response, StatusCode,
 };
 use std::borrow::Cow;
@@ -9,7 +9,7 @@ const CONTENT_TYPE: HeaderName = HeaderName::from_static("content-type");
 const LOCATION: HeaderName = HeaderName::from_static("location");
 const WWW_AUTHENTICATE: HeaderName = HeaderName::from_static("www-authenticate");
 
-/// OAuth response type implementing `WebResponse` using product-os-routing types directly.
+/// OAuth response type implementing `WebResponse` using product-os-router types directly.
 #[derive(Clone, Debug)]
 pub struct OAuthResponse {
     status: StatusCode,

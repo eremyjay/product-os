@@ -36,14 +36,14 @@ fn attach_shared_upgrade<B>(request: &mut Request<B>) {
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter = product_os_routing::shared::ExternalWebSocketUpgrade::new(
+        let adapter = product_os_router::shared::ExternalWebSocketUpgrade::new(
             move |protocols, callback| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| {
-                        callback(product_os_routing::shared::WebSocket::from_http3(socket))
+                        callback(product_os_router::shared::WebSocket::from_http3(socket))
                     })
-                    .map(|_| product_os_routing::shared::Body::empty())
+                    .map(|_| product_os_router::shared::Body::empty())
             },
         );
         request.extensions_mut().insert(adapter);
@@ -71,7 +71,7 @@ async fn axum_dispatch(
             .insert(axum::extract::ConnectInfo(peer));
         request
             .extensions_mut()
-            .insert(product_os_routing::shared::ConnectInfo(peer));
+            .insert(product_os_router::shared::ConnectInfo(peer));
     }
     let request = request.map(|body| {
         axum::body::Body::new(crate::request_body_observation::observe_body(
@@ -92,13 +92,13 @@ async fn axum_dispatch(
 
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
 async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
-    mut router: product_os_routing::backend::ProductOSRouter<S>,
+    mut router: product_os_router::backend::ProductOSRouter<S>,
     mut request: Request<Incoming>,
     peer: SocketAddr,
     id: Option<ConnectionId>,
     connect_info: bool,
     trace: LogTrace,
-) -> Response<ObservedBody<product_os_routing::backend::Body>> {
+) -> Response<ObservedBody<product_os_router::backend::Body>> {
     let context = context(&mut request, id);
     #[cfg(feature = "ws")]
     observe_upgrade(&request, &trace, &context);
@@ -107,10 +107,10 @@ async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
     if connect_info {
         request
             .extensions_mut()
-            .insert(product_os_routing::backend::flow_impl::extractors::context::ConnectInfo(peer));
+            .insert(product_os_router::backend::flow_impl::extractors::context::ConnectInfo(peer));
         request
             .extensions_mut()
-            .insert(product_os_routing::shared::ConnectInfo(peer));
+            .insert(product_os_router::shared::ConnectInfo(peer));
         #[cfg(any())]
         request
             .extensions_mut()
@@ -122,26 +122,26 @@ async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter = product_os_routing::backend::flow_impl::ws::Http3Upgrade::with_protocols(
+        let adapter = product_os_router::backend::flow_impl::ws::Http3Upgrade::with_protocols(
             move |handler, protocols| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| async move {
                         handler(
-                            product_os_routing::backend::flow_impl::ws::WebSocket::from_http3(
+                            product_os_router::backend::flow_impl::ws::WebSocket::from_http3(
                                 socket,
                             ),
                         )
                         .await;
                     })
-                    .map(|_| product_os_routing::backend::Body::empty())
+                    .map(|_| product_os_router::backend::Body::empty())
             },
         );
         request.extensions_mut().insert(adapter);
     }
     #[cfg(any())]
     let request = request.map(|body| {
-        product_os_routing::backend::Body::new(crate::request_body_observation::observe_body(
+        product_os_router::backend::Body::new(crate::request_body_observation::observe_body(
             body,
             trace.clone(),
             context.clone(),

@@ -20,11 +20,11 @@ use ciborium::value::Value as CborValue;
 use hmac::{Hmac, Mac};
 use parking_lot::Mutex;
 use product_os_log_trace::LogTrace;
-use product_os_routing::shared::{
+use product_os_router::shared::{
     Body, Extension, HeaderMap, HeaderName, HeaderValue, IntoResponse, Json, Path as RouterPath,
     Response, ResponseBuilder, StatusCode,
 };
-use product_os_routing::{ProductOSRouter, SourceRateLimitLayer};
+use product_os_router::{ProductOSRouter, SourceRateLimitLayer};
 use product_os_store::ProductOSRelationalStore;
 #[cfg(feature = "email_code_auth")]
 use rand::Rng;

@@ -3,11 +3,11 @@ use std::prelude::v1::*;
 use crate::connector::Connector;
 use async_trait::async_trait;
 use parking_lot::Mutex;
-use product_os_routing::shared::{
+use product_os_router::shared::{
     Body, FromRequest, FromRequestParts, HeaderMap, IntoResponse, Json, Path, Request,
     RequestMethod, Response, ResponseBuilder, StatusCode, Uri,
 };
-use product_os_routing::ProductOSRouter;
+use product_os_router::ProductOSRouter;
 use product_os_utilities::data::Data;
 use serde_json::Value;
 use std::collections::BTreeMap;

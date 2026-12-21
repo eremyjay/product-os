@@ -108,7 +108,7 @@ impl ProductOSServiceHandler {
     /// # Arguments
     ///
     /// * `router` - Mutable reference to the ProductOS router
-    pub async fn load_service(self, router: &mut product_os_routing::backend::ProductOSRouter) {
+    pub async fn load_service(self, router: &mut product_os_router::backend::ProductOSRouter) {
         if let Some(ctr) = self.controller.clone() {
             let controller_unlocked = Arc::clone(&ctr);
             let mut controller = controller_unlocked.lock();

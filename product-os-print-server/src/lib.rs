@@ -98,7 +98,7 @@ use parking_lot::Mutex;
 use product_os_capabilities::{Feature, RegistryFeature, RegistryService, Service};
 use product_os_log_trace::LogTrace;
 use product_os_request::{Request, Response};
-use product_os_routing::shared::{Body, IntoResponse};
+use product_os_router::shared::{Body, IntoResponse};
 use product_os_utilities::ProductOSError;
 use serde_json::Value;
 #[cfg(feature = "compression")]
@@ -524,7 +524,7 @@ impl Feature for ProductOSIPPServer {
         &self,
         _feature: Arc<dyn Feature>,
         _base_path: String,
-        _router: &mut product_os_routing::ProductOSRouter,
+        _router: &mut product_os_router::ProductOSRouter,
     ) -> RegistryFeature {
         panic!("Immutable IPP Print Server not allowed to be registered")
     }
@@ -533,7 +533,7 @@ impl Feature for ProductOSIPPServer {
         &self,
         _feature: Arc<Mutex<dyn Feature>>,
         base_path: String,
-        router: &mut product_os_routing::ProductOSRouter,
+        router: &mut product_os_router::ProductOSRouter,
     ) -> RegistryFeature {
         // Clone self into a new Arc<Mutex<ProductOSIPPServer>> to pass to the handler
         // This way we have the concrete type, not dyn Feature
@@ -570,7 +570,7 @@ impl Feature for ProductOSIPPServer {
         _action: &product_os_capabilities::What,
         _input: &Option<serde_json::Value>,
         _semver: &str,
-    ) -> product_os_routing::shared::Response {
+    ) -> product_os_router::shared::Response {
         // browser_handler::browser_request_process(request, Value::Object(serde_json::Map::new()), &mut self).await.into_response()
         Response::builder()
             .status(product_os_request::StatusCode::SERVICE_UNAVAILABLE)
@@ -584,7 +584,7 @@ impl Feature for ProductOSIPPServer {
         _action: &product_os_capabilities::What,
         _input: &Option<serde_json::Value>,
         _semver: &str,
-    ) -> product_os_routing::shared::Response {
+    ) -> product_os_router::shared::Response {
         self.request(_action, _input, _semver).await
     }
 

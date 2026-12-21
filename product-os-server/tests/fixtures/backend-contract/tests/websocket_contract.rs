@@ -1,5 +1,5 @@
 use futures_util::SinkExt;
-use product_os_routing::shared::{self, WebSocket};
+use product_os_router::shared::{self, WebSocket};
 use std::time::Duration;
 use tokio::io::duplex;
 use tokio_tungstenite::{

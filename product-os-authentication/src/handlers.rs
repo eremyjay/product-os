@@ -6,8 +6,8 @@ use std::sync::Arc;
 use chrono::Utc;
 use parking_lot::Mutex;
 use product_os_capabilities::{async_trait, Feature, RegistryFeature, What};
-use product_os_routing::shared::{Body, IntoResponse, Response, ResponseBuilder, StatusCode};
-use product_os_routing::{ProductOSRouter, ProductOSRouterError};
+use product_os_router::shared::{Body, IntoResponse, Response, ResponseBuilder, StatusCode};
+use product_os_router::{ProductOSRouter, ProductOSRouterError};
 
 use crate::error::ProductOSAuthError;
 use crate::service::ProductOSAuthentication;

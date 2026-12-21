@@ -1,5 +1,5 @@
 use product_os_backend_contract::{app, AppState};
-use product_os_routing::backend::{ProductOSRouter, Request, StatusCode};
+use product_os_router::backend::{ProductOSRouter, Request, StatusCode};
 use std::{
     sync::{
         atomic::{AtomicUsize, Ordering},
@@ -74,7 +74,7 @@ async fn middleware_respects_tower_readiness_across_clones() {
             .oneshot(
                 Request::builder()
                     .uri("/stream")
-                    .body(product_os_routing::shared::Body::empty())
+                    .body(product_os_router::shared::Body::empty())
                     .unwrap(),
             )
             .await
@@ -169,10 +169,10 @@ where
     }
 }
 
-fn request(path: &str) -> product_os_routing::shared::Request {
+fn request(path: &str) -> product_os_router::shared::Request {
     Request::builder()
         .uri(path)
-        .body(product_os_routing::shared::Body::empty())
+        .body(product_os_router::shared::Body::empty())
         .unwrap()
 }
 

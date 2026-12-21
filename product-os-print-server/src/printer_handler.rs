@@ -5,14 +5,14 @@ use crate::ProductOSIPPServer;
 use crate::{events, logging};
 use parking_lot::Mutex;
 use product_os_capabilities::Feature;
-use product_os_routing::shared::{HeaderMap, MethodRouter, Request, Response};
+use product_os_router::shared::{HeaderMap, MethodRouter, Request, Response};
 use product_os_utilities::ProductOSError;
 use std::sync::Arc;
 
 #[allow(dead_code)]
 #[allow(clippy::await_holding_lock)]
 pub fn printer_handler(
-    router: &mut product_os_routing::ProductOSRouter,
+    router: &mut product_os_router::ProductOSRouter,
     printer: Arc<Mutex<dyn Feature>>,
 ) {
     let route_printer = printer.clone();
@@ -25,7 +25,7 @@ pub fn printer_handler(
 }
 
 pub fn printer_handler_concrete(
-    router: &mut product_os_routing::ProductOSRouter,
+    router: &mut product_os_router::ProductOSRouter,
     printer: Arc<Mutex<ProductOSIPPServer>>,
 ) {
     let route_printer = printer.clone();

@@ -3,10 +3,10 @@
 //! Provides HTTP route handlers for content delivery through the Product OS Router.
 
 use crate::{ProductOSContentError, ProductOSContentPlatform};
-use product_os_routing::shared::{
+use product_os_router::shared::{
     Body, MethodRouter, Request, Response, ResponseBuilder, StatusCode,
 };
-use product_os_routing::ProductOSRouter;
+use product_os_router::ProductOSRouter;
 use std::sync::Arc;
 
 fn emit_content_error(platform: &ProductOSContentPlatform, error: &ProductOSContentError) {
@@ -214,7 +214,7 @@ async fn generate_content_response(
 #[cfg(test)]
 mod diagnostic_tests {
     use super::*;
-    use product_os_routing::shared::RequestBuilder;
+    use product_os_router::shared::RequestBuilder;
     #[tokio::test]
     async fn diagnostic_content_host_rejections_are_observable() {
         for (header, reason) in [

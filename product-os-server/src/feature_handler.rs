@@ -31,10 +31,10 @@ use product_os_capabilities::What;
 #[cfg(feature = "controller")]
 use product_os_command_control::ProductOSController;
 use product_os_log_trace::LogTrace;
-use product_os_routing::shared::{
+use product_os_router::shared::{
     Body, Extension, IntoResponse, Json, Path, Response, ResponseBuilder, StatusCode,
 };
-use product_os_routing::{Method, ProductOSRouter};
+use product_os_router::{Method, ProductOSRouter};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::sync::Arc;

@@ -1,6 +1,6 @@
-use product_os_routing::shared::{self, FromRequestParts};
+use product_os_router::shared::{self, FromRequestParts};
 
-fn request_parts() -> product_os_routing::shared::RequestParts {
+fn request_parts() -> product_os_router::shared::RequestParts {
     let request = shared::RequestBuilder::new()
         .method("GET")
         .uri("/socket")
@@ -49,15 +49,15 @@ async fn shared_upgrade_forwards_server_protocol_preferences_to_the_transport() 
 #[cfg(feature = "flow")]
 #[tokio::test]
 async fn flow_selects_a_server_protocol_offered_by_the_client() {
-    use product_os_routing::backend::flow_impl::ws::Http3Upgrade;
+    use product_os_router::backend::flow_impl::ws::Http3Upgrade;
     use std::sync::{Arc, Mutex};
 
     let selected = Arc::new(Mutex::new(Vec::new()));
     let selected_by_adapter = selected.clone();
     let adapter = Http3Upgrade::with_protocols(move |_, protocols| {
         *selected_by_adapter.lock().unwrap() = protocols;
-        product_os_routing::backend::flow_impl::core::body::Response::new(
-            product_os_routing::backend::flow_impl::core::body::Body::empty(),
+        product_os_router::backend::flow_impl::core::body::Response::new(
+            product_os_router::backend::flow_impl::core::body::Body::empty(),
         )
     });
     let mut parts = request_parts();

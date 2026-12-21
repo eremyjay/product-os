@@ -770,33 +770,33 @@ pub fn host_router_with_tls_policy(
     ))
 }
 
-#[cfg(feature = "product-os-routing")]
-/// Builds the complete gateway as a [`product_os_routing::ProductOSRouter`].
+#[cfg(feature = "product-os-router")]
+/// Builds the complete gateway as a [`product_os_router::ProductOSRouter`].
 ///
 /// This adapter keeps framework conversion inside the relay/router integration boundary, so an
-/// embedding application can compose and serve the gateway through `product-os-routing` and
+/// embedding application can compose and serve the gateway through `product-os-router` and
 /// `product-os-server` without importing Axum itself.
-pub fn host_product_os_routing(
+pub fn host_product_os_router(
     gateway: Gateway,
     publisher: Arc<crate::token::JwksPublisher>,
     metrics: Arc<crate::metrics::RelayMetrics>,
-) -> product_os_routing::ProductOSRouter<()> {
-    product_os_routing::ProductOSRouter::from_axum_router(host_router(gateway, publisher, metrics))
+) -> product_os_router::ProductOSRouter<()> {
+    product_os_router::ProductOSRouter::from_axum_router(host_router(gateway, publisher, metrics))
 }
 
-#[cfg(feature = "product-os-routing")]
-/// Builds the TLS-policy-validated gateway as a [`product_os_routing::ProductOSRouter`].
+#[cfg(feature = "product-os-router")]
+/// Builds the TLS-policy-validated gateway as a [`product_os_router::ProductOSRouter`].
 ///
 /// See [`host_router_with_tls_policy`] for the policy requirements enforced before the router is
 /// returned.
-pub fn host_product_os_routing_with_tls_policy(
+pub fn host_product_os_router_with_tls_policy(
     gateway: Gateway,
     publisher: Arc<crate::token::JwksPublisher>,
     metrics: Arc<crate::metrics::RelayMetrics>,
     policy: &DeploymentTlsPolicy,
-) -> Result<product_os_routing::ProductOSRouter<()>, RelayError> {
+) -> Result<product_os_router::ProductOSRouter<()>, RelayError> {
     host_router_with_tls_policy(gateway, publisher, metrics, policy)
-        .map(product_os_routing::ProductOSRouter::from_axum_router)
+        .map(product_os_router::ProductOSRouter::from_axum_router)
 }
 
 #[cfg(test)]

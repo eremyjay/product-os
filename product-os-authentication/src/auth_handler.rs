@@ -13,12 +13,12 @@ pub use crate::passkeys::{require_passkey_session, PasskeyAuth, PasskeyIdentity}
 #[cfg(feature = "capabilities_integration")]
 pub fn register_routes(
     base_path: &str,
-    router: &mut product_os_routing::ProductOSRouter,
+    router: &mut product_os_router::ProductOSRouter,
     feature: std::sync::Arc<dyn product_os_capabilities::Feature>,
 ) {
     use product_os_capabilities::What;
-    use product_os_routing::shared::{Json, MethodRouter, State};
-    use product_os_routing::SourceRateLimitLayer;
+    use product_os_router::shared::{Json, MethodRouter, State};
+    use product_os_router::SourceRateLimitLayer;
     let limiter = SourceRateLimitLayer::authentication(vec![format!(
         "{}/user/",
         base_path.trim_end_matches('/')

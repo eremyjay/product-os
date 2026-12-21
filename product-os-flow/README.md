@@ -2,7 +2,7 @@
 
 Flow provides native HTTP routing, request extractors, and middleware for Rust
 applications. Use it directly to register handlers, or use
-`product-os-routing` when an integration needs to support both Flow and Axum.
+`product-os-router` when an integration needs to support both Flow and Axum.
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-flow)](https://crates.io/crates/product-os-flow)
 [![Documentation](https://docs.rs/product-os-flow/badge.svg)](https://docs.rs/product-os-flow)

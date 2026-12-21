@@ -181,7 +181,7 @@ impl Http3WebSocketUpgrade {
     }
 
     /// Start the WebSocket handler and return the extended CONNECT response.
-    pub fn on_upgrade<F, Fut>(self, callback: F) -> Response<product_os_routing::backend::Body>
+    pub fn on_upgrade<F, Fut>(self, callback: F) -> Response<product_os_router::backend::Body>
     where
         F: FnOnce(Http3WebSocket) -> Fut + Send + 'static,
         Fut: Future<Output = ()> + Send + 'static,
@@ -189,12 +189,12 @@ impl Http3WebSocketUpgrade {
         let protocols: std::vec::Vec<&str> = self.protocols.iter().map(|s| s.as_str()).collect();
         self.upgrade
             .begin(&protocols, callback)
-            .map(|_| product_os_routing::backend::Body::empty())
+            .map(|_| product_os_router::backend::Body::empty())
     }
 }
 
 #[cfg(all(feature = "framework_flow", not(any())))]
-impl<S: Send + Sync> product_os_routing::backend::FromRequestParts<S> for Http3WebSocketUpgrade {
+impl<S: Send + Sync> product_os_router::backend::FromRequestParts<S> for Http3WebSocketUpgrade {
     type Rejection = StatusCode;
 
     async fn from_request_parts(

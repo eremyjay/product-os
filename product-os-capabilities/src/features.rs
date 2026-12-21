@@ -43,7 +43,7 @@ impl Features {
         &mut self,
         feature_arc: Arc<dyn crate::Feature>,
         base_path: String,
-        router: &mut product_os_routing::ProductOSRouter,
+        router: &mut product_os_router::ProductOSRouter,
     ) -> Result<(), FeatureError> {
         let registry_feature = feature_arc
             .register(feature_arc.clone(), base_path, router)
@@ -68,7 +68,7 @@ impl Features {
         &mut self,
         feature_arc_mut: Arc<Mutex<dyn crate::Feature>>,
         base_path: String,
-        router: &mut product_os_routing::ProductOSRouter,
+        router: &mut product_os_router::ProductOSRouter,
     ) -> Result<(), FeatureError> {
         let feature_locked = feature_arc_mut.try_lock_for(core::time::Duration::new(10, 0));
 

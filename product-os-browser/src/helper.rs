@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 
 use product_os_request::{HeaderMap, Method, StatusCode};
-use product_os_routing::{BeforeResult, RequestData};
+use product_os_router::{BeforeResult, RequestData};
 
 /// Timing and correlation captured by the proxy for one HTTP exchange.
 #[derive(Clone, Debug, Default)]

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-oauth-oidc"
-version = "0.0.37"
+version = "0.0.38"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88"
@@ -34,11 +34,11 @@ base64 = { version = "0.22", default-features = false, optional = true }
 
 # Product OS integrations
 product-os-configuration = { version = "0.0.49", features = [], default-features = true, optional = true }
-product-os-capabilities = {  version = "0.0.43", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.44", features = [], default-features = false, optional = true }
 product-os-security = { version = "0.0.74", features = ["thread_send", "quantum_tls", "quantum_jwt", "generator", "password_hash"], default-features = true, optional = true }
 product-os-store = { version = "0.0.49", features = ["sqlx_postgres_relational_store", "sqlx_sqlite_relational_store"], default-features = true, optional = true }
 product-os-store-macros = { version = "0.0.13", features = [], default-features = true, optional = true }
-product-os-routing = {  version = "0.1.1", features = [], default-features = false, optional = true }
+product-os-router = {  version = "0.1.2", features = [], default-features = false, optional = true }
 
 # Data types
 uuid = { version = "1.11", features = ["serde", "v4"], default-features = false, optional = true }
@@ -84,15 +84,14 @@ product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 
 
 [features]
-framework_axum = ["product-os-routing?/framework_axum", "product-os-capabilities?/framework_axum"]
-framework_flow = ["product-os-routing?/framework_flow", "product-os-capabilities?/framework_flow"]
+framework_axum = ["product-os-router?/framework_axum", "product-os-capabilities?/framework_axum"]
+framework_flow = ["product-os-router?/framework_flow", "product-os-capabilities?/framework_flow"]
 
 distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
 default = ["framework_flow"]
@@ -100,8 +99,8 @@ default = ["framework_flow"]
 all = ["server"]
 
 server = ["tokio", "parking_lot", "dep:async-trait", "oxide-auth", "dep:base64",
-          "product-os-routing", "dep:product-os-security", "product-os-store",
-          "product-os-routing/form",
+          "product-os-router", "dep:product-os-security", "product-os-store",
+          "product-os-router/form",
           "product-os-configuration", "product-os-store-macros", "product-os-capabilities", "product-os-capabilities/std_base",
           "uuid", "url", "chrono", "dep:product-os-log-trace", "serde", "serde_json", "dep:sha2"]
 cimd = ["server", "dep:async-trait", "dep:product-os-request", "dep:futures-util", "tokio/net", "tokio/time"]

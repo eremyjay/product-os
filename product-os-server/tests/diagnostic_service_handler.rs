@@ -8,7 +8,7 @@
 ))]
 
 use product_os_log_trace::{EmitError, Event, EventHook, FieldValue, LogTrace};
-use product_os_routing::shared::{Body, RequestBuilder};
+use product_os_router::shared::{Body, RequestBuilder};
 use product_os_security::certificates::{Certificates, CertificatesFormat};
 use product_os_server::{ProductOSServer, ServerConfig};
 use std::sync::{Arc, Mutex};

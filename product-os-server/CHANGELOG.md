@@ -7,8 +7,8 @@ Move shared transport and Flow listeners into the server crate. Flow listener AP
 ## 0.1.0
 
 - Separate native Flow routing and serving into `product-os-flow`.
-- Move portable routing contracts to `product-os-routing` and shared transport
+- Move portable routing contracts to `product-os-router` and shared transport
   lifecycle into `product-os-server-core`.
 - Coordinate breaking API and dependency changes across integrations.
 
-See the [migration guide](../product-os-routing/BACKENDS.md).
+See the [migration guide](../product-os-router/BACKENDS.md).

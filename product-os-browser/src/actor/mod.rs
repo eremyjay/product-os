@@ -3,7 +3,7 @@ use crate::request::Request;
 use crate::response::ResponseContent;
 use async_trait::async_trait;
 use product_os_request::Method;
-use product_os_routing::{BeforeResult, RequestData};
+use product_os_router::{BeforeResult, RequestData};
 use product_os_server::{HeaderMap, StatusCode};
 use product_os_utilities::ProductOSError;
 use serde::{Deserialize, Serialize};

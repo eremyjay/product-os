@@ -12,7 +12,7 @@ mod server_tests {
         setup_oidc_store, ProductOSOIDC2Application, ProductOSOIDC2Client,
         ProductOSOIDCClientAuthenticationMethod, ProductOSOIDCServer,
     };
-    use product_os_routing::shared::{IntoResponse, StatusCode};
+    use product_os_router::shared::{IntoResponse, StatusCode};
     use product_os_store::{ProductOSRelationalStore, RelationalKind, RelationalStore};
     use sha2::{Digest, Sha256};
     use std::collections::HashMap;

@@ -1,5 +1,5 @@
 // This probe must fail without legacy-api and pass with it under Axum.
-use product_os_routing::Path as RouterPath;
+use product_os_router::Path as RouterPath;
 use product_os_server::Path as ServerPath;
 
 fn native_registration(

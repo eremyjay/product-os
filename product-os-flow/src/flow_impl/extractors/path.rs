@@ -60,46 +60,55 @@ impl IntoResponse for FlowPathRejection {
 }
 
 pub fn deserialize_params<T: DeserializeOwned>(params: &PathParams) -> Result<T, String> {
+    // Avoid allocating a temporary vector for the common single-capture route.
+    if params.len() == 1 {
+        let (key, raw) = params.get(0).expect("single path parameter");
+        let value = if raw.contains('%') {
+            Cow::Owned(crate::route_path::percent_decode(raw)?)
+        } else {
+            Cow::Borrowed(raw)
+        };
+        let pairs = std::iter::once((PathPart(key), PathPart(value.as_ref())));
+        let single = (!value.chars().any(char::is_control)).then_some(value.as_ref());
+        return T::deserialize(ParamsDeserializer {
+            map: serde::de::value::MapDeserializer::new(pairs),
+            single,
+        })
+        .or_else(|map_err| {
+            let json = format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""));
+            serde_json::from_str::<T>(&json)
+                .or_else(|_| serde_json::from_str::<T>(&value))
+                .map_err(|_| map_err.to_string())
+        })
+        .map_err(|e| e.to_string());
+    }
+
+    // Unescaped multi-capture routes can also borrow directly from the
+    // request's stored parameters.
+    if params.iter().all(|(_, value)| !value.contains('%')) {
+        let pairs = params
+            .iter()
+            .map(|(key, value)| (PathPart(key), PathPart(value)));
+        let map = serde::de::value::MapDeserializer::<_, ValueError>::new(pairs);
+        return T::deserialize(ParamsDeserializer { map, single: None }).map_err(|e| e.to_string());
+    }
+
     let decoded_params = params
-        .0
         .iter()
         .map(|(key, value)| {
             let value = if value.contains('%') {
                 Cow::Owned(crate::route_path::percent_decode(value)?)
             } else {
-                Cow::Borrowed(value.as_str())
+                Cow::Borrowed(value)
             };
-            Ok((key.as_str(), value))
+            Ok((key, value))
         })
         .collect::<Result<Vec<_>, String>>()?;
     let pairs = decoded_params
         .iter()
         .map(|(key, value)| (PathPart(key), PathPart(value.as_ref())));
     let map = serde::de::value::MapDeserializer::<_, ValueError>::new(pairs);
-    let single = (decoded_params.len() == 1)
-        .then(|| decoded_params[0].1.as_ref())
-        .filter(|value| !value.chars().any(char::is_control));
-
-    T::deserialize(ParamsDeserializer { map, single })
-        .or_else(|map_err| {
-            // serde_urlencoded always produces map-like data. For scalar types
-            // like String, u32, etc. (single path param), wrap the value in a
-            // JSON string and let serde_json parse it.
-            if decoded_params.len() == 1 {
-                let raw = &decoded_params[0].1;
-                // Try as a JSON string first (for String, &str types)
-                let json_str = format!("\"{}\"", raw.replace('\\', "\\\\").replace('"', "\\\""));
-                serde_json::from_str::<T>(&json_str)
-                    .or_else(|_| {
-                        // Try as a bare JSON value (for numeric types like u32, i64)
-                        serde_json::from_str::<T>(raw)
-                    })
-                    .map_err(|_| map_err.to_string())
-            } else {
-                Err(map_err.to_string())
-            }
-        })
-        .map_err(|e| e.to_string())
+    T::deserialize(ParamsDeserializer { map, single: None }).map_err(|e| e.to_string())
 }
 
 // Scalar extractors can read a single value directly. Maps and sequences retain
@@ -118,6 +127,37 @@ macro_rules! scalar_params {
             match self.single {
                 Some(value) => {
                     let parsed = serde_json::from_str::<$ty>(value).map_err(de::Error::custom)?;
+                    visitor.$visit(parsed)
+                }
+                None => self.map.$method(visitor),
+            }
+        }
+    )*};
+}
+
+// The integer parser checks the remaining digits and overflow. Reject JSON
+// spellings it would otherwise accept, including leading zeros and -0.
+fn has_integer_prefix(value: &str) -> bool {
+    matches!(
+        value.as_bytes(),
+        [b'0'] | [b'1'..=b'9', ..] | [b'-', b'1'..=b'9', ..]
+    )
+}
+
+macro_rules! integer_params {
+    ($($method:ident, $visit:ident, $ty:ty);* $(;)?) => {$ (
+        fn $method<V: de::Visitor<'de>>(self, visitor: V) -> Result<V::Value, ValueError> {
+            match self.single {
+                Some(value) => {
+                    let parsed = if has_integer_prefix(value) {
+                        value.parse::<$ty>().ok()
+                    } else {
+                        None
+                    };
+                    let parsed = match parsed {
+                        Some(parsed) => parsed,
+                        None => serde_json::from_str::<$ty>(value).map_err(de::Error::custom)?,
+                    };
                     visitor.$visit(parsed)
                 }
                 None => self.map.$method(visitor),
@@ -205,13 +245,15 @@ where
 
     scalar_params! {
         deserialize_bool, visit_bool, bool;
+        deserialize_f32, visit_f32, f32; deserialize_f64, visit_f64, f64;
+    }
+    integer_params! {
         deserialize_u8, visit_u8, u8; deserialize_u16, visit_u16, u16;
         deserialize_u32, visit_u32, u32; deserialize_u64, visit_u64, u64;
         deserialize_u128, visit_u128, u128;
         deserialize_i8, visit_i8, i8; deserialize_i16, visit_i16, i16;
         deserialize_i32, visit_i32, i32; deserialize_i64, visit_i64, i64;
         deserialize_i128, visit_i128, i128;
-        deserialize_f32, visit_f32, f32; deserialize_f64, visit_f64, f64;
     }
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-print-server"
-version = "0.0.13"
+version = "0.0.14"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-capabilities.
@@ -43,9 +43,9 @@ http-body-util = { version = "0.1", default-features = false }
 
 # Product OS dependencies (required for integration)
 product-os-utilities = {  version = "0.0.40", default-features = true, features = ["logging"] }
-product-os-capabilities = {  version = "0.0.43", default-features = false, features = ["std_base"] }
+product-os-capabilities = {  version = "0.0.44", default-features = false, features = ["std_base"] }
 product-os-request = { version = "0.0.67", default-features = true, features = ["request_std"] }
-product-os-routing = {  version = "0.1.1", default-features = false }
+product-os-router = {  version = "0.1.2", default-features = false }
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
@@ -64,14 +64,13 @@ product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-utilities = { path = "../product-os-utilities" }
 
 [features]
 distributed-tracing = ["product-os-log-trace/opentelemetry"]
-framework_flow = ["product-os-routing/framework_flow", "product-os-capabilities/framework_flow"]
-framework_axum = ["product-os-routing/framework_axum", "product-os-capabilities/framework_axum"]
+framework_flow = ["product-os-router/framework_flow", "product-os-capabilities/framework_flow"]
+framework_axum = ["product-os-router/framework_axum", "product-os-capabilities/framework_axum"]
 # Default features - standard configuration
 default = ["std", "compression", "discovery", "logging", "framework_flow"]
 

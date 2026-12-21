@@ -1,6 +1,6 @@
 [package]
 name = "product-os-flow"
-version = "0.0.4"
+version = "0.0.6"
 edition = "2021"
 rust-version = "1.88"
 description = "Native Product OS Flow HTTP routing and serving"
@@ -63,6 +63,8 @@ compression = ["dep:tower-http", "tower-http/compression-full", "product-os-http
 prometheus = ["dep:prometheus"]
 distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
 static-index = []
+compiled-routes = []
+borrowed-captures = []
 health-concurrent = ["dep:tokio"]
 perf-portable = ["dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "dep:socket2", "dep:core_affinity", "dep:product-os-io-uring"]
 perf-native = ["perf-portable"]

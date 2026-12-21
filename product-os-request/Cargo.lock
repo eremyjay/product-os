@@ -1137,14 +1137,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "bytes",
  "futures",
@@ -1219,7 +1219,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "aws-lc-rs",
  "no-std-compat",

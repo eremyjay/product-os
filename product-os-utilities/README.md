@@ -1,4 +1,4 @@
-# Product OS : Utilities
+# Product OS Utilities
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-utilities)](https://crates.io/crates/product-os-utilities)
 [![Documentation](https://docs.rs/product-os-utilities/badge.svg)](https://docs.rs/product-os-utilities)
@@ -9,7 +9,7 @@
 
 File, networking, data conversion, JSON, and YAML utilities.
 
-## Feature Flags
+## Feature flags
 
 ### Core Features (`no_std` compatible)
 
@@ -34,7 +34,6 @@ File, networking, data conversion, JSON, and YAML utilities.
 - **`logging`** - Logging utilities with `alloc` support
 - **`networking`** - Product OS network types and helpers
 
-
 ## Installation
 
 ```toml
@@ -46,14 +45,14 @@ For a `no_std` build, disable default features and select the APIs you need:
 
 ```toml
 [dependencies]
-product-os-utilities = { version = "0.0.39", default-features = false, features = ["json", "text"] }
+product-os-utilities = { version = "0.0.40", default-features = false, features = ["json", "text"] }
 ```
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-utilities](https://docs.rs/product-os-utilities).
 
-## Quick Start
+## Quick start
 
 ### JSON Property Finding
 
@@ -156,7 +155,7 @@ let text_num = Data::Text("42".to_string());
 assert_eq!(text_num, integer);
 ```
 
-## Feature Combinations
+## Feature combinations
 
 | Feature Combination | Use Case | Requires Std |
 |-------------------|----------|--------------|
@@ -167,7 +166,7 @@ assert_eq!(text_num, integer);
 | `networking_std` | Basic networking | Yes |
 | `all` | All functionality | Yes |
 
-## API Documentation
+## API documentation
 
 ### JSON Utilities
 
@@ -205,7 +204,7 @@ assert_eq!(text_num, integer);
 
 ## Type System
 
-The `data` feature provides a rich enum-based type system:
+The `data` feature provides an enum for representing data values.
 
 ```rust
 pub enum Data {
@@ -228,7 +227,7 @@ pub enum Data {
 
 ### Cross-Type Equality
 
-The `Data` enum implements intelligent cross-type equality:
+The `Data` enum compares values across types.
 
 ```rust
 let text = Data::Text("42".to_string());
@@ -291,11 +290,11 @@ for file in files {
 }
 ```
 
-## Performance Considerations
+## Performance considerations
 
 - **JSON Property Finding**: Uses recursive traversal, suitable for moderate nesting depths
 - **File Listing**: Uses walkdir with max depth 5 by default
-- **YAML/JSON Conversions**: Allocate new structures
+- **YAML and JSON conversions**: Allocate new structures
 - **Regex Compilation**: Patterns are cached via `LazyLock` for better performance
 
 ## Security
@@ -303,9 +302,9 @@ for file in files {
 - All public APIs use safe Rust
 - No unsafe code in this crate
 - Input validation on file paths and network addresses
-- Uses well-audited dependencies (serde, serde_json, regex, etc.)
+- Uses serde, serde_json, and regex for serialization and pattern matching.
 
-## Error Handling
+## Error handling
 
 Most functions return `Result<T, ProductOSError>`:
 
@@ -338,42 +337,38 @@ Key dependencies (feature-gated):
 - `product-os-security` - Cryptographic utilities
 - `product-os-net` - Network types
 
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 ### Socket fallback diagnostics
 
-Hook-aware socket helpers report a required operation, reason, reviewed explanation,
-and selected fallback scope (`loopback` or `all_interfaces`). These events describe
-address selection; they do not imply that a listener successfully bound. The legacy
-standalone emitter uses `unspecified` when its arguments do not establish the scope.
-Configured IP literals bypass DNS. Hostname resolution preserves timeout, permission,
-unavailable-resolver, invalid-input, empty-result, and other-failure distinctions
-without copying hostnames, addresses, ports, or OS error text into logs. The default
-tracing utilities/server policies retain these fields at Warn. Enable `networking_std`
-for the producer and pass the host's `LogTrace` to the hook-aware methods.
+Hook-aware socket helpers report a required operation, reason, reviewed explanation, and
+selected fallback scope (`loopback` or `all_interfaces`). These events describe address
+selection. They do not imply that a listener successfully bound. The legacy standalone
+emitter uses `unspecified` when its arguments do not establish the scope.
 
-Interface discovery also has a hook-aware API. It emits interface/address counts at
-Debug, or a Warn event with a reviewed explanation if no addresses are returned.
-The platform enumerator does not expose failure causes, so empty results are not
-claimed to prove a specific OS failure. Interface names and addresses stay out of
-events; the legacy helper is silent unless the caller selects the hook-aware API.
+Configured IP literals bypass DNS. Hostname resolution preserves timeout, permission,
+unavailable-resolver, invalid-input, empty-result, and other-failure distinctions without
+copying hostnames, addresses, ports, or OS error text into logs. The default tracing
+utilities/server policies retain these fields at Warn.
+
+Enable `networking_std` for the producer and pass the host's `LogTrace` to the hook-aware
+methods.
+
+Interface discovery also has a hook-aware API. It emits interface/address counts at Debug,
+or a Warn event with a reviewed explanation if no addresses are returned.
+
+The platform enumerator does not expose failure causes, so empty results are not claimed
+to prove a specific OS failure. Interface names and addresses stay out of events. The
+legacy helper is silent unless the caller selects the hook-aware API.
 
 ### Mapping diagnostics
 
-With the `data` feature enabled, `Mapping::new_with_log_trace` reports ignored
-mapping directives and conversion failures through the supplied host hook.
-Nested mappings use the same hook. Events contain reviewed reasons and guidance,
-with no mapping names, keys, values or raw errors. The legacy constructor uses
-a no-op hook. The default utilities policy emits these events at Warn.
+With the `data` feature enabled, `Mapping::new_with_log_trace` reports ignored mapping
+directives and conversion failures through the supplied host hook. Nested mappings use the
+same hook. Events contain reviewed reasons and guidance, with no mapping names, keys,
+values or raw errors.
+
+The legacy constructor uses a no-op hook. The default utilities policy emits these events
+at Warn.

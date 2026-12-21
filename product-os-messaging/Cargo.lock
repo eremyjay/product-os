@@ -895,14 +895,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "bytes",
  "futures",
@@ -954,7 +954,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand",
 ]
@@ -988,7 +988,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "aws-lc-rs",
  "blake2",
@@ -1002,7 +1002,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]

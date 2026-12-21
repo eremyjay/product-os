@@ -5,5 +5,5 @@ the Mozilla Public License 2.0. Its license notice, version and commit are
 included at the top of the file.
 
 Refresh only from https://publicsuffix.org/list/public_suffix_list.dat.
-Run the cookie tests after updating the list and retain its license notice.
+Retain the license notice when updating the list.
 The list is bundled so cookie validation does not require network access.

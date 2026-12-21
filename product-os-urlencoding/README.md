@@ -1,4 +1,4 @@
-# Product OS : Urlencoding
+# Product OS URL Encoding
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-urlencoding)](https://crates.io/crates/product-os-urlencoding)
 [![Documentation](https://docs.rs/product-os-urlencoding/badge.svg)](https://docs.rs/product-os-urlencoding)
@@ -9,58 +9,38 @@
 
 RFC 3986 percent-encoding and decoding for `std` and `no_std` targets.
 
-## Feature Flags
+## Feature flags
 
 - **`std`** (default): Enable standard library support
 - Without `std`: Requires `alloc`, works in `no_std` environments
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-urlencoding = "0.0.4"
+product-os-urlencoding = "0.0.5"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-urlencoding](https://docs.rs/product-os-urlencoding).
 
-
 ## Overview
-
 
 The crate is based on `urlencoding` and supports both `std` and `no_std` with `alloc`.
 
-
 ## Features
 
-- **Buffers**: Pre-allocates output buffers
-- **RFC 3986**: Percent-encoding and decoding
-- **`no_std` Support**: Requires `alloc`
+- Encode and decode percent-escaped values according to RFC 3986.
+- Use preallocated output buffers.
+- Use the crate with `no_std` and `alloc`.
 
-## Installation
+## Installation without std
 
-Use the Rust crate package manager [cargo](https://www.rust-lang.org/tools/install) to install Product OS : URL Encoding.
-
-```bash
-cargo add product-os-urlencoding
-```
-
-or add Product OS : URL Encoding to your `Cargo.toml` `[dependencies]` section:
 
 ```toml
 [dependencies]
-product-os-urlencoding = "0.0.4"
-```
-
-### For `no_std` environments:
-
-```toml
-[dependencies]
-product-os-urlencoding = { version = "0.0.4", default-features = false }
+product-os-urlencoding = { version = "0.0.5", default-features = false }
 ```
 
 ## Usage
@@ -116,7 +96,7 @@ let decoded = decode(&encoded).unwrap();
 assert_eq!(decoded, "こんにちは");
 ```
 
-### Error Handling
+### Error handling
 
 ```rust
 use product_os_urlencoding::decode;
@@ -141,7 +121,7 @@ let decoded = decode(&encoded).unwrap();
 assert_eq!(decoded, original);
 ```
 
-## Unreserved Characters (RFC 3986)
+## Unreserved characters (RFC 3986)
 
 The following characters are considered "unreserved" and will **not** be encoded:
 
@@ -159,7 +139,7 @@ The implementation uses the following techniques:
 - **Byte operations**: Avoid copying where possible
 - **`unsafe`**: Uses `from_utf8_unchecked` for known-valid UTF-8
 
-## API Reference
+## API reference
 
 ### Functions
 
@@ -176,16 +156,6 @@ Decodes a percent-encoded string back to its original form.
 #### `FromUrlEncodingError`
 
 - `Utf8CharacterError`: The decoded bytes do not form valid UTF-8
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

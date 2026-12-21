@@ -1,4 +1,4 @@
-# Product OS : Configuration
+# Product OS Configuration
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-configuration)](https://crates.io/crates/product-os-configuration)
 [![Documentation](https://docs.rs/product-os-configuration/badge.svg)](https://docs.rs/product-os-configuration)
@@ -9,60 +9,51 @@
 
 Configuration traits, validation errors, and JSON file loading for Product OS crates.
 
-## Feature Flags
+## Feature flags
 
 - `default`: Minimal `no_std` support
 - `std`: Standard library support
 - `config_file`: Enable loading configuration from JSON files
 - `full`: Enable all features
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-configuration = "0.0.48"
+product-os-configuration = "0.0.49"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-configuration](https://docs.rs/product-os-configuration).
 
-
-
-
 ## Features
 
-- **Network Configuration**: Host, port, TLS/SSL, compression settings
-- **Security**: CSP (Content Security Policy), CSRF protection
-- **Authentication**: OAuth2/OIDC provider configuration
-- **Data Stores**: Key-value, queue, and relational store configuration
-- **Browser Automation**: Browser and crawler configuration
-- **Network Proxy**: Proxy with MITM capabilities
-- **VPN Integration**: VPN configuration support
-- **No-std Support**: Works in `no_std` environments with alloc
+- Configure network addresses, ports, TLS and compression.
+- Set CSP and CSRF options and configure OAuth and OIDC providers.
+- Configure key-value, queue, and relational stores.
+- Set browser, crawler, proxy and VPN options.
+- Use the core types with `no_std` and `alloc`.
 
-## Installation
+## Installation examples
 
-Add Product OS : Configuration to your `Cargo.toml`:
+Add Product OS Configuration to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-configuration = { version = "0.0.48", features = ["config_file"] }
+product-os-configuration = { version = "0.0.49", features = ["config_file"] }
 ```
 
 For `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-configuration = { version = "0.0.48", default-features = false }
+product-os-configuration = { version = "0.0.49", default-features = false }
 ```
 
-## Quick Start
+## Quick start
 
-### Creating a Default Configuration
+### Creating a default configuration
 
 ```rust
 use product_os_configuration::Configuration;
@@ -71,7 +62,7 @@ let config = Configuration::new();
 assert_eq!(config.environment, "development");
 ```
 
-### Loading from File
+### Loading from a file
 
 ```rust
 use product_os_configuration::Configuration;
@@ -80,7 +71,7 @@ use product_os_configuration::Configuration;
 let config = Configuration::from_file("config.json");
 ```
 
-## Configuration Sections
+## Configuration sections
 
 ### Network
 
@@ -138,7 +129,7 @@ let brotli = config.is_compression_brotli();
 let deflate = config.is_compression_deflate();
 ```
 
-## JSON Configuration Example
+## JSON configuration example
 
 ```json
 {
@@ -177,7 +168,7 @@ let deflate = config.is_compression_deflate();
 }
 ```
 
-## Available Configuration Structures
+## Configuration types
 
 - `Configuration` - Main configuration container
 - `Network` - Network settings
@@ -194,28 +185,6 @@ let deflate = config.is_compression_deflate();
 - `NetworkProxy` - Proxy configuration
 - `VPN` - VPN configuration
 
-## Testing
-
-```bash
-# Run all tests
-cargo test --release --all-features
-
-# Run with specific features
-cargo test --release --features "config_file"
-
-# Generate documentation
-cargo doc --all-features --open
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```

@@ -9,22 +9,23 @@
 
 Product OS Security provides feature-gated cryptographic APIs for hashing, encryption, authentication, quantum signatures, key encapsulation, and TLS.
 
-The `tls_policy::client_config` API builds TLS 1.3 client configurations with
-explicit `ClientTlsPolicy` selection and caller-provided trust roots. It uses
-the `quantum_tls` and `classical_tls` features for the corresponding policies and
-does not install a process-wide provider. Strict quantum authentication
-requires ML-DSA-65 signatures throughout the verified chain. The public-CA
-policy uses hybrid key exchange with conventional CA authentication support.
+The `tls_policy::client_config` API builds TLS 1.3 client configurations with explicit
+`ClientTlsPolicy` selection and caller-provided trust roots. It uses the `quantum_tls` and
+`classical_tls` features for the corresponding policies and does not install a
+process-wide provider. Strict quantum authentication requires ML-DSA-65 signatures
+throughout the verified chain.
+
+The public-CA policy uses hybrid key exchange with conventional CA authentication support.
 
 Use ML-DSA-65 for signatures and ML-KEM-768 for key encapsulation. The AWS-LC TLS provider enables the `X25519MLKEM768` hybrid key exchange and ML-DSA-65 certificate signatures.
 
-## Feature Flags
+## Feature flags
 
 Enable specific features based on your needs:
 
 ```toml
 [dependencies]
-product-os-security = { version = "0.0.73", features = ["hash", "jwt_auth_verify", "password_hash"] }
+product-os-security = { version = "0.0.74", features = ["hash", "jwt_auth_verify", "password_hash"] }
 ```
 
 Available features:
@@ -68,11 +69,9 @@ The `default` feature set enables std support, `product-os-random`, `product-os-
 - TOTP now uses RFC 6238 HMAC-SHA-1 by default. Existing Blake2-based codes will change. Use `TimeOTP::try_totp_custom` for checked parameters and SHA-256 or SHA-512 selection. Secrets must contain at least 16 random bytes.
 - `create_nonce` now returns a `Result`. With default features disabled, supply a secure RNG or enable `os-rng`.
 
-
 ## Overview
 
 Cryptographic APIs for authentication, encryption, hashing, JWTs, and certificates. Feature flags select support for `std` and `no_std` targets.
-
 
 ## Features
 
@@ -87,12 +86,12 @@ Product OS Security provides a wide range of cryptographic operations:
 - **Symmetric Encryption** - XChaCha20-Poly1305 AEAD encryption
 - **Key Encapsulation** - ML-KEM-768 for quantum shared-secret establishment
 
-### #️⃣ Hashing
-- **Blake2b Hashing** - Fast, secure hashing with salt support
+### Hashing
+- **Blake2b Hashing** - Blake2b hashing with salt support
 - **Password Hashing** - Argon2 for secure password storage
 - **Custom Hasher** - Blake2-based hasher for Rust collections
 
-### ✍️ Digital Signatures
+### Digital Signatures
 - **ML-DSA-65 Signatures** - Generate and verify quantum digital signatures
 - **Key Generation** - Secure public/private key pair generation
 
@@ -117,7 +116,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-security = "0.0.73"
+product-os-security = "0.0.74"
 ```
 
 Or use cargo:
@@ -126,7 +125,7 @@ Or use cargo:
 cargo add product-os-security
 ```
 
-## Quick Start
+## Quick start
 
 ### Hashing
 
@@ -258,38 +257,13 @@ initiator
     .unwrap();
 ```
 
-## Examples
-
-See the [`examples/`](https://github.com/eremyjay/product-os/tree/main/product-os-security/examples) directory for complete, runnable examples:
-
-- [`hash_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/hash_example.rs) - Blake2b hashing
-- [`password_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/password_example.rs) - Argon2 password hashing
-- [`jwt_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/jwt_example.rs) - JWT authentication
-- [`encryption_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/encryption_example.rs) - Symmetric encryption
-- [`signing_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/signing_example.rs) - ML-DSA-65 signatures
-- [`key_exchange_example.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-security/examples/key_exchange_example.rs) - ML-KEM-768 encapsulation
-
-Run an example:
-
-```bash
-cargo run --release --example hash_example --features hash
-cargo run --release --example jwt_example --features jwt_auth_verify
-cargo run --release --example password_example --features password_hash,thread_send
-```
-
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-security](https://docs.rs/product-os-security).
 
-Build documentation locally:
+## Security considerations
 
-```bash
-cargo doc --no-deps --all-features --open
-```
-
-## Security Considerations
-
-⚠️ **Important Security Notes:**
+Follow these precautions when using the cryptographic APIs.
 
 1. **Key Management** - Keep cryptographic keys secure and never commit them to version control
 2. **Key Length** - Use minimum 32-byte keys for symmetric encryption
@@ -302,32 +276,20 @@ cargo doc --no-deps --all-features --open
 
 This library uses well-established cryptographic primitives:
 
-- **Blake2b** - Fast, secure hashing
+- **Blake2b** - Blake2b hashing
 - **Argon2** - Memory-hard password hashing
 - **XChaCha20-Poly1305** - Authenticated encryption
 - **ML-DSA-65** - Quantum digital signatures
 - **ML-KEM-768** - Quantum key encapsulation
 - **X25519MLKEM768** - TLS hybrid key exchange (default)
-- **HMAC-SHA256** - JWT signing
 
 ## Performance
 
-The library is optimized for both performance and security:
+The crate supports feature-gated builds and `no_std`:
 
 - **no_std compatible** - Works in embedded and resource-constrained environments
 - **Zero-copy where possible** - Minimal allocations
 - **Feature-gated** - Only compile what you need
-
-## Testing
-
-Run the crate checks from the repository root:
-
-```bash
-cargo test --release --manifest-path product-os-security/Cargo.toml
-cargo check --release --manifest-path product-os-security/Cargo.toml
-cargo doc --release --manifest-path product-os-security/Cargo.toml
-```
-
 
 ## License
 

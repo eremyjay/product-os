@@ -1,4 +1,4 @@
-# Product OS : Command Control
+# Product OS Command Control
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-command-control)](https://crates.io/crates/product-os-command-control)
 [![Documentation](https://docs.rs/product-os-command-control/badge.svg)](https://docs.rs/product-os-command-control)
@@ -9,7 +9,7 @@
 
 Service discovery, health monitoring, and workload coordination for Product OS servers.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -30,28 +30,23 @@ Service discovery, health monitoring, and workload coordination for Product OS s
 
 The `default` feature set is `["std_base", "framework_axum"]`.
 
-
 ## Features
 
-- **Secure Communication**: ML-KEM-768 key encapsulation for establishing shared node secrets
-- **Service Discovery**: Automatic node registration and discovery
-- **Load Balancing**: Routes requests to available nodes based on capabilities
-- **Health Monitoring**: Pulse checks and automatic failure detection
-- **Feature Management**: Dynamic feature and service registration
-- **No-std Compatible Structure**: Uses `no_std_compat` for structural no_std compatibility, though the crate currently requires an allocator and OS-level features (e.g., machine-uid, networking)
+- Register and discover service nodes, then route requests by capability.
+- Monitor node health through pulse checks and manage feature registration.
+- Use ML-KEM-768 to establish shared node secrets.
+- The crate uses `no_std_compat` types but also requires allocation and OS facilities for machine identification and networking.
 
 ## Installation
 
-Add Product OS : Command and Control to your `Cargo.toml`:
+Add Product OS Command and Control to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-command-control = { version = "0.0.41" }
+product-os-command-control = { version = "0.0.43" }
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
-
-## Quick Start
+## Quick start
 
 ```rust
 use product_os_command_control::ProductOSController;
@@ -133,26 +128,13 @@ async fn discover(controller: &mut ProductOSController) {
 
 Full API documentation is available at [docs.rs/product-os-command-control](https://docs.rs/product-os-command-control).
 
-## Testing
-
-```bash
-# Check the default Axum configuration
-cargo check --release
-
-# Check the Flow configuration
-cargo check --release --no-default-features --features std_base,framework_flow
-
-# Generate documentation
-cargo doc --release --open
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 ## Structured diagnostics
 
 Authentication events require a reason and reviewed explanation. Operation events
-also require operation, outcome, and stage; registry diagnostics retain operation,
+also require operation, outcome, and stage. Registry diagnostics retain operation,
 stage, and typed storage causes. Explanations cover verification/key exchange,
 controller contention, scheduling, presence, service health, response handling,
 and registry state without exporting credentials, node IDs, or raw payloads.
@@ -163,16 +145,14 @@ an application-level command result. Typed request errors preserve timeout, URI,
 TLS, and body categories at command, query, key-exchange, pulse, and announcement
 boundaries. Raw backend messages are not included in events.
 
-Registry serialization failures are separate from writes. Stored-node decode
-failures return no node with a diagnostic instead of panicking. Invalid stored
-routes are reported and skipped. Missing values/rows use a Debug registry event;
-backend failures remain Error. Authentication denial and operation rejection use
-Warn; frequent successful operations remain Debug in the shared default policy.
-Custom consumers should validate coverage against `events::ALL`.
+Registry serialization failures are separate from writes. Stored-node decode failures
+return no node with a diagnostic instead of panicking. Invalid stored routes are reported
+and skipped. Missing values or rows use a Debug registry event. Backend failures use
+Error. Authentication denial and operation rejection use Warn.
 
-Complete scenario counts/durations, deeper security/service causes, recovery and
-retry outcomes, source pointers, and all downstream policy/filter checks remain
-rollout work.
+Frequent successful operations remain Debug in the shared default policy. Custom consumers
+should validate coverage against `events::ALL`.
+
 
 ### Monitor health
 
@@ -194,10 +174,11 @@ controller.set_monitor_health_policy(MonitorHealthPolicy::new(
     Duration::from_secs(120), Some(cpu), Some(memory),
 )?);
 ```
+Threshold values are thousandths of a percent. CPU is the average since process start and
+can exceed 100% on multiple cores. Threshold transitions use the existing command-control
+operation events. Numeric measurements are emitted by the Monitoring hook on the same
+sampling pass.
 
-Threshold values are thousandths of a percent. CPU is the average since
-process start and can exceed 100% on multiple cores. Threshold transitions use
-the existing command-control operation events. Numeric measurements are emitted
-by the Monitoring hook on the same sampling pass. Freshness is evaluated when
-the scheduled pass returns, so a stopped or blocked scheduler needs an external
-watchdog. The shared policy routes degradation to Warn and recovery to Debug.
+Freshness is evaluated when the scheduled pass returns, so a stopped or blocked scheduler
+needs an external watchdog. The shared policy routes degradation to Warn and recovery to
+Debug.

@@ -1,6 +1,4 @@
-# Product OS : USB MITM
-
-Package version in this checkout: `0.0.2`.
+# Product OS USB MITM
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-usb-mitm)](https://crates.io/crates/product-os-usb-mitm)
 [![Documentation](https://docs.rs/product-os-usb-mitm/badge.svg)](https://docs.rs/product-os-usb-mitm)
@@ -9,39 +7,21 @@ Package version in this checkout: `0.0.2`.
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-usb-mitm)
 
-`product-os-usb-mitm` is an experimental Linux USB-gadget test program for exploring USB printing and data-transfer relays. The current binary registers a custom gadget, reports endpoint details, and exchanges test data. It is not yet a transparent USB man-in-the-middle or a production printer bridge.
+`product-os-usb-mitm` is an experimental Linux USB gadget program for printing and data transfer. It registers a gadget, reports endpoint details, and exchanges data. It does not provide a transparent relay or a production printer bridge.
 
 ## Safety and platform requirements
 
-The binary calls `usb_gadget::remove_all()` before registering its gadget. This removes existing USB gadget configurations on the device. Run it only on a dedicated Linux test device with USB gadget support and with authorization to change its gadget configuration. Do not run it on a production host or a device serving other USB gadget functions.
+The binary calls `usb_gadget::remove_all()` before registering its gadget, removing existing USB gadget configurations. Use it only on an authorized, dedicated Linux device with USB gadget support. Avoid running it on production hosts or devices serving other gadget functions.
 
 ## Installation
 
 The package provides a binary rather than a Rust library. Install the published release with:
 
 ```bash
-cargo install product-os-usb-mitm --version 0.0.1
+cargo install product-os-usb-mitm --version 0.0.3
 ```
 
 The crate has no optional Cargo features.
-
-## Development
-
-Build and inspect the package without starting the USB gadget:
-
-```bash
-cargo check --release --manifest-path product-os-usb-mitm/Cargo.toml
-cargo test --release --manifest-path product-os-usb-mitm/Cargo.toml
-```
-
-## Testing
-
-Run this crate’s checks from its package directory:
-
-```bash
-cargo test --release --package product-os-usb-mitm
-cargo check --release --package product-os-usb-mitm
-```
 
 ## License
 

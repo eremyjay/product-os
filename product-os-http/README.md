@@ -1,4 +1,4 @@
-# Product OS : Http
+# Product OS Http
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-http)](https://crates.io/crates/product-os-http)
 [![Documentation](https://docs.rs/product-os-http/badge.svg)](https://docs.rs/product-os-http)
@@ -9,7 +9,7 @@
 
 HTTP types adapted from the `http` crate for `std` and `no_std` targets.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -17,53 +17,31 @@ HTTP types adapted from the `http` crate for `std` and `no_std` targets.
 
 When `std` is disabled, the crate provides minimal HTTP type stubs for `no_std` environments.
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-http = "0.0.12"
+product-os-http = "0.0.13"
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
+For `no_std`, disable default features:
+
+```toml
+[dependencies]
+product-os-http = { version = "0.0.13", default-features = false }
+```
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-http](https://docs.rs/product-os-http).
-
 
 ## Overview
 
-A `no_std` compatible HTTP types library that provides HTTP primitives for the Product OS ecosystem. Re-exports the `http` crate in std environments and provides minimal implementations for `no_std`.
-
-
-## Installation
-
-```toml
-[dependencies]
-product-os-http = "0.0.12"
-```
-
-For `no_std` environments:
-
-```toml
-[dependencies]
-product-os-http = { version = "0.0.12", default-features = false }
-```
-
-## Documentation
-
-Full API documentation is available at [docs.rs/product-os-http](https://docs.rs/product-os-http).
-
-## Features
-
-- **`no_std` Support**: Works in `no_std` environments with alloc
-- **Standard Library Mode**: Re-exports the full `http` crate when `std` feature is enabled
-- **Error Handling Traits**: Provides `ErrorSendSync` trait for async-compatible errors
+With `std` enabled, the crate re-exports types from `http`. Without it, the crate provides minimal HTTP types. Use `ErrorSendSync` for errors that cross asynchronous boundaries.
 
 ## Usage
 
-### With Standard Library (default)
+### With the standard library
 
 ```rust
 use product_os_http::{Request, Response, StatusCode, Method};
@@ -77,22 +55,12 @@ let request = Request::builder()
 let status = StatusCode::OK;
 ```
 
-### In `no_std` Environment
+### In a `no_std` environment
 
 ```toml
 [dependencies]
-product-os-http = { version = "0.0.12", default-features = false }
+product-os-http = { version = "0.0.13", default-features = false }
 ```
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

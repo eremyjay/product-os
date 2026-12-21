@@ -23,8 +23,8 @@ serde = { version = "1.0.217", features = ["derive"] }
 
 zip = { version = "9.0.5", features = ["deflate"], default-features = false }
 
-product-os-configuration = { version = "0.0.48", features = [], default-features = true, optional = false }
-product-os-security = { version = "0.0.73", features = ["thread_send", "quantum_tls"], default-features = true, optional = false }
+product-os-configuration = { version = "0.0.49", features = [], default-features = true, optional = false }
+product-os-security = { version = "0.0.74", features = ["thread_send", "quantum_tls"], default-features = true, optional = false }
 product-os-utilities = { version = "0.0.40", features = ["files", "networking_std"], default-features = true, optional = false }
 product-os-request = { version = "0.0.67", features = ["std_hyper_full"], default-features = true, optional = false }
 

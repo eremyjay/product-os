@@ -2495,11 +2495,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 
 [[package]]
 name = "product-os-models"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -2518,7 +2518,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-voice"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "aws-config",
  "aws-credential-types",

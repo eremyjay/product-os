@@ -48,19 +48,19 @@ matchit = { version = "=0.8.4", features = [], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-capabilities = {  version = "0.0.42", features = ["std_base"], default-features = false, optional = true }
-product-os-routing = {  version = "0.0.2", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.43", features = ["std_base"], default-features = false, optional = true }
+product-os-routing = {  version = "0.0.3", features = [], default-features = false, optional = true }
 product-os-openapi = { version = "0.0.7", features = [], default-features = false, optional = true }
 
 product-os-random = { version = "0.0.34", features = [], default-features = false, optional = false }
 product-os-security = { version = "0.0.73", features = ["jwt_auth_verify", "jwt_encrypt_decrypt", "quantum_jwt"], default-features = false, optional = false }
 product-os-utilities = {  version = "0.0.40", features = ["data"], default-features = false, optional = false }
-product-os-request = { version = "0.0.66", features = ["json"], default-features = false, optional = false }
-product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-request = { version = "0.0.67", features = ["json"], default-features = false, optional = false }
+product-os-log-trace = { version = "0.0.9", default-features = false }
 
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.8", features = ["tracing"], default-features = false }
+product-os-log-trace = { version = "0.0.9", features = ["tracing"], default-features = false }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "net", "io-util", "time"] }
 

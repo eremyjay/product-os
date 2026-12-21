@@ -48,7 +48,7 @@ Unified ML platform library: LLM inference, classical ML, deep learning training
 
 ```toml
 [dependencies]
-product-os-models = "0.0.15"
+product-os-models = "0.0.16"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

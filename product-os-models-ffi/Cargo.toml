@@ -1,6 +1,6 @@
 [package]
 name = "product-os-models-ffi"
-version = "0.1.5"
+version = "0.1.6"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94"
@@ -22,7 +22,7 @@ serde_json = { version = "1", default-features = false, features = ["std"] }
 uniffi = { version = "0.27", optional = true }
 
 # product-os-models: path-based TTS and LLM (safetensors, GGUF)
-product-os-models = { version = "0.0.15", optional = true, default-features = false }
+product-os-models = { version = "0.0.16", optional = true, default-features = false }
 
 # Full ONNX Runtime for arbitrary .onnx files (not product-os-models' JSON-only engine)
 # Mobile callers supply audited static ONNX Runtime archives through

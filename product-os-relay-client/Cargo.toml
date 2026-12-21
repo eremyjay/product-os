@@ -19,7 +19,7 @@ missing_docs = "deny"
 unsafe_code = "forbid"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.8", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
 futures-util = "0.3"
 product-os-relay = { version = "0.0.11" }
 tokio = { version = "1", features = ["rt", "time", "macros", "sync"] }

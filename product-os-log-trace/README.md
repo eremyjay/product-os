@@ -33,7 +33,7 @@ body. Hosts decide which remote contexts and destinations to trust.
 
 ```toml
 [dependencies]
-product-os-log-trace = "0.0.8"
+product-os-log-trace = "0.0.9"
 ```
 
 Use the internal registry or a local path for the staged 0.0.5 candidate until

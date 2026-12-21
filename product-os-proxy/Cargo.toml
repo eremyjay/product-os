@@ -55,9 +55,9 @@ serde = { version = "1.0.217", features = ["derive"] }
 product-os-http = { version = "0.0.12", features = [], default-features = true, optional = false }
 product-os-http-body = { version = "0.0.27", features = ["incoming", "box_body"], default-features = true, optional = false }
 
-product-os-request = { version = "0.0.66", features = ["request_std", "std_hyper"], default-features = false, optional = false }
+product-os-request = { version = "0.0.67", features = ["request_std", "std_hyper"], default-features = false, optional = false }
 product-os-configuration = { version = "0.0.48", features = ["full"], default-features = true, optional = false }
-product-os-capabilities = { version = "0.0.42", features = ["std_base"], default-features = false, optional = false }
+product-os-capabilities = { version = "0.0.43", features = ["std_base"], default-features = false, optional = false }
 product-os-vpn = { version = "0.0.13", features = [], default-features = true, optional = false }
 
 product-os-utilities = { version = "0.0.40", features = ["networking"], default-features = true, optional = false }
@@ -66,7 +66,7 @@ clap = { version = "4", features = ["derive"], optional = true }
 dialoguer = { version = "0.11", optional = true }
 console = { version = "0.15", optional = true }
 product-os-server = { version = "0.0.67", features = ["middleware"], default-features = false, optional = false }
-product-os-log-trace = { version = "0.0.8" }
+product-os-log-trace = { version = "0.0.9" }
 product-os-relay = { version = "0.0.11", features = ["gateway"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]

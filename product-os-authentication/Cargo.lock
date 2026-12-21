@@ -1902,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1947,7 +1947,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1998,7 +1998,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -2008,7 +2008,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-messaging"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "async-trait",
  "axum",
@@ -2043,7 +2043,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.67"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2070,14 +2070,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.55"
+version = "0.0.56"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "axum-extra",
  "futures-util",
@@ -2124,7 +2124,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -2141,7 +2141,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "proc-macro2",
  "quote",

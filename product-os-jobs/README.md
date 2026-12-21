@@ -13,7 +13,7 @@ in-memory, file-backed, or optional relational storage.
 
 ```toml
 [dependencies]
-product-os-jobs = "0.0.1"
+product-os-jobs = "0.0.2"
 serde_json = "1"
 ```
 

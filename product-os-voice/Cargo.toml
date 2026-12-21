@@ -1,6 +1,6 @@
 [package]
 name = "product-os-voice"
-version = "0.1.5"
+version = "0.1.6"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94"
@@ -41,7 +41,7 @@ serde_json = { version = "1", optional = true, default-features = false, feature
 tempfile = { version = "3", optional = true }
 symphonia = { version = "0.5.5", default-features = false, features = ["mp3"], optional = true }
 # TTS via product-os-models: path-based load for embedded iOS/Android (Kokoro ONNX, Sherpa/XTTS/RHVoice runtimes; Kokoro uses ONNX like Piper).
-product-os-models = { version = "0.0.15", optional = true, default-features = false }
+product-os-models = { version = "0.0.16", optional = true, default-features = false }
 
 [lib]
 # cdylib for uniffi-bindgen and Android; staticlib for iOS (.a) so the app links the native TTS lib

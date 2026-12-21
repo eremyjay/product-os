@@ -3920,7 +3920,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "async-trait",
  "matchit",
@@ -3974,7 +3974,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "async-trait",
  "futures-core",
@@ -4030,7 +4030,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 
 [[package]]
 name = "product-os-net"
@@ -4041,7 +4041,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.35"
+version = "0.0.37"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -4133,7 +4133,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.67"
 dependencies = [
  "async-compression",
  "base64 0.22.1",
@@ -4163,14 +4163,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.55"
+version = "0.0.56"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "async-trait",
  "axum-extra",
@@ -4270,7 +4270,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -4289,7 +4289,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4319,7 +4319,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "base64 0.22.1",
  "product-os-security",

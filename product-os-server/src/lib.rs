@@ -276,10 +276,13 @@ pub use upgrade_observation::WebSocketUpgradeObserver;
 mod flow_https_server;
 
 #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-fn into_flow_router<S>(
-    router: product_os_routing::ProductOSRouter<S>,
-) -> product_os_flow::Router<S> {
+fn into_flow_router<S>(router: product_os_routing::ProductOSRouter<S>) -> product_os_flow::Router<S>
+where
+    S: Clone + Send + Sync + 'static,
+{
     let product_os_routing::ProductOSRouter::Flow(router) = router;
+    #[cfg(feature = "flow_compiled_routes")]
+    router.prepare_routes();
     router
 }
 
@@ -3292,6 +3295,8 @@ where
         events::emit_server_starting(&self.log_trace);
         #[cfg(feature = "compression")]
         self.ensure_compression();
+        #[cfg(feature = "flow_compiled_routes")]
+        self.router.prepare_routes();
         let with_connect_info = self.config.network.connect_info;
         let router = self.router.clone();
         let shutdown = self.listener_shutdown.clone();

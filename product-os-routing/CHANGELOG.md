@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Forward optional Flow compiled routes and borrowed captures. Add explicit route index preparation.
+
 ## 0.0.53 — planned
 
 This release makes the Product OS shared routing contract the canonical

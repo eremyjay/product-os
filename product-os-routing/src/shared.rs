@@ -631,7 +631,7 @@ impl<S: Sync, T: serde::de::DeserializeOwned> FromRequestParts<S> for Path<T> {
                 return Ok(Self(value));
             }
             Some(PathParameters {
-                values: params.0.clone(),
+                values: params.to_vec(),
                 percent_encoded: true,
             })
         } else {

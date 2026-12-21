@@ -6,7 +6,7 @@
 use std::prelude::v1::*;
 
 use super::body::{Body, Response};
-use product_os_http::header::HeaderMap;
+use product_os_http::header::{HeaderMap, HeaderValue, CONTENT_TYPE};
 use product_os_http::StatusCode;
 
 /// Convert a type into an HTTP response.
@@ -29,23 +29,23 @@ impl IntoResponse for () {
     }
 }
 
+fn typed_body(body: Body, content_type: &'static str) -> Response {
+    let mut response = Response::new(body);
+    response
+        .headers_mut()
+        .insert(CONTENT_TYPE, HeaderValue::from_static(content_type));
+    response
+}
+
 impl IntoResponse for &'static str {
     fn into_response(self) -> Response {
-        product_os_http::Response::builder()
-            .status(StatusCode::OK)
-            .header("content-type", "text/plain; charset=utf-8")
-            .body(Body::from(self))
-            .unwrap()
+        typed_body(Body::from(self), "text/plain; charset=utf-8")
     }
 }
 
 impl IntoResponse for String {
     fn into_response(self) -> Response {
-        product_os_http::Response::builder()
-            .status(StatusCode::OK)
-            .header("content-type", "text/plain; charset=utf-8")
-            .body(Body::from(self))
-            .unwrap()
+        typed_body(Body::from(self), "text/plain; charset=utf-8")
     }
 }
 
@@ -140,11 +140,7 @@ impl IntoResponse for std::convert::Infallible {
 
 impl IntoResponse for product_os_http_body::Bytes {
     fn into_response(self) -> Response {
-        product_os_http::Response::builder()
-            .status(StatusCode::OK)
-            .header("content-type", "application/octet-stream")
-            .body(Body::new(self))
-            .unwrap()
+        typed_body(Body::new(self), "application/octet-stream")
     }
 }
 

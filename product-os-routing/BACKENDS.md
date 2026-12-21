@@ -6,7 +6,7 @@ additive, so disable defaults when selecting Axum.
 
 ## Choose an API
 
-- Use `product-os-flow` for native Flow handlers and standalone listeners.
+- Use `product-os-flow` for native Flow handlers and routing.
 - Use `product-os-router` for native Axum exports.
 - Use `product_os_routing::shared` or `product_os_server::shared` for portable
   handlers, extractors, responses and middleware. Register routes through
@@ -17,12 +17,12 @@ additive, so disable defaults when selecting Axum.
 
 ```toml
 [dependencies]
-product-os-server = "0.0.66"
+product-os-server = "0.1.2"
 ```
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.0.66", default-features = false, features = ["framework_axum", "core", "executor_tokio"] }
+product-os-server = { version = "0.1.2", default-features = false, features = ["framework_axum", "core", "executor_tokio"] }
 ```
 
 Forward the same framework choice to each integration. Inspect conflicts with
@@ -38,7 +38,7 @@ extractors belong to their selected backend. Enable `backend-adapter` when
 using native registration methods on the portable router.
 
 Bodies are consumed once. Use `try_clone` only when replay is supported.
-See the [separation plan](../FLOW-SEPARATION.md) for ownership and release order.
+See the [Server README](../product-os-server/README.md) for listener configuration.
 
 ## Qualification
 

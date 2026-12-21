@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.4", default-features = false, optional = true }
+product-os-flow = { version = "0.0.5", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
 
 # Core dependencies  
@@ -62,7 +62,7 @@ product-os-http-body = { version = "0.0.28", features = ["std", "box_body"], def
 
 
 product-os-net = { version = "0.0.5", default-features = true }
-product-os-routing = {  version = "0.1.1", default-features = false, features = ["backend-adapter"] }
+product-os-routing = {  version = "0.1.2", default-features = false, features = ["backend-adapter"] }
 product-os-configuration = { version = "0.0.49", default-features = true }
 product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"], optional = true }
 product-os-utilities = {  version = "0.0.40", features = ["networking_std"], default-features = false }
@@ -129,6 +129,8 @@ framework_axum = ["security", "product-os-routing/framework_axum", "product-os-o
 framework_flow = ["dep:product-os-flow", "security", "product-os-http-body/box_body", "product-os-routing/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-routing/std",
     "hyper-util/http1", "hyper-util/http2", "hyper-util/server-auto", "hyper-util/tokio"]
 flow_static_index = ["product-os-routing/flow_static_index"]
+flow_compiled_routes = ["product-os-flow?/compiled-routes", "product-os-routing/flow_compiled_routes"]
+flow_borrowed_captures = ["product-os-flow?/borrowed-captures", "product-os-routing/flow_borrowed_captures"]
 health_concurrent = ["product-os-routing/health_concurrent"]
 # Enable TCP_NODELAY on accepted Flow TLS connections.
 flow_tls_nodelay = ["framework_flow"]

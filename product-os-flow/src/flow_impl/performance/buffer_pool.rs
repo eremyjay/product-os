@@ -9,69 +9,110 @@ use std::prelude::v1::*;
 
 extern crate std as real_std;
 
-const MAX_POOLED_SIZE: usize = 65536; // 64 KB
-const MAX_POOL_SIZE: usize = 32;
+const MAX_POOLED_SIZE: usize = 65_536;
+const BUCKETS: usize = 17;
+const MAX_PER_BUCKET: usize = 4;
+const MAX_RETAINED_BYTES: usize = 256 * 1024;
+
+trait Buffer {
+    fn capacity(&self) -> usize;
+    fn clear(&mut self);
+}
+
+impl Buffer for Vec<u8> {
+    fn capacity(&self) -> usize {
+        Vec::capacity(self)
+    }
+    fn clear(&mut self) {
+        Vec::clear(self)
+    }
+}
+
+impl Buffer for String {
+    fn capacity(&self) -> usize {
+        String::capacity(self)
+    }
+    fn clear(&mut self) {
+        String::clear(self)
+    }
+}
+
+struct BufferPool<T> {
+    buckets: [Vec<T>; BUCKETS],
+    retained: usize,
+}
+
+impl<T: Buffer> BufferPool<T> {
+    fn new() -> Self {
+        Self {
+            buckets: std::array::from_fn(|_| Vec::new()),
+            retained: 0,
+        }
+    }
+
+    fn bucket(capacity: usize) -> usize {
+        (usize::BITS - 1 - capacity.max(1).leading_zeros()) as usize
+    }
+
+    fn take(&mut self, capacity: usize) -> Option<T> {
+        if capacity > MAX_POOLED_SIZE {
+            return None;
+        }
+        for bucket in &mut self.buckets[Self::bucket(capacity)..] {
+            if let Some(index) = bucket.iter().position(|item| item.capacity() >= capacity) {
+                let item = bucket.swap_remove(index);
+                self.retained -= item.capacity();
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    fn put(&mut self, mut item: T) {
+        let capacity = item.capacity();
+        if capacity == 0
+            || capacity > MAX_POOLED_SIZE
+            || capacity > MAX_RETAINED_BYTES - self.retained
+        {
+            return;
+        }
+        let bucket = &mut self.buckets[Self::bucket(capacity)];
+        if bucket.len() == MAX_PER_BUCKET {
+            return;
+        }
+        item.clear();
+        self.retained += capacity;
+        bucket.push(item);
+    }
+}
 
 real_std::thread_local! {
-    static BYTE_POOL: RefCell<Vec<Vec<u8>>> = RefCell::new(Vec::new());
-    static STRING_POOL: RefCell<Vec<String>> = RefCell::new(Vec::new());
+    static BYTE_POOL: RefCell<BufferPool<Vec<u8>>> = RefCell::new(BufferPool::new());
+    static STRING_POOL: RefCell<BufferPool<String>> = RefCell::new(BufferPool::new());
 }
 
 /// Get a byte buffer with at least the given capacity.
-///
-/// Tries the thread-local pool first; allocates only if the pool is empty.
 pub fn get_buffer(capacity: usize) -> Vec<u8> {
-    BYTE_POOL.with(|pool| {
-        let mut pool = pool.borrow_mut();
-        if let Some(pos) = pool.iter().position(|b| b.capacity() >= capacity) {
-            pool.swap_remove(pos)
-        } else {
-            Vec::with_capacity(capacity)
-        }
-    })
+    BYTE_POOL
+        .with(|pool| pool.borrow_mut().take(capacity))
+        .unwrap_or_else(|| Vec::with_capacity(capacity))
 }
 
-/// Return a byte buffer to the thread-local pool.
-///
-/// Buffers larger than `MAX_POOLED_SIZE` or pools already at capacity are
-/// silently dropped.
-pub fn return_buffer(mut buf: Vec<u8>) {
-    buf.clear();
-    if buf.capacity() > MAX_POOLED_SIZE {
-        return;
-    }
-    BYTE_POOL.with(|pool| {
-        let mut pool = pool.borrow_mut();
-        if pool.len() < MAX_POOL_SIZE {
-            pool.push(buf);
-        }
-    });
+/// Return a buffer if it fits within the thread's retention limit.
+pub fn return_buffer(buf: Vec<u8>) {
+    BYTE_POOL.with(|pool| pool.borrow_mut().put(buf));
 }
 
 /// Get a string buffer with at least the given capacity.
 pub fn get_string(capacity: usize) -> String {
-    STRING_POOL.with(|pool| {
-        let mut pool = pool.borrow_mut();
-        if let Some(pos) = pool.iter().position(|s| s.capacity() >= capacity) {
-            pool.swap_remove(pos)
-        } else {
-            String::with_capacity(capacity)
-        }
-    })
+    STRING_POOL
+        .with(|pool| pool.borrow_mut().take(capacity))
+        .unwrap_or_else(|| String::with_capacity(capacity))
 }
 
-/// Return a string buffer to the thread-local pool.
-pub fn return_string(mut s: String) {
-    s.clear();
-    if s.capacity() > MAX_POOLED_SIZE {
-        return;
-    }
-    STRING_POOL.with(|pool| {
-        let mut pool = pool.borrow_mut();
-        if pool.len() < MAX_POOL_SIZE {
-            pool.push(s);
-        }
-    });
+/// Return a string buffer if it fits within the thread's retention limit.
+pub fn return_string(s: String) {
+    STRING_POOL.with(|pool| pool.borrow_mut().put(s));
 }
 
 /// RAII guard that automatically returns a buffer to the pool when dropped.
@@ -119,6 +160,21 @@ impl std::ops::DerefMut for PooledBuffer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn buckets_bound_retention_and_return_cleared_buffers() {
+        let mut pool = BufferPool::<Vec<u8>>::new();
+        for _ in 0..10 {
+            let mut item = Vec::with_capacity(65_536);
+            item.push(1);
+            pool.put(item);
+        }
+        assert!(pool.retained <= MAX_RETAINED_BYTES);
+        let item = pool.take(60_000).unwrap();
+        assert!(item.is_empty());
+        assert!(item.capacity() >= 60_000);
+        assert!(pool.take(65_537).is_none());
+    }
 
     #[test]
     fn test_buffer_pool_reuse() {

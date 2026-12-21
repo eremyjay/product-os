@@ -1,4 +1,4 @@
-# Product OS : Capabilities
+# Product OS Capabilities
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-capabilities)](https://crates.io/crates/product-os-capabilities)
 [![Documentation](https://docs.rs/product-os-capabilities/badge.svg)](https://docs.rs/product-os-capabilities)
@@ -9,47 +9,71 @@
 
 Traits and registries for server features and background services.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
-| `std_base` | Yes | Standard library support via `no-std-compat/std` and `product-os-routing/std`. Required for the `Feature` trait and feature registry. |
-| `framework_axum` | No | Use Axum as the underlying HTTP framework (forwarded to `product-os-routing`). |
-| `framework_flow` | Yes | Use Flow as the underlying HTTP framework (forwarded to `product-os-routing`). |
+| `std_base` | Yes | Standard library support via `no-std-compat/std` and `product-os-router/std`. Required for the `Feature` trait and feature registry. |
+| `framework_axum` | Yes | Use Axum as the underlying HTTP framework (forwarded to `product-os-router`). |
+| `framework_flow` | No | Use Flow as the underlying HTTP framework (forwarded to `product-os-router`). |
 | `feature_service` | No | Enables the `FeatureService` combined trait for components that are both features and services. |
 
 The `default` feature set is `["std_base", "framework_axum"]`.
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-capabilities = "0.0.40"
+product-os-capabilities = "0.0.43"
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
-
-The defaults select Flow. For Axum, disable defaults and enable `std_base` and `framework_axum`.
+The default features select the Axum framework. To use Flow with standard-library support, disable defaults and enable `std_base` and `framework_flow`.
 
 ## Features
 
-Product OS Capabilities supports a modular architecture for building server applications:
-
-- **Feature Registry**: Register HTTP-handling features with path-based routing
-- **Service Registry**: Manage lifecycle of background services
-- **Trait-Based Design**: Implement `Feature` and `Service` traits for your components
-- **Mutable & Immutable Patterns**: Support both shared (`Arc<dyn Trait>`) and exclusive (`Arc<Mutex<dyn Trait>>`) access
-- **Error Handling**: Typed errors (`ServiceError`, `FeatureError`)
-- **no_std Support**: Can be used in `no_std` environments (with `alloc`)
+- Register HTTP features by path and manage background service lifecycles.
+- Implement `Feature` and `Service` for shared or exclusively locked components.
+- Handle failures through `FeatureError` and `ServiceError`.
+- Use the core interfaces with `no_std` and `alloc`.
 
 ## Usage
 
 ### Registering Features
 
-Implement `Feature` and register it with a `product_os_routing::ProductOSRouter`.
-Use the portable response and handler types from `product_os_routing::shared`.
-Select the same framework feature in the application and its integrations.
+```rust
+use product_os_capabilities::{Features, Feature, async_trait};
+use product_os_router::{ProductOSRouter, Body, Response};
+use std::sync::Arc;
+
+#[async_trait]
+impl Feature for MyFeature {
+    async fn register(
+        &self,
+        feature: Arc<dyn Feature>,
+        base_path: String,
+        router: &mut ProductOSRouter,
+    ) -> RegistryFeature {
+        // Registration logic
+    }
+
+    fn identifier(&self) -> String {
+        "my-feature".to_string()
+    }
+
+    async fn request(&self, action: &What, input: &Option<Value>, semver: &str) -> Response<Body> {
+        // Handle requests
+    }
+
+    // ... other required methods
+}
+
+// Register the feature
+let mut features = Features::new();
+let mut router = ProductOSRouter::new();
+let my_feature = Arc::new(MyFeature::new());
+
+features.add(my_feature, "/api".to_string(), &mut router).await?;
+```
 
 ### Managing Services
 
@@ -93,7 +117,7 @@ if let Some(service) = services.get_mut("my-service") {
 }
 ```
 
-### Error Handling
+### Error handling
 
 ```rust
 use product_os_capabilities::{ServiceError, FeatureError};
@@ -111,17 +135,6 @@ match features.add(feature, base, &mut router).await {
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-capabilities](https://docs.rs/product-os-capabilities).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-cargo doc --release
-```
-
 
 ## License
 

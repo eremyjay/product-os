@@ -1,4 +1,4 @@
-# Product OS : Model Sandbox
+# Product OS Model Sandbox
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-model-sandbox)](https://crates.io/crates/product-os-model-sandbox)
 [![Documentation](https://docs.rs/product-os-model-sandbox/badge.svg)](https://docs.rs/product-os-model-sandbox)
@@ -8,7 +8,7 @@
 
 Sandboxed CLI and optional gateway for isolated model and tool execution (`product-os-model-sandbox` binary).
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -16,29 +16,24 @@ Sandboxed CLI and optional gateway for isolated model and tool execution (`produ
 
 **`default` features:** `gateway`
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-model-sandbox = "0.3.0"
+product-os-model-sandbox = "0.3.2"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Binaries
 
-- `product-os-model-sandbox` — run with `cargo run --release --bin product-os-model-sandbox` from `product-os-model-sandbox`
+- `product-os-model-sandbox`. Install with `cargo install product-os-model-sandbox`.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-model-sandbox](https://docs.rs/product-os-model-sandbox).
 
-
 ## Overview
 
-Product OS : Model Sandbox provides configurable command-line sandboxing with process-level allowlists and OS-level enforcement. It supports macOS, Linux, and Windows, offering layered security through policy-driven command filtering, interactive prompting, software-level ACL checks, and platform-native sandbox mechanisms.
-
+Model Sandbox runs commands under configurable policies on macOS, Linux, and Windows. It supports command filtering, interactive approval, network access controls, and platform sandboxing.
 
 ## Features
 
@@ -53,9 +48,9 @@ Product OS : Model Sandbox provides configurable command-line sandboxing with pr
 - **Resource Limits**: Process count, memory, and timeout enforcement
 - **Interactive Shell**: Sandboxed shell sessions with command interception via DEBUG traps
 - **Config Validation**: Built-in config checker with conflict detection and pretty-printing
-- **Model gateway** (Cargo feature `gateway`): OpenAI-style HTTP reverse proxy with configurable request/response filtering. **Inbound HTTP is served by [product-os-server](https://github.com/eremyjay/product-os/tree/main/product-os-server) (`ProductOSServer` + `create_http_server`);** upstream calls use `reqwest`.
+- **Model gateway** (Cargo feature `gateway`): An OpenAI-style HTTP reverse proxy with configurable request and response filtering. [Product OS Server](https://github.com/eremyjay/product-os/tree/main/product-os-server) handles inbound HTTP through `ProductOSServer` and `create_http_server`. Upstream calls use `reqwest`.
 
-## Installation
+## Installation examples
 
 Install the CLI binary:
 
@@ -65,7 +60,7 @@ cargo install product-os-model-sandbox
 
 Legacy `product-os-cli-sandbox` config names and environment variables are still accepted as compatibility aliases, but `product-os-model-sandbox` is the canonical current name.
 
-## Quick Start
+## Quick start
 
 ### CLI Usage
 
@@ -186,7 +181,7 @@ Settings are merged in this order (highest priority wins):
 2. **Environment variables**
 3. **Config file** (lowest)
 
-## Platform Support
+## Platform support
 
 | Platform | Process-Level Policy | OS Sandbox | Mechanism |
 |---|---|---|---|
@@ -199,7 +194,7 @@ Per-host, per-IP, and per-port network ACLs are enforced in software on every pl
 
 ## Architecture
 
-The crate is structured as a library with a CLI binary. The layered sandboxing approach uses process-level command filtering and software-level ACL enforcement as the primary cross-platform mechanisms, with OS-level sandboxing as an additional enforcement layer where available.
+The library and CLI share command filtering and software access controls. Platform sandboxing adds enforcement where available.
 
 - **Config Engine**: TOML parsing, builder API, environment variables, merge logic
 - **Policy Engine**: Rule compilation, pattern matching, verdict evaluation
@@ -207,94 +202,27 @@ The crate is structured as a library with a CLI binary. The layered sandboxing a
 - **OS Sandbox Layer**: Platform-specific enforcement (seccomp-bpf, Seatbelt, Job Objects)
 - **Prompt System**: Interactive approval with configurable caching
 
-## Testing
-
-```bash
-# Run all tests
-cargo test --release
-
-# Run with verbose output
-cargo test --release -- --nocapture
-
-# Generate documentation
-cargo doc --open
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-## Testing
+## Structured diagnostics
 
-Run the crate checks from its directory:
+Process events identify the execution mode, last observed stage, elapsed time
+and typed I/O cause when available. Cancellation and timeout events describe
+the helper's outcome. They do not confirm that all descendants stopped.
 
-```bash
-cargo test --release
-cargo check --release
-```
+After a setup or stdin-write failure, the helper attempts to terminate and reap
+the child. If group termination fails, it attempts to terminate the direct child.
+Output readers can remain active while inherited pipes are open.
 
-### Structured diagnostic detail
+Policy events distinguish rule, alias and ACL decisions, including prompts.
+They exclude paths, hostnames, arguments and raw rules. Cached approval does
+not establish that a new prompt occurred or that the OS enforced a restriction.
+Network checks do not resolve DNS names to enforce IP rules.
 
-Sandbox event contracts require a reason, reviewed explanation, stage and outcome.
-Configuration conflict messages preserve the particular static rule conflict;
-command-rule rejection and interactive-prompt rejection have separate reasons.
-Audit failures preserve the I/O kind when available, with hints about missing
-parents, permissions, disk capacity, read-only filesystems and stalled writes.
-Execution continues after audit failure, and memory retention remains subject to
-its entry limit; a failed disk write may have left partial bytes.
-
-Successful child and shell exits use the existing Info completion events.
-Unsuccessful exits use `execution.unsuccessful` and `shell.unsuccessful` at Warn.
-Consumers of the previous completion codes must include these new codes to retain
-all terminal exit observations. Exit zero does not establish durable effects or
-success of each operation performed by the child. Existing execution duration is
-retained; command text, output, paths, credentials and raw error strings are not
-included in these events.
-
-The legacy `gateway.started` code now explicitly means startup requested, before
-client/listener construction. It does not prove binding or readiness. Gateway
-proxy failures retain the failed response-processing stage, and its Request
-client receives the gateway hook for typed transport detail. Discovery precedes
-configuration reading/validation; capability probing precedes enforcement; an
-unavailable OS restriction does not imply equivalent software isolation.
-
-Coverage remains incomplete for pre-spawn/setup failures, timeouts, cancellation,
-termination signals, alias/ACL denial paths, cleanup, resource enforcement,
-streaming/SSE task completion, gateway policy rejection, and production delivery.
-Per-operation correlation, optional source/stack diagnostics and platform runtime
-validation require further work. These observations do not change isolation,
-permission, process-execution or HTTP response behavior.
-
-Process helper errors in buffered, stdin, streaming, explicit wall-timeout and
-PTY execution now emit `execution.failed` (Error), or `execution.cancelled`
-(Info). Events retain API mode, last observed helper stage, elapsed time, typed
-I/O kind and reported wall/idle deadline where available. Public error variants
-remain unchanged. `SpawnFailed` is also used by existing
-output/wait code, so its explanation does not assume the child never started;
-use `stage` to distinguish launch from collection. Cancellation/deadline events
-report the helper's outcome, not independently verified descendant cleanup or
-rollback. Panic observation, shell failure paths and deeper helper substages
-remain separate work.
-
-Post-spawn sandbox setup and stdin-write failures now attempt to terminate and
-reap the child before returning the original error. The failure explanation
-records the observed cleanup result. Group termination failure falls back to
-the direct child when possible, leaving descendant cleanup unconfirmed.
-Windows PTY execution uses a target-specific `portable-pty` dependency.
-
-Policy decision diagnostics distinguish rule/alias denial, command prompt outcomes,
-ACL denial, ACL prompt overrides and resolver errors. They include the access
-category and a reviewed rule-family label, never requested paths, hostnames,
-arguments or raw rule contents. Ordinary allows are Debug; denials and unparsed
-network targets allowed with incomplete component checks are Warn; prompt errors
-are Error. Approval may come from a cache and does not prove a new user interaction,
-actual access or OS enforcement. Network checks do not resolve DNS names to enforce
-IP rules. Logging these distinctions does not change existing decision behavior.
-
-For buffered and stdin executions with an idle timeout, failure and cancellation
-events include the raw stdout and stderr byte counts observed by the reader
-threads when the event is emitted. These counts exclude output the readers have
-not yet consumed. Output contents are never included in these events.
+Timeout events can include the number of stdout and stderr bytes observed by
+the readers. Output contents are excluded.
 
 ## Log Trace policy when embedding the sandbox
 
@@ -322,20 +250,3 @@ let trace = LogTrace::new(TracingEventHook::new("my_host", host_policy));
 Hosts can apply their own reviewed severity and field selection for other
 domains. Pass the resulting hook through the sandbox's
 `new_with_log_trace` or `new_with_prompter_and_log_trace` constructor.
-
-Timeout and cancellation handling retains the direct child while monitoring
-output readers. If group termination fails, the helper attempts direct-child
-termination and reports the observed cleanup result. Inherited pipes can keep
-readers alive after the direct child exits. Their completion is unconfirmed
-when an interrupted call returns. Streaming reader failures retain their I/O
-kind and observed byte counts.
-
-PTY deadlines emit `execution.pty_timeout` with the deadline, observed output
-bytes and cleanup evidence. The PTY API continues to return its existing
-timeout result with exit code -1 and the timeout marker. Raw output is excluded
-from the event. Windows compilation is checked separately from native runtime
-behavior.
-
-The host cancellation flag also applies to streaming and PTY executions.
-Cancellation returns `SandboxError::Cancelled` after attempting termination.
-PTY output is counted as combined terminal output.

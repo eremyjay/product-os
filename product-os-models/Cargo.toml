@@ -203,7 +203,7 @@ all = ["ml-full", "llm", "llm-api", "llm-ollama", "llm-vllm", "llm-sglang", "llm
 
 
 [dev-dependencies]
-product-os-http-body = { version = "0.0.27", default-features = false, features = ["box_body"] }
+product-os-http-body = { version = "0.0.28", default-features = false, features = ["box_body"] }
 tokio = { version = "1", features = ["rt", "macros", "time"] }
 tempfile = "3"
 

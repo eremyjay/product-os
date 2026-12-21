@@ -1610,14 +1610,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -1670,14 +1670,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.56"
+version = "0.1.1"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.3"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "axum-extra",

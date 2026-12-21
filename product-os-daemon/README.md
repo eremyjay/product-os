@@ -1,4 +1,4 @@
-# Product OS : Daemon
+# Product OS Daemon
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-daemon)](https://crates.io/crates/product-os-daemon)
 [![Documentation](https://docs.rs/product-os-daemon/badge.svg)](https://docs.rs/product-os-daemon)
@@ -6,9 +6,9 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-daemon)
 
-A standalone, domain-agnostic daemon with job queue, persistence, and client SDK
+A standalone daemon with a job queue, file persistence, and a client SDK.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Description |
 |---------|-------------|
@@ -22,7 +22,7 @@ A standalone, domain-agnostic daemon with job queue, persistence, and client SDK
 Enable the backend that matches your build target, for example:
 
 ```toml
-product-os-daemon = { version = "0.0.7", features = ["service-linux"] }
+product-os-daemon = { version = "0.0.8", features = ["service-linux"] }
 ```
 
 ### OS services (systemd / launchd / SCM)
@@ -35,10 +35,19 @@ Use [`product_os_daemon::service`](https://docs.rs/product-os-daemon/latest/prod
 
 **Privileges:** [`ServiceScope::User`](https://docs.rs/product-os-daemon/latest/product_os_daemon/service/enum.ServiceScope.html) is the default (per-user systemd units, `~/Library/LaunchAgents`). [`ServiceScope::System`](https://docs.rs/product-os-daemon/latest/product_os_daemon/service/enum.ServiceScope.html) targets system-wide paths and usually requires root or Administrator.
 
-**Windows:** use [`DaemonListenAddr::Tcp`](https://docs.rs/product-os-daemon/latest/product_os_daemon/enum.DaemonListenAddr.html) (typically `127.0.0.1` with a fixed or ephemeral port). For ephemeral ports, the daemon writes the bound address to a sidecar file next to the PID file (see [`DaemonConfig::tcp_addr_file`](https://docs.rs/product-os-daemon/latest/product_os_daemon/struct.DaemonConfig.html#method.tcp_addr_file)); [`DaemonClient::read_tcp_addr_file`](https://docs.rs/product-os-daemon/latest/product_os_daemon/struct.DaemonClient.html#method.read_tcp_addr_file) reads it. Alternatively, use [`DaemonListenAddr::named_pipe`](https://docs.rs/product-os-daemon/latest/product_os_daemon/enum.DaemonListenAddr.html#method.named_pipe) with a logical name (for example `MyDaemon`) or a full path such as `\\.\pipe\MyDaemon`; logical names are normalized to that prefix. Named pipes do not use the TCP address sidecar file.
+### Windows service setup
 
-**Windows entry point:** install the service with `run_arguments` beginning with [`windows_host::WINDOWS_SERVICE_ENTRY_ARG`](https://docs.rs/product-os-daemon/latest/product_os_daemon/service/windows_host/constant.WINDOWS_SERVICE_ENTRY_ARG.html) (the install path adds this automatically). In `main`, call [`windows_host::try_dispatch_windows_service`](https://docs.rs/product-os-daemon/latest/product_os_daemon/service/windows_host/fn.try_dispatch_windows_service.html) before your interactive CLI; when it returns `Some`, the thread blocks in the service dispatcher until shutdown.
-
+1. Choose a listener. Use `DaemonListenAddr::Tcp` for a loopback TCP address.
+   For an ephemeral port, the daemon writes its bound address next to the PID
+   file. Read it with `DaemonClient::read_tcp_addr_file`.
+2. For a named pipe, use `DaemonListenAddr::named_pipe` with a logical name or
+   a full path such as `\\.\pipe\MyDaemon`. Named pipes do not use the TCP
+   address file.
+3. Install the service with `windows_host::WINDOWS_SERVICE_ENTRY_ARG` at the
+   start of `run_arguments`. The installer adds it automatically.
+4. In `main`, call `windows_host::try_dispatch_windows_service` before the
+   interactive CLI. When it returns `Some`, the thread blocks in the service
+   dispatcher until shutdown.
 
 ## Installation
 
@@ -47,12 +56,9 @@ Use [`product_os_daemon::service`](https://docs.rs/product-os-daemon/latest/prod
 product-os-daemon = "0.0.8"
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
-
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-daemon](https://docs.rs/product-os-daemon).
-
 
 ## Overview
 
@@ -61,16 +67,15 @@ A standalone, domain-agnostic daemon library for Rust that provides:
 - **Unix domain socket, TCP loopback, or (on Windows) a named pipe** transport with the same length-prefixed JSON protocol
 - **Generic job queue** with submit, track, cancel, and wait semantics
 - **File-based persistence** for jobs (JSON) and logs (JSONL)
-- **Crash recovery** — jobs that were running when the daemon crashed are re-queued on restart
-- **Per-job log streaming** — append-only log files that clients can tail in real time
-- **Client SDK** — `DaemonClient` with async methods for all operations
-- **PID file management** — detect stale daemons and prevent duplicate instances
-- **Signal handling** — graceful shutdown on SIGTERM/SIGINT
-
+- **Crash recovery**. Jobs that were running when the daemon crashed are re-queued on restart
+- **Per-job log streaming**. Append-only log files that clients can tail in real time
+- **Client SDK**. `DaemonClient` with async methods for all operations
+- **PID file management**. Detect stale daemons and prevent duplicate instances
+- **Signal handling**. Graceful shutdown on SIGTERM/SIGINT
 
 ## Architecture
 
-The daemon is entirely domain-agnostic. It knows nothing about LLM, agents, tools, or any application-specific concepts. Consumers define job behavior by implementing the `JobHandler` trait and registering handlers at server startup.
+Implement `JobHandler` and register handlers at startup to define how the daemon runs jobs.
 
 ```
 ┌──────────┐ UDS / TCP / pipe ┌──────────────┐
@@ -88,9 +93,9 @@ The daemon is entirely domain-agnostic. It knows nothing about LLM, agents, tool
                               └──────────────┘
 ```
 
-## Quick Start
+## Quick start
 
-### 1. Define a Job Handler
+### 1. Define a job handler
 
 ```rust
 use std::future::Future;
@@ -117,7 +122,7 @@ impl JobHandler for EchoHandler {
 }
 ```
 
-### 2. Start the Server
+### 2. Start the server
 
 ```rust
 use std::sync::Arc;
@@ -151,7 +156,7 @@ async fn main() {
 }
 ```
 
-### 3. Use the Client SDK
+### 3. Use the client SDK
 
 ```rust
 use product_os_daemon::{DaemonClient, DaemonListenAddr};
@@ -209,7 +214,7 @@ All messages are framed with a 4-byte big-endian length prefix followed by a JSO
 [4 bytes: length (big-endian u32)] [N bytes: JSON]
 ```
 
-### Request Types
+### Request types
 
 | Request | Description |
 |---------|-------------|
@@ -224,7 +229,7 @@ All messages are framed with a 4-byte big-endian length prefix followed by a JSO
 | `DaemonStatus` | Query daemon health and statistics |
 | `Shutdown` | Request graceful shutdown |
 
-### Response Types
+### Response types
 
 | Response | Description |
 |----------|-------------|
@@ -273,51 +278,22 @@ Queued ──► Running ──► Completed
 | `client` | `DaemonClient` SDK |
 | `pid` | PID file management |
 | `signals` | Signal handling for graceful shutdown |
-| `service` | OS service install/control (optional Cargo features; see **Feature Flags**) |
+| `service` | OS service install/control (optional Cargo features. See **Feature Flags**) |
 | `error` | `DaemonError` enum and `Result` type alias |
-
-## Testing
-
-Run all tests:
-
-```bash
-cargo test --release
-cargo test --release --all-features
-```
-
-The test suite includes:
-- **16 unit tests**: Protocol round-trips, job store CRUD, PID management
-- **20 integration tests**: Full daemon lifecycle, cancellation, log streaming, crash recovery, concurrent jobs, status queries, error handling, default config, cancel race
-- **4 doc tests**: Code examples in documentation compile correctly
 
 ## Dependencies
 
-- `tokio` — async runtime (Unix sockets on Unix, TCP on all platforms)
-- `serde` / `serde_json` — serialization
-- `uuid` — job identifiers
-- `chrono` — timestamps
-- `tracing` — structured logging
-- `tokio-util` — cancellation tokens
-- `thiserror` — error derive macros
-- `tracing-subscriber` (dev) — log formatting for tests
-- `tempfile` (dev) — temporary directories for tests
-
-## Documentation
-
-Full API documentation is available at [docs.rs/product-os-daemon](https://docs.rs/product-os-daemon).
+- `tokio`. Async runtime (Unix sockets on Unix, TCP on all platforms)
+- `serde` / `serde_json`. Serialization
+- `uuid`. Job identifiers
+- `chrono`. Timestamps
+- `tracing`. Structured logging
+- `tokio-util`. Cancellation tokens
+- `thiserror`. Error derive macros
 
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
 
 ## Job-store diagnostics
 

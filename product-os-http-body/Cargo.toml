@@ -1,6 +1,6 @@
 [package]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -47,7 +47,7 @@ tokio = { version = "1.44.2", features = ["fs", "time"], default-features = fals
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-http = { version = "0.0.12", features = [], default-features = false, optional = false }
+product-os-http = { version = "0.0.13", features = [], default-features = false, optional = false }
 
 [patch.crates-io]
 product-os-http = { path = "../product-os-http" }

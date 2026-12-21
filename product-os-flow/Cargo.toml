@@ -9,8 +9,8 @@ readme = "README.md"
 repository = "https://github.com/eremyjay/product-os"
 
 [dependencies]
-product-os-http = { version = "0.0.12", features = ["std"], default-features = false }
-product-os-http-body = { version = "0.0.27", features = ["std", "incoming", "box_body"], default-features = false }
+product-os-http = { version = "0.0.13", features = ["std"], default-features = false }
+product-os-http-body = { version = "0.0.28", features = ["std", "incoming", "box_body"], default-features = false }
 product-os-request = { version = "0.0.67", features = ["method_std", "response_std"], default-features = false }
 product-os-log-trace = { version = "0.0.9", default-features = false }
 product-os-io-uring = { version = "0.0.10", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }

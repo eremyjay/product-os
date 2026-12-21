@@ -1,4 +1,4 @@
-# Product OS : Net
+# Product OS Net
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-net)](https://crates.io/crates/product-os-net)
 [![Documentation](https://docs.rs/product-os-net/badge.svg)](https://docs.rs/product-os-net)
@@ -9,90 +9,54 @@
 
 Networking address types re-exported from `std::net` or `no-std-net`.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
-| `std` | yes | Re-exports standard-library networking types; disable it to use `no-std-net`. |
+| `std` | yes | Re-exports standard-library networking types. Disable it to use `no-std-net`. |
 
 **`default` features:** `std`
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-net = "0.0.4"
+product-os-net = "0.0.5"
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
+For `no_std`, disable default features:
+
+```toml
+[dependencies]
+product-os-net = { version = "0.0.5", default-features = false }
+```
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-net](https://docs.rs/product-os-net).
 
-
 ## Overview
 
 The crate re-exports address types from `std::net` when `std` is enabled and from [`no-std-net`](https://crates.io/crates/no-std-net) otherwise.
 
+Socket operations require `std`.
 
+## Available types
 
-## Purpose
-
-Use `product-os-net` for address types shared by standard and embedded builds. Socket operations require `std`.
-
-## Installation
-
-Use the Rust crate package manager [cargo](https://www.rust-lang.org/tools/install) to install Product OS Net.
-
-### For standard library projects (default)
-
-```bash
-cargo add product-os-net
-```
-
-or add to your `Cargo.toml`:
-
-```toml
-[dependencies]
-product-os-net = "0.0.4"
-```
-
-### For no_std projects
-
-```bash
-cargo add product-os-net --no-default-features
-```
-
-or add to your `Cargo.toml`:
-
-```toml
-[dependencies]
-product-os-net = { version = "0.0.4", default-features = false }
-```
-
-## Available Features
-
-- **`std`** (enabled by default): Use standard library's `std::net` module. Provides full networking functionality including socket operations.
-- **no default features**: Use `no-std-net` for embedded environments. Provides type definitions and serialization support.
-
-## Available Types
-
-### Always Available (std and no_std)
+### Available with and without std
 
 - **IP Addresses**: `IpAddr`, `Ipv4Addr`, `Ipv6Addr`
 - **Socket Addresses**: `SocketAddr`, `SocketAddrV4`, `SocketAddrV6`
 - **Error Types**: `AddrParseError` (std only)
 
-### Only with `std` feature
+### Available with std
 
 - **TCP**: `TcpListener`, `TcpStream`
 - **UDP**: `UdpSocket`
 - **Enums**: `Shutdown`
 - **Traits**: `ToSocketAddrs`
 
-## Usage Examples
+## Usage
 
 ### Basic IP Address Manipulation
 
@@ -216,7 +180,7 @@ let addr: SocketAddr = "127.0.0.1:8080".parse().unwrap();
 assert_eq!(addr.port(), 8080);
 ```
 
-## Migration Guide
+## Migration guide
 
 ### From `std::net`
 
@@ -252,45 +216,17 @@ In your `Cargo.toml`:
 # no-std-net = "0.6.0"
 
 # After
-product-os-net = { version = "0.0.4", default-features = false }
+product-os-net = { version = "0.0.5", default-features = false }
 ```
 
-## When to Use This Crate
-
-Use `product-os-net` when you:
-
-- Are writing a library that should work in both `std` and `no_std` environments
-- Want to use standard networking types in embedded systems
-- Need consistent networking type definitions across different environments
-- Are building a cross-platform application that might target embedded devices
-- Want a zero-cost abstraction over networking types
-
-## Performance
-
-The crate re-exports types without adding runtime wrappers.
-
-## Platform Support
+## Platform support
 
 - **std mode**: All platforms supported by Rust's standard library
 - **no_std mode**: Any platform with `alloc` support
 
-## Documentation
-
-Full API documentation is available at [docs.rs/product-os-net](https://docs.rs/product-os-net).
-
-## Minimum Supported Rust Version (MSRV)
+## Minimum supported Rust version (MSRV)
 
 This crate requires Rust 1.85 or later.
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 
 ## License
 

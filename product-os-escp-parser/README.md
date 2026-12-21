@@ -1,4 +1,4 @@
-# Product OS : Escp Parser
+# Product OS Escp Parser
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-escp-parser)](https://crates.io/crates/product-os-escp-parser)
 [![Documentation](https://docs.rs/product-os-escp-parser/badge.svg)](https://docs.rs/product-os-escp-parser)
@@ -9,21 +9,18 @@
 
 ESC/P, ESC/P2, ESC/POS, and 9-pin printer protocol parser for `no_std` targets.
 
-## Feature Flags
+## Feature flags
 
 This crate has no optional Cargo features. It is `no_std` and uses `alloc`, so it can be used on embedded targets that provide an allocator.
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-escp-parser = "0.0.2"
+product-os-escp-parser = "0.0.3"
 ```
 
-Or use `cargo add product-os-escp-parser@0.0.2`.
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
+Alternatively, run `cargo add product-os-escp-parser@0.0.3`.
 
 ## Documentation
 
@@ -32,7 +29,6 @@ Full API documentation is available at [docs.rs/product-os-escp-parser](https://
 ## Overview
 
 The parser converts binary printer output into structured instructions.
-
 
 ## Features
 
@@ -45,9 +41,9 @@ The parser supports the following formats and operations.
 - Typed command representation
 - Debug and text output extraction
 
-## Quick Start
+## Quick start
 
-### Basic Parsing
+### Basic parsing
 
 ```rust
 use product_os_escp_parser::ESCParser;
@@ -68,7 +64,7 @@ fn main() {
 }
 ```
 
-### Processing Multiple Instructions
+### Processing multiple instructions
 
 ```rust
 use product_os_escp_parser::ESCParser;
@@ -100,7 +96,7 @@ fn main() {
 }
 ```
 
-### Working with Graphics Data
+### Working with graphics data
 
 ```rust
 use product_os_escp_parser::ESCDefineGraphicsData;
@@ -114,16 +110,16 @@ fn main() {
 }
 ```
 
-## Supported Protocols
+## Supported protocols
 
-- **ESC/POS**: Point of sale receipt printer protocol
+- **ESC/POS**: Point-of-sale receipt printer protocol
 - **ESC/P**: Standard Epson printer control language
 - **ESC/P2**: Extended Epson protocol with advanced features
 - **9-Pin**: Legacy 9-pin dot matrix printer support
 
-## API Overview
+## API overview
 
-### Core Types
+### Core types
 
 - `ESCParser` - Main parser struct
 - `ESCInstruction` - Represents a parsed instruction
@@ -138,7 +134,7 @@ fn main() {
 - `CharacterMode` - Print quality (Draft/LQ)
 - `ESCColor` - Available colors
 
-## Error Handling
+## Error handling
 
 The parser returns `Result<(), ESCParserError>` when processing instructions:
 
@@ -156,24 +152,6 @@ match parser.process_instructions(&mut data) {
 }
 ```
 
-## Testing
-
-Run the crate's unit, integration, and documentation tests from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```

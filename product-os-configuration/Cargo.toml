@@ -1,6 +1,6 @@
 [package]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85

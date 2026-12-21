@@ -1,4 +1,4 @@
-# Product OS : Models
+# Product OS Models
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-models)](https://crates.io/crates/product-os-models)
 [![Documentation](https://docs.rs/product-os-models/badge.svg)](https://docs.rs/product-os-models)
@@ -7,9 +7,9 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-models)
 
-Unified ML platform library: LLM inference, classical ML, deep learning training, and custom model building
+LLM inference, classical machine learning, deep learning training and custom models.
 
-## Feature Flags
+## Feature flags
 
 - `default`: Enables `std`, `llm`, and `llm-api` features
 - `std`: Standard library support
@@ -23,7 +23,7 @@ Unified ML platform library: LLM inference, classical ML, deep learning training
 - `metal`: Apple Metal acceleration
 - `accelerate`: Apple Accelerate framework
 - `cuda`: NVIDIA CUDA acceleration
-- Remote Hugging Face and URL model downloads are disabled until their clients can use the restricted hybrid-quantum TLS provider; local model loading remains available.
+- Remote Hugging Face and URL model downloads are disabled until their clients can use the restricted hybrid-quantum TLS provider. Local model loading remains available.
 - `classical`: Classical ML algorithms
 - `data`: Data loading and schema inference
 - `preprocessing`: Feature engineering pipelines
@@ -43,7 +43,6 @@ Unified ML platform library: LLM inference, classical ML, deep learning training
 - `ml-full`: All ML toolkit modules (no LLM)
 - `all`: Everything (ML + LLM + all API backends)
 
-
 ## Installation
 
 ```toml
@@ -51,33 +50,18 @@ Unified ML platform library: LLM inference, classical ML, deep learning training
 product-os-models = "0.0.16"
 ```
 
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
-
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-models](https://docs.rs/product-os-models).
 
-
 ## Overview
 
-Product OS : Models is a unified ML platform library providing LLM inference, classical ML, deep learning training, and custom model building — all behind feature flags for minimal dependency footprint.
-
-Product OS : Models provides capabilities and tooling for running different models, including natural language models, classical machine learning, and deep learning architectures.
+Models provides LLM inference, classical machine learning, deep learning training and custom models. Enable features for the backends you need.
 
 
-## Installation
+## Installation examples
 
-Use the Rust crate package manager [cargo](https://www.rust-lang.org/tools/install) to install Product OS : Models.
-
-```bash
-cargo add product-os-models
-```
-
-or add Product OS : Models to your cargo.toml ```[dependencies]``` section.
-
-```toml
-product-os-models = { version = "0.0.15", features = [], default-features = true, optional = false }
-```
+Add Product OS Models to the `[dependencies]` section of your `Cargo.toml`.
 
 ## Features
 
@@ -92,7 +76,7 @@ The crate provides the following model APIs.
 - Streaming support for all API-based implementations
 
 ### ML Toolkit
-- Classical ML: linear regression, logistic regression, SVM, decision trees, random forests, k-means, DBSCAN, KNN, PCA, and more
+- Classical ML: linear regression, logistic regression, SVM, decision trees, random forests, k-means, DBSCAN, KNN and PCA
 - Deep learning: MLP, CNN (Simple, VGG, ResNet), RNN (Vanilla, LSTM, GRU), and Transformer (text classifier, ViT)
 - Data loading, schema inference, and preprocessing pipelines
 - Experiment tracking and hyperparameter tuning (grid, random, Bayesian)
@@ -114,7 +98,7 @@ The crate provides the following model APIs.
 Enable `web` to publish or consume a runtime-neutral manifest without enabling native inference:
 
 ```toml
-product-os-models = { version = "0.0.15", default-features = false, features = ["web"] }
+product-os-models = { version = "0.0.16", default-features = false, features = ["web"] }
 ```
 
 ```rust
@@ -128,12 +112,12 @@ validate_manifest(&manifest)?;
 When this crate should use a particular browser runtime, pair `web` with that runtime's feature:
 
 ```toml
-product-os-models = { version = "0.0.15", default-features = false, features = ["web", "web-transformers-js"] }
+product-os-models = { version = "0.0.16", default-features = false, features = ["web", "web-transformers-js"] }
 ```
 
-Available runtime features are `web-webllm`, `web-transformers-js`, `web-onnxruntime-web`, and `web-wllama`. Each one includes `web`. Use `validate_manifest_for_enabled_runtimes` to reject manifest variants that this build has not enabled. The `web` feature by itself still supports runtime-neutral manifest validation. These Cargo features do not install browser packages; the web application must also include the JavaScript runtime it uses.
+Available runtime features are `web-webllm`, `web-transformers-js`, `web-onnxruntime-web`, and `web-wllama`. Each one includes `web`. Use `validate_manifest_for_enabled_runtimes` to reject manifest variants that this build has not enabled. The `web` feature by itself still supports runtime-neutral manifest validation. These Cargo features do not install browser packages. The web application must also include the JavaScript runtime it uses.
 
-Each manifest variant names exactly one runtime and its artifact format; model artifacts are not assumed to be portable between WebLLM, Transformers.js, and ONNX Runtime Web. This Rust feature only describes and validates metadata. Browser loading, WebGPU detection, worker lifecycle, and inference belong to JavaScript adapters. See [`docs/browser-inference.md`](https://github.com/eremyjay/product-os/blob/main/product-os-models/docs/browser-inference.md), the [JSON Schema](https://github.com/eremyjay/product-os/blob/main/product-os-models/schema/web-model-manifest.schema.json), and [example manifests](https://github.com/eremyjay/product-os/tree/main/product-os-models/examples/web).
+Each manifest variant names exactly one runtime and its artifact format. Model artifacts are not assumed to be portable between WebLLM, Transformers.js, and ONNX Runtime Web. This Rust feature only describes and validates metadata. Browser loading, WebGPU detection, worker lifecycle, and inference belong to JavaScript adapters. See [`docs/browser-inference.md`](https://github.com/eremyjay/product-os/blob/main/product-os-models/docs/browser-inference.md), the [JSON Schema](https://github.com/eremyjay/product-os/blob/main/product-os-models/schema/web-model-manifest.schema.json), and [example manifests](https://github.com/eremyjay/product-os/tree/main/product-os-models/examples/web).
 
 ### Using Ollama
 
@@ -154,7 +138,7 @@ let response = runner.execute("Your input here", &mut model, false).await?;
 
 ### Using Codex CLI
 
-Enable `llm-cli` + `llm-codex-cli` on `product-os-models`, then:
+Enable `llm-cli` and `llm-codex-cli` to use the Codex CLI backend.
 
 ```rust,ignore
 use product_os_models::backends::codex_cli::CodexCli;
@@ -240,15 +224,11 @@ let mut runner = ModelRunner::Burn(burn_backend);
 let response = runner.execute("Your input here", &mut model, false).await?;
 ```
 
-**Note**: The Burn backend is currently experimental. It provides:
-- Higher-level abstractions over Candle operations
-- Better backend portability
-- Inference-focused implementation
-- Requires the `burn-backend` feature flag
+The experimental Burn backend supports inference through Candle. Enable it with the `burn-backend` feature.
 
 To enable:
 ```toml
-product-os-models = { version = "0.0.15", features = ["burn-backend"] }
+product-os-models = { version = "0.0.16", features = ["burn-backend"] }
 ```
 
 ### Default Ports
@@ -260,7 +240,7 @@ product-os-models = { version = "0.0.15", features = ["burn-backend"] }
 
 ### Model Configuration
 
-All API-based implementations (Ollama, vLLM, SGLang, MAX) use the `external_model_name` field in `ModelDefinition` to specify the model identifier. This unified approach works across all backends:
+All API-based implementations (Ollama, vLLM, SGLang, MAX) use the `external_model_name` field in `ModelDefinition` to specify the model identifier. For example,
 
 ```rust
 use product_os_models::model::ModelDefinition;
@@ -278,16 +258,6 @@ You can override the model name at runtime using `Parameters::api_model_name`:
 params.api_model_name = Some("different-model-name".to_string());
 ```
 
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
@@ -295,34 +265,62 @@ This project is licensed under the [Apache License 2.0](https://www.apache.org/l
 ## Additional feature flags
 
 - `core` exposes lightweight traits, types, and errors without model runtimes.
-- `ort-runtime` and `ort-cuda` enable ONNX Runtime and its CUDA execution provider. A compatible ONNX Runtime library must be provisioned by the host; the crate does not download native binaries during builds.
+- `ort-runtime` and `ort-cuda` enable ONNX Runtime and its CUDA execution provider. A compatible ONNX Runtime library must be provisioned by the host. The crate does not download native binaries during builds.
 - `gguf_llm` enables quantized GGUF/GGML local LLM loading.
 - `dl-autoencoder`, `dl-embedding`, `dl-gan`, `dl-segmentation`, `dl-seq2seq`, `dl-detection`, `dl-gnn`, `dl-diffusion`, `dl-forecasting`, and `dl-multi-task` enable the corresponding deep-learning module surfaces.
 - `rl` enables reinforcement-learning support.
 - `store` enables persistent experiment storage through `product-os-store`.
 
-
 ### Experiment metric diagnostics
 
-`ExperimentMetricLogger::new_with_log_trace` accepts the consuming host's event hook; `new` retains a no-op hook. Writes are best-effort tasks on the current Tokio runtime, not blocking writes or a shutdown flush. `with_event_context` carries approved request/trace identifiers into those tasks without exposing run IDs or metric names.
+`ExperimentMetricLogger::new_with_log_trace` accepts the host's event hook. `new` uses a no-op hook. Writes run as best-effort tasks on the current Tokio runtime. They do not block or flush at shutdown. `with_event_context` carries approved request and trace identifiers into those tasks without exposing run IDs or metric names.
 
-Events distinguish absent runtime, task submission return, store acknowledgment, typed store failure and queued/running task interruption. Epoch requests include batch size and explicitly identify empty batches. Fields include the stage, training step, elapsed duration and whether values are finite, but exclude values, names, free-form messages and raw errors. Store acknowledgment does not establish durable persistence for an in-memory backend; failed/dropped writes can have uncertain effects. Submission records may appear after terminal records on another thread.
+Events distinguish absent runtime, task submission return, store acknowledgment, typed
+store failure and queued/running task interruption. Epoch requests include batch size and
+explicitly identify empty batches.
 
-The tracing adapter exports `product_os_models_default_policy`, also included in its server fallback. Frequent submissions, epoch requests and store acknowledgments use Debug; absent-runtime and interrupted writes use Warn; store errors use Error. Hosts remain responsible for injecting a hook, enabling the desired level and installing a sink. Provider, local inference and other model pathways require their own diagnostic coverage.
+Fields include the stage, training step, elapsed duration and whether values are finite,
+but exclude values, names, free-form messages and raw errors. Store acknowledgment does
+not establish durable persistence for an in-memory backend. Failed/dropped writes can have
+uncertain effects.
 
+Submission records may appear after terminal records on another thread.
+
+The tracing adapter exports `product_os_models_default_policy`, also included in its
+server fallback. Frequent submissions, epoch requests and store acknowledgments use Debug.
+Absent-runtime and interrupted writes use Warn. Store errors use Error. Hosts remain
+responsible for injecting a hook, enabling the desired level and installing a sink.
+
+Provider, local inference and other model pathways require their own diagnostic coverage.
 
 ### API response diagnostics
 
-With `llm-api`, `ModelResponse::with_log_trace` attaches a host hook and `with_event_context` supplies approved correlation identifiers. Events report typed body failures, skipped read errors, non-data frames, missing streams, HTTP/provider rejections, parser categories, incomplete generation, recognized completion markers, drain stops and dropped frame-read waits. Fields contain status, stage, frame/byte/error counts and elapsed time; prompts, output, reasoning content, tool arguments, URLs and error bodies are excluded from this structured path. Existing opt-in raw transport debugging is separate.
+With `llm-api`, `ModelResponse::with_log_trace` attaches a host hook and
+`with_event_context` supplies approved correlation identifiers. Events report typed body
+failures, skipped read errors, non-data frames, missing streams, HTTP/provider rejections,
+parser categories, incomplete generation, recognized completion markers, drain stops and
+dropped frame-read waits.
 
-This instrumentation preserves parser behavior: the frame loop still skips body errors, the SSE parser can skip invalid or split chunks, and aggregate draining can stop after six empty token results. Logs make those limitations visible; they do not turn partial output into a successful response or authorize retries. EOF, completion markers, valid output and downstream tool effects are distinct. Dropping a read does not prove remote generation stopped, and abandoning a response between reads has no new drop event.
+Fields contain status, stage, frame/byte/error counts and elapsed time. Prompts, output,
+reasoning content, tool arguments, URLs and error bodies are excluded from this structured
+path. Existing opt-in raw transport debugging is separate.
 
-The tracing adapter's Models policy handles these events through the server fallback. AgentSession accepts a hook, and the agent runner passes its existing hook to the session and returned responses; other direct backend consumers must attach their own hook. CLI-only and pre-response transport paths require further instrumentation.
+This instrumentation preserves parser behavior: the frame loop still skips body errors,
+the SSE parser can skip invalid or split chunks, and aggregate draining can stop after six
+empty token results. Logs make those limitations visible.
 
-API backend hosts can call `ModelRunner::set_log_trace` (or the corresponding
-Ollama, VLlm, SGLang or Max setter) before execution. The hook reaches the HTTP
-client's configuration/transport diagnostics and returned `ModelResponse` objects.
-Existing requests/responses retain their selected hook. Agents sessions propagate
-their hook on initial setup and model configuration changes. This HTTP hook does
-not instrument CLI or local inference backends, and default constructors remain
-silent until a host supplies a hook.
+They do not turn partial output into a successful response or authorize retries. EOF,
+completion markers, valid output and downstream tool effects are distinct. Dropping a read
+does not prove remote generation stopped, and abandoning a response between reads has no
+new drop event.
+
+The tracing adapter's Models policy handles these events through the server fallback. AgentSession accepts a hook, and the agent runner passes its existing hook to the session and returned responses. Other direct backend consumers must attach their own hook. CLI-only and pre-response transport paths require further instrumentation.
+
+API backend hosts can call `ModelRunner::set_log_trace` (or the corresponding Ollama,
+VLlm, SGLang or Max setter) before execution. The hook reaches the HTTP client's
+configuration/transport diagnostics and returned `ModelResponse` objects. Existing
+requests/responses retain their selected hook.
+
+Agents sessions propagate their hook on initial setup and model configuration changes.
+This HTTP hook does not instrument CLI or local inference backends, and default
+constructors remain silent until a host supplies a hook.

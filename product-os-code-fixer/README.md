@@ -1,4 +1,4 @@
-# Product OS : Code Fixer
+# Product OS Code Fixer
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-code-fixer)](https://crates.io/crates/product-os-code-fixer)
 [![Documentation](https://docs.rs/product-os-code-fixer/badge.svg)](https://docs.rs/product-os-code-fixer)
@@ -6,9 +6,9 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-code-fixer)
 
-CLI to scan Rust crates for stubs and code-quality findings; report or suggest fixes.
+A CLI that scans Rust crates for stubs and code-quality issues. It can report findings, suggest fixes, or apply supported fixes.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -27,19 +27,16 @@ CLI to scan Rust crates for stubs and code-quality findings; report or suggest f
 
 **`default` features:** `clippy`, `rustfmt`, `audit`, `sandbox`
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-code-fixer = "0.0.6"
+product-os-code-fixer = "0.0.8"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Binaries
 
-- `code-fixer` — run with `cargo run --release --bin code-fixer` from `product-os-code-fixer`
+- `code-fixer`. Install with `cargo install product-os-code-fixer`.
 
 ## Documentation
 
@@ -47,40 +44,25 @@ Full API documentation is available at [docs.rs/product-os-code-fixer](https://d
 
 ## Overview
 
-Product OS : Code Fixer is a CLI that scans Rust crates for stubs, code-quality issues, and fixable problems. It reports findings in human, JSON, SARIF, or structured suggestions format, and can suggest or apply fixes (e.g. `cargo fmt`, `cargo clippy --release --fix`). When a checker fails (e.g. rustfmt, tests, edition), the report includes the command output so you can see exactly what failed.
+Code Fixer scans Rust crates for stubs and code-quality issues. It can report findings as text, JSON, SARIF or structured suggestions and can apply supported fixes.
 
+When a checker fails, the report includes relevant command output.
 
 ## Features
 
 - **Stub and comment scan**: Detect `todo!()`, `unimplemented!()`, `unreachable!()`, and `// TODO`, `// FIXME`, `// STUB` in `.rs` files.
 - **Clippy**: Run `cargo clippy --release` and map lints to findings with remediation URLs.
-- **Rustfmt**: Check formatting with `cargo fmt -- --check`; apply with `cargo fmt`.
+- **Rustfmt**: Check formatting with `cargo fmt -- --check`. Apply with `cargo fmt`.
 - **Audit**: Map `cargo audit` vulnerabilities to findings.
-- **Failure details**: Findings from subprocess checkers (rustfmt, tests, edition) include a snippet of command output so you see what failed, not just that it failed.
+- **Failure details**: Findings from subprocess checkers include a snippet of command output.
 - **Modes**: Report only, suggest (with fix commands), or apply (interactive or `--apply`).
-- **Output formats**: Human-readable, JSON, SARIF 2.1.0, and structured suggestions for editors/IDEs.
-- **Baseline**: Suppress known findings via a baseline file; only new findings affect exit code.
+- **Output formats**: Human-readable, JSON, SARIF 2.1.0, and structured suggestions for editors and IDEs.
+- **Baseline**: Suppress known findings via a baseline file. Only new findings affect exit code.
 - **Optional**: Scripts, custom tools, tests checker, dependency checkers, secrets scan, edition checker, LLM analysis, watch mode, sandbox.
-
-## Installation
-
-From the workspace (this repo):
-
-```bash
-cargo build -p product-os-code-fixer --release
-```
-
-Or from the crate directory:
-
-```bash
-cd product-os-code-fixer && cargo install --path .
-```
-
-The binary is named `code-fixer`.
 
 ## Quick start
 
-Run from the crate root (directory containing `Cargo.toml`):
+To scan a crate in the current directory, run
 
 ```bash
 code-fixer --path . --mode report --format human
@@ -98,47 +80,47 @@ This runs enabled checkers (stub, clippy, rustfmt, audit by default) and prints 
 | `--format` | `human` \| `json` \| `sarif` \| `suggestions-json` | `human` |
 | `--fail-on` | Exit with code 1 if any finding has this severity or higher: `error` \| `warning` \| `info` \| `none` | `error` |
 | `--output-file` | Write report to this file instead of stdout (parent dirs created if needed) | (stdout) |
-| `--no-sandbox` | Disable sandbox; run subprocess commands (e.g. cargo, clippy) with plain `std::process` | (sandbox when feature enabled) |
+| `--no-sandbox` | Disable sandbox. Run subprocess commands (e.g. cargo, clippy) with plain `std::process` | (sandbox when feature enabled) |
 | `--dry-run` | In apply mode: print what would run (cargo fmt, cargo clippy --release --fix) but do not run | `false` |
 | `--apply` | In apply mode: apply fixes without prompting | `false` |
 | `--update-baseline` | Write current findings to baseline file (then exit 0) | `false` |
 | `--changed-since` | Report only findings in files changed since ref (e.g. `HEAD`) | (none) |
 | `--unified-diff` | In suggest mode: output a unified diff (patch) instead of report | `false` |
-| `--no-cache` | Disable cache; re-run all checkers | `false` |
+| `--no-cache` | Disable cache. Re-run all checkers | `false` |
 | `--watch` | Watch crate for file changes and re-run (requires feature `watch`) | `false` |
 
 ## Modes
 
-- **report** (default): List all findings (stub, clippy, rustfmt, audit, etc.). When a checker runs a command that fails, the finding includes the command output (e.g. rustfmt diff, test failure log, edition fix output).
+- **report** (default). List findings from the enabled checkers. Failed commands include relevant output.
 - **suggest**: Same as report, plus print suggestion lines (e.g. "run: cargo clippy --release --fix").
-- **apply**: After report, if there are fixable findings (rustfmt, clippy), prompt to apply. Fix order: **rustfmt** then **clippy**. Use `--apply` to skip the prompt; use `--dry-run` to only print the commands that would run.
+- **apply**: After report, if there are fixable findings (rustfmt, clippy), prompt to apply. Fix order: **rustfmt** then **clippy**. Use `--apply` to skip the prompt. Use `--dry-run` to only print the commands that would run.
 
 ## Checkers (default features)
 
 By default the following checkers are enabled (build with `default` features):
 
 - **stub**: In-process scan for `todo!()`, `unimplemented!()`, `unreachable!()`, and `// TODO`, `// FIXME`, `// STUB`.
-- **clippy**: `cargo clippy --release --message-format=json`; findings include remediation URLs to the Clippy lint docs.
-- **rustfmt**: `cargo fmt -- --check`; when formatting fails, the finding includes the diff or file list from the command output; apply with `cargo fmt`.
-- **audit**: `cargo audit --json`; maps vulnerabilities to findings (no apply; suggest "update dependencies").
+- **clippy**: `cargo clippy --release --message-format=json`. Findings include remediation URLs to the Clippy lint docs.
+- **rustfmt**: `cargo fmt -- --check`. When formatting fails, the finding includes the diff or file list from the command output. Apply with `cargo fmt`.
+- **audit**: `cargo audit --json`. Maps vulnerabilities to findings (no apply. Suggest "update dependencies").
 
-Config: `[checkers]` with `parallel = true` to run read-only checkers in parallel; `enable = ["stub", "clippy"]` to run only those.
+Under `[checkers]`, set `parallel = true` to run read-only checkers in parallel. Set `enable = ["stub", "clippy"]` to run only those checkers.
 
 ## Optional checkers
 
 Enable with `--features scripts`, etc., and list in `checkers.enable`:
 
-- **scripts** (`scripts`): Run config-defined scripts; stdout parsed as `path:line: message`. Config: `[checkers.scripts]` list of `{ path, args? }`.
-- **custom_tools** (`custom_tools`): Run allowlisted commands from config; parsers: `line` (path:line: msg), `regex`, `json`. Config: `[checkers.custom_tools]` list of `{ command, args?, output_parser?, pattern? }`.
-- **tests** (`tests_checker`): `cargo test --release --no-fail-fast`; map failures to findings (category `test`). When tests fail without a parsed location, the finding includes the test output so you can see which test failed and why.
-- **dependency_checkers** (`dependency_checkers`): `cargo outdated`, `cargo udeps`; findings for outdated/unused deps (category `deps`).
-- **secrets_scan** (`secrets_scan`): In-process scan for common secret patterns (API keys, passwords, bearer tokens); category `secrets`.
-- **edition** (`edition`): `cargo fix --edition --dry-run`; migration hints (category `edition`). When changes are reported, the finding includes the command output.
+- **scripts** (`scripts`): Run config-defined scripts. Stdout parsed as `path:line: message`. Config: `[checkers.scripts]` list of `{ path, args? }`.
+- **custom_tools** (`custom_tools`): Run allowlisted commands from config. Parsers: `line` (path:line: msg), `regex`, `json`. Config: `[checkers.custom_tools]` list of `{ command, args?, output_parser?, pattern? }`.
+- **tests** (`tests_checker`). Runs Cargo tests and reports failures. If a location is unavailable, the finding includes the command output.
+- **dependency_checkers** (`dependency_checkers`): `cargo outdated`, `cargo udeps`. Findings for outdated/unused deps (category `deps`).
+- **secrets_scan** (`secrets_scan`): In-process scan for common secret patterns (API keys, passwords, bearer tokens). Category `secrets`.
+- **edition** (`edition`): `cargo fix --edition --dry-run`. Migration hints (category `edition`). When changes are reported, the finding includes the command output.
 
 ## LLM, cache, watch, and structured suggestions
 
-- **LLM** (feature `llm`): Send code context to OpenAI, Anthropic, Ollama, or vLLM; parse response into findings (category `llm`). Config: `[llm]` with `provider`, `model`, `base_url` (optional), `api_key_env` (env var for API key). See [docs/llm.md](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/llm.md).
-- **Cache**: Checker outputs are cached by (checker id, crate path, source hash). Use `--no-cache` to disable. Config: `cache_dir` or env `CODE_FIXER_CACHE_DIR`; default is `$XDG_CACHE_HOME/product-os-code-fixer` or `$TMP/product-os-code-fixer`.
+- **LLM** (feature `llm`): Send code context to OpenAI, Anthropic, Ollama, or vLLM. Parse response into findings (category `llm`). Config: `[llm]` with `provider`, `model`, `base_url` (optional), `api_key_env` (env var for API key). See [docs/llm.md](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/llm.md).
+- **Cache**: Checker outputs are cached by (checker id, crate path, source hash). Use `--no-cache` to disable. Config: `cache_dir` or env `CODE_FIXER_CACHE_DIR`. Default is `$XDG_CACHE_HOME/product-os-code-fixer` or `$TMP/product-os-code-fixer`.
 - **Watch** (feature `watch`): `--watch` watches the crate path and re-runs the pipeline after a short debounce (500 ms) on file changes.
 - **Structured suggestions**: `--format suggestions-json` emits a JSON array of `{ path, range: { start_line, end_line?, start_col?, end_col? }, replacement_text?, description, command? }` for IDE/editor consumption.
 
@@ -162,7 +144,7 @@ from structured diagnostics.
 
 ## Unified diff (suggest mode)
 
-With `--unified-diff`, suggest mode writes a single unified diff (patch) to stdout or `--output-file`. Grouped by file; findings without replacement text appear as comment lines.
+With `--unified-diff`, suggest mode writes a single unified diff (patch) to stdout or `--output-file`. Grouped by file. Findings without replacement text appear as comment lines.
 
 ## Sandbox (optional feature)
 
@@ -213,28 +195,18 @@ Use `--output-file out.json` to write the report to a file. Parent directories a
 
 ## Exit codes
 
-- **0** — No findings at or above `--fail-on` severity (and no tool error).
-- **1** — At least one finding at or above `--fail-on`, or a checker/tool error.
-- **2** — Invalid CLI args or config (e.g. path is not a crate root).
+- **0**. No findings at or above `--fail-on` severity (and no tool error).
+- **1**. At least one finding at or above `--fail-on`, or a checker/tool error.
+- **2**. Invalid CLI args or config (e.g. path is not a crate root).
 
 Example: with `--fail-on warning`, if any warning or error finding exists, the process exits with code 1. With `--fail-on error`, only error-level findings cause exit 1.
 
 ## Guides
 
-- [Config reference](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/config.md) — All config keys and env vars.
-- [Checker reference](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/checkers.md) — Every checker, when to use, requirements.
-- [LLM setup](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/llm.md) — Providers, env vars, base URL.
-- [CI and pre-commit](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/ci.md) — GitHub Actions, pre-commit, exit codes.
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
+- [Config reference](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/config.md). All config keys and env vars.
+- [Checker reference](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/checkers.md). Every checker, when to use, requirements.
+- [LLM setup](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/llm.md). Providers, env vars, base URL.
+- [CI and pre-commit](https://github.com/eremyjay/product-os/blob/main/product-os-code-fixer/docs/ci.md). GitHub Actions, pre-commit, exit codes.
 
 ## License
 

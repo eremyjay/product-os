@@ -1,4 +1,4 @@
-# Product OS : Proxy
+# Product OS Proxy
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-proxy)](https://crates.io/crates/product-os-proxy)
 [![Documentation](https://docs.rs/product-os-proxy/badge.svg)](https://docs.rs/product-os-proxy)
@@ -9,11 +9,11 @@
 
 HTTP and HTTPS interception proxy based on hudsucker, with optional VPN and Tor tunneling.
 
-## Feature Flags
+## Feature flags
 
-Product OS : Proxy uses feature flags to minimize dependencies and binary size:
+Product OS Proxy uses feature flags to minimize dependencies and binary size:
 
-- **`default`**: Enables `decoder`, `rcgen_ca`, `rustls_client`, and `http2` (recommended for most use cases)
+- **`default`**: Enables `decoder`, `rcgen_ca`, `rustls_client`, and `http2` (enabled by default)
 - **`decoder`**: HTTP content encoding/decoding support (gzip, brotli, deflate, zstd)
 - **`http2`**: HTTP/2 protocol support
 - **`rcgen_ca`**: Certificate authority using rcgen (recommended, pure Rust)
@@ -23,20 +23,16 @@ Product OS : Proxy uses feature flags to minimize dependencies and binary size:
 - **`interactive`**: Enable interactive prompts
 - **`cli`**: Enable the command-line interface and its interactive prompts
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-proxy = "0.0.28"
+product-os-proxy = "0.0.30"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-proxy](https://docs.rs/product-os-proxy).
-
 
 ## Capabilities
 
@@ -46,10 +42,10 @@ Full API documentation is available at [docs.rs/product-os-proxy](https://docs.r
 - **Content Decoding**: Support for gzip, brotli, deflate, and zstd compression (with `decoder` feature)
 - **VPN Tunneling**: Route proxy traffic through VPN connections (with `vpn` feature)
 - **Relay Transport**: Use a configured Product OS Relay runtime (with `relay` feature)
-- **⚡ HTTP/2 Support**: Full HTTP/2 protocol support (with `http2` feature)
+- **HTTP/2 Support**: Full HTTP/2 protocol support (with `http2` feature)
 - **Custom Middleware**: Implement custom request/response handlers
 
-## Quick Start
+## Quick start
 
 ### Basic Proxy
 
@@ -178,12 +174,6 @@ cargo run --release --features cli --bin pos-proxy -- cert status
 | `chromium-profile` | Chrome/Chromium profile NSS databases |
 | `macos-user` | macOS login keychain without sudo |
 
-### Active HTTPS probe
-
-When `activeHttpsProbe` is `true`, the proxy waits until its listen port accepts connections, then performs a CONNECT + TLS request to `example.com:443` through itself using only the managed CA as trust anchor. This validates end-to-end MITM signing after store trust checks pass.
-
-The probe runs **after** the proxy starts (not during preflight store checks). Use `pos-proxy cert guide` → “Run active HTTPS self-test” when the proxy is already running.
-
 ### Interactive cert guide
 
 `pos-proxy cert guide` launches a dialoguer menu (with `--features cli`):
@@ -192,8 +182,7 @@ The probe runs **after** the proxy starts (not during preflight store checks). U
 2. Manual steps
 3. Export CA to Desktop
 4. Re-check trust status
-5. Run active HTTPS self-test through proxy
-6. Skip
+5. Skip
 
 ### mkcert migration
 
@@ -217,7 +206,7 @@ let ca = Proxy::generate_certificate_authority(None); // in-memory CA
 let managed = Proxy::load_or_create_managed_certificate_authority(None)?;
 ```
 
-**Security:** Configure proxy clients to trust the proxy CA certificate while keeping certificate verification enabled. Never bypass certificate validation. Never share the CA private key; store it securely with appropriate access controls.
+Configure proxy clients to trust the proxy CA certificate while keeping certificate verification enabled. Never bypass certificate validation. Never share the CA private key. Store it securely with appropriate access controls.
 
 ## TLS compatibility
 
@@ -233,12 +222,17 @@ let config = NetworkProxy {
     ..Default::default()
 };
 ```
+External HTTPS `CONNECT` traffic then passes through as an opaque byte tunnel, so the
+client and destination negotiate TLS directly. This supports their mutually compatible
+legacy TLS versions and non-quantum algorithms, but the proxy cannot inspect or modify the
+encrypted HTTP traffic.
 
-External HTTPS `CONNECT` traffic then passes through as an opaque byte tunnel, so the client and destination negotiate TLS directly. This supports their mutually compatible legacy TLS versions and non-quantum algorithms, but the proxy cannot inspect or modify the encrypted HTTP traffic. Product OS local pseudo-hosts remain interceptable for bootstrap and control pages. The TLS version requirement for intercepted connections is unchanged.
+Product OS local pseudo-hosts remain interceptable for bootstrap and control pages. The
+TLS version requirement for intercepted connections is unchanged.
 
 ## Configuration boundary
 
-`NetworkProxy`, `NetworkProxyCertificateAuthority`, and related MITM types are owned by **product-os-proxy**. Downstream crates (`product-os-agents-browser`, `product-os-runner`) depend on `product-os-proxy` for proxy configuration and CA material — they should not duplicate proxy config structs or path-resolution logic. Use `load_certificate_authority` and `LoadedCa::to_managed_config()` when you need a managed CA from loaded cert/key paths.
+`NetworkProxy`, `NetworkProxyCertificateAuthority`, and related MITM types belong to `product-os-proxy`. Downstream crates use its configuration and CA types. Use `load_certificate_authority` and `LoadedCa::to_managed_config()` to build a managed CA from certificate and key paths.
 
 ## Architecture
 
@@ -267,20 +261,6 @@ graph LR
 8. **Response Processing**: Apply middleware transformations
 9. **Return Response**: Send response back to client
 
-## Examples
-
-See the [`examples/`](https://github.com/eremyjay/product-os/tree/main/product-os-proxy/examples) directory for complete working examples:
-
-- [`basic_proxy.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-proxy/examples/basic_proxy.rs) - Minimal proxy setup
-- [`custom_middleware.rs`](https://github.com/eremyjay/product-os/blob/main/product-os-proxy/examples/custom_middleware.rs) - Custom request/response handling
-
-Run examples with:
-
-```bash
-cargo run --release --example basic_proxy --features="default"
-cargo run --release --example custom_middleware --features="default"
-```
-
 ## Connection handling
 
 - **Async I/O**: Uses Tokio
@@ -289,7 +269,7 @@ cargo run --release --example custom_middleware --features="default"
 - **Certificate Caching**: Caches generated certificates to reduce overhead
 - **Parallel Processing**: Handles multiple connections concurrently
 
-## Security Considerations
+## Security considerations
 
 When using MITM proxying, be aware of security implications:
 
@@ -313,52 +293,20 @@ The `Proxy` struct is not `Send` or `Sync` by design, as it manages mutable stat
 
 This crate requires Rust 1.85 or later.
 
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-cargo doc --release
-```
-
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
+## Operational diagnostics
 
-### Operational explanations
+Proxy events include a reason, stage and explanation. Listener failures retain
+typed OS cause categories without raw error messages or endpoint values.
 
-Proxy lifecycle/network events include required reviewed explanations and finite
-reason/stage categories. They suggest relevant checks without claiming an exact
-cause from a generic error. Immediate HTTP response records distinguish status
-classes and upgrade acknowledgments; they do not confirm full body delivery or
-remote application effects. Agents Browser preserves these fields. Typed dependency
-causes and live runtime scenario coverage remain incomplete.
+Immediate response events distinguish completed, rejected, failed and unexpected
+statuses. They do not confirm that the full body reached the client.
+Shutdown events report the number of tracked connections and elapsed drain time.
+A stop-wait timeout can occur before the drain completes.
 
-Listener bind/accept failures preserve typed OS cause categories and reviewed checks,
-including address conflicts, permissions and resource pressure. These optional cause
-fields exclude raw errors and endpoint values; generic lifecycle explanations remain
-available for call sites that do not yet preserve a typed dependency error.
-
-HTTP response codes now select `request.completed` (100–399), `request.rejected`
-(400–499), `request.failed` (500–599), or `request.unexpected_status` (other).
-Agents Browser renders these at Debug, Warn, Error and Warn respectively. Consumers
-that filtered only `request.completed` must include the new codes to retain error
-response visibility. Only one immediate-response event is emitted per request.
-
-Shutdown completion includes tracked connections at drain entry and elapsed drain
-time. Stop-wait timeouts include measured duration and the configured limit. A
-caller timeout may precede later drain completion; neither record confirms rollback
-of upstream work or termination of detached upgraded tunnels.
-
-### Additional structured-log consumers
-
-`Proxy::add_log_trace` adds a hook alongside the current hook, preserving existing
-consumer counters and attempting both consumers if one returns an error.
-`with_log_trace` continues to replace the configured hook. Additions are not
-deduplicated; explicitly adding the same consumer twice delivers twice. This
-allows an embedding crawler to receive proxy diagnostics without erasing a hook
-configured by its caller. No proxy configuration, traffic or TLS policy changes.
+`Proxy::add_log_trace` adds a hook alongside the existing consumer.
+`with_log_trace` replaces it. Adding the same consumer twice can deliver
+duplicate events.

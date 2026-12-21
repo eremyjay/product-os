@@ -1,6 +1,6 @@
 [package]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -84,10 +84,10 @@ time = { version = "0.3.47", default-features = false, features = ["std"], optio
 x509-parser = { version = "0.16.0", optional = true }
 
 
-product-os-random = { version = "0.0.34", features = [], default-features = false, optional = true }
+product-os-random = { version = "0.0.35", features = [], default-features = false, optional = true }
 libc = { version = "0.2", default-features = false, optional = true }
-product-os-async-executor = { version = "0.0.22", features = [], default-features = false, optional = true }
-product-os-urlencoding = { version = "0.0.4", features = [], default-features = false, optional = true }
+product-os-async-executor = { version = "0.0.23", features = [], default-features = false, optional = true }
+product-os-urlencoding = { version = "0.0.5", features = [], default-features = false, optional = true }
 
 
 [patch.crates-io]

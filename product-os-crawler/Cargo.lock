@@ -2904,7 +2904,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -3001,7 +3001,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",
@@ -3078,14 +3078,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -3113,7 +3113,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-net",
 ]
@@ -3186,7 +3186,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand 0.8.6",
 ]
@@ -3223,14 +3223,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.56"
+version = "0.1.1"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.3"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "axum-extra",
@@ -3263,7 +3263,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -3287,7 +3287,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.67"
+version = "0.1.1"
 dependencies = [
  "axum",
  "hyper",
@@ -3357,7 +3357,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]
@@ -5674,3 +5674,115 @@ dependencies = [
  "cc",
  "pkg-config",
 ]
+
+[[patch.unused]]
+name = "product-os-code-fixer"
+version = "0.0.8"
+
+[[patch.unused]]
+name = "product-os-compute"
+version = "0.0.3"
+
+[[patch.unused]]
+name = "product-os-connector"
+version = "0.0.40"
+
+[[patch.unused]]
+name = "product-os-content-setup"
+version = "0.0.15"
+
+[[patch.unused]]
+name = "product-os-daemon"
+version = "0.0.8"
+
+[[patch.unused]]
+name = "product-os-escp-parser"
+version = "0.0.3"
+
+[[patch.unused]]
+name = "product-os-io-uring"
+version = "0.0.10"
+
+[[patch.unused]]
+name = "product-os-jobs"
+version = "0.0.2"
+
+[[patch.unused]]
+name = "product-os-jsonrpc"
+version = "0.0.7"
+
+[[patch.unused]]
+name = "product-os-mcp"
+version = "0.0.12"
+
+[[patch.unused]]
+name = "product-os-messaging"
+version = "0.1.4"
+
+[[patch.unused]]
+name = "product-os-model-sandbox"
+version = "0.3.2"
+
+[[patch.unused]]
+name = "product-os-models"
+version = "0.0.16"
+
+[[patch.unused]]
+name = "product-os-models-ffi"
+version = "0.1.6"
+
+[[patch.unused]]
+name = "product-os-monitoring"
+version = "0.0.13"
+
+[[patch.unused]]
+name = "product-os-openapi"
+version = "0.0.8"
+
+[[patch.unused]]
+name = "product-os-patchwork"
+version = "0.1.1"
+
+[[patch.unused]]
+name = "product-os-patchwork-mcp"
+version = "0.1.1"
+
+[[patch.unused]]
+name = "product-os-png-encoder"
+version = "0.0.4"
+
+[[patch.unused]]
+name = "product-os-port-knock"
+version = "0.0.2"
+
+[[patch.unused]]
+name = "product-os-print-server"
+version = "0.0.13"
+
+[[patch.unused]]
+name = "product-os-relay"
+version = "0.0.11"
+
+[[patch.unused]]
+name = "product-os-relay-client"
+version = "0.0.11"
+
+[[patch.unused]]
+name = "product-os-usb-mitm"
+version = "0.0.3"
+
+[[patch.unused]]
+name = "product-os-vcs-client"
+version = "0.1.1"
+
+[[patch.unused]]
+name = "product-os-vm"
+version = "0.0.8"
+
+[[patch.unused]]
+name = "product-os-voice"
+version = "0.1.6"
+
+[[patch.unused]]
+name = "product-os-web-analytics"
+version = "0.0.12"

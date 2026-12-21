@@ -62,7 +62,7 @@ mod tests {
     async fn exercise_compressed_streamed_upload<S, B>(service: S)
     where
         S: tower::Service<
-                hyper::Request<product_os_routing::shared::Body>,
+                hyper::Request<product_os_router::shared::Body>,
                 Response = hyper::Response<B>,
                 Error = core::convert::Infallible,
             > + Send,
@@ -70,7 +70,7 @@ mod tests {
         B: Body<Data = Bytes> + Send + 'static,
         B::Error: Into<BoxBodyError> + Send + Sync + 'static,
     {
-        use product_os_routing::shared;
+        use product_os_router::shared;
         use real_std::io::Read as _;
         use tower::ServiceExt as _;
 
@@ -137,7 +137,7 @@ mod tests {
     #[tokio::test]
     async fn compressed_slow_reader_disconnect_is_observed_and_cancels_source() {
         use futures::Stream;
-        use product_os_routing::backend::flow_impl::{
+        use product_os_router::backend::flow_impl::{
             core::body::Body as FlowBody,
             middleware::compression::{CompressionConfig, CompressionLayer},
         };
@@ -236,10 +236,10 @@ mod tests {
     ))]
     #[tokio::test]
     async fn flow_compression_traces_large_download_and_streamed_upload() {
-        use product_os_routing::backend::flow_impl::middleware::compression::{
+        use product_os_router::backend::flow_impl::middleware::compression::{
             CompressionConfig, CompressionLayer,
         };
-        use product_os_routing::shared;
+        use product_os_router::shared;
         use tower::Layer;
 
         let service = tower::service_fn(|request: hyper::Request<shared::Body>| async move {
@@ -270,7 +270,7 @@ mod tests {
     ))]
     #[tokio::test]
     async fn axum_compression_traces_large_download_and_streamed_upload() {
-        use product_os_routing::shared;
+        use product_os_router::shared;
         use tower::Layer;
 
         let service = tower::service_fn(|request: hyper::Request<shared::Body>| async move {

@@ -546,7 +546,7 @@ impl Registry {
         &mut self,
         feature: Arc<dyn product_os_capabilities::Feature>,
         base_path: String,
-        router: &mut product_os_routing::backend::ProductOSRouter,
+        router: &mut product_os_router::backend::ProductOSRouter,
     ) {
         let _ = self.me.features.add(feature, base_path, router).await;
         self.update_me().await;
@@ -557,7 +557,7 @@ impl Registry {
         &mut self,
         feature: Arc<Mutex<dyn product_os_capabilities::Feature>>,
         base_path: String,
-        router: &mut product_os_routing::backend::ProductOSRouter,
+        router: &mut product_os_router::backend::ProductOSRouter,
     ) {
         let _ = self.me.features.add_mut(feature, base_path, router).await;
         self.update_me().await;

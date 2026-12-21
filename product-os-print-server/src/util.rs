@@ -2,7 +2,7 @@ use crate::constants::{KEYWORD, OPERATION_ATTRIBUTES_TAG};
 use crate::encoder::{ProductOSIPPAttribute, ProductOSIPPObject};
 use chrono::{DateTime, Utc};
 use product_os_request::Request;
-use product_os_routing::shared::Body;
+use product_os_router::shared::Body;
 use product_os_utilities::ProductOSError;
 use serde_json::Value;
 

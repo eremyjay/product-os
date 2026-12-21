@@ -1,4 +1,9 @@
 # Product OS Router
 
-Axum routing exports for Product OS applications. Use `product-os-flow` for Flow
-routing or `product-os-routing` to support either backend.
+Shared HTTP route registration for Product OS applications and integrations.
+Flow is the default backend. To use Axum instead, disable default features and
+enable `framework_axum`. Select exactly one backend feature.
+
+```toml
+product-os-router = { version = "0.1.2", default-features = false, features = ["framework_axum"] }
+```

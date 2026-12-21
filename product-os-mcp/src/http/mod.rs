@@ -8,7 +8,7 @@ use std::sync::Arc;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine;
 use futures::StreamExt;
-use product_os_routing::{HeaderMap, IntoResponse};
+use product_os_router::{HeaderMap, IntoResponse};
 use product_os_server::{Body, Event, Json, ProductOSServer, Response, Sse, State, StatusCode};
 use serde_json::{json, Value};
 use tokio_stream::wrappers::BroadcastStream;

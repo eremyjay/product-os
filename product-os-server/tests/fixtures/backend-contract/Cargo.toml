@@ -8,20 +8,20 @@ publish = false
 
 [features]
 default = []
-flow = ["product-os-routing/framework_flow", "product-os-server/framework_flow"]
-axum = ["product-os-routing/framework_axum", "product-os-server/framework_axum"]
-legacy-api = ["product-os-routing/legacy-api", "product-os-server/legacy-api"]
+flow = ["product-os-router/framework_flow", "product-os-server/framework_flow"]
+axum = ["product-os-router/framework_axum", "product-os-server/framework_axum"]
+legacy-api = ["product-os-router/legacy-api", "product-os-server/legacy-api"]
 probe-legacy-exports = []
-prometheus = ["product-os-routing/prometheus", "product-os-server/prometheus"]
+prometheus = ["product-os-router/prometheus", "product-os-server/prometheus"]
 portable_extractors = [
-    "product-os-routing/extract_headers",
-    "product-os-routing/form",
-    "product-os-routing/multipart",
-    "product-os-routing/validation",
+    "product-os-router/extract_headers",
+    "product-os-router/form",
+    "product-os-router/multipart",
+    "product-os-router/validation",
 ]
 
 [dependencies]
-product-os-routing = { path = "../../../../product-os-routing", default-features = false, features = ["backend-adapter", "ws", "sse", "csrf", "cors", "compression", "middleware", "form"] }
+product-os-router = { path = "../../../../product-os-router", default-features = false, features = ["backend-adapter", "ws", "sse", "csrf", "cors", "compression", "middleware", "form"] }
 product-os-server = { path = "../../..", default-features = false, features = ["core", "executor_tokio", "ws", "sse", "csrf", "cors", "compression", "middleware"] }
 product-os-async-executor = { path = "../../../../product-os-async-executor", default-features = false, features = ["exec_tokio"] }
 product-os-http-body = { path = "../../../../product-os-http-body", default-features = false, features = ["std", "stream", "box_body"] }
@@ -50,7 +50,6 @@ product-os-net = { path = "../../../../product-os-net" }
 product-os-oauth-oidc = { path = "../../../../product-os-oauth-oidc" }
 product-os-random = { path = "../../../../product-os-random" }
 product-os-request = { path = "../../../../product-os-request" }
-product-os-routing = { path = "../../../../product-os-routing" }
 product-os-security = { path = "../../../../product-os-security" }
 product-os-service-handler = { path = "../../../../product-os-service-handler" }
 product-os-store = { path = "../../../../product-os-store" }

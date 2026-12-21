@@ -2,7 +2,7 @@
 
 use parking_lot::Mutex;
 use product_os_capabilities::{async_trait, Feature, Features, RegistryFeature, What};
-use product_os_routing::backend::{Body, ProductOSRouter, Response};
+use product_os_router::backend::{Body, ProductOSRouter, Response};
 use std::sync::Arc;
 
 /// Mock feature for testing

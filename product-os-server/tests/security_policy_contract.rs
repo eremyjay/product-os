@@ -1,8 +1,8 @@
 #![cfg(all(feature = "core", feature = "executor_tokio"))]
 
 use product_os_async_executor::TokioExecutor;
-use product_os_routing::shared::{Body, Request, RequestBuilder, ResponseBuilder};
-use product_os_routing::{ProductOSRouter, ServiceExt, StatusCode};
+use product_os_router::shared::{Body, Request, RequestBuilder, ResponseBuilder};
+use product_os_router::{ProductOSRouter, ServiceExt, StatusCode};
 #[cfg(feature = "csrf")]
 use product_os_server::CsrfToken;
 use product_os_server::{ProductOSServer, ServerConfig};

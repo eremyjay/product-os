@@ -7,8 +7,8 @@
 
 use product_os_capabilities::Feature;
 use product_os_content::ProductOSContentPlatform;
-use product_os_routing::shared::{Body, RequestBuilder};
-use product_os_routing::{ProductOSRouter, ServiceExt, StatusCode};
+use product_os_router::shared::{Body, RequestBuilder};
+use product_os_router::{ProductOSRouter, ServiceExt, StatusCode};
 use std::sync::Arc;
 
 #[tokio::test]

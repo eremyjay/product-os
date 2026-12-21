@@ -1,5 +1,5 @@
 use product_os_http_body::{BodyExt, Bytes, Frame, SizeHint};
-use product_os_routing::{shared, Method, ProductOSRouter, StatusCode};
+use product_os_router::{shared, Method, ProductOSRouter, StatusCode};
 use serde::{Deserialize, Serialize};
 use std::{
     cell::Cell,
@@ -28,7 +28,7 @@ struct Header(String);
 impl<S: Sync> shared::FromRequestParts<S> for Header {
     type Rejection = StatusCode;
     async fn from_request_parts(
-        parts: &mut product_os_routing::RequestParts,
+        parts: &mut product_os_router::RequestParts,
         _: &S,
     ) -> Result<Self, Self::Rejection> {
         parts
@@ -233,7 +233,7 @@ impl product_os_http_body::Body for Frames {
         Poll::Ready(match index {
             0 => Some(Ok(Frame::data(Bytes::from_static(b"data")))),
             1 => {
-                let mut trailers = product_os_routing::HeaderMap::new();
+                let mut trailers = product_os_router::HeaderMap::new();
                 trailers.insert("x-checksum", "ok".parse().unwrap());
                 Some(Ok(Frame::trailers(trailers)))
             }

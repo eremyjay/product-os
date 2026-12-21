@@ -1,12 +1,12 @@
 use futures_util::stream;
 use product_os_http_body::BodyExt;
-use product_os_routing::shared::{self, Event, MethodRouter, Sse};
+use product_os_router::shared::{self, Event, MethodRouter, Sse};
 use std::convert::Infallible;
 use tower::ServiceExt;
 
 #[tokio::test]
 async fn shared_sse_handler_is_identical_for_each_backend() {
-    let mut router = product_os_routing::ProductOSRouter::new();
+    let mut router = product_os_router::ProductOSRouter::new();
     router.add_route(
         "/events",
         MethodRouter::new().get(|| async {

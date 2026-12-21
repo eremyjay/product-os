@@ -6,10 +6,10 @@ use crate::{Actor, ProductOSBrowser};
 use parking_lot::Mutex;
 use product_os_capabilities::{Feature, What};
 use product_os_request::Method;
-use product_os_routing::backend::{
+use product_os_router::backend::{
     extension_layer, Extension, Json, MethodRouter, Response, ServiceBuilder, StatusCode,
 };
-use product_os_routing::shared::Body;
+use product_os_router::shared::Body;
 use product_os_utilities::ProductOSError;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -56,7 +56,7 @@ impl TryFrom<u8> for HandlerAction {
 
 pub fn browser_handler_mut(
     base_path: String,
-    router: &mut product_os_routing::ProductOSRouter,
+    router: &mut product_os_router::ProductOSRouter,
     browser: Arc<Mutex<dyn Feature>>,
 ) {
     router.add_backend_route(

@@ -11,7 +11,7 @@ Product OS Server is a configurable Rust server library built on Hyper with Flow
 
 ## Feature flags
 
-The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-routing/BACKENDS.md).
+The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-router/BACKENDS.md).
 
 | Feature | Purpose |
 |---|---|

@@ -15,8 +15,8 @@
 //! | Feature | Default | Description |
 //! |---------|---------|-------------|
 //! | `std_base` | Yes | Std support; enables the `Feature` trait and feature registry |
-//! | `framework_axum` | Yes | Axum HTTP framework (forwarded to `product-os-routing`) |
-//! | `framework_flow` | No | Flow HTTP framework (forwarded to `product-os-routing`) |
+//! | `framework_axum` | Yes | Axum HTTP framework (forwarded to `product-os-router`) |
+//! | `framework_flow` | No | Flow HTTP framework (forwarded to `product-os-router`) |
 //! | `feature_service` | No | Combined `FeatureService` trait |
 //!
 //! ## Example
@@ -24,7 +24,7 @@
 //! ```rust,no_run
 //! use product_os_capabilities::{Feature, Service, Features, Services};
 //! # use std::sync::Arc;
-//! # use product_os_routing::ProductOSRouter;
+//! # use product_os_router::ProductOSRouter;
 //!
 //! // Create registries
 //! let mut features = Features::new();
@@ -70,7 +70,7 @@ mod services;
 #[cfg(feature = "std_base")]
 pub use features::Features;
 #[cfg(feature = "std_base")]
-use product_os_routing::{shared::Response, ProductOSRouter};
+use product_os_router::{shared::Response, ProductOSRouter};
 #[cfg(feature = "std_base")]
 use serde_json::Value;
 pub use services::Services;
@@ -330,7 +330,7 @@ fn default_service_mut() -> Option<Arc<Mutex<dyn Service>>> {
 /// They can be registered with the feature registry and will be invoked when their
 /// registered paths are matched.
 ///
-/// Only available when the `default` feature is enabled (requires `product-os-routing/std`
+/// Only available when the `default` feature is enabled (requires `product-os-router/std`
 /// for `Body`, `ProductOSRouter`, and `Response` types).
 #[cfg(feature = "std_base")]
 #[async_trait]
@@ -357,14 +357,14 @@ pub trait Feature: Send + Sync {
         action: &What,
         input: &Option<serde_json::Value>,
         semver: &str,
-    ) -> product_os_routing::shared::Response;
+    ) -> product_os_router::shared::Response;
     /// Handle a request (mutable)
     async fn request_mut(
         &mut self,
         action: &What,
         input: &Option<serde_json::Value>,
         semver: &str,
-    ) -> product_os_routing::shared::Response;
+    ) -> product_os_router::shared::Response;
     /// Initialize the feature (immutable)
     async fn init_feature(&self) -> Result<(), ()> {
         Ok(())

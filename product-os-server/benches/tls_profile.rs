@@ -3,7 +3,7 @@ use http_body_util::{BodyExt, Full};
 use hyper::{body::Bytes, Request};
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use product_os_log_trace::LogTrace;
-use product_os_routing::ProductOSRouter;
+use product_os_router::ProductOSRouter;
 use product_os_security::certificates::{CertificateDer, Certificates, CertificatesFormat};
 use product_os_server::ServerShutdown;
 use std::{
@@ -92,7 +92,7 @@ fn main() {
         router.add_get("/static", || async { "hello" });
         router.add_get(
             "/items/:id",
-            |product_os_routing::shared::Path(id): product_os_routing::shared::Path<u64>| async move {
+            |product_os_router::shared::Path(id): product_os_router::shared::Path<u64>| async move {
                 id.to_string()
             },
         );

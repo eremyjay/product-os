@@ -1,5 +1,5 @@
 //! A downstream application using only Product OS web contracts.
-use product_os_routing::backend::{
+use product_os_router::backend::{
     from_fn, Body, FromRequestParts, Json, Next, Path, ProductOSRouter, Request, RequestParts,
     Response, State, StatusCode,
 };
@@ -52,21 +52,21 @@ pub async fn stamp(request: Request<Body>, next: Next) -> Response<Body> {
     response
 }
 
-pub async fn socket(upgrade: product_os_routing::backend::WebSocketUpgrade) -> Response<Body> {
+pub async fn socket(upgrade: product_os_router::backend::WebSocketUpgrade) -> Response<Body> {
     upgrade.on_upgrade(|mut socket| async move {
         let _ = socket
-            .send(product_os_routing::backend::Message::Text("hello".into()))
+            .send(product_os_router::backend::Message::Text("hello".into()))
             .await;
     })
 }
 
-pub async fn events() -> impl product_os_routing::backend::IntoResponse {
+pub async fn events() -> impl product_os_router::backend::IntoResponse {
     use std::convert::Infallible;
     let stream = futures_util::stream::iter([
-        Ok::<_, Infallible>(product_os_routing::backend::Event::default().data("one")),
-        Ok(product_os_routing::backend::Event::default().data("two")),
+        Ok::<_, Infallible>(product_os_router::backend::Event::default().data("one")),
+        Ok(product_os_router::backend::Event::default().data("two")),
     ]);
-    product_os_routing::backend::Sse::new(stream)
+    product_os_router::backend::Sse::new(stream)
 }
 
 pub async fn stream() -> Response<Body> {

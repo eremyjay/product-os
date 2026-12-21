@@ -28,8 +28,8 @@ jobs:
         run: rustup toolchain install 1.94.1 --profile minimal
       - name: Select Rust
         run: rustup override set 1.94.1
-      - name: Check native Axum router
-        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --all-features
+      - name: Check Axum router
+        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework_axum,ws,sse,cors,compression,csrf
       - name: Check Linux native Flow backend
         if: runner.os == 'Linux'
         run: |
@@ -39,7 +39,7 @@ jobs:
       - name: Run focused router and server regressions
         run: |
           for backend in framework_flow framework_axum; do
-            cargo test --release --locked --manifest-path product-os-routing/Cargo.toml --no-default-features --features "$backend,csrf,sse" --test shared_backend_contract --test csrf_contract
+            cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$backend,csrf,sse" --test shared_backend_contract --test csrf_contract
             cargo test --release --locked --manifest-path product-os-server/Cargo.toml --no-default-features --features "$backend,core,executor_tokio,csrf" --test security_policy_contract
             cargo test --release --locked --manifest-path product-os-server/Cargo.toml --no-default-features --features "$backend,core,executor_tokio" --lib listener_task_observation::tests::http
           done

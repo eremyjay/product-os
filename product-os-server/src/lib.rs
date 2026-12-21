@@ -276,11 +276,11 @@ pub use upgrade_observation::WebSocketUpgradeObserver;
 mod flow_https_server;
 
 #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-fn into_flow_router<S>(router: product_os_routing::ProductOSRouter<S>) -> product_os_flow::Router<S>
+fn into_flow_router<S>(router: product_os_router::ProductOSRouter<S>) -> product_os_flow::Router<S>
 where
     S: Clone + Send + Sync + 'static,
 {
-    let product_os_routing::ProductOSRouter::Flow(router) = router;
+    let product_os_router::ProductOSRouter::Flow(router) = router;
     #[cfg(feature = "flow_compiled_routes")]
     router.prepare_routes();
     router
@@ -335,20 +335,20 @@ macro_rules! native_use {
 
 // Framework-independent exports remain available for every backend.
 /// Backend-independent HTTP, handler and extractor contracts.
-pub use product_os_routing::shared;
-pub use product_os_routing::shared::Uri;
-pub use product_os_routing::{
+pub use product_os_router::shared;
+pub use product_os_router::shared::Uri;
+pub use product_os_router::{
     service_fn, BodyBytes, Bytes, HeaderMap, HeaderName, HeaderValue, Layer, Method,
     ProductOSRouter, ProductOSRouterError, Request, RequestParts, Response, ResponseParts, Scheme,
     Service, ServiceBuilder, ServiceExt, StatusCode,
 };
 
 #[cfg(feature = "framework_axum")]
-native_use!(product_os_routing::backend::{Body, BoxError, ConnectInfo, Form, Handler, HttpBody,
+native_use!(product_os_router::backend::{Body, BoxError, ConnectInfo, Form, Handler, HttpBody,
     IntoResponse, Json, Path, Query, State});
 
 #[cfg(all(any(), not(feature = "framework_axum")))]
-native_use!(product_os_routing::backend::{Body, BoxError, ClientAddr, ConnectInfo, Form, Handler,
+native_use!(product_os_router::backend::{Body, BoxError, ClientAddr, ConnectInfo, Form, Handler,
     HttpBody, IntoResponse, Json, Path, Query, State});
 
 #[cfg(all(
@@ -356,38 +356,38 @@ native_use!(product_os_routing::backend::{Body, BoxError, ClientAddr, ConnectInf
     not(feature = "framework_axum"),
     not(any())
 ))]
-pub use product_os_routing::backend::{
+pub use product_os_router::backend::{
     Body, BoxError, ClientAddr, ConnectInfo, Form, Handler, HttpBody, IntoResponse, Json, Path,
     Query, State,
 };
 
 #[cfg(feature = "sse")]
-native_use!(product_os_routing::backend::{Event, KeepAlive, Sse});
+native_use!(product_os_router::backend::{Event, KeepAlive, Sse});
 
 #[cfg(feature = "ws")]
-native_use!(product_os_routing::backend::{Message, WebSocket});
+native_use!(product_os_router::backend::{Message, WebSocket});
 
 #[cfg(feature = "ws")]
-native_use!(product_os_routing::backend::WebSocketUpgrade);
+native_use!(product_os_router::backend::WebSocketUpgrade);
 
 #[cfg(feature = "core")]
-native_use!(product_os_routing::backend::Extension);
+native_use!(product_os_router::backend::Extension);
 
 #[cfg(any(
     feature = "controller",
     all(feature = "extract_headers", not(feature = "framework_axum"))
 ))]
-native_use!(product_os_routing::backend::Headers);
+native_use!(product_os_router::backend::Headers);
 #[cfg(any(
     feature = "controller",
     all(feature = "extract_headers", not(feature = "framework_axum"))
 ))]
-native_use!(product_os_routing::backend::Headers as TypedHeader);
+native_use!(product_os_router::backend::Headers as TypedHeader);
 
-native_use!(product_os_routing::backend::{from_fn, from_fn_with_state, Next, RequestId, TraceContext});
+native_use!(product_os_router::backend::{from_fn, from_fn_with_state, Next, RequestId, TraceContext});
 
 #[cfg(feature = "middleware")]
-pub use product_os_routing::middleware::*;
+pub use product_os_router::middleware::*;
 
 /// Native backend types for transport integrations.
 pub mod backend {
@@ -426,8 +426,8 @@ pub mod backend {
         feature = "controller",
         all(feature = "extract_headers", not(feature = "framework_axum"))
     ))]
-    pub use product_os_routing::backend::Headers as TypedHeader;
-    pub use product_os_routing::backend::*;
+    pub use product_os_router::backend::Headers as TypedHeader;
+    pub use product_os_router::backend::*;
 }
 
 /// Opt-in native API for existing applications.
@@ -446,13 +446,13 @@ use product_os_store::{ProductOSKeyValueStore, ProductOSRelationalStore};
 use axum::routing::Route;
 
 #[cfg(feature = "framework_axum")]
-use product_os_routing::backend::Router as AxumRouter;
+use product_os_router::backend::Router as AxumRouter;
 
 #[cfg(all(feature = "compression", any(feature = "framework_axum", any())))]
 use tower_http::compression::CompressionLayer;
 
 #[cfg(feature = "csrf")]
-pub use product_os_routing::{CsrfConfig, CsrfError, CsrfKey, CsrfLayer, CsrfToken};
+pub use product_os_router::{CsrfConfig, CsrfError, CsrfKey, CsrfLayer, CsrfToken};
 
 #[cfg(feature = "executor_tokio")]
 use product_os_async_executor::TokioExecutor;
@@ -545,7 +545,7 @@ fn apply_compression<S: Clone + Send + Sync + 'static>(
     if compression_config.deflate {
         events::emit_configuration_warning(log_trace, "compression", "deflate_unsupported");
     }
-    use product_os_routing::backend::flow_impl::middleware::compression::{
+    use product_os_router::backend::flow_impl::middleware::compression::{
         CompressionConfig, CompressionLayer as FlowCompressionLayer,
     };
     let config = CompressionConfig {
@@ -1637,7 +1637,7 @@ where
     }
 
     /// Add a portable Tower layer.
-    pub fn add_middleware<L: product_os_routing::shared::PortableLayer<S>>(&mut self, layer: L) {
+    pub fn add_middleware<L: product_os_router::shared::PortableLayer<S>>(&mut self, layer: L) {
         self.router.add_middleware(layer);
     }
 
@@ -1645,7 +1645,7 @@ where
     /// Register a handler for a route with the server's CORS policy.
     pub fn add_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_cors_handler(path, method, handler);
@@ -1655,7 +1655,7 @@ where
     /// Register handlers for several CORS-enabled methods on one path.
     pub fn add_cors_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_cors_handlers(path, handlers);
@@ -1665,7 +1665,7 @@ where
     /// Register a portable handler for an SSE response.
     pub fn add_sse_handler<H, T>(&mut self, path: &str, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_sse_handler(path, handler);
@@ -1673,19 +1673,19 @@ where
 
     /// Register a portable method router.
     /// Register a portable method router at a path.
-    pub fn add_route(&mut self, path: &str, route: product_os_routing::shared::MethodRouter<S>) {
+    pub fn add_route(&mut self, path: &str, route: product_os_router::shared::MethodRouter<S>) {
         self.router.add_route(path, route);
     }
 
     /// Set a portable method router to handle paths without a matching route.
-    pub fn set_fallback(&mut self, route: product_os_routing::shared::MethodRouter<S>) {
+    pub fn set_fallback(&mut self, route: product_os_router::shared::MethodRouter<S>) {
         self.router.set_fallback(route);
     }
 
     /// Register a portable handler for one HTTP method.
     pub fn add_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_handler(path, method, handler);
@@ -1694,7 +1694,7 @@ where
     /// Register a portable GET handler.
     pub fn add_get<H, T>(&mut self, path: &str, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_get(path, handler);
@@ -1703,7 +1703,7 @@ where
     /// Register a portable POST handler.
     pub fn add_post<H, T>(&mut self, path: &str, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_post(path, handler);
@@ -1712,7 +1712,7 @@ where
     /// Register portable handlers for several methods on one path.
     pub fn add_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_handlers(path, handlers);
@@ -1721,7 +1721,7 @@ where
     /// Register a portable handler for requests without a matching route.
     pub fn set_fallback_handler<H, T>(&mut self, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.set_fallback_handler(handler);
@@ -1731,7 +1731,7 @@ where
     /// Register a portable WebSocket upgrade handler.
     pub fn add_ws_handler<H, T>(&mut self, path: &str, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_ws_handler(path, handler);
@@ -1742,7 +1742,7 @@ where
     pub fn add_backend_route(
         &mut self,
         path: &str,
-        service_handler: product_os_routing::backend::MethodRouter<S>,
+        service_handler: product_os_router::backend::MethodRouter<S>,
     ) {
         self.router.add_backend_route(path, service_handler);
     }
@@ -1751,7 +1751,7 @@ where
     #[cfg(feature = "legacy-api")]
     pub fn set_backend_fallback(
         &mut self,
-        service_handler: product_os_routing::backend::MethodRouter<S>,
+        service_handler: product_os_router::backend::MethodRouter<S>,
     ) {
         self.router.set_backend_fallback(service_handler);
     }
@@ -1870,7 +1870,7 @@ where
     /// Set a fallback using portable handler and response contracts.
     pub fn set_shared_fallback_handler<H, T>(&mut self, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.set_shared_fallback_handler(handler);
@@ -1880,7 +1880,7 @@ where
     pub fn add_shared_route(
         &mut self,
         path: &str,
-        route: product_os_routing::shared::MethodRouter<S>,
+        route: product_os_router::shared::MethodRouter<S>,
     ) {
         self.router.add_shared_route(path, route);
     }
@@ -1888,7 +1888,7 @@ where
     /// Register a handler using the backend-independent Product OS contracts.
     pub fn add_shared_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
-        H: product_os_routing::shared::Handler<T, S>,
+        H: product_os_router::shared::Handler<T, S>,
         T: 'static,
     {
         self.router.add_shared_handler(path, method, handler);
@@ -1897,9 +1897,9 @@ where
     /// Register an infallible Tower service using portable HTTP types.
     pub fn add_shared_service<Z>(&mut self, path: &str, method: Method, service: Z)
     where
-        Z: product_os_routing::backend::Service<
-                product_os_routing::shared::Request,
-                Response = product_os_routing::shared::Response,
+        Z: product_os_router::backend::Service<
+                product_os_router::shared::Request,
+                Response = product_os_router::shared::Response,
                 Error = core::convert::Infallible,
             > + Clone
             + Send
@@ -1911,7 +1911,7 @@ where
     }
 
     /// Add a Tower layer using portable request and response types.
-    pub fn add_shared_middleware<L: product_os_routing::shared::PortableLayer<S>>(
+    pub fn add_shared_middleware<L: product_os_router::shared::PortableLayer<S>>(
         &mut self,
         layer: L,
     ) {
@@ -1922,7 +1922,7 @@ where
     #[cfg(feature = "ws")]
     pub fn add_shared_ws_handler<F, Fut>(&mut self, path: &str, handler: F)
     where
-        F: Fn(product_os_routing::shared::WebSocket, S) -> Fut + Clone + Send + Sync + 'static,
+        F: Fn(product_os_router::shared::WebSocket, S) -> Fut + Clone + Send + Sync + 'static,
         Fut: std::future::Future<Output = ()> + Send + 'static,
     {
         self.router.add_shared_ws_handler(path, handler);
@@ -1994,7 +1994,7 @@ where
     #[cfg(all(feature = "ws", feature = "framework_flow", not(any())))]
     pub fn add_ws_callback<F, Fut>(&mut self, path: &str, handler: F)
     where
-        F: Fn(product_os_routing::backend::flow_impl::ws::WebSocket) -> Fut
+        F: Fn(product_os_router::backend::flow_impl::ws::WebSocket) -> Fut
             + Send
             + Sync
             + Clone
@@ -2127,7 +2127,7 @@ where
     #[cfg(feature = "legacy-api")]
     pub fn add_backend_middleware<L>(&mut self, middleware: L)
     where
-        L: Layer<product_os_routing::backend::NextService<S>> + Clone + Send + Sync + 'static,
+        L: Layer<product_os_router::backend::NextService<S>> + Clone + Send + Sync + 'static,
         L::Service: Service<Request<Body>, Response = Response<Body>, Error = core::convert::Infallible>
             + Clone
             + Send
@@ -3083,7 +3083,7 @@ where
                             };
                             let router: AxumRouter = AxumRouter::new()
                                 .fallback(
-                                    product_os_routing::backend::MethodRouter::new()
+                                    product_os_router::backend::MethodRouter::new()
                                         .get(force_secure_handler)
                                         .post(force_secure_handler)
                                         .put(force_secure_handler)
@@ -3147,7 +3147,7 @@ where
                         };
                         let router: AxumRouter = AxumRouter::new()
                             .fallback(
-                                product_os_routing::backend::MethodRouter::new()
+                                product_os_router::backend::MethodRouter::new()
                                     .get(force_secure_handler)
                                     .post(force_secure_handler)
                                     .put(force_secure_handler)

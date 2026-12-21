@@ -2,7 +2,7 @@
 # Run from any directory. Set CARGO_NET_OFFLINE=true to use the local cache.
 set -euo pipefail
 server_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-router_dir="$server_dir/../product-os-routing"
+router_dir="$server_dir/../product-os-router"
 flow_dir="$server_dir/../product-os-flow"
 auth_dir="$server_dir/../product-os-authentication"
 logs="$(mktemp -d "${TMPDIR:-/tmp}/product-os-backends.XXXXXX")"

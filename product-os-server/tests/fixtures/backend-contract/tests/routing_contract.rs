@@ -1,5 +1,5 @@
 use product_os_http_body::BodyExt;
-use product_os_routing::{shared, ProductOSRouter};
+use product_os_router::{shared, ProductOSRouter};
 use std::{
     collections::HashMap,
     panic::AssertUnwindSafe,

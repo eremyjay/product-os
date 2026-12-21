@@ -9,7 +9,7 @@ use parking_lot::Mutex;
 use product_os_capabilities::{RegistryService, Service};
 use product_os_log_trace::LogTrace;
 use product_os_request::{Method, ProductOSClient};
-use product_os_routing::BodyBytes;
+use product_os_router::BodyBytes;
 use product_os_utilities::data::{Data, DataFormat, DataTransformMethod, Mapping};
 use product_os_utilities::ProductOSError;
 use serde_json::Value;

@@ -28,7 +28,7 @@
 //! use parking_lot::Mutex;
 //! use product_os_service_handler::ProductOSServiceHandler;
 //! # use product_os_command_control::ProductOSController;
-//! # use product_os_routing::backend::ProductOSRouter;
+//! # use product_os_router::backend::ProductOSRouter;
 //!
 //! # async fn example(controller: Arc<Mutex<ProductOSController>>) -> Result<(), Box<dyn std::error::Error>> {
 //! // Create a service for the "users" table
@@ -65,7 +65,7 @@ use extractors::{ObservedJson, ObservedPath, ObservedQuery};
 use parking_lot::Mutex;
 use product_os_capabilities::{Feature, RegistryFeature, What};
 use product_os_command_control::ProductOSController;
-use product_os_routing::backend::{
+use product_os_router::backend::{
     Body, MethodRouter, ProductOSRouterError, Response, State, StatusCode,
 };
 use product_os_store::{DbValue, Expression, ProductOSRelationalStore, Row};
@@ -249,7 +249,7 @@ impl ProductOSServiceHandler {
     /// # use parking_lot::Mutex;
     /// # use product_os_service_handler::ProductOSServiceHandler;
     /// # use product_os_command_control::ProductOSController;
-    /// # use product_os_routing::backend::ProductOSRouter;
+    /// # use product_os_router::backend::ProductOSRouter;
     /// # async fn example(controller: Arc<Mutex<ProductOSController>>) {
     /// let service = ProductOSServiceHandler::new(
     ///     "users".to_string(),
@@ -264,7 +264,7 @@ impl ProductOSServiceHandler {
     /// # }
     /// ```
     #[allow(clippy::await_holding_lock)] // Controller method requires the lock across the await
-    pub async fn load_service(self, router: &mut product_os_routing::backend::ProductOSRouter) {
+    pub async fn load_service(self, router: &mut product_os_router::backend::ProductOSRouter) {
         if let Some(ctr) = self.controller.clone() {
             let path = self.get_path().to_string();
             let service_arc = Arc::new(self);
@@ -327,7 +327,7 @@ impl ProductOSServiceHandler {
     /// both collection and individual resource endpoints.
     fn service_handler(
         path: String,
-        router: &mut product_os_routing::backend::ProductOSRouter,
+        router: &mut product_os_router::backend::ProductOSRouter,
         service_handler: Arc<ProductOSServiceHandler>,
     ) {
         let service_state = service_handler.clone();
@@ -1147,7 +1147,7 @@ impl Feature for ProductOSServiceHandler {
         &self,
         feature: Arc<dyn Feature>,
         base_path: String,
-        router: &mut product_os_routing::backend::ProductOSRouter,
+        router: &mut product_os_router::backend::ProductOSRouter,
     ) -> RegistryFeature {
         // Downcast the feature to ProductOSServiceHandler
         // This is safe because we know the feature is a ProductOSServiceHandler when registering
@@ -1181,7 +1181,7 @@ impl Feature for ProductOSServiceHandler {
         &self,
         _feature: Arc<Mutex<dyn Feature>>,
         _base_path: String,
-        _router: &mut product_os_routing::backend::ProductOSRouter,
+        _router: &mut product_os_router::backend::ProductOSRouter,
     ) -> RegistryFeature {
         crate::events::emit_registration_rejected(
             &self.log_trace,
@@ -1199,13 +1199,13 @@ impl Feature for ProductOSServiceHandler {
         _action: &What,
         _input: &Option<serde_json::Value>,
         _semver: &str,
-    ) -> product_os_routing::shared::Response {
+    ) -> product_os_router::shared::Response {
         let diagnostic =
             diagnostics::Operation::new(&self.log_trace, "feature_dispatch", self.store.kind());
-        let response = product_os_routing::shared::ResponseBuilder::new()
+        let response = product_os_router::shared::ResponseBuilder::new()
             .status(StatusCode::NOT_IMPLEMENTED)
             .header("content-type", "application/json")
-            .body(product_os_routing::shared::Body::from("{}"))
+            .body(product_os_router::shared::Body::from("{}"))
             .unwrap();
         diagnostic.finish(response.status());
         response
@@ -1216,7 +1216,7 @@ impl Feature for ProductOSServiceHandler {
         action: &What,
         input: &Option<serde_json::Value>,
         semver: &str,
-    ) -> product_os_routing::shared::Response {
+    ) -> product_os_router::shared::Response {
         self.request(action, input, semver).await
     }
 }
@@ -2257,7 +2257,7 @@ mod diagnostic_tests {
 
     #[tokio::test]
     async fn extraction_rejections_preserve_http_responses_and_exclude_input() {
-        use product_os_routing::backend::{FromRequest, FromRequestParts, Request};
+        use product_os_router::backend::{FromRequest, FromRequestParts, Request};
 
         let (service, capture) = fixture();
         let (mut parts, _) = Request::builder()
@@ -2307,10 +2307,10 @@ mod diagnostic_tests {
     #[cfg(feature = "framework_axum")]
     #[tokio::test]
     async fn registered_routes_report_extraction_rejections_before_crud() {
-        use product_os_routing::backend::{Request, ServiceExt};
+        use product_os_router::backend::{Request, ServiceExt};
 
         let (service, capture) = fixture();
-        let mut router = product_os_routing::backend::ProductOSRouter::new();
+        let mut router = product_os_router::backend::ProductOSRouter::new();
         ProductOSServiceHandler::service_handler("/PRIVATE_ROUTE".into(), &mut router, service);
         let app = router.into_axum_router();
 
@@ -2668,7 +2668,7 @@ mod diagnostic_tests {
         Arc::try_unwrap(service)
             .ok()
             .unwrap()
-            .load_service(&mut product_os_routing::backend::ProductOSRouter::new())
+            .load_service(&mut product_os_router::backend::ProductOSRouter::new())
             .await;
         let records = capture.0.lock().unwrap();
         assert_eq!(records.len(), 1);
@@ -2676,7 +2676,7 @@ mod diagnostic_tests {
         drop(records);
 
         let (service, capture) = fixture();
-        let mut router = product_os_routing::backend::ProductOSRouter::new();
+        let mut router = product_os_router::backend::ProductOSRouter::new();
         let _registered = service
             .register(service.clone(), "/test-service".into(), &mut router)
             .await;
@@ -2701,7 +2701,7 @@ mod diagnostic_tests {
     fn duplicate_routes_report_the_failing_registration_stage() {
         for resource_conflict in [false, true] {
             let (service, capture) = fixture();
-            let mut router = product_os_routing::backend::ProductOSRouter::new();
+            let mut router = product_os_router::backend::ProductOSRouter::new();
             if resource_conflict {
                 router.add_backend_route(
                     "/PRIVATE_ROUTE/:id",
@@ -2741,7 +2741,7 @@ mod diagnostic_tests {
     #[test]
     fn invalid_route_reports_collection_failure() {
         let (service, capture) = fixture();
-        let mut router = product_os_routing::backend::ProductOSRouter::new();
+        let mut router = product_os_router::backend::ProductOSRouter::new();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             ProductOSServiceHandler::service_handler(
                 "/PRIVATE_ROUTE/{unclosed".into(),

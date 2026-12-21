@@ -1,6 +1,6 @@
 //! HTTP authorization hooks for MCP mounts.
 
-use product_os_routing::HeaderMap;
+use product_os_router::HeaderMap;
 use product_os_server::StatusCode;
 #[cfg(feature = "http-oidc")]
 use serde::Deserialize;

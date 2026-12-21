@@ -1,6 +1,6 @@
 [package]
 name = "product-os-content-setup"
-version = "0.0.15"
+version = "0.0.16"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # Required by product-os-store.
@@ -42,7 +42,7 @@ mime_guess = { version = "2.0.4", optional = true }
 
 # Product OS dependencies
 product-os-store = {  version = "0.0.49", features = ["sqlx_sqlite_relational_store"], default-features = false, optional = false }
-product-os-content = { version = "0.0.19", features = ["platform"], default-features = false, optional = false }
+product-os-content = { version = "0.0.20", features = ["platform"], default-features = false, optional = false }
 product-os-security = { version = "0.0.74", default-features = false, optional = false }
 product-os-configuration = { version = "0.0.49", default-features = false, optional = false }
 product-os-utilities = {  version = "0.0.40", features = ["files"], default-features = false, optional = false }
@@ -65,14 +65,13 @@ product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-content = { version = "0.0.19", path = "../product-os-content" }
-product-os-command-control = { version = "0.0.43", path = "../product-os-command-control" }
+product-os-content = { version = "0.0.20", path = "../product-os-content" }
+product-os-command-control = { version = "0.0.44", path = "../product-os-command-control" }
 
 [features]
 default = ["mime-detection", "framework_flow"]

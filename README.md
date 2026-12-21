@@ -12,7 +12,7 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 
 | If you want to… | Start with |
 | --- | --- |
-| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/), [Routing](product-os-routing/), and [Flow](product-os-flow/) |
+| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/), [Routing](product-os-router/), and [Flow](product-os-flow/) |
 | Call external HTTP APIs | [Request](product-os-request/) |
 | Store application data | [Store](product-os-store/) and [Store Macros](product-os-store-macros/) |
 | Add identity and sign-in | [Authentication](product-os-authentication/) and [OAuth/OIDC](product-os-oauth-oidc/) |
@@ -64,8 +64,8 @@ register routes and serve requests. The [Server README](product-os-server/README
 covers configuration and optional integrations.
 
 Use [Flow](product-os-flow/README.md) for native routing and standalone listeners.
-Use [Router](product-os-router/README.md) for native Axum exports. Applications
-that support either backend can use [Routing](product-os-routing/README.md).
+Use [Router](product-os-router/README.md) for shared route registration. Flow is
+the default; enable `framework_axum` with default features disabled to use Axum.
 The [Server performance configuration](product-os-server/README.md#flow-performance-configuration)
 covers optional Flow route indexing and capture storage.
 

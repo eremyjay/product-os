@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay"
-version = "0.0.11"
+version = "0.0.12"
 authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -22,7 +22,7 @@ default = []
 gateway = ["dep:axum"]
 # Adapts the optional gateway router to the Product OS router abstraction. The relay core stays
 # independent of the host server and router unless an embedding application opts in.
-product-os-routing = ["gateway", "dep:product-os-routing", "product-os-routing/framework_axum", "product-os-routing/backend-adapter"]
+product-os-router = ["gateway", "dep:product-os-router", "product-os-router/framework_axum", "product-os-router/backend-adapter"]
 
 [lints.rust]
 missing_docs = "deny"
@@ -44,7 +44,7 @@ thiserror = { version = "2", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["ws", "json", "http1", "http2"], optional = true }
 futures-util = "0.3"
 tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "macros"] }
-product-os-routing = { version = "0.1.1", default-features = false, optional = true }
+product-os-router = { version = "0.1.2", default-features = false, optional = true }
 
 [dev-dependencies]
 http-body-util = "0.1"
@@ -77,4 +77,3 @@ product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-vm = { path = "../product-os-vm" }
-product-os-routing = { path = "../product-os-routing" }

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-connector"
-version = "0.0.40"
+version = "0.0.41"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-request.
@@ -48,8 +48,8 @@ matchit = { version = "=0.8.4", features = [], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-capabilities = {  version = "0.0.43", features = ["std_base"], default-features = false, optional = true }
-product-os-routing = {  version = "0.1.1", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.44", features = ["std_base"], default-features = false, optional = true }
+product-os-router = {  version = "0.1.2", features = [], default-features = false, optional = true }
 product-os-openapi = { version = "0.0.8", features = [], default-features = false, optional = true }
 
 product-os-random = { version = "0.0.35", features = [], default-features = false, optional = false }
@@ -76,14 +76,13 @@ product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-openapi = { path = "../product-os-openapi" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-utilities = { path = "../product-os-utilities" }
 
 
 
 [features]
-default = ["dep:product-os-capabilities", "dep:product-os-routing", "framework_flow",
+default = ["dep:product-os-capabilities", "dep:product-os-router", "framework_flow",
     "product-os-openapi/default", "product-os-request/default", "product-os-random/default",
     "product-os-security/default", "product-os-utilities/default"]
 connectors = ["regex/std", "regex/unicode-perl",
@@ -91,13 +90,13 @@ connectors = ["regex/std", "regex/unicode-perl",
     "parking_lot", "parking_lot/send_guard", "async-trait",
     "chrono", "chrono/clock",
     "dep:product-os-capabilities", "product-os-capabilities/std_base",
-    "dep:product-os-routing", "product-os-routing/ws",
+    "dep:product-os-router", "product-os-router/ws",
     "serde_json",
     "product-os-request/json", "product-os-request/std_hyper_full"]
 definition = ["product-os-random/core", "serde_json", "chrono", "matchit", "regex", "product-os-request/uri"]
 openapi = ["product-os-openapi/openapi", "async-recursion", "serde_json"]
-framework_flow = ["product-os-capabilities?/framework_flow", "product-os-routing?/framework_flow"]
-framework_axum = ["product-os-capabilities?/framework_axum", "product-os-routing?/framework_axum", "product-os-routing?/backend-adapter"]
+framework_flow = ["product-os-capabilities?/framework_flow", "product-os-router?/framework_flow"]
+framework_axum = ["product-os-capabilities?/framework_axum", "product-os-router?/framework_axum", "product-os-router?/backend-adapter"]
 
 
 [workspace]

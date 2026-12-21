@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.1.2"
+version = "0.1.3"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.5", default-features = false, optional = true }
+product-os-flow = { version = "0.0.6", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
 
 # Core dependencies  
@@ -62,21 +62,21 @@ product-os-http-body = { version = "0.0.28", features = ["std", "box_body"], def
 
 
 product-os-net = { version = "0.0.5", default-features = true }
-product-os-routing = {  version = "0.1.2", default-features = false, features = ["backend-adapter"] }
+product-os-router = {  version = "0.1.2", default-features = false, features = ["backend-adapter"] }
 product-os-configuration = { version = "0.0.49", default-features = true }
 product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"], optional = true }
 product-os-utilities = {  version = "0.0.40", features = ["networking_std"], default-features = false }
 
 product-os-async-executor = { version = "0.0.23", features = ["hyper_executor"], default-features = false }
-product-os-command-control = { version = "0.0.43", features = ["relational_store"], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.44", features = ["relational_store"], default-features = false, optional = true }
 product-os-store = {  version = "0.0.49", default-features = true, optional = true }
-product-os-capabilities = {  version = "0.0.43", default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.44", default-features = false, optional = true }
 
 # Optional higher-level service dependencies
-product-os-oauth-oidc = { version = "0.0.37", features = ["server"], default-features = false, optional = true }
-product-os-authentication = { version = "0.0.20", default-features = false, optional = true }
-product-os-content = { version = "0.0.19", default-features = false, optional = true }
-product-os-service-handler = { version = "0.0.26", default-features = false, optional = true }
+product-os-oauth-oidc = { version = "0.0.38", features = ["server"], default-features = false, optional = true }
+product-os-authentication = { version = "0.0.21", default-features = false, optional = true }
+product-os-content = { version = "0.0.20", default-features = false, optional = true }
+product-os-service-handler = { version = "0.0.27", default-features = false, optional = true }
 
 
 
@@ -95,16 +95,15 @@ product-os-monitoring = { path = "../product-os-monitoring" }
 product-os-net = { path = "../product-os-net" }
 product-os-random = { path = "../product-os-random" }
 product-os-request = { path = "../product-os-request" }
-product-os-routing = { path = "../product-os-routing" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-command-control = { version = "0.0.43", path = "../product-os-command-control" }
-product-os-oauth-oidc = { version = "0.0.37", path = "../product-os-oauth-oidc" }
-product-os-content = { version = "0.0.19", path = "../product-os-content" }
-product-os-service-handler = { version = "0.0.26", path = "../product-os-service-handler" }
+product-os-command-control = { version = "0.0.44", path = "../product-os-command-control" }
+product-os-oauth-oidc = { version = "0.0.38", path = "../product-os-oauth-oidc" }
+product-os-content = { version = "0.0.20", path = "../product-os-content" }
+product-os-service-handler = { version = "0.0.27", path = "../product-os-service-handler" }
 
 
 
@@ -113,10 +112,10 @@ product-os-service-handler = { version = "0.0.26", path = "../product-os-service
 tokio = []
 hyper = []
 hyper-util = []
-distributed-tracing = ["product-os-flow?/distributed-tracing", "product-os-log-trace/opentelemetry", "product-os-routing/distributed-tracing"]
+distributed-tracing = ["product-os-flow?/distributed-tracing", "product-os-log-trace/opentelemetry", "product-os-router/distributed-tracing"]
 default = ["framework_flow", "core", "executor_tokio"]
 std = []
-legacy-api = ["product-os-routing/legacy-api"]
+legacy-api = ["product-os-router/legacy-api"]
 core = ["parking_lot", "hyper", "hyper-util", "security"]
 security = ["dep:product-os-security", "product-os-security/default"]
 security_certificates = ["security", "product-os-security/certificates", "product-os-security/file"]
@@ -124,14 +123,14 @@ dual_server = ["tls", "executor_tokio", "dep:tower"]
 executor_tokio = ["tokio", "tokio/net", "tokio/io-util", "tokio/rt", "tokio/rt-multi-thread", "tokio/time", "tokio/sync", "tokio/macros", "product-os-async-executor/exec_tokio", "product-os-async-executor/default", "tokio-rustls", "hyper", "hyper-util", "hyper-util/server-auto", "hyper-util/tokio"]
 
 # Framework selection (router + axum/flow only — optional controller stack is separate)
-framework_axum = ["security", "product-os-routing/framework_axum", "product-os-oauth-oidc?/framework_axum", "product-os-authentication?/framework_axum", "product-os-content?/framework_axum", "product-os-service-handler?/framework_axum", "product-os-routing/std", "axum", "axum/tokio", "axum/http1", "axum/http2",
+framework_axum = ["security", "product-os-router/framework_axum", "product-os-oauth-oidc?/framework_axum", "product-os-authentication?/framework_axum", "product-os-content?/framework_axum", "product-os-service-handler?/framework_axum", "product-os-router/std", "axum", "axum/tokio", "axum/http1", "axum/http2",
     "hyper-util/http1", "hyper-util/http2"]
-framework_flow = ["dep:product-os-flow", "security", "product-os-http-body/box_body", "product-os-routing/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-routing/std",
+framework_flow = ["dep:product-os-flow", "security", "product-os-http-body/box_body", "product-os-router/framework_flow", "product-os-oauth-oidc?/framework_flow", "product-os-authentication?/framework_flow", "product-os-content?/framework_flow", "product-os-service-handler?/framework_flow", "product-os-router/std",
     "hyper-util/http1", "hyper-util/http2", "hyper-util/server-auto", "hyper-util/tokio"]
-flow_static_index = ["product-os-routing/flow_static_index"]
-flow_compiled_routes = ["product-os-flow?/compiled-routes", "product-os-routing/flow_compiled_routes"]
-flow_borrowed_captures = ["product-os-flow?/borrowed-captures", "product-os-routing/flow_borrowed_captures"]
-health_concurrent = ["product-os-routing/health_concurrent"]
+flow_static_index = ["product-os-router/flow_static_index"]
+flow_compiled_routes = ["product-os-flow?/compiled-routes", "product-os-router/flow_compiled_routes"]
+flow_borrowed_captures = ["product-os-flow?/borrowed-captures", "product-os-router/flow_borrowed_captures"]
+health_concurrent = ["product-os-router/health_concurrent"]
 # Enable TCP_NODELAY on accepted Flow TLS connections.
 flow_tls_nodelay = ["framework_flow"]
 
@@ -139,16 +138,16 @@ flow_tls_nodelay = ["framework_flow"]
 
 tls = ["rustls", "hyper-util", "security_certificates", "product-os-security/classical_tls"]
 http3 = ["tls", "executor_tokio", "tokio/io-util", "dep:h3", "dep:h3-quinn", "dep:quinn", "dep:tower"]
-cors = ["tower-http/cors", "product-os-routing/cors"]
+cors = ["tower-http/cors", "product-os-router/cors"]
 cspolicy = ["csp"]
-csrf = ["product-os-routing/csrf"]
-prometheus = ["product-os-routing/prometheus"]
-ws = ["product-os-flow?/ws", "product-os-routing/ws", "hyper-tungstenite", "dep:tokio-tungstenite"]
-sse = ["product-os-routing/sse"]
+csrf = ["product-os-router/csrf"]
+prometheus = ["product-os-router/prometheus"]
+ws = ["product-os-flow?/ws", "product-os-router/ws", "hyper-tungstenite", "dep:tokio-tungstenite"]
+sse = ["product-os-router/sse"]
 
 controller = [
     "core",
-    "product-os-routing/extract_headers",
+    "product-os-router/extract_headers",
     "dep:product-os-command-control",
     "product-os-command-control/std_base",
     "dep:product-os-capabilities",
@@ -200,15 +199,15 @@ file_key_value_store = [
 redis_queue_store = ["dep:product-os-store", "product-os-store/redis_queue_store"]
 memory_queue_store = ["dep:product-os-store", "product-os-store/memory_queue_store"]
 
-compression = ["product-os-flow?/compression", "tower-http/compression-full", "tower-http/decompression-full", "product-os-routing/compression"]
-middleware = ["product-os-routing/middleware"]
-multipart = ["product-os-routing/multipart"]
-form = ["product-os-routing/form"]
-validation = ["product-os-routing/validation"]
+compression = ["product-os-flow?/compression", "tower-http/compression-full", "tower-http/decompression-full", "product-os-router/compression"]
+middleware = ["product-os-router/middleware"]
+multipart = ["product-os-router/multipart"]
+form = ["product-os-router/form"]
+validation = ["product-os-router/validation"]
 
 support_feature_service = ["controller", "product-os-capabilities/feature_service"]
 
-extract_headers = ["product-os-routing/extract_headers"]
+extract_headers = ["product-os-router/extract_headers"]
 
 oidc = ["dep:product-os-oauth-oidc", "controller", "product-os-oauth-oidc/server"]
 authentication = [

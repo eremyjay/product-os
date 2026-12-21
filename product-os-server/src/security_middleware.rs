@@ -1,5 +1,5 @@
 //! Server-owned security policy shared by cloned routers and active listeners.
-use product_os_routing::backend::{
+use product_os_router::backend::{
     from_fn, Body, HeaderMap, HeaderValue, Next, ProductOSRouter, Request, Response, StatusCode,
 };
 use product_os_security::Security;
@@ -13,7 +13,7 @@ struct Policy {
     headers: HeaderMap,
     invalid: bool,
     #[cfg(feature = "csrf")]
-    csrf: Option<product_os_routing::backend::CsrfConfig>,
+    csrf: Option<product_os_router::backend::CsrfConfig>,
 }
 
 impl SecurityPolicy {

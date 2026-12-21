@@ -665,7 +665,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.11"
+version = "0.0.12"
 dependencies = [
  "axum",
  "base64",
@@ -675,7 +675,7 @@ dependencies = [
  "hyper",
  "hyper-util",
  "product-os-log-trace",
- "product-os-routing",
+ "product-os-router",
  "product-os-vm",
  "serde",
  "serde_json",
@@ -699,15 +699,9 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
-]
-
-[[package]]
-name = "product-os-routing"
-version = "0.1.1"
-dependencies = [
  "futures-util",
  "no-std-compat",
  "pin-project",
@@ -715,7 +709,6 @@ dependencies = [
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
  "serde",
  "serde_json",
  "serde_urlencoded",
@@ -1362,8 +1355,8 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-flow"
-version = "0.0.4"
+version = "0.0.6"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.1"
+version = "0.1.3"

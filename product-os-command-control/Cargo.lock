@@ -1698,20 +1698,20 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.43"
+version = "0.0.44"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-routing",
+ "product-os-router",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.43"
+version = "0.0.44"
 dependencies = [
  "chrono",
  "cron",
@@ -1726,7 +1726,7 @@ dependencies = [
  "product-os-log-trace",
  "product-os-monitoring",
  "product-os-request",
- "product-os-routing",
+ "product-os-router",
  "product-os-security",
  "product-os-store",
  "serde",
@@ -1745,7 +1745,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.4"
+version = "0.0.6"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1848,15 +1848,9 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
-]
-
-[[package]]
-name = "product-os-routing"
-version = "0.1.1"
-dependencies = [
  "axum-extra",
  "futures-util",
  "headers",
@@ -1868,7 +1862,6 @@ dependencies = [
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3712,4 +3705,4 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.1"
+version = "0.1.2"

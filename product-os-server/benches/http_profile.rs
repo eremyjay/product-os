@@ -1,6 +1,6 @@
 //! Persistent HTTP/1 profiling for the selected backend.
 use product_os_log_trace::LogTrace;
-use product_os_routing::{shared::Path, ProductOSRouter};
+use product_os_router::{shared::Path, ProductOSRouter};
 use product_os_server::ServerShutdown;
 use std::{
     alloc::{GlobalAlloc, Layout, System},

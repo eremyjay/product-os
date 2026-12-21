@@ -581,8 +581,8 @@ mod diagnostic_tests {
             };
             let mut bytes = Vec::new();
             ProductOSIPPObject::encode(object, &mut bytes, None).unwrap();
-            let request = product_os_routing::shared::RequestBuilder::default()
-                .body(product_os_routing::shared::Body::from(bytes))
+            let request = product_os_router::shared::RequestBuilder::default()
+                .body(product_os_router::shared::Body::from(bytes))
                 .unwrap();
             let capture = Box::leak(Box::new(Capture::default()));
             let trace = LogTrace::from_static(capture);

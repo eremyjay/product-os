@@ -15,7 +15,7 @@ Add the published crate to your dependencies.
 
 ```toml
 [dependencies]
-product-os-flow = "0.0.2"
+product-os-flow = "0.0.4"
 ```
 
 For a local checkout, use a path dependency and adjust the path for your project.

@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.67"
 dependencies = [
  "product-os-http",
  "product-os-http-body",
@@ -699,14 +699,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.55"
+version = "0.0.56"
 dependencies = [
  "axum",
 ]
 
 [[package]]
 name = "product-os-routing"
-version = "0.0.2"
+version = "0.0.3"
 dependencies = [
  "futures-util",
  "no-std-compat",
@@ -736,7 +736,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "base64",
  "product-os-security",
@@ -1362,7 +1362,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-flow"
-version = "0.0.3"
+version = "0.0.4"
 
 [[patch.unused]]
 name = "product-os-server"

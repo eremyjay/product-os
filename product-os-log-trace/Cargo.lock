@@ -191,7 +191,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "opentelemetry",
  "opentelemetry_sdk",

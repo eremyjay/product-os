@@ -35,7 +35,7 @@ product-os-monitoring = { version = "0.0.12", default-features = false, features
 
 ```toml
 [dependencies]
-product-os-monitoring = "0.0.12"
+product-os-monitoring = "0.0.13"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
@@ -68,7 +68,7 @@ Add Product OS: Monitoring to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-monitoring = "0.0.12"
+product-os-monitoring = "0.0.13"
 ```
 
 Or use cargo:

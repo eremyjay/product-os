@@ -16,7 +16,7 @@ exclude = ["target/", ".git/", ".gitignore"]
 resolver = "2"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.8" }
+product-os-log-trace = { version = "0.0.9" }
 # Core async/serialization
 async-trait = { version = "0.1.53", default-features = false }
 serde = { version = "1.0.132", features = ["derive"], default-features = false }
@@ -43,12 +43,12 @@ http-body-util = { version = "0.1", default-features = false }
 
 # Product OS dependencies (required for integration)
 product-os-utilities = {  version = "0.0.40", default-features = true, features = ["logging"] }
-product-os-capabilities = {  version = "0.0.42", default-features = false, features = ["std_base"] }
-product-os-request = { version = "0.0.66", default-features = true, features = ["request_std"] }
-product-os-routing = {  version = "0.0.2", default-features = false }
+product-os-capabilities = {  version = "0.0.43", default-features = false, features = ["std_base"] }
+product-os-request = { version = "0.0.67", default-features = true, features = ["request_std"] }
+product-os-routing = {  version = "0.0.3", default-features = false }
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
 tokio = { version = "1", features = ["rt", "macros"] }
 
 [patch.crates-io]

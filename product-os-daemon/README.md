@@ -44,7 +44,7 @@ Use [`product_os_daemon::service`](https://docs.rs/product-os-daemon/latest/prod
 
 ```toml
 [dependencies]
-product-os-daemon = "0.0.7"
+product-os-daemon = "0.0.8"
 ```
 
 Pin the version to match the crate `Cargo.toml` when using path or git dependencies.

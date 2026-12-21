@@ -1,4 +1,4 @@
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 use product_os_http_body::BodyExt;
 use product_os_router::backend::{
     from_fn, Body, ConnectInfo, Next, ProductOSRouter, Request, Response, SourceRateLimitLayer,
@@ -159,21 +159,21 @@ async fn global_middleware_order_scope_and_short_circuit_match() {
     );
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 #[derive(Clone)]
 struct ErrorLayer {
     readiness_failure: bool,
     calls: Arc<std::sync::atomic::AtomicUsize>,
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 struct ErrorService<S> {
     _inner: S,
     readiness_failure: bool,
     calls: Arc<std::sync::atomic::AtomicUsize>,
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 impl<S: Clone> Clone for ErrorService<S> {
     fn clone(&self) -> Self {
         Self {
@@ -184,7 +184,7 @@ impl<S: Clone> Clone for ErrorService<S> {
     }
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 impl<S> tower::Layer<S> for ErrorLayer {
     type Service = ErrorService<S>;
 
@@ -197,7 +197,7 @@ impl<S> tower::Layer<S> for ErrorLayer {
     }
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 impl<S> tower::Service<Request<Body>> for ErrorService<S> {
     type Response = Response<Body>;
     type Error = std::io::Error;
@@ -221,7 +221,7 @@ impl<S> tower::Service<Request<Body>> for ErrorService<S> {
     }
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 #[tokio::test]
 async fn middleware_failures_return_generic_server_errors() {
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -250,7 +250,7 @@ async fn middleware_failures_return_generic_server_errors() {
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
 
-#[cfg(feature = "axum")]
+#[cfg(feature = "framework_axum")]
 #[tokio::test]
 async fn readiness_errors_return_generic_server_errors_without_calling_service() {
     use std::sync::atomic::{AtomicUsize, Ordering};

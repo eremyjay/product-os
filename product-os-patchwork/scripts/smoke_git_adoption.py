@@ -9,10 +9,11 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from sample_fixture import copy_sample
 
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_ROOT = PACKAGE_ROOT / "examples" / "sample-codebase"
+SAMPLE_ROOT = PACKAGE_ROOT / "fixtures" / "sample-codebase"
 
 
 def run(command: list[str], cwd: Path) -> str:
@@ -44,7 +45,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="patchwork-git-adoption-") as temporary:
         project = Path(temporary) / "sample-codebase"
-        shutil.copytree(SAMPLE_ROOT, project)
+        copy_sample(SAMPLE_ROOT, project)
 
         def git(*arguments: str) -> str:
             return run([args.git, *arguments], project)

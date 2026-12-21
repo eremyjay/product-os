@@ -1,4 +1,4 @@
-use product_os_backend_contract::{app, AppState, Item};
+use crate::backend_contract_support::{app, AppState, Item};
 use product_os_http_body::BodyExt;
 use product_os_router::backend::{Request, StatusCode};
 use std::sync::atomic::Ordering;

@@ -1,4 +1,4 @@
-use product_os_backend_contract::{app, AppState};
+use crate::backend_contract_support::{app, AppState};
 use product_os_router::backend::{ProductOSRouter, Request, StatusCode};
 use std::{
     sync::{

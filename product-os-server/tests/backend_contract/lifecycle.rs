@@ -1,5 +1,5 @@
 use product_os_async_executor::TokioExecutor;
-use product_os_backend_contract::{app, inspect_body, AppState};
+use crate::backend_contract_support::{app, inspect_body, AppState};
 use product_os_server::backend::{ProductOSServer, ServerConfig, ServerShutdown};
 use std::{net::TcpListener, time::Duration};
 use tokio::{

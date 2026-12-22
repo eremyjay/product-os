@@ -947,13 +947,11 @@ where
             let request_protocol = normalized_protocol(req.version());
 
             // Apply request middleware - may return early with a response
-            let phase = crate::events::phase_start(&self.log_trace);
-            let middleware_result = self
+            let req = match self
                 .http_handler
                 .handle_request(&ctx, req.map(BodyBytes::from))
-                .await;
-            crate::events::phase_returned(&self.log_trace, "request_middleware", phase);
-            let req = match middleware_result {
+                .await
+            {
                 RequestOrResponse::Request(req) => req,
                 // Middleware returned early response, skip normal processing
                 RequestOrResponse::Response(mut res) => {
@@ -1094,14 +1092,12 @@ where
                     };
                     let dispatch_id = relay_dispatch_id_for_request(request.headers());
                     let relay_runtime = Arc::clone(relay);
-                    let phase = crate::events::phase_start(&self.log_trace);
                     let relay_result = tokio::task::spawn_blocking(move || {
                         let blocking_started_at = std::time::Instant::now();
                         let result = relay_runtime.request(dispatch_id, outbound, now_ms());
                         (blocking_started_at, result)
                     })
                     .await;
-                    crate::events::phase_returned(&self.log_trace, "upstream_forward", phase);
                     let relay_response = match relay_result {
                         Ok((blocking_started_at, Ok(response))) => {
                             crate::events::operation_completed(
@@ -1138,12 +1134,10 @@ where
                     let response = response
                         .body(BodyBytes::from(Full::new(Bytes::from(relay_response.body))))
                         .unwrap_or_else(|_| empty_response(StatusCode::BAD_GATEWAY));
-                    let phase = crate::events::phase_start(&self.log_trace);
                     let response = self
                         .http_handler
                         .handle_response(&ctx, request_original, response)
                         .await;
-                    crate::events::phase_returned(&self.log_trace, "response_middleware", phase);
                     crate::events::request_completed(
                         &self.log_trace,
                         request_method,
@@ -1160,7 +1154,6 @@ where
                 normalize_request_for_upstream(&mut request);
                 set_accept_encoding(&mut request, self.compression);
 
-                let phase = crate::events::phase_start(&self.log_trace);
                 let res;
 
                 // Standard HTTP client (non-Tor) path
@@ -1535,14 +1528,11 @@ where
                     };
                 }
 
-                crate::events::phase_returned(&self.log_trace, "upstream_forward", phase);
                 let downstream_version = request_original.version().clone();
-                let phase = crate::events::phase_start(&self.log_trace);
                 let mut response = self
                     .http_handler
                     .handle_response(&ctx, request_original, res)
                     .await;
-                crate::events::phase_returned(&self.log_trace, "response_middleware", phase);
                 normalize_response_for_downstream(&mut response, downstream_version);
                 crate::events::request_completed(
                     &self.log_trace,

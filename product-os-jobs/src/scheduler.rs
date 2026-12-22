@@ -420,7 +420,9 @@ where
             .clone()
             .with_context(product_os_log_trace::EventContext {
                 request_id: None,
-                trace_id: Some(product_os_log_trace::Identifier(*run_id.as_bytes())),
+                trace_id: None,
+                span_id: None,
+                operation_id: Some(product_os_log_trace::Identifier(*run_id.as_bytes())),
             });
         let mut observation = crate::diagnostics::Observation::new(&trace, "complete_run");
         #[cfg(feature = "distributed-tracing")]

@@ -47,7 +47,8 @@ product-os-security = { version = "0.0.74", default-features = false, features =
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
 
 [features]
-distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+observability = ["dep:product-os-log-trace"]
+distributed-tracing = ["observability", "product-os-log-trace/opentelemetry"]
 
 [patch.crates-io]
 product-os-relay-client = { path = "." }

@@ -20,6 +20,7 @@ name = "vcs-client"
 path = "src/bin/vcs-client.rs"
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 libc = "0.2"
 product-os-patchwork = { version = "0.1.1", path = "../product-os-patchwork", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -28,6 +29,13 @@ sha2 = "0.10"
 toml = "0.8"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tempfile = "3"
 
 [workspace]
+
+[features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }

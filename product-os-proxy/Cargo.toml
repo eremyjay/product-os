@@ -78,6 +78,7 @@ windows-sys = { version = "0.59", features = ["Win32_Security_Cryptography"] }
 
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 tokio = { version = "1.43.0", features = ["full"] }
 tracing = { version = "0.1.41", features = ["log"] }
 tracing-subscriber = "0.3"

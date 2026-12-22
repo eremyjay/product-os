@@ -58,6 +58,45 @@ pub(crate) fn emit(trace: &LogTrace, descriptor: &'static EventDescriptor) {
 pub(crate) fn emit_stage(trace: &LogTrace, step: &'static str) {
     emit_fields(trace, &events::SETUP_STAGE, "stage", "stage_reached", "progress", "The import reached this stage marker; this alone does not confirm all items in the category were imported.", Some(step), None);
 }
+
+pub(crate) struct ImportStages<'a> {
+    trace: &'a LogTrace,
+    current: Option<(&'static str, std::time::Instant)>,
+}
+
+impl<'a> ImportStages<'a> {
+    pub(crate) fn new(trace: &'a LogTrace) -> Self {
+        Self { trace, current: None }
+    }
+
+    pub(crate) fn enter(&mut self, step: &'static str) {
+        self.finish_current(true);
+        emit_stage(self.trace, step);
+        self.current = Some((step, std::time::Instant::now()));
+    }
+
+    pub(crate) fn finish_current(&mut self, completed: bool) {
+        let Some((step, started)) = self.current.take() else { return; };
+        if !self.trace.enabled(&events::SETUP_STAGE, product_os_log_trace::DetailLevel::Standard) { return; }
+        let fields = [
+            EventField::new("operation", FieldValue::Code("stage")),
+            EventField::new("reason", FieldValue::Code(if completed { "stage_returned" } else { "stage_unconfirmed" })),
+            EventField::new("outcome", FieldValue::Code(if completed { "completed" } else { "unconfirmed" })),
+            EventField::new("explanation", FieldValue::Explanation(Explanation::from_reviewed(
+                "The stage boundary returned or ended. Disabled work and retained rows are not newly imported items; prior writes may remain applied."
+            ).expect("reviewed explanation"))),
+            EventField::new("step", FieldValue::Code(step)),
+            EventField::new("duration_ms", FieldValue::DurationMs(started.elapsed().as_millis().min(u64::MAX as u128) as u64)),
+        ];
+        let _ = self.trace.emit(&Event::new(&events::SETUP_STAGE, &fields));
+    }
+}
+
+impl Drop for ImportStages<'_> {
+    fn drop(&mut self) {
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.finish_current(false)));
+    }
+}
 pub(crate) struct AssetProgress<'a> {
     trace: &'a LogTrace,
     started: std::time::Instant,
@@ -254,6 +293,24 @@ pub(crate) mod tests {
                 .unwrap()
                 .push((event.descriptor.code.as_str().to_owned(), fields));
             Ok(())
+        }
+    }
+    #[test]
+    fn stage_durations_distinguish_returned_and_unconfirmed_work() {
+        let capture = Arc::new(Capture::default());
+        let trace = LogTrace::from_arc(capture.clone());
+        {
+            let mut stages = ImportStages::new(&trace);
+            stages.enter("site");
+            stages.enter("templates");
+        }
+        let records = capture.0.lock().unwrap();
+        assert_eq!(records.len(), 4);
+        for (index, step, outcome) in [(1, "site", "completed"), (3, "templates", "unconfirmed")] {
+            let fields = &records[index].1;
+            assert!(fields.iter().any(|(k, v)| k == "step" && v == step));
+            assert!(fields.iter().any(|(k, v)| k == "outcome" && v == outcome));
+            assert!(fields.iter().any(|(k, _)| k == "duration_ms"));
         }
     }
     pub(crate) fn fixture() -> (

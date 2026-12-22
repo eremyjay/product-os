@@ -25,6 +25,20 @@ pub(crate) fn emit_detail(
     bytes: Option<u64>,
     duration: Option<u64>,
 ) {
+    emit_job_detail(trace, descriptor, reason, explanation, stage, bytes, duration, None, None);
+}
+
+pub(crate) fn emit_job_detail(
+    trace: &LogTrace,
+    descriptor: &'static EventDescriptor,
+    reason: &'static str,
+    explanation: &'static str,
+    stage: &'static str,
+    bytes: Option<u64>,
+    duration: Option<u64>,
+    job_id: Option<usize>,
+    queue_ms: Option<u64>,
+) {
     let mut fields = vec![
         EventField::new("reason", FieldValue::Code(reason)),
         EventField::new(
@@ -43,6 +57,12 @@ pub(crate) fn emit_detail(
             "duration_ms",
             FieldValue::DurationMs(duration),
         ));
+    }
+    if let Some(id) = job_id {
+        fields.push(EventField::new("job_id", FieldValue::Count(id as u64)));
+    }
+    if let Some(duration) = queue_ms {
+        fields.push(EventField::new("queue_ms", FieldValue::DurationMs(duration)));
     }
     let _ = trace.emit(&Event::new(descriptor, &fields));
 }

@@ -20,6 +20,9 @@
 
 #![deny(missing_docs)]
 
+#[cfg(feature = "observability")]
+pub mod observability;
+
 #[path = "../core/src/runtime/mod.rs"]
 pub mod runtime;
 

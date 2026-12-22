@@ -36,6 +36,7 @@ relational-store = ["dep:product-os-store", "dep:tokio", "tokio/rt", "tokio/net"
 relational-sqlite-tests = ["relational-store", "product-os-store/sqlite_relational_store"]
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 tempfile = "3"
 
 [workspace]

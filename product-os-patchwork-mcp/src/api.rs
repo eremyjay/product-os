@@ -22,11 +22,20 @@ static REQUEST_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 #[derive(Clone)]
 pub struct PatchworkApi {
     config: Config,
+    #[cfg(feature = "observability")]
+    trace: Option<product_os_log_trace::LogTrace>,
 }
 
 impl PatchworkApi {
     pub fn new(config: Config) -> Self {
-        Self { config }
+        Self { config, #[cfg(feature = "observability")] trace: None }
+    }
+
+    /// Install a consumer-owned hook for tool operations.
+    #[cfg(feature = "observability")]
+    pub fn with_log_trace(mut self, trace: product_os_log_trace::LogTrace) -> Self {
+        self.trace = Some(trace);
+        self
     }
 
     pub fn workloom_path(&self) -> &std::path::Path {
@@ -59,6 +68,23 @@ impl PatchworkApi {
     }
 
     pub async fn call(
+        &self,
+        command: &str,
+        arguments: Vec<String>,
+        operation_key: Option<&str>,
+        cancellation: &CancellationToken,
+    ) -> Value {
+        #[cfg(feature = "observability")]
+        if let Some(trace) = &self.trace {
+            let observation = crate::observability::Observation::new(trace, command);
+            let result = self.call_inner(command, arguments, operation_key, cancellation).await;
+            observation.finish(&result);
+            return result;
+        }
+        self.call_inner(command, arguments, operation_key, cancellation).await
+    }
+
+    async fn call_inner(
         &self,
         command: &str,
         arguments: Vec<String>,

@@ -441,6 +441,8 @@ mod tests {
         EventContext {
             request_id: Some(product_os_log_trace::Identifier([7; 16])),
             trace_id: Some(product_os_log_trace::Identifier([8; 16])),
+            span_id: None,
+            operation_id: None,
         }
     }
     async fn wait_for(capture: &Capture, reason: &str, count: usize) {

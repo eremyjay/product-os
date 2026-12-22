@@ -245,8 +245,10 @@ impl ProductOSIPPServer {
     /// With the `discovery` feature disabled this is a no-op.
     #[cfg(feature = "discovery")]
     pub async fn enable_discovery(&self) {
-        if let Err(error) = self.register_discovery() {
-            eprintln!("Unable to advertise printer via mDNS: {error}");
+        if self.register_discovery().is_err() {
+            logging::emit_detail(&self.log_trace, &events::DISCOVERY_FAILED, "registration_failed",
+                "The printer could not be advertised through local discovery. Check the discovery daemon and printer configuration.",
+                "discovery_register", None, None);
         }
     }
 

@@ -556,6 +556,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-log-trace"
+version = "0.0.10"
+dependencies = [
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "product-os-patchwork"
 version = "0.1.1"
 dependencies = [
@@ -575,6 +583,7 @@ name = "product-os-patchwork-mcp"
 version = "0.1.1"
 dependencies = [
  "libc",
+ "product-os-log-trace",
  "product-os-patchwork",
  "product-os-vcs-client",
  "rmcp",

@@ -28,6 +28,13 @@ serde_json = "1"
 sha2 = "0.10"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tempfile = "3"
 
 [workspace]
+
+[features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }

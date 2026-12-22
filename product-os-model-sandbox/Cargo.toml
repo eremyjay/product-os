@@ -79,6 +79,7 @@ libseccomp = "0.3"
 landlock = "0.4"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 assert_cmd = "2"
 predicates = "3"
 tempfile = "3"

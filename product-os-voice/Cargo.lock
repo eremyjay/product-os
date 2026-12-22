@@ -2528,6 +2528,7 @@ dependencies = [
  "ort",
  "ort-sys",
  "piper-rs",
+ "product-os-log-trace",
  "product-os-models",
  "serde_json",
  "symphonia",

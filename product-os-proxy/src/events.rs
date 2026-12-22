@@ -205,6 +205,36 @@ const REQUEST_COMPLETED_FIELDS: &[FieldDescriptor] = &[
         .required(),
 ];
 
+/// Optional timing for local proxy processing phases.
+pub static REQUEST_PHASE_RETURNED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.proxy.request.phase_returned"),
+    "Proxy request phase returned",
+    "Measures a local middleware or forwarding boundary. It does not measure downstream socket delivery or internal transport retries.",
+    &[
+        FieldDescriptor::code_with_values(
+            "stage",
+            &["request_middleware", "upstream_forward", "response_middleware"],
+            "Local processing boundary.",
+        ).required(),
+        FieldDescriptor::duration_ms("duration_ms", "Elapsed time within this boundary.").required(),
+    ],
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Observed);
+
+pub(crate) fn phase_start(trace: &LogTrace) -> Option<std::time::Instant> {
+    trace.enabled(&REQUEST_PHASE_RETURNED, product_os_log_trace::DetailLevel::Diagnostic)
+        .then(std::time::Instant::now)
+}
+
+pub(crate) fn phase_returned(trace: &LogTrace, stage: &'static str, started: Option<std::time::Instant>) {
+    let Some(started) = started else { return; };
+    let fields = [
+        EventField::new("stage", FieldValue::Code(stage)),
+        EventField::new("duration_ms", FieldValue::DurationMs(started.elapsed().as_millis().min(u64::MAX as u128) as u64)),
+    ];
+    let _ = trace.emit(&Event::new(&REQUEST_PHASE_RETURNED, &fields));
+}
+
 /// A downstream proxy request received an HTTP response or upgrade acknowledgement.
 pub static REQUEST_COMPLETED: EventDescriptor = EventDescriptor::new(
     EventCode::new("product_os.proxy.request.completed"),
@@ -546,6 +576,7 @@ fn emit_lifecycle(
 /// Every descriptor compiled into this proxy feature set.
 #[cfg(feature = "relay")]
 pub const ALL: &[&EventDescriptor] = &[
+    &REQUEST_PHASE_RETURNED,
     &LIFECYCLE_FAILED,
     &LIFECYCLE_DEGRADED,
     &LIFECYCLE_STARTED,
@@ -562,6 +593,7 @@ pub const ALL: &[&EventDescriptor] = &[
 /// Every descriptor compiled into this proxy feature set.
 #[cfg(not(feature = "relay"))]
 pub const ALL: &[&EventDescriptor] = &[
+    &REQUEST_PHASE_RETURNED,
     &LIFECYCLE_FAILED,
     &LIFECYCLE_DEGRADED,
     &LIFECYCLE_STARTED,
@@ -633,6 +665,25 @@ fn stage_explanation(stage: &str, reason: FailureReason) -> String {
 mod diagnostic_tests {
     use super::*;
     use std::sync::Mutex;
+    #[test]
+    fn phase_timing_is_optional_and_validates() {
+        struct Disabled;
+        impl product_os_log_trace::EventHook for Disabled {
+            fn enabled(&self, _: &EventDescriptor, _: product_os_log_trace::DetailLevel) -> bool {
+                false
+            }
+            fn emit(&self, _: &Event<'_>) -> Result<(), product_os_log_trace::EmitError> {
+                panic!("disabled phase emitted");
+            }
+        }
+        let disabled = LogTrace::from_static(&Disabled);
+        assert!(phase_start(&disabled).is_none());
+        phase_returned(&disabled, "request_middleware", None);
+        let capture = Box::leak(Box::new(Capture::default()));
+        let trace = LogTrace::from_static(capture);
+        phase_returned(&trace, "upstream_forward", phase_start(&trace));
+        assert_eq!(*capture.0.lock().unwrap(), 1);
+    }
     #[derive(Default)]
     struct Capture(Mutex<usize>);
     impl product_os_log_trace::EventHook for Capture {
@@ -793,5 +844,24 @@ mod diagnostic_tests {
             }
         }
         assert!(*capture.0.lock().unwrap() >= 194);
+    }
+}
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
     }
 }

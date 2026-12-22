@@ -40,6 +40,7 @@ clap = { version = "4", features = ["derive"], optional = true }
 windows-service = { version = "0.8", optional = true }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 tempfile = "3"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 

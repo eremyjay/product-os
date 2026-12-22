@@ -93,6 +93,9 @@ use parking_lot::Mutex;
 use product_os_capabilities::{RegistryService, Service};
 use product_os_configuration::ProductOSConfig;
 use product_os_log_trace::LogTrace;
+
+#[cfg(feature = "observability-spans")]
+pub mod observability;
 use product_os_store::ProductOSKeyValueStore;
 use std::collections::BTreeMap;
 use std::fs;
@@ -363,6 +366,8 @@ pub struct ClientProxyHandlerInputs {
 }
 
 pub struct ProductOSBrowser {
+    #[cfg(feature = "observability-spans")]
+    span_trace: product_os_log_trace::spans::SpanTrace,
     key: String,
 
     identifier: String,
@@ -624,6 +629,8 @@ impl ProductOSBrowser {
             helpers: Arc::new(Mutex::new(vec![])),
             network_observer: None,
             log_trace,
+            #[cfg(feature = "observability-spans")]
+            span_trace: product_os_log_trace::spans::SpanTrace::noop(),
         };
         logging::log_browser_created(&browser.log_trace, &browser.config);
         Ok(browser)
@@ -637,6 +644,13 @@ impl ProductOSBrowser {
     /// Clones the consumer event hook for an explicitly scoped child operation.
     pub fn log_trace(&self) -> LogTrace {
         self.log_trace.clone()
+    }
+
+    /// Install a host-owned span backend for navigation and actor execution.
+    #[cfg(feature = "observability-spans")]
+    pub fn with_span_trace(mut self, trace: product_os_log_trace::spans::SpanTrace) -> Self {
+        self.span_trace = trace;
+        self
     }
 
     /// Attach a relay-only runtime to the embedded proxy before it is started.
@@ -1807,6 +1821,31 @@ impl ProductOSBrowser {
         window: &WindowSelect,
         request: Request,
     ) -> Result<ResponseContent, ProductOSError> {
+        #[cfg(feature = "observability-spans")]
+        {
+            return self.download_content_with_parent(window, request, None).await;
+        }
+        #[cfg(not(feature = "observability-spans"))]
+        self.download_content_inner(window, request).await
+    }
+
+    /// Retrieve content under the supplied parent span without recording the URL.
+    #[cfg(feature = "observability-spans")]
+    pub async fn download_content_with_parent(
+        &self,
+        window: &WindowSelect,
+        request: Request,
+        parent: Option<&product_os_log_trace::spans::SpanContext>,
+    ) -> Result<ResponseContent, ProductOSError> {
+        observability::observe(&self.span_trace, &observability::DOWNLOAD, parent,
+            self.download_content_inner(window, request)).await
+    }
+
+    async fn download_content_inner(
+        &self,
+        window: &WindowSelect,
+        request: Request,
+    ) -> Result<ResponseContent, ProductOSError> {
         let _downloader_identifier = self.identifier.to_owned();
 
         match self.auto_select_browser().await {
@@ -2181,6 +2220,22 @@ impl ProductOSBrowser {
         window_select: &WindowSelect,
         memory: &mut ActionMemory,
     ) -> Result<Option<Action>, ProductOSError> {
+        #[cfg(feature = "observability-spans")]
+        {
+            let trace = self.span_trace.clone();
+            return observability::observe(&trace, &observability::ACTION, None,
+                self.act_with_predefined_actor_inner(actor_identifier, window_select, memory)).await;
+        }
+        #[cfg(not(feature = "observability-spans"))]
+        self.act_with_predefined_actor_inner(actor_identifier, window_select, memory).await
+    }
+
+    async fn act_with_predefined_actor_inner(
+        &mut self,
+        actor_identifier: &str,
+        window_select: &WindowSelect,
+        memory: &mut ActionMemory,
+    ) -> Result<Option<Action>, ProductOSError> {
         let mut response_content = match self.get_current_content(window_select).await {
             Ok(content) => content,
             Err(e) => return Err(e),
@@ -2202,6 +2257,34 @@ impl ProductOSBrowser {
         window_select: &WindowSelect,
         memory: &mut ActionMemory,
     ) -> Result<Option<Action>, ProductOSError> {
+        #[cfg(feature = "observability-spans")]
+        {
+            return self.act_with_actor_and_parent(actor, window_select, memory, None).await;
+        }
+        #[cfg(not(feature = "observability-spans"))]
+        self.act_with_actor_inner(actor, window_select, memory).await
+    }
+
+    /// Execute an actor under an explicitly supplied parent span.
+    #[cfg(feature = "observability-spans")]
+    pub async fn act_with_actor_and_parent(
+        &mut self,
+        actor: Arc<dyn Actor>,
+        window_select: &WindowSelect,
+        memory: &mut ActionMemory,
+        parent: Option<&product_os_log_trace::spans::SpanContext>,
+    ) -> Result<Option<Action>, ProductOSError> {
+        let trace = self.span_trace.clone();
+        observability::observe(&trace, &observability::ACTION, parent,
+            self.act_with_actor_inner(actor, window_select, memory)).await
+    }
+
+    async fn act_with_actor_inner(
+        &mut self,
+        actor: Arc<dyn Actor>,
+        window_select: &WindowSelect,
+        memory: &mut ActionMemory,
+    ) -> Result<Option<Action>, ProductOSError> {
         let mut response_content = match self.get_current_content(window_select).await {
             Ok(content) => content,
             Err(e) => return Err(e),
@@ -2213,6 +2296,22 @@ impl ProductOSBrowser {
     }
 
     pub async fn act_on_cached_response_content(
+        &mut self,
+        actor_identifier: &str,
+        window_select: &WindowSelect,
+        memory: &mut ActionMemory,
+    ) -> Result<Option<Action>, ProductOSError> {
+        #[cfg(feature = "observability-spans")]
+        {
+            let trace = self.span_trace.clone();
+            return observability::observe(&trace, &observability::ACTION, None,
+                self.act_on_cached_response_content_inner(actor_identifier, window_select, memory)).await;
+        }
+        #[cfg(not(feature = "observability-spans"))]
+        self.act_on_cached_response_content_inner(actor_identifier, window_select, memory).await
+    }
+
+    async fn act_on_cached_response_content_inner(
         &mut self,
         actor_identifier: &str,
         window_select: &WindowSelect,
@@ -2234,6 +2333,21 @@ impl ProductOSBrowser {
     }
 
     pub async fn all_actors_act_on_response_content(
+        &mut self,
+        response_content: &mut ResponseContent,
+        memory: &mut ActionMemory,
+    ) -> Result<(), ProductOSError> {
+        #[cfg(feature = "observability-spans")]
+        {
+            let trace = self.span_trace.clone();
+            return observability::observe(&trace, &observability::ACTION, None,
+                self.all_actors_act_on_response_content_inner(response_content, memory)).await;
+        }
+        #[cfg(not(feature = "observability-spans"))]
+        self.all_actors_act_on_response_content_inner(response_content, memory).await
+    }
+
+    async fn all_actors_act_on_response_content_inner(
         &mut self,
         response_content: &mut ResponseContent,
         memory: &mut ActionMemory,

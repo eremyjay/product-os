@@ -11,6 +11,8 @@ mod git;
 mod install;
 mod patchwork;
 mod remote;
+#[cfg(feature = "observability")]
+mod observability;
 
 pub use config::{ClientConfig, Mode};
 pub use coordinator::{Coordinator, CoordinatorOperation, CoordinatorOutcome};

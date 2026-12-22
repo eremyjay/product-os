@@ -47,6 +47,7 @@ tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "
 product-os-router = { version = "0.1.2", default-features = false, optional = true }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 http-body-util = "0.1"
 hyper = { version = "1", default-features = false, features = ["client", "http2"] }
 hyper-util = { version = "0.1", default-features = false, features = ["tokio", "server-auto", "http2"] }

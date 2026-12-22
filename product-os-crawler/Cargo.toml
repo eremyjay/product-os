@@ -93,6 +93,7 @@ product-os-browser = { version = "0.0.50", path = "../product-os-browser" }
 product-os-vpn = { version = "0.0.13", path = "../product-os-vpn" }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tracing = "0.1"
 product-os-store = {  version = "0.0.49", default-features = false, features = ["memory_key_value_store", "memory_queue_store"] }
 product-os-log-trace = { version = "0.0.9", features = ["tracing"], default-features = false }

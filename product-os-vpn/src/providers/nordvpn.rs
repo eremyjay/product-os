@@ -94,52 +94,60 @@ impl Provider for NordVPN {
             self.status = status;
             return self.status.clone();
         }
-        let subdirectory = match self.network_protocol {
-            NetworkProtocol::UDP => "ovpn_udp",
-            NetworkProtocol::TCP => "ovpn_tcp",
-            NetworkProtocol::ANY => {
-                logging::emit(&self.log_trace, &events::PROTOCOL_FALLBACK);
-                "ovpn_tcp"
-            }
-        };
-        let candidates = match configuration_candidates(
-            &self.config_base_path.join(subdirectory),
-            &self.log_trace,
-        ) {
-            Ok(candidates) => candidates,
-            Err(error) => {
-                self.status = Status::ERROR(error);
-                return self.status.clone();
-            }
-        };
-        let (index, port) = match self.random_generator.lock() {
-            Ok(mut generator) => (
-                generator.get_random_usize(0, candidates.len() - 1),
-                u16::try_from(generator.get_random_usize(1025, 65535)).unwrap_or(1025),
-            ),
-            Err(_) => {
-                logging::detail(&self.log_trace,&events::CONNECTION_FAILED,"configuration_select","random_state_poisoned","failed","The configuration-selection random state is poisoned after a prior panic. No client was launched; inspect the earlier failure before retrying.",None,&[]);
-                self.status = Status::ERROR(ProductOSError::GenericError(
-                    "VPN selection random state is poisoned".into(),
-                ));
-                return self.status.clone();
-            }
-        };
-        let selected = match candidates[index].to_str() {
-            Some(path) => path,
-            None => {
-                logging::detail(&self.log_trace,&events::CONNECTION_FAILED,"configuration_select","configuration_path_encoding","failed","The selected configuration path cannot be represented by the protocol's UTF-8 path interface. No client was launched; rename the file or provide a compatible path.",None,&[]);
-                self.status = Status::ERROR(ProductOSError::GenericError(
-                    "VPN configuration path is not UTF-8".into(),
-                ));
-                return self.status.clone();
-            }
-        };
-        logging::detail(&self.log_trace,&events::CONFIGURATION_STAGE,"configuration_select","configuration_selected","selected","A local OpenVPN configuration was selected. File selection does not establish that the configuration, credentials, or network are valid; path and port values are excluded.",None,&[]);
-        protocol.set_configuration_path(selected);
-        protocol.set_port(port);
-        self.status = protocol.connect().await;
-        self.status.clone()
+        let mut attempt = logging::ConnectionAttempt::new(&self.log_trace);
+        let trace = attempt.trace.clone();
+        protocol.set_log_trace(trace.clone());
+        let status = async {
+            let subdirectory = match self.network_protocol {
+                NetworkProtocol::UDP => "ovpn_udp",
+                NetworkProtocol::TCP => "ovpn_tcp",
+                NetworkProtocol::ANY => {
+                    logging::emit(&trace, &events::PROTOCOL_FALLBACK);
+                    "ovpn_tcp"
+                }
+            };
+            let candidates = match configuration_candidates(
+                &self.config_base_path.join(subdirectory),
+                &trace,
+            ) {
+                Ok(candidates) => candidates,
+                Err(error) => {
+                    self.status = Status::ERROR(error);
+                    return self.status.clone();
+                }
+            };
+            let (index, port) = match self.random_generator.lock() {
+                Ok(mut generator) => (
+                    generator.get_random_usize(0, candidates.len() - 1),
+                    u16::try_from(generator.get_random_usize(1025, 65535)).unwrap_or(1025),
+                ),
+                Err(_) => {
+                    logging::detail(&trace,&events::CONNECTION_FAILED,"configuration_select","random_state_poisoned","failed","The configuration-selection random state is poisoned after a prior panic. No client was launched; inspect the earlier failure before retrying.",None,&[]);
+                    self.status = Status::ERROR(ProductOSError::GenericError(
+                        "VPN selection random state is poisoned".into(),
+                    ));
+                    return self.status.clone();
+                }
+            };
+            let selected = match candidates[index].to_str() {
+                Some(path) => path,
+                None => {
+                    logging::detail(&trace,&events::CONNECTION_FAILED,"configuration_select","configuration_path_encoding","failed","The selected configuration path cannot be represented by the protocol's UTF-8 path interface. No client was launched; rename the file or provide a compatible path.",None,&[]);
+                    self.status = Status::ERROR(ProductOSError::GenericError(
+                        "VPN configuration path is not UTF-8".into(),
+                    ));
+                    return self.status.clone();
+                }
+            };
+            logging::detail(&trace,&events::CONFIGURATION_STAGE,"configuration_select","configuration_selected","selected","A local OpenVPN configuration was selected. File selection does not establish that the configuration, credentials, or network are valid; path and port values are excluded.",None,&[]);
+            protocol.set_configuration_path(selected);
+            protocol.set_port(port);
+            self.status = protocol.connect().await;
+            self.status.clone()
+        }
+        .await;
+        attempt.finish(&status);
+        status
     }
 
     async fn disconnect(&mut self) -> Status {

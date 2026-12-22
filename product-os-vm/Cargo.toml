@@ -14,7 +14,8 @@ keywords = ["product-os", "virtual-machine", "isolation", "networking"]
 categories = ["command-line-utilities", "network-programming"]
 exclude = [".DS_Store", "target/"]
 [features]
-distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/tracing"]
+distributed-tracing = ["observability", "product-os-log-trace/opentelemetry"]
 # Keeps the browser demonstration separate from the application-neutral relay
 # workload runtime. It is intentionally opt-in.
 visual-chrome = []

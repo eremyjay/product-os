@@ -176,13 +176,16 @@ impl VLlm {
             .map(|m| m.content.clone())
             .unwrap_or_default();
 
-        match self.client.request_stream(request).await {
+        let request_started = std::time::Instant::now();
+        let response = crate::llm::response_events::observe_request(&self.log_trace, "vllm", "chat", request_started, self.client.request_stream(request)).await;
+        match response {
             Ok(response) => Ok(ModelResponse::from_stream(
                 prompt_summary,
                 response,
                 self.params.verbose_trace_stream,
             )
-            .with_log_trace(self.log_trace.clone())),
+            .with_log_trace(self.log_trace.clone())
+            .with_request_origin("vllm", "chat", request_started)),
             Err(e) => Err(Error::msg(e.to_string())),
         }
     }
@@ -236,13 +239,16 @@ impl ModelImplementation for VLlm {
 
         request.set_body(body_bytes);
 
-        match self.client.request_stream(request).await {
+        let request_started = std::time::Instant::now();
+        let response = crate::llm::response_events::observe_request(&self.log_trace, "vllm", "prompt", request_started, self.client.request_stream(request)).await;
+        match response {
             Ok(response) => Ok(ModelResponse::from_stream(
                 prompt.to_owned(),
                 response,
                 self.params.verbose_trace_stream,
             )
-            .with_log_trace(self.log_trace.clone())),
+            .with_log_trace(self.log_trace.clone())
+            .with_request_origin("vllm", "prompt", request_started)),
             Err(e) => Err(Error::msg(e.to_string())),
         }
     }

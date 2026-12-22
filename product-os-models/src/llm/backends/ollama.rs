@@ -248,7 +248,9 @@ impl Ollama {
             );
         }
 
-        match self.client.request_stream(request).await {
+        let request_started = std::time::Instant::now();
+        let response = crate::llm::response_events::observe_request(&self.log_trace, "ollama", "chat", request_started, self.client.request_stream(request)).await;
+        match response {
             Ok(response) => {
                 if transport_stderr_stream_enabled(self.params.verbose_trace_stream) {
                     eprintln!(
@@ -261,7 +263,8 @@ impl Ollama {
                     response,
                     self.params.verbose_trace_stream,
                 )
-                .with_log_trace(self.log_trace.clone()))
+                .with_log_trace(self.log_trace.clone())
+            .with_request_origin("ollama", "chat", request_started))
             }
             Err(e) => Err(Error::msg(e.to_string())),
         }
@@ -306,7 +309,9 @@ impl ModelImplementation for Ollama {
             );
         }
 
-        match self.client.request_stream(request).await {
+        let request_started = std::time::Instant::now();
+        let response = crate::llm::response_events::observe_request(&self.log_trace, "ollama", "prompt", request_started, self.client.request_stream(request)).await;
+        match response {
             Ok(response) => {
                 if transport_stderr_stream_enabled(self.params.verbose_trace_stream) {
                     eprintln!(
@@ -319,7 +324,8 @@ impl ModelImplementation for Ollama {
                     response,
                     self.params.verbose_trace_stream,
                 )
-                .with_log_trace(self.log_trace.clone()))
+                .with_log_trace(self.log_trace.clone())
+            .with_request_origin("ollama", "prompt", request_started))
             }
             Err(e) => Err(Error::msg(e.to_string())),
         }

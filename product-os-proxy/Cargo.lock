@@ -2681,6 +2681,7 @@ dependencies = [
  "product-os-utilities",
  "serde",
  "tokio",
+ "uuid",
  "walkdir",
  "zip",
 ]

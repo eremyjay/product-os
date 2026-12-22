@@ -110,8 +110,13 @@ impl Drop for Observation {
             return;
         }
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            self.emit(&events::PANICKED, "panic_unwind", "unconfirmed",
-                "The scheduler operation unwound. Inspect leases, execution and persisted state before retrying.", None);
+            if std::thread::panicking() {
+                self.emit(&events::PANICKED, "panic_unwind", "unconfirmed",
+                    "The scheduler operation unwound. Inspect leases, execution and persisted state before retrying.", None);
+            } else {
+                self.emit(&events::INTERRUPTED, "result_unobserved", "unconfirmed",
+                    "The scheduler operation ended before returning. Inspect leases and persisted state before retrying.", None);
+            }
         }));
     }
 }

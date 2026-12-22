@@ -253,6 +253,7 @@ impl ProductOSIPPPrinter {
             self.start,
         ) {
             Ok(job) => {
+                let job_id = job.get_id();
                 let job_unlocked = self.add_job(job);
                 let job_unlocked_thread = Arc::clone(&job_unlocked);
 
@@ -286,8 +287,8 @@ impl ProductOSIPPPrinter {
                     StatusCode::SuccessfulOk,
                 );
 
-                logging::emit_detail(&self.log_trace, &events::PRINT_JOB_ACCEPTED, "job_queued",
-                    "The validated job is queued for processing; processor completion has not occurred.", "job_queue", None, None);
+                logging::emit_job_detail(&self.log_trace, &events::PRINT_JOB_ACCEPTED, "job_queued",
+                    "The validated job is queued for processing; processor completion has not occurred.", "job_queue", None, None, Some(job_id), None);
 
                 // Start processing in a separate task (no await here in the main flow)
                 // The spawned task can safely hold the job lock across await points
@@ -647,8 +648,8 @@ impl ProductOSIPPPrinter {
                 Some(mut job) => {
                     if job.get_id() == job_id {
                         job.set_canceled();
-                        logging::emit_detail(&self.log_trace, &events::JOB_CANCELLATION_REQUESTED, "cancellation_requested",
-                            "Cancellation was marked locally; the processor has not yet confirmed cancellation.", "cancel_request", None, None);
+                        logging::emit_job_detail(&self.log_trace, &events::JOB_CANCELLATION_REQUESTED, "cancellation_requested",
+                            "Cancellation was marked locally; the processor has not yet confirmed cancellation.", "cancel_request", None, None, Some(job_id), None);
                         let log_trace = self.log_trace.clone();
                         let job_arc = job_unlocked.clone();
                         let proc = processor.clone();

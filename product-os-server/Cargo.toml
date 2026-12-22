@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.1.3"
+version = "0.1.4"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.6", default-features = false, optional = true }
+product-os-flow = { version = "0.0.7", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = ["alloc"], default-features = false }
 
 # Core dependencies  
@@ -62,7 +62,7 @@ product-os-http-body = { version = "0.0.28", features = ["std", "box_body"], def
 
 
 product-os-net = { version = "0.0.5", default-features = true }
-product-os-router = {  version = "0.1.2", default-features = false, features = ["backend-adapter"] }
+product-os-router = {  version = "0.1.3", default-features = false, features = ["backend-adapter"] }
 product-os-configuration = { version = "0.0.49", default-features = true }
 product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"], optional = true }
 product-os-utilities = {  version = "0.0.40", features = ["networking_std"], default-features = false }

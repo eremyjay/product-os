@@ -24,7 +24,9 @@ pub use csrf::{CsrfConfig, CsrfError, CsrfLayer, CsrfToken, Key as CsrfKey};
 #[cfg(feature = "distributed-tracing")]
 mod distributed_tracing;
 #[cfg(feature = "distributed-tracing")]
-pub use product_os_log_trace::IngressSpanOwned;
+/// Marks a request whose server span is owned by an outer HTTP boundary.
+#[derive(Clone, Copy, Debug)]
+pub struct IngressSpanOwned;
 pub mod events;
 pub mod flow_impl;
 mod route_path;

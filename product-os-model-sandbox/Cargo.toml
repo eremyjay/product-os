@@ -1,6 +1,6 @@
 [package]
 name = "product-os-model-sandbox"
-version = "0.3.3"
+version = "0.3.4"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2024"
 rust-version = "1.85"
@@ -54,9 +54,9 @@ url = "2"
 
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "signal", "sync", "net"], optional = true }
 tokio-stream = { version = "0.1", optional = true }
-product-os-server = { version = "0.1.3", default-features = false, features = ["core", "executor_tokio"], optional = true }
-product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
-product-os-request = { version = "0.0.67", optional = true, default-features = false, features = ["std_hyper_full", "json", "stream_hyper"] }
+product-os-server = { version = "0.1.4", default-features = false, features = ["core", "executor_tokio"], optional = true }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
+product-os-request = { version = "0.0.68", optional = true, default-features = false, features = ["std_hyper_full", "json", "stream_hyper"] }
 product-os-http-body = { version = "0.0.28", optional = true, default-features = true, features = ["stream"] }
 futures-util = { version = "0.3", optional = true }
 bytes = { version = "1", optional = true }

@@ -55,11 +55,11 @@ tower-http = { version = "0.6.2", features = [], default-features = false, optio
 tower-service = { version = "0.3.3", features = [], default-features = false, optional = true }
 tower-layer = { version = "0.3.3", features = [], default-features = false, optional = true }
 
-product-os-request = { version = "0.0.67", features = [], default-features = false }
+product-os-request = { version = "0.0.68", features = [], default-features = false }
 product-os-http = { version = "0.0.13", features = [], default-features = false }
 product-os-http-body = { version = "0.0.28", features = [], default-features = false }
-product-os-log-trace = { version = "0.0.9", default-features = false }
-product-os-io-uring = { version = "0.0.10", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false }
+product-os-io-uring = { version = "0.0.11", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
 
 # Flow framework dependencies (all optional)
 smallvec = { version = "1.13", optional = true }
@@ -89,10 +89,10 @@ futures-sink = { version = "0.3", default-features = false, optional = true }
 [patch.crates-io]
 product-os-flow = { path = "../product-os-flow" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-request = { version = "0.0.67", path = "../product-os-request" }
+product-os-request = { version = "0.0.68", path = "../product-os-request" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { version = "0.0.10", path = "../product-os-io-uring" }
+product-os-io-uring = { version = "0.0.11", path = "../product-os-io-uring" }
 
 
 [features]
@@ -160,7 +160,7 @@ opentelemetry_sdk = { version = "0.32.1", default-features = false, features = [
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
 tracing-opentelemetry = { version = "0.33", default-features = false }
-product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tokio = { version = "1.0", features = ["full"] }
 hyper = { version = "1.5.2", features = ["client", "http1"] }
 tower = { version = "0.5.2", features = ["util"] }

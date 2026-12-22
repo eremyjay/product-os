@@ -902,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -975,7 +975,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-print-server"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1003,7 +1003,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "bytes",
  "product-os-http",
@@ -1051,7 +1051,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "no-std-compat",
  "product-os-security",

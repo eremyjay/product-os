@@ -1,6 +1,6 @@
 [package]
 name = "product-os-crawler"
-version = "0.0.27"
+version = "0.0.28"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # Required by product-os-store.
@@ -28,7 +28,7 @@ resolver = "2"
 
 [dependencies]
 # Core dependencies
-product-os-log-trace = { version = "0.0.9" }
+product-os-log-trace = { version = "0.0.10" }
 serde = { version = "1.0.217", features = ["derive"] } # Support for serialize/deserialize objects
 serde_json = { version = "1.0.137", features = [], default-features = false }  # JSON data representation
 
@@ -54,15 +54,15 @@ urlencoding = { version = "2.1.3", features = [], default-features = false, opti
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-server = { version = "0.1.3", features = ["core", "executor_tokio", "middleware", "hyper"], default-features = false, optional = false }
-product-os-request = { version = "0.0.67", features = ["request"], default-features = true, optional = false }
+product-os-server = { version = "0.1.4", features = ["core", "executor_tokio", "middleware", "hyper"], default-features = false, optional = false }
+product-os-request = { version = "0.0.68", features = ["request"], default-features = true, optional = false }
 product-os-configuration = { version = "0.0.49", features = [], default-features = true, optional = false }
-product-os-capabilities = {  version = "0.0.44", features = ["std_base"], default-features = false, optional = false }
+product-os-capabilities = {  version = "0.0.45", features = ["std_base"], default-features = false, optional = false }
 product-os-security = { version = "0.0.74", features = ["generator", "hash"], default-features = true, optional = false }
 product-os-random = { version = "0.0.35", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
-product-os-store = {  version = "0.0.49", features = ["key_value_store", "queue_store"], default-features = true, optional = false }
+product-os-store = {  version = "0.0.50", features = ["key_value_store", "queue_store"], default-features = true, optional = false }
 product-os-proxy = { version = "0.0.31", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
-product-os-browser = { version = "0.0.50", features = ["local_search"], default-features = false, optional = false }
+product-os-browser = { version = "0.0.51", features = ["local_search"], default-features = false, optional = false }
 
 
 [patch.crates-io]
@@ -87,15 +87,15 @@ product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
-product-os-server = { version = "0.1.3", path = "../product-os-server" }
+product-os-server = { version = "0.1.4", path = "../product-os-server" }
 product-os-proxy = { version = "0.0.31", path = "../product-os-proxy" }
-product-os-browser = { version = "0.0.50", path = "../product-os-browser" }
-product-os-vpn = { version = "0.0.13", path = "../product-os-vpn" }
+product-os-browser = { version = "0.0.51", path = "../product-os-browser" }
+product-os-vpn = { version = "0.0.14", path = "../product-os-vpn" }
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tracing = "0.1"
-product-os-store = {  version = "0.0.49", default-features = false, features = ["memory_key_value_store", "memory_queue_store"] }
+product-os-store = {  version = "0.0.50", default-features = false, features = ["memory_key_value_store", "memory_queue_store"] }
 tokio = { version = "1.43.0", features = ["full", "test-util"], optional = false }
 tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = false }
 

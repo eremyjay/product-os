@@ -553,7 +553,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
@@ -587,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "base64",
  "chrono",

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-jobs"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2021"
 rust-version = "1.94"
 description = "Reusable scheduling and durable job orchestration primitives for Product OS"
@@ -16,7 +16,7 @@ publish = ["crates-io"]
 include = ["Cargo.toml", "README.md", "LICENSE", "src/**", "tests/**", "perf/**"]
 
 [dependencies]
-product-os-log-trace = { version = "0.0.9", default-features = false, features = ["alloc"] }
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["alloc"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 chrono = { version = "0.4", features = ["clock", "serde"] }
@@ -25,8 +25,8 @@ thiserror = "1.0"
 uuid = { version = "1", features = ["v4", "serde"] }
 tracing = "0.1"
 tokio = { version = "1", features = ["rt", "sync"], optional = true }
-product-os-daemon = { version = "0.0.8", optional = true }
-product-os-store = { version = "0.0.49", default-features = false, features = ["relational_store"], optional = true }
+product-os-daemon = { version = "0.0.9", optional = true }
+product-os-store = { version = "0.0.50", default-features = false, features = ["relational_store"], optional = true }
 
 [features]
 distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-daemon?/distributed-tracing"]

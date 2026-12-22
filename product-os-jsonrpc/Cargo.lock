@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-jsonrpc"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "product-os-log-trace",
  "serde",
@@ -75,7 +75,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",

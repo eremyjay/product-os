@@ -182,10 +182,14 @@ impl HttpContext {
                 parent.as_ref(),
             )
             .expect("method matches the static span schema");
-            let trace_id = span.context().map(|c| c.trace_id());
+            let span_context = span.context();
+            let trace_id = span_context.as_ref().map(|c| c.trace_id());
+            let span_id = span_context.as_ref()
+                .and_then(|c| product_os_log_trace::SpanIdentifier::new(c.span_id().bytes()));
             (
                 real_std::sync::Arc::new(ServerSpan(real_std::sync::Mutex::new(Some(span)))),
                 trace_id,
+                span_id,
             )
         };
         Self {
@@ -221,7 +225,12 @@ impl HttpContext {
                             .and_then(request_context::parse_traceparent_identifier)
                     })
                 },
-            },
+                #[cfg(feature = "distributed-tracing")]
+                span_id: span.2,
+                #[cfg(not(feature = "distributed-tracing"))]
+                span_id: None,
+                operation_id: None,
+            }.with_defaults(inherited),
             method,
             protocol: Some(match request.version() {
                 hyper::Version::HTTP_10 => "http_1_0",

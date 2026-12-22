@@ -20,11 +20,11 @@ unsafe_code = "forbid"
 all = "deny"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.6", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 bytes = "1"
-product-os-relay = { version = "0.0.9" }
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls", "public_private_sign_verify", "quantum_jwt"] }
+product-os-relay = { version = "0.0.13" }
+product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls", "public_private_sign_verify", "quantum_jwt"] }
 quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 turn-client-proto = "0.7.2"
 rustls-pki-types = "1"
@@ -57,3 +57,18 @@ incremental = false
 
 [features]
 distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+
+[patch.crates-io]
+product-os-async-executor = { path = "../product-os-async-executor" }
+product-os-flow = { path = "../product-os-flow" }
+product-os-http = { path = "../product-os-http" }
+product-os-http-body = { path = "../product-os-http-body" }
+product-os-io-uring = { path = "../product-os-io-uring" }
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-random = { path = "../product-os-random" }
+product-os-relay = { path = "../product-os-relay" }
+product-os-request = { path = "../product-os-request" }
+product-os-router = { path = "../product-os-router" }
+product-os-security = { path = "../product-os-security" }
+product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-vm = { path = "../product-os-vm" }

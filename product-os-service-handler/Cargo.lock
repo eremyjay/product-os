@@ -1701,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1714,7 +1714,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "chrono",
  "cron",
@@ -1797,7 +1797,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
@@ -1812,7 +1812,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1888,7 +1888,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "async-trait",
  "cfg-if",
@@ -1914,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -1931,7 +1931,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "proc-macro2",
  "quote",

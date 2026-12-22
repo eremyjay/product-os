@@ -1,6 +1,6 @@
 [package]
 name = "product-os-vm"
-version = "0.0.8"
+version = "0.0.9"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -21,7 +21,7 @@ distributed-tracing = ["observability", "product-os-log-trace/opentelemetry"]
 visual-chrome = []
 
 [dependencies]
-product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 base64 = "0.22"
 product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_jwt"] }
 serde = { version = "1", default-features = false, features = ["derive", "std"] }

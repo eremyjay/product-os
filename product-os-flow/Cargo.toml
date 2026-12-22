@@ -11,9 +11,9 @@ repository = "https://github.com/eremyjay/product-os"
 [dependencies]
 product-os-http = { version = "0.0.13", features = ["std"], default-features = false }
 product-os-http-body = { version = "0.0.28", features = ["std", "incoming", "box_body"], default-features = false }
-product-os-request = { version = "0.0.67", features = ["method_std", "response_std"], default-features = false }
-product-os-log-trace = { version = "0.0.9", default-features = false }
-product-os-io-uring = { version = "0.0.10", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+product-os-request = { version = "0.0.68", features = ["method_std", "response_std"], default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
+product-os-io-uring = { version = "0.0.11", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
 tower = { version = "0.5.2", features = ["util", "make"], default-features = false }
 tower-service = "0.3.3"
 tower-layer = "0.3.3"
@@ -70,7 +70,7 @@ perf-portable = ["dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "de
 perf-native = ["perf-portable"]
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.9", default-features = false, features = ["tracing"] }
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 tokio = { version = "1.43", features = ["full"] }
 futures = "0.3"
 flate2 = "1.0"

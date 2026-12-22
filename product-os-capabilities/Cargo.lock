@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -763,11 +763,15 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
+dependencies = [
+ "serde_json",
+ "tracing",
+]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "product-os-http",
  "product-os-http-body",

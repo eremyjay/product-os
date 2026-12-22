@@ -921,11 +921,15 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
+dependencies = [
+ "serde_json",
+ "tracing",
+]
 
 [[package]]
 name = "product-os-messaging"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "async-trait",
  "axum",
@@ -962,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "base64 0.22.1",
  "bytes",

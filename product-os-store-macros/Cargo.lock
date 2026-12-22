@@ -318,11 +318,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 
 [[package]]
 name = "product-os-store"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "chrono",
  "proc-macro2",

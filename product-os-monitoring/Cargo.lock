@@ -46,11 +46,15 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
+dependencies = [
+ "serde_json",
+ "tracing",
+]
 
 [[package]]
 name = "product-os-monitoring"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "libc",
  "mach2",

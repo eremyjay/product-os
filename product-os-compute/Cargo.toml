@@ -1,6 +1,6 @@
 [package]
 name = "product-os-compute"
-version = "0.0.3"
+version = "0.0.4"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"

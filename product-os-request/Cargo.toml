@@ -1,6 +1,6 @@
 [package]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88"
@@ -50,7 +50,7 @@ mime = { version = "0.3.17", optional = true }
 percent-encoding = { version = "2", optional = true }
 base64 = { version = "0.22", optional = true }
 
-product-os-log-trace = { version = "0.0.9", default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
 
 serde = { version = "1.0.217", features = [], default-features = false, optional = true } # Support for serialize/deserialize objects
 serde_json = { version = "1.0.137", features = ["alloc"], default-features = false, optional = true } # Support for JSON structures
@@ -71,7 +71,7 @@ product-os-http-body = { path = "../product-os-http-body" }
 [dev-dependencies]
 rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
 futures-util = "0.3.31"
-product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 product-os-security = { version = "0.0.74", default-features = false, features = ["certificates", "quantum_tls"] }
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time"] }
 serde_json = "1.0"

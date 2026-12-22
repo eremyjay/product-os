@@ -1,6 +1,6 @@
 [package]
 name = "product-os-jsonrpc"
-version = "0.0.7"
+version = "0.0.8"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -19,11 +19,11 @@ resolver = "2"
 serde = { version = "1.0.217", features = ["derive"] }
 serde_json = { version = "1.0.137", default-features = false, features = ["std"] }
 thiserror = { version = "1.0.69", default-features = false }
-product-os-log-trace = { version = "0.0.9" }
+product-os-log-trace = { version = "0.0.10" }
 tokio = { version = "1.43.0", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "io-std", "signal"], default-features = false, optional = true }
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.9", features = ["tracing"], default-features = false }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "io-util", "io-std"] }
 
 [features]

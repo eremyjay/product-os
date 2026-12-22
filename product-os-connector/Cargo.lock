@@ -1296,7 +1296,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-connector"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
@@ -1414,7 +1414,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "async-compression",
  "base64",
@@ -1490,7 +1490,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "base64",
  "chrono",

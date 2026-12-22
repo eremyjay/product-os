@@ -1,6 +1,6 @@
 [package]
 name = "product-os-authentication"
-version = "0.0.21"
+version = "0.0.22"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # core_authentication enables product-os-store and SQLx 0.9.
@@ -36,12 +36,12 @@ uuid = { version = "1.11.0", features = ["serde", "v4"], default-features = fals
 
 chrono = { version = "0.4.39", default-features = false, features = ["serde"], optional = true }
 
-product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 
 serde = { version = "1.0.217", features = ["derive"], default-features = false, optional = true } # Support for serialize/deserialize objects
 serde_json = { version = "1.0.135", features = [], default-features = false, optional = true } # Support for JSON structures
 
-product-os-messaging = { version = "0.1.4", optional = true }
+product-os-messaging = { version = "0.1.5", optional = true }
 base64 = { version = "0.22", default-features = false, features = ["alloc"], optional = true }
 ciborium = { version = "0.2.2", optional = true }
 hmac = { version = "0.12", optional = true }
@@ -53,18 +53,18 @@ url = { version = "2.5", features = ["serde"], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-capabilities = {  version = "0.0.44", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.45", features = [], default-features = false, optional = true }
 product-os-configuration = { version = "0.0.49", features = [], default-features = true, optional = true }
 product-os-security = { version = "0.0.74", features = ["generator", "password_hash", "thread_send", "quantum_jwt", "public_private_sign_verify"], default-features = false, optional = true }
-product-os-store = { version = "0.0.49", optional = true }
-product-os-store-macros = { version = "0.0.13", default-features = true, optional = true }
-product-os-router = {  version = "0.1.2", features = ["core"], default-features = false, optional = true }
-product-os-command-control = { version = "0.0.44", features = [], default-features = false, optional = true }
-product-os-request = { version = "0.0.67", features = ["json"], default-features = false, optional = true }
+product-os-store = { version = "0.0.50", optional = true }
+product-os-store-macros = { version = "0.0.14", default-features = true, optional = true }
+product-os-router = {  version = "0.1.3", features = ["core"], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.45", features = [], default-features = false, optional = true }
+product-os-request = { version = "0.0.68", features = ["json"], default-features = false, optional = true }
 
 [dev-dependencies]
 http-body-util = "0.1"
-product-os-log-trace = { version = "0.0.9", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tokio = { version = "1", features = ["macros", "rt"] }
 
 
@@ -84,8 +84,8 @@ product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
-product-os-command-control = { version = "0.0.44", path = "../product-os-command-control" }
-product-os-messaging = { version = "0.1.4", path = "../product-os-messaging" }
+product-os-command-control = { version = "0.0.45", path = "../product-os-command-control" }
+product-os-messaging = { version = "0.1.5", path = "../product-os-messaging" }
 
 
 [features]

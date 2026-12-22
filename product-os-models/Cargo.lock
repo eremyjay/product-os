@@ -2817,11 +2817,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 
 [[package]]
 name = "product-os-models"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "burn-autodiff",
  "burn-core",
@@ -2851,7 +2851,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "async-compression",
  "base64 0.22.1",
@@ -2890,7 +2890,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",

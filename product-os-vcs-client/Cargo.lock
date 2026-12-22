@@ -241,7 +241,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-patchwork"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libc",
  "rusqlite",
@@ -256,7 +256,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vcs-client"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "libc",
  "product-os-log-trace",

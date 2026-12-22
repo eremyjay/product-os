@@ -1163,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -1173,7 +1173,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "async-compression",
  "base64 0.22.1",

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-content"
-version = "0.0.20"
+version = "0.0.21"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # The default platform feature enables product-os-store/SQLx.
@@ -41,7 +41,7 @@ uuid = { version = "1.1.2", features = ["serde", "v4"], default-features = false
 
 chrono = { version = "0.4.19", default-features = false, optional = true }
 
-product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 
 serde = { version = "1.0.132", features = ["derive"], default-features = false, optional = true } # Support for serialize/deserialize objects
 serde_json = { version = "1.0.73", features = ["std"], default-features = false, optional = true } # Support for JSON structures
@@ -50,12 +50,12 @@ regex = { version = "1.5.4", features = ["std", "unicode-perl", "unicode-case"],
 
 # Product OS dependencies - patch tables do not configure dependency features.
 # Configure features here in [dependencies] section instead
-product-os-capabilities = {  version = "0.0.44", features = [], default-features = false, optional = true }
+product-os-capabilities = {  version = "0.0.45", features = [], default-features = false, optional = true }
 product-os-security = { version = "0.0.74", features = ["thread_send"], default-features = true, optional = true }
-product-os-store = {  version = "0.0.49", features = ["sqlx_postgres_relational_store"], default-features = false, optional = true }
-product-os-store-macros = { version = "0.0.13", features = [], default-features = true, optional = true }
-product-os-router = {  version = "0.1.2", features = [], default-features = false, optional = true }
-product-os-command-control = { version = "0.0.44", features = [], default-features = false, optional = true }
+product-os-store = {  version = "0.0.50", features = ["sqlx_postgres_relational_store"], default-features = false, optional = true }
+product-os-store-macros = { version = "0.0.14", features = [], default-features = true, optional = true }
+product-os-router = {  version = "0.1.3", features = [], default-features = false, optional = true }
+product-os-command-control = { version = "0.0.45", features = [], default-features = false, optional = true }
 
 
 [dev-dependencies]
@@ -80,7 +80,7 @@ product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }
 product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
-product-os-command-control = { version = "0.0.44", path = "../product-os-command-control" }
+product-os-command-control = { version = "0.0.45", path = "../product-os-command-control" }
 
 
 [lints.rust]

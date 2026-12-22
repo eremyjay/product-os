@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-code-fixer"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "assert_cmd",
  "base64 0.22.1",
@@ -1316,7 +1316,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
@@ -1324,7 +1324,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-model-sandbox"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "chrono",
  "clap",
@@ -1354,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "base64 0.22.1",
  "bytes",

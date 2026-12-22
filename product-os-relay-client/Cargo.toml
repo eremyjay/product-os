@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay-client"
-version = "0.0.12"
+version = "0.0.13"
 authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -19,9 +19,9 @@ missing_docs = "deny"
 unsafe_code = "forbid"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.9", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 futures-util = "0.3"
-product-os-relay = { version = "0.0.12" }
+product-os-relay = { version = "0.0.13" }
 tokio = { version = "1", features = ["rt", "time", "macros", "sync"] }
 tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
 rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"] }

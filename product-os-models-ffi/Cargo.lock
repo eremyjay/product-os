@@ -2024,11 +2024,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 
 [[package]]
 name = "product-os-models"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "burn-autodiff",
  "burn-core",
@@ -2053,7 +2053,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-models-ffi"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "half",
  "ort",

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-service-handler"
-version = "0.0.27"
+version = "0.0.28"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # The default service_handler feature uses product-os-store 0.0.47.
@@ -22,19 +22,19 @@ parking_lot = { version = "0.12.1", default-features = false, features = ["send_
 uuid = { version = "1.11.1", default-features = false, features = ["serde", "v4"], optional = true }
 url = { version = "2.5.4", default-features = false, features = ["serde"], optional = true }
 chrono = { version = "0.4.39", default-features = false, optional = true }
-product-os-log-trace = { version = "0.0.9", default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
 serde = { version = "1.0.217", default-features = false, features = ["derive"], optional = true }
 serde_json = { version = "1.0.135", default-features = false, optional = true }
 regex = { version = "1.11.1", default-features = false, features = ["std", "unicode-perl", "unicode-case"], optional = true }
 lazy_static = { version = "1.5.0", default-features = false, optional = true }
 
-product-os-capabilities = {  version = "0.0.44", optional = true , default-features = false}
+product-os-capabilities = {  version = "0.0.45", optional = true , default-features = false}
 product-os-configuration = { version = "0.0.49", optional = true }
 product-os-security = { version = "0.0.74", features = ["jwt_auth_verify", "password_hash", "quantum_jwt"], optional = true }
-product-os-store = {  version = "0.0.49", optional = true }
-product-os-store-macros = { version = "0.0.13", optional = true }
-product-os-router = { features = ["backend-adapter"],  version = "0.1.2", optional = true , default-features = false}
-product-os-command-control = { version = "0.0.44", features = ["relational_store"], optional = true , default-features = false}
+product-os-store = {  version = "0.0.50", optional = true }
+product-os-store-macros = { version = "0.0.14", optional = true }
+product-os-router = { features = ["backend-adapter"],  version = "0.1.3", optional = true , default-features = false}
+product-os-command-control = { version = "0.0.45", features = ["relational_store"], optional = true , default-features = false}
 
 [features]
 framework_axum = ["product-os-router?/framework_axum", "product-os-capabilities?/framework_axum", "product-os-command-control?/framework_axum"]

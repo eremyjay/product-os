@@ -183,7 +183,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-compute"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "bindgen",
  "bitflags",

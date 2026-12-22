@@ -1,6 +1,6 @@
 [package]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.3"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # product-os-request 0.0.66 declares Rust 1.88.
@@ -29,6 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+product-os-flow = { version = "0.0.7", default-features = false, optional = true }
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
 # Core dependencies
@@ -54,11 +55,11 @@ tower-http = { version = "0.6.2", features = [], default-features = false, optio
 tower-service = { version = "0.3.3", features = [], default-features = false, optional = true }
 tower-layer = { version = "0.3.3", features = [], default-features = false, optional = true }
 
-product-os-request = { version = "0.0.66", features = [], default-features = false }
-product-os-http = { version = "0.0.12", features = [], default-features = false }
-product-os-http-body = { version = "0.0.27", features = [], default-features = false }
-product-os-log-trace = { version = "0.0.8", default-features = false }
-product-os-io-uring = { version = "0.0.8", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+product-os-request = { version = "0.0.68", features = [], default-features = false }
+product-os-http = { version = "0.0.13", features = [], default-features = false }
+product-os-http-body = { version = "0.0.28", features = [], default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
+product-os-io-uring = { version = "0.0.11", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
 
 # Flow framework dependencies (all optional)
 smallvec = { version = "1.13", optional = true }
@@ -86,15 +87,16 @@ futures-sink = { version = "0.3", default-features = false, optional = true }
 
 
 [patch.crates-io]
+product-os-flow = { path = "../product-os-flow" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-request = { version = "0.0.66", path = "../product-os-request" }
+product-os-request = { version = "0.0.68", path = "../product-os-request" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { version = "0.0.8", path = "../product-os-io-uring" }
+product-os-io-uring = { version = "0.0.11", path = "../product-os-io-uring" }
 
 
 [features]
-distributed-tracing = ["std", "product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
+distributed-tracing = ["product-os-flow?/distributed-tracing", "std", "product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
 default = ["framework_flow", "std"]
 all = ["default", "ws", "sse", "cors"]
 std = []
@@ -108,6 +110,7 @@ core = ["product-os-request/method_std", "product-os-request/response_std",
 # Framework selection (mutually exclusive at compile time)
 framework_axum = ["axum", "std", "core", "product-os-http-body/axum"]
 framework_flow = [
+    "dep:product-os-flow", "product-os-flow/std", "product-os-flow/simd-json",
     "core",
     "std",
     "futures-util/std",
@@ -123,35 +126,33 @@ framework_flow = [
 ]
 
 # Optional full-path index for static-heavy route tables.
-flow_static_index = []
-health_concurrent = ["tokio/time"]
+flow_static_index = ["product-os-flow?/static-index"]
+flow_compiled_routes = ["product-os-flow?/compiled-routes"]
+flow_borrowed_captures = ["product-os-flow?/borrowed-captures"]
+health_concurrent = ["tokio/time", "product-os-flow?/health-concurrent"]
 
 # Axum compatibility bridge for Flow (enables MethodRouter, CsrfLayer, CompressionLayer, etc.)
-flow_axum_compat = [
-    "framework_flow",
-    "axum", "dep:axum-extra",
-    "product-os-http-body/axum",
-]
+
 
 # Performance server features (compose with framework_flow)
-flow_perf_native = ["socket2", "core_affinity", "num_cpus", "hyper", "hyper-util", "tokio", "product-os-io-uring"]
-flow_perf_portable = ["num_cpus", "hyper", "hyper-util", "tokio", "socket2", "core_affinity", "product-os-io-uring"]
+flow_perf_native = ["product-os-flow?/perf-native", "socket2", "core_affinity", "num_cpus", "hyper", "hyper-util", "tokio", "product-os-io-uring"]
+flow_perf_portable = ["product-os-flow?/perf-portable", "num_cpus", "hyper", "hyper-util", "tokio", "socket2", "core_affinity", "product-os-io-uring"]
 
 # Legacy features (work with both)
-ws = ["tokio-tungstenite", "hyper-tungstenite", "futures-core", "futures-sink", "tokio/io-util"]
-sse = ["futures-core", "product-os-http-body/stream", "tokio/time"]
-extract_headers = ["dep:headers"]
+ws = ["product-os-flow?/ws", "tokio-tungstenite", "hyper-tungstenite", "futures-core", "futures-sink", "tokio/io-util"]
+sse = ["product-os-flow?/sse", "futures-core", "product-os-http-body/stream", "tokio/time"]
+extract_headers = ["product-os-flow?/extract_headers", "dep:headers"]
 extract_headers_axum = ["extract_headers", "dep:axum-extra"]
-form = ["core"]
-validation = ["dep:validator"]
-cors = ["tower-http/cors"]
-compression = ["tower-http/compression-full", "product-os-http-body/box_body"]
-multipart = ["dep:multer", "product-os-http-body/stream"]
-csrf = ["dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64", "core"]
+form = ["product-os-flow?/form", "core"]
+validation = ["product-os-flow?/validation", "dep:validator"]
+cors = ["product-os-flow?/cors", "tower-http/cors"]
+compression = ["product-os-flow?/compression", "tower-http/compression-full", "product-os-http-body/box_body"]
+multipart = ["product-os-flow?/multipart", "dep:multer", "product-os-http-body/stream"]
+csrf = ["product-os-flow?/csrf", "dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64", "core"]
 debug = ["framework_axum", "axum-macros"] # Legacy Axum-only debug_handler macro
 tracing = [] # deprecated compatibility flag; router events use product-os-log-trace
 middleware = ["product-os-http/std", "futures-util", "async-trait", "product-os-request/method_std", "product-os-request/response_std", "product-os-http-body/std"]
-prometheus = ["core", "std", "dep:prometheus"]
+prometheus = ["product-os-flow?/prometheus", "core", "std", "dep:prometheus"]
 
 [dev-dependencies]
 opentelemetry = { version = "0.32", default-features = false, features = ["trace"] }
@@ -159,7 +160,7 @@ opentelemetry_sdk = { version = "0.32.1", default-features = false, features = [
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
 tracing-opentelemetry = { version = "0.33", default-features = false }
-product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tokio = { version = "1.0", features = ["full"] }
 hyper = { version = "1.5.2", features = ["client", "http1"] }
 tower = { version = "0.5.2", features = ["util"] }
@@ -168,9 +169,6 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 criterion = { version = "0.5", features = ["html_reports"] }
 
-[[bench]]
-name = "flow_benchmarks"
-harness = false
 
 [workspace]
 
@@ -196,46 +194,7 @@ name = "optimization_profile"
 harness = false
 
 [[bench]]
-name = "json_profile"
-harness = false
-required-features = ["simd-json"]
-
-[[bench]]
-name = "json_copy_profile"
-harness = false
-required-features = ["framework_flow"]
-
-[[bench]]
-name = "routing_candidates"
-harness = false
-required-features = ["framework_flow"]
-
-[[bench]]
-name = "helper_profile"
-harness = false
-required-features = ["framework_flow"]
-
-[[bench]]
 name = "middleware_profile"
 harness = false
 required-features = ["framework_flow"]
-
-[[bench]]
-name = "readiness_profile"
-harness = false
-required-features = ["framework_flow"]
-
-[[bench]]
-name = "server_backends"
-harness = false
-required-features = ["flow_perf_portable"]
-
-[[bench]]
-name = "health_profile"
-harness = false
-required-features = ["framework_flow", "health_concurrent"]
-
-
-
-
 

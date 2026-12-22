@@ -102,11 +102,16 @@ pub use types::{MemoryInfo, MonitoringError, ProbeFailureKind, ProcessMemoryInfo
 // Re-export public functions - new API
 pub use memory::memory_usage_info;
 pub use memory::memory_usage_info_with_log_trace;
+#[cfg(feature = "std")]
+pub use memory::memory_usage_info_with_metrics;
 
 #[cfg(feature = "std")]
 pub use process::process_statistics_info;
 #[cfg(feature = "std")]
 pub use process::process_statistics_info_with_log_trace;
+#[cfg(feature = "std")]
+#[cfg(feature = "std")]
+pub use process::process_statistics_info_with_metrics;
 
 // Re-export public functions - legacy API (deprecated)
 #[allow(deprecated)]

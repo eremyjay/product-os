@@ -7,8 +7,25 @@ use crate::{Event, EventContext, SchemaError};
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct EmitError;
 
+/// Requested diagnostic detail. Producers can check interest before computing it.
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+pub enum DetailLevel {
+    /// Routine operational outcomes.
+    Standard,
+    /// Additional investigation detail.
+    Diagnostic,
+    /// High-volume or expensive diagnostic detail.
+    Verbose,
+}
+
 /// Consumer callback for producer-owned structured events.
 pub trait EventHook: Send + Sync + 'static {
+    /// Advisory interest check for producers preparing optional detail.
+    /// Returning false permits the producer to omit the entire event.
+    fn enabled(&self, _descriptor: &crate::EventDescriptor, _detail: DetailLevel) -> bool {
+        true
+    }
+
     /// Handles one validated event. The consumer decides level, message,
     /// redaction, sampling, routing, and whether it must be durably stored.
     fn emit(&self, event: &Event<'_>) -> Result<(), EmitError>;
@@ -88,6 +105,8 @@ impl LogTrace {
             context: EventContext {
                 request_id: None,
                 trace_id: None,
+                span_id: None,
+                operation_id: None,
             },
             #[cfg(target_has_atomic = "ptr")]
             statistics: None,
@@ -99,15 +118,23 @@ impl LogTrace {
         Self::from_static(&NULL_HOOK)
     }
 
+    /// Check whether a consumer is interested in an event at this detail level.
+    /// Check before constructing expensive optional fields. Ordinary emit remains
+    /// unconditional for compatibility and still validates its input.
+    pub fn enabled(&self, descriptor: &crate::EventDescriptor, detail: DetailLevel) -> bool {
+        match &self.hook {
+            #[cfg(feature = "alloc")]
+            HookHandle::Shared(hook) => hook.enabled(descriptor, detail),
+            HookHandle::Static(hook) => hook.enabled(descriptor, detail),
+        }
+    }
+
     /// Attach correlation defaults to this handle and its future clones.
     ///
     /// An event's explicitly supplied identifiers take precedence. Missing
     /// identifiers inherit the corresponding handle default.
     pub fn with_context(mut self, context: EventContext) -> Self {
-        self.context = EventContext {
-            request_id: context.request_id.or(self.context.request_id),
-            trace_id: context.trace_id.or(self.context.trace_id),
-        };
+        self.context = context.with_defaults(self.context);
         self
     }
 
@@ -134,10 +161,7 @@ impl LogTrace {
 
     /// Validates and dispatches an event to the injected hook.
     pub fn emit(&self, event: &Event<'_>) -> Result<(), DispatchError> {
-        let event = event.with_context(EventContext {
-            request_id: event.context.request_id.or(self.context.request_id),
-            trace_id: event.context.trace_id.or(self.context.trace_id),
-        });
+        let event = event.with_context(event.context.with_defaults(self.context));
         let result = event
             .validate()
             .map_err(DispatchError::InvalidSchema)
@@ -170,6 +194,10 @@ pub struct NullHook;
 static NULL_HOOK: NullHook = NullHook;
 
 impl EventHook for NullHook {
+    fn enabled(&self, _: &crate::EventDescriptor, _: DetailLevel) -> bool {
+        false
+    }
+
     fn emit(&self, _event: &Event<'_>) -> Result<(), EmitError> {
         Ok(())
     }
@@ -192,6 +220,12 @@ impl CompositeHook {
 
 #[cfg(feature = "alloc")]
 impl EventHook for CompositeHook {
+    fn enabled(&self, descriptor: &crate::EventDescriptor, detail: DetailLevel) -> bool {
+        self.hooks
+            .iter()
+            .any(|hook| hook.enabled(descriptor, detail))
+    }
+
     fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
         let mut failed = false;
         for hook in &self.hooks {
@@ -315,15 +349,21 @@ mod tests {
             .with_context(EventContext {
                 request_id: Some(Identifier([1; 16])),
                 trace_id: Some(Identifier([3; 16])),
+                span_id: None,
+                operation_id: None,
             })
             .with_context(EventContext {
                 request_id: Some(Identifier([2; 16])),
                 trace_id: None,
+                span_id: None,
+                operation_id: None,
             });
         let _ = handle.clone().emit(&Event::new(&DESCRIPTOR, &[]));
         let _ = handle.emit(&Event::new(&DESCRIPTOR, &[]).with_context(EventContext {
             request_id: Some(Identifier([4; 16])),
             trace_id: None,
+            span_id: None,
+            operation_id: None,
         }));
     }
 

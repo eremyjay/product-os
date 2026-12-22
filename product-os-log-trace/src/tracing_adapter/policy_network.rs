@@ -5,6 +5,7 @@ use super::*;
 pub fn product_os_router_default_policy(code: &str) -> Option<EventPolicy> {
     const RESPONSE: &[&str] = &[
         "method",
+        "route_template",
         "status",
         "duration_ms",
         "stage",
@@ -14,6 +15,7 @@ pub fn product_os_router_default_policy(code: &str) -> Option<EventPolicy> {
     ];
     const INTERRUPTED: &[&str] = &[
         "method",
+        "route_template",
         "duration_ms",
         "stage",
         "reason",
@@ -130,6 +132,7 @@ pub fn product_os_vpn_default_policy(code: &str) -> Option<EventPolicy> {
         }
         "product_os.vpn.protocol.fallback" => (EventLevel::Warn, "VPN protocol fallback"),
         "product_os.vpn.connection.started" => (EventLevel::Info, "VPN connection started"),
+        "product_os.vpn.connection.attempt_finished" => (EventLevel::Info, "VPN connection attempt returned"),
         "product_os.vpn.connection.waiting" => (EventLevel::Debug, "VPN connection waiting"),
         "product_os.vpn.connection.established" => (EventLevel::Info, "VPN connection established"),
         "product_os.vpn.connection.interrupted" => {

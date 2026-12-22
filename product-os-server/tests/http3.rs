@@ -171,12 +171,12 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         server.get_router().set_backend_fallback_handler(
             |request: hyper::Request<product_os_router::backend::Body>| async move {
                 if request.uri().path().starts_with("/semantics/") {
-                    #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                    #[cfg(any(feature = "framework_axum", any()))]
                     let peer = request
                         .extensions()
                         .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
                         .is_some();
-                    #[cfg(all(feature = "framework_flow", not(feature = "flow_axum_compat")))]
+                    #[cfg(all(feature = "framework_flow", not(any())))]
                     let peer = request
                         .extensions()
                         .get::<product_os_router::backend::flow_impl::extractors::context::ConnectInfo<
@@ -244,7 +244,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         );
         #[cfg(all(
             feature = "ws",
-            any(feature = "framework_axum", feature = "flow_axum_compat")
+            any(feature = "framework_axum", any())
         ))]
         server.get_router().add_backend_handler(
             "/socket",
@@ -265,7 +265,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
             feature = "ws",
             feature = "framework_flow",
             not(feature = "framework_axum"),
-            not(feature = "flow_axum_compat")
+            not(any())
         ))]
         server.add_ws_callback("/socket", |mut socket| async move {
             if let Some(Ok(message)) = socket.recv().await {

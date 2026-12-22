@@ -1,6 +1,6 @@
 [package]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.14"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -40,14 +40,13 @@ proc-macro2 = { version = "1.0.92", features = [], default-features = false }
 
 [patch.crates-io]
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-store = { version = "0.0.48", path = "../product-os-store" }
 product-os-configuration = { path = "../product-os-configuration" }
 
 [lib]
 proc-macro = true
 
 [dev-dependencies]
-product-os-store = { version = "0.0.48", features = ["relational_store"] }
+product-os-store = { path = "../product-os-store", features = ["relational_store"] }
 
 # Types needed by tests (end-users will need to add these to their own dependencies)
 chrono = { version = "0.4.39", features = ["clock"], default-features = false }

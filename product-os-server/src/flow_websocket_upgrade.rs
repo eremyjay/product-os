@@ -2,7 +2,7 @@
 extern crate std as real_std;
 
 use hyper::{Request, Response, StatusCode};
-use product_os_router::backend::flow_impl::{router::WsHandlerCallback, ws::Http3Upgrade};
+use product_os_flow::flow_impl::{router::WsHandlerCallback, ws::Http3Upgrade};
 use real_std::sync::{Arc, Mutex};
 
 #[derive(Clone)]
@@ -36,12 +36,11 @@ impl TcpUpgrade {
             let Some(parts) = state.response.take() else {
                 return Response::builder()
                     .status(StatusCode::BAD_REQUEST)
-                    .body(product_os_router::backend::Body::empty())
+                    .body(product_os_flow::Body::empty())
                     .unwrap();
             };
             state.handler = Some(handler);
-            let mut response =
-                Response::from_parts(parts, product_os_router::backend::Body::empty());
+            let mut response = Response::from_parts(parts, product_os_flow::Body::empty());
             if let Some(protocol) = protocols
                 .first()
                 .and_then(|value| hyper::header::HeaderValue::from_str(value).ok())
@@ -62,10 +61,10 @@ impl TcpUpgrade {
     pub(crate) fn finish<B>(
         self,
         response: &Response<B>,
-        tasks: &crate::listener_task_observation::UpgradeTasks,
+        tasks: &crate::server_core::listener_task_observation::UpgradeTasks,
         permit: &mut Option<tokio::sync::OwnedSemaphorePermit>,
         trace: product_os_log_trace::LogTrace,
-        context: crate::response_body_observation::HttpContext,
+        context: crate::server_core::response_body_observation::HttpContext,
         transport: &'static str,
     ) -> bool {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -78,18 +77,16 @@ impl TcpUpgrade {
                 .is_some_and(|marker| Arc::ptr_eq(&self.marker, &marker.0));
         if let (true, Some(handler), Some(websocket)) = (valid, handler, websocket) {
             let permit = permit.take();
-            let mut observation =
-                crate::upgrade_observation::UpgradeObservation::new(trace, context, transport);
+            let mut observation = crate::server_core::upgrade_observation::UpgradeObservation::new(
+                trace, context, transport,
+            );
             observation.handshake_pending();
             tasks.spawn(async move {
                 let _permit = permit;
                 match websocket.await {
                     Ok(stream) => {
                         observation.established();
-                        handler(product_os_router::backend::flow_impl::ws::WebSocket::new(
-                            stream,
-                        ))
-                        .await;
+                        handler(product_os_flow::flow_impl::ws::WebSocket::new(stream)).await;
                         observation.returned();
                     }
                     Err(_) => observation.failed(),

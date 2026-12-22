@@ -1,30 +1,24 @@
-//! Flow-compatible HTTP server implementation
-//!
-//! Serves the Flow router (which implements `tower::Service`) directly via
-//! hyper, without going through `axum::Router`. Activated when only the
-//! `framework_flow` feature is enabled.
+//! Native Flow HTTP serving through Hyper.
 
-#![cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-
+extern crate std as real_std;
 use core::error::Error;
-use std::prelude::v1::*;
+use real_std::prelude::v1::*;
 
 use product_os_async_executor::{Executor, TokioExecutor};
+use product_os_flow::Router;
 use product_os_log_trace::LogTrace;
-use product_os_net::SocketAddr;
-use product_os_router::backend::ProductOSRouter;
+use real_std::net::SocketAddr;
 
-/// Creates an HTTP server that serves a `ProductOSRouter` directly.
+/// Creates an HTTP server that serves a Flow router directly.
 ///
 /// The router implements `tower::Service<Request<Body>>` so it can be used
 /// as the inner service for hyper connections.
 ///
 /// When `with_connect_info` is `true`, the peer `SocketAddr` is injected into
 /// the request's extensions so handlers can extract the client address.
-#[cfg(all(test, feature = "ws", not(feature = "flow_axum_compat")))]
 pub async fn create_flow_http_service<S>(
     socket_address: SocketAddr,
-    router: ProductOSRouter<S>,
+    router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
@@ -44,10 +38,10 @@ where
 /// Serve with an optional owned connection-drain control.
 pub async fn create_flow_http_service_with_shutdown<S>(
     socket_address: SocketAddr,
-    router: ProductOSRouter<S>,
+    router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<crate::ServerShutdown>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
@@ -63,13 +57,13 @@ where
     .await
 }
 
-pub(crate) async fn serve_flow_http_with_policy<S>(
+pub async fn serve_flow_http_with_policy<S>(
     socket_address: SocketAddr,
-    router: ProductOSRouter<S>,
+    router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<crate::ServerShutdown>,
-    policy: Option<crate::response_advertisement::Advertisement>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
+    policy: Option<crate::server_core::response_advertisement::Advertisement>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
@@ -86,14 +80,14 @@ where
     .await
 }
 
-pub(crate) async fn serve_flow_http_with_policy_readiness<S>(
+pub async fn serve_flow_http_with_policy_readiness<S>(
     socket_address: SocketAddr,
-    router: ProductOSRouter<S>,
+    router: Router<S>,
     with_connect_info: bool,
     log_trace: LogTrace,
-    shutdown: Option<crate::ServerShutdown>,
-    policy: Option<crate::response_advertisement::Advertisement>,
-    readiness: Option<tokio::sync::oneshot::Sender<Result<(), std::io::Error>>>,
+    shutdown: Option<crate::server_core::ServerShutdown>,
+    policy: Option<crate::server_core::response_advertisement::Advertisement>,
+    readiness: Option<tokio::sync::oneshot::Sender<Result<(), real_std::io::Error>>>,
 ) -> Result<(), Box<dyn Error + Send + Sync>>
 where
     S: Clone + Send + Sync + 'static,
@@ -101,9 +95,14 @@ where
     let listener = match tokio::net::TcpListener::bind(socket_address).await {
         Ok(listener) => listener,
         Err(error) => {
-            crate::events::emit_connection_io_failed(&log_trace, "flow_http", "bind", &error);
+            crate::server_core::events::emit_connection_io_failed(
+                &log_trace,
+                "flow_http",
+                "bind",
+                &error,
+            );
             if let Some(readiness) = readiness {
-                let _ = readiness.send(Err(std::io::Error::new(
+                let _ = readiness.send(Err(real_std::io::Error::new(
                     error.kind(),
                     format!("HTTP listener bind failed: {error}"),
                 )));
@@ -114,21 +113,21 @@ where
     if let Some(readiness) = readiness {
         let _ = readiness.send(Ok(()));
     }
-    crate::events::emit_bound_listener(
+    crate::server_core::events::emit_bound_listener(
         &log_trace,
         "flow_http",
         socket_address.port(),
         with_connect_info,
         &listener,
     );
-    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
-    let upgrade_tasks = crate::listener_task_observation::UpgradeTasks::default();
-    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+    #[cfg(all(feature = "ws", not(any())))]
+    let upgrade_tasks = crate::server_core::listener_task_observation::UpgradeTasks::default();
+    #[cfg(all(feature = "ws", not(any())))]
     let upgrade_shutdown = shutdown.clone();
     let tcp_shutdown = shutdown.clone();
-    let tcp_io = crate::tcp_io_registry::TcpIoRegistry::default();
+    let tcp_io = crate::server_core::tcp_io_registry::TcpIoRegistry::default();
     let mut listener_observation =
-        crate::listener_task_observation::ListenerObservation::with_shutdown(
+        crate::server_core::listener_task_observation::ListenerObservation::with_shutdown(
             log_trace.clone(),
             "flow_http",
             shutdown,
@@ -145,12 +144,12 @@ where
         let cnx = tcp_io.track(cnx, connection_permit);
         let policy = policy.clone();
 
-        #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+        #[cfg(all(feature = "ws", not(any())))]
         let upgrades = upgrade_tasks.clone();
         let router = router.clone();
         let connection_log_trace = log_trace.clone();
 
-        let connection_id = crate::ConnectionId::next();
+        let connection_id = crate::server_core::ConnectionId::next();
         let shutdown = listener_observation.shutdown_handle();
         let _ = listener_observation.spawn(connection_id, async move {
             let connection_policy = policy.clone();
@@ -159,7 +158,7 @@ where
 
             let hyper_svc =
                 hyper::service::service_fn(move |req: hyper::Request<hyper::body::Incoming>| {
-                    #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+                    #[cfg(all(feature = "ws", not(any())))]
                     let upgrades = upgrades.clone();
                     let policy = policy.clone();
                     let allowed = policy.as_ref().map_or(true, |p| p.headers_allowed(&req));
@@ -167,12 +166,12 @@ where
                     let permit = policy.as_ref().map(|p| p.request_permit()).transpose();
                     #[allow(unused_mut)]
                     let mut req = req;
-                    req.extensions_mut().insert(product_os_router::backend::Protocol::Plain);
+                    req.extensions_mut().insert(product_os_flow::Protocol::Plain);
                     let mut router = router.clone();
                     let peer_addr = addr;
                     let request_log_trace = service_log_trace.clone();
                     let response_context =
-                        crate::response_body_observation::HttpContext::from_request(&req)
+                        crate::server_core::response_body_observation::HttpContext::from_request(&req)
                             .with_connection(connection_id)
                             .with_limits(policy.as_ref().map(|p| p.settings()));
                     response_context.mark_request(&mut req);
@@ -186,9 +185,9 @@ where
                                 } else {
                                     431
                                 })
-                                .body(product_os_router::backend::Body::empty())
+                                .body(product_os_flow::Body::empty())
                                 .unwrap();
-                            return Ok(crate::response_body_observation::observe_response(
+                            return Ok(crate::server_core::response_body_observation::observe_response(
                                 response,
                                 request_log_trace,
                                 response_context,
@@ -196,7 +195,7 @@ where
                         }
                         #[allow(unused_mut)]
                         let mut permit = permit.ok().flatten();
-                        #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+                        #[cfg(all(feature = "ws", not(any())))]
                         let upgrade = if req.method() == hyper::Method::GET
                             && hyper_tungstenite::is_upgrade_request(&req)
                         {
@@ -208,9 +207,9 @@ where
                                 Err(()) => {
                                     let response = hyper::Response::builder()
                                         .status(400)
-                                        .body(product_os_router::backend::Body::empty())
+                                        .body(product_os_flow::Body::empty())
                                         .unwrap();
-                                    return Ok(crate::response_body_observation::observe_response(
+                                    return Ok(crate::server_core::response_body_observation::observe_response(
                                         response,
                                         request_log_trace,
                                         response_context,
@@ -221,10 +220,10 @@ where
                             None
                         };
 
-                        use product_os_router::backend::Service;
-                        #[cfg(feature = "flow_axum_compat")]
+                        use product_os_flow::Service;
+                        #[cfg(any())]
                         let req = req.map(|body| {
-                            crate::request_body_observation::observe_body(
+                            crate::server_core::request_body_observation::observe_body(
                                 body,
                                 request_log_trace.clone(),
                                 response_context.clone(),
@@ -235,30 +234,22 @@ where
                         if let Some(id) = connection_id {
                             parts.extensions.insert(id);
                         }
-                        #[cfg(not(feature = "flow_axum_compat"))]
-                        let body = crate::request_body_observation::observe_flow_body(
+                                                let body = crate::server_core::request_body_observation::observe_flow_body(
                             body,
                             request_log_trace.clone(),
                             response_context.clone(),
                         );
-                        #[cfg(feature = "flow_axum_compat")]
-                        let body = product_os_router::backend::Body::new(body);
+                        #[cfg(any())]
+                        let body = product_os_flow::Body::new(body);
                         if with_connect_info {
                             parts.extensions.insert(
-                                product_os_router::backend::flow_impl::extractors::context::ConnectInfo(
+                                product_os_flow::flow_impl::extractors::context::ConnectInfo(
                                     peer_addr,
                                 ),
                             );
-                            parts.extensions.insert(
-                                product_os_router::shared::ConnectInfo(peer_addr),
-                            );
-                            #[cfg(feature = "flow_axum_compat")]
-                            parts
-                                .extensions
-                                .insert(axum::extract::ConnectInfo(peer_addr));
                         }
                         let req = hyper::Request::from_parts(parts, body);
-                        crate::request_service_observation::observe_service(
+                        crate::server_core::request_service_observation::observe_service(
                             || router.call(req),
                             request_log_trace.clone(),
                             response_context.clone(),
@@ -267,7 +258,7 @@ where
                         .map(|response| {
                             #[allow(unused_mut)]
                             let mut response = response;
-                            #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+                            #[cfg(all(feature = "ws", not(any())))]
                             if let Some(upgrade) = upgrade {
                                 let valid = upgrade.finish(
                                     &response,
@@ -282,11 +273,11 @@ where
                                 {
                                     response = hyper::Response::builder()
                                         .status(403)
-                                        .body(product_os_router::backend::Body::empty())
+                                        .body(product_os_flow::Body::empty())
                                         .unwrap();
                                 }
                             }
-                            crate::response_body_observation::observe_response(
+                            crate::server_core::response_body_observation::observe_response(
                                 response,
                                 request_log_trace,
                                 response_context.clone(),
@@ -303,15 +294,15 @@ where
                     if let Some(policy) = &connection_policy {
                         policy.configure(&mut builder);
                     }
-                    let activity = crate::listener_task_observation::ConnectionActivity::new();
+                    let activity = crate::server_core::listener_task_observation::ConnectionActivity::new();
                     let idle_timeout = connection_policy
                         .as_ref()
-                        .map(|p| std::time::Duration::from_secs(p.settings().idle_timeout_secs));
-                    let service = crate::listener_task_observation::ActivityService::new(
+                        .map(|p| real_std::time::Duration::from_secs(p.settings().idle_timeout_secs));
+                    let service = crate::server_core::listener_task_observation::ActivityService::new(
                         hyper_svc,
                         activity.clone(),
                     );
-                    let result = crate::listener_task_observation::serve_with_idle(
+                    let result = crate::server_core::listener_task_observation::serve_with_idle(
                         shutdown,
                         builder.serve_connection_with_upgrades(stream, service),
                         activity,
@@ -319,17 +310,17 @@ where
                     )
                     .await;
                     if let Err(error) = result {
-                        crate::events::emit_connection_serve_failed(
+                        crate::server_core::events::emit_connection_serve_failed(
                             &connection_log_trace,
-                            connection_id.map(crate::ConnectionId::identifier),
+                            connection_id.map(crate::server_core::ConnectionId::identifier),
                             "flow_http",
                             error.as_ref(),
                         );
                     }
                 }
-                Err(_) => crate::events::emit_connection_failed_for_connection(
+                Err(_) => crate::server_core::events::emit_connection_failed_for_connection(
                     &connection_log_trace,
-                    connection_id.map(crate::ConnectionId::identifier),
+                    connection_id.map(crate::server_core::ConnectionId::identifier),
                     "flow_http",
                     "executor",
                     "runtime_unavailable",
@@ -339,7 +330,7 @@ where
     }
     drop(listener);
     let upgrade_drain = async {
-        #[cfg(all(feature = "ws", not(feature = "flow_axum_compat")))]
+        #[cfg(all(feature = "ws", not(any())))]
         upgrade_tasks
             .drain(upgrade_shutdown.as_ref(), &log_trace)
             .await;
@@ -349,6 +340,6 @@ where
         tcp_io.drain(tcp_shutdown.as_ref()),
         upgrade_drain
     );
-    crate::tcp_io_registry::finish_drain(result, transport_result, &log_trace)?;
+    crate::server_core::tcp_io_registry::finish_drain(result, transport_result, &log_trace)?;
     Ok(())
 }

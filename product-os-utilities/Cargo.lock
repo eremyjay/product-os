@@ -545,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -553,36 +553,29 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-net"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-net",
 ]
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand",
 ]
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "chrono",
  "no-std-compat",
@@ -594,7 +587,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.41"
 dependencies = [
  "base64",
  "chrono",
@@ -604,7 +597,6 @@ dependencies = [
  "no-std-compat",
  "pnet",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-net",
  "product-os-security",
  "regex",

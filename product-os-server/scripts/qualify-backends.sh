@@ -3,6 +3,7 @@
 set -euo pipefail
 server_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 router_dir="$server_dir/../product-os-router"
+flow_dir="$server_dir/../product-os-flow"
 auth_dir="$server_dir/../product-os-authentication"
 logs="$(mktemp -d "${TMPDIR:-/tmp}/product-os-backends.XXXXXX")"
 echo "Qualification logs: $logs"
@@ -17,6 +18,14 @@ run() {
   fi
 }
 
+(
+  cd "$flow_dir"
+  run standalone-flow-tree cargo tree --locked --edges normal,build --features ws,distributed-tracing
+  if grep -Eq 'product-os-(router|routing|server) v' "$logs/standalone-flow-tree.log"; then
+    echo "Standalone Flow depends on router or server" >&2; exit 1
+  fi
+  run standalone-flow-tests cargo test --release --locked --features ws,distributed-tracing,sse,cors,csrf,compression,extract_headers,multipart,validation --tests
+)
 features="core,executor_tokio,controller,oidc,authentication,content,service_handler,csrf,extract_headers,multipart,compression,sse,ws,cors,tls,http3,serverless-vercel,dual_server,cspolicy,middleware"
 for backend in framework_flow framework_axum; do
   (
@@ -38,7 +47,7 @@ for backend in framework_flow framework_axum; do
     # The HTTP/3 test client needs its own opt-in client features.
     run "$backend-http3" cargo test --release --locked --no-default-features \
       --features "$backend,core,executor_tokio,http3,ws,dual_server,product-os-request/http3,product-os-request/classical_tls" \
-      --test http3 -- --test-threads=2
+      --test http3 -- --test-threads=1
     run "$backend-serverless" cargo test --release --locked --no-default-features \
       --features "$backend,core,executor_tokio,serverless-vercel,csrf" --lib serverless::tests
   )

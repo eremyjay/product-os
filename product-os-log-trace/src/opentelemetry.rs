@@ -16,10 +16,32 @@ use ::tracing_opentelemetry::OpenTelemetrySpanExt;
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TracingSpanHook;
 
+/// Span exporter with a host-owned text masking policy.
+#[cfg(feature = "masking")]
+#[derive(Clone)]
+pub struct MaskedTracingSpanHook(crate::masking::MaskingPolicy);
+
+#[cfg(feature = "masking")]
+impl MaskedTracingSpanHook {
+    /// Create a span exporter using the supplied policy.
+    pub fn new(masking: crate::masking::MaskingPolicy) -> Self {
+        Self(masking)
+    }
+}
+
 /// Start a span using the host-installed tracing/OpenTelemetry layer.
 pub fn start_span(descriptor: &'static crate::spans::SpanDescriptor) -> crate::spans::Span {
     crate::spans::Span::start_with(&TracingSpanHook, descriptor, &[], None)
         .expect("an empty span schema accepts no attributes")
+}
+
+/// Start a span with validated initial attributes and an optional parent.
+pub fn start_span_with(
+    descriptor: &'static crate::spans::SpanDescriptor,
+    fields: &[EventField<'_>],
+    parent: Option<&SpanContext>,
+) -> Result<crate::spans::Span, crate::spans::SpanStartError> {
+    crate::spans::SpanTrace::new(TracingSpanHook).start_active(descriptor, fields, parent)
 }
 
 /// Instrument a fallible asynchronous operation with a static descriptor.
@@ -94,6 +116,7 @@ impl TracingSpanHook {
         fields: &[EventField<'_>],
         parent: Option<&SpanContext>,
         links: Option<&[SpanContext]>,
+        #[cfg(feature = "masking")] masking: Option<&crate::masking::MaskingPolicy>,
     ) -> Option<Box<dyn SpanHandle>> {
         let kind = match descriptor.kind {
             SpanKind::Internal => "internal",
@@ -126,13 +149,22 @@ impl TracingSpanHook {
             }
         }
         for field in fields {
-            record_field(&span, field);
+            record_field(
+                &span,
+                field,
+                #[cfg(feature = "masking")]
+                masking,
+            );
         }
         // A subscriber without an OpenTelemetry layer cannot export distributed context.
         if !span.context().span().span_context().is_valid() {
             return None;
         }
-        Some(Box::new(TracingSpanHandle(span)))
+        Some(Box::new(TracingSpanHandle(
+            span,
+            #[cfg(feature = "masking")]
+            masking.cloned(),
+        )))
     }
 }
 
@@ -143,7 +175,14 @@ impl SpanHook for TracingSpanHook {
         fields: &[EventField<'_>],
         parent: Option<&SpanContext>,
     ) -> Option<Box<dyn SpanHandle>> {
-        self.create(descriptor, fields, parent, None)
+        self.create(
+            descriptor,
+            fields,
+            parent,
+            None,
+            #[cfg(feature = "masking")]
+            None,
+        )
     }
     fn start_linked(
         &self,
@@ -151,11 +190,41 @@ impl SpanHook for TracingSpanHook {
         fields: &[EventField<'_>],
         links: &[SpanContext],
     ) -> Option<Box<dyn SpanHandle>> {
-        self.create(descriptor, fields, None, Some(links))
+        self.create(
+            descriptor,
+            fields,
+            None,
+            Some(links),
+            #[cfg(feature = "masking")]
+            None,
+        )
     }
 }
 
-struct TracingSpanHandle(::tracing::Span);
+#[cfg(feature = "masking")]
+impl SpanHook for MaskedTracingSpanHook {
+    fn start(
+        &self,
+        descriptor: &'static crate::spans::SpanDescriptor,
+        fields: &[EventField<'_>],
+        parent: Option<&SpanContext>,
+    ) -> Option<Box<dyn SpanHandle>> {
+        TracingSpanHook.create(descriptor, fields, parent, None, Some(&self.0))
+    }
+    fn start_linked(
+        &self,
+        descriptor: &'static crate::spans::SpanDescriptor,
+        fields: &[EventField<'_>],
+        links: &[SpanContext],
+    ) -> Option<Box<dyn SpanHandle>> {
+        TracingSpanHook.create(descriptor, fields, None, Some(links), Some(&self.0))
+    }
+}
+
+struct TracingSpanHandle(
+    ::tracing::Span,
+    #[cfg(feature = "masking")] Option<crate::masking::MaskingPolicy>,
+);
 
 impl SpanHandle for TracingSpanHandle {
     fn context(&self) -> Option<SpanContext> {
@@ -165,21 +234,49 @@ impl SpanHandle for TracingSpanHandle {
         self.0.in_scope(callback);
     }
     fn record(&self, field: &EventField<'_>) {
-        record_field(&self.0, field);
+        record_field(
+            &self.0,
+            field,
+            #[cfg(feature = "masking")]
+            self.1.as_ref(),
+        );
     }
     fn end(self: Box<Self>, outcome: SpanOutcome) {
+        let outcome_name = match outcome {
+            SpanOutcome::Completed => "completed",
+            SpanOutcome::Failed => "failed",
+            SpanOutcome::Interrupted => "interrupted",
+        };
+        self.0.set_attribute("product_os.outcome", outcome_name);
         match outcome {
             SpanOutcome::Completed => {}
             SpanOutcome::Failed => self.0.set_status(Status::error("operation failed")),
-            SpanOutcome::Interrupted => self.0.set_attribute("product_os.outcome", "interrupted"),
+            SpanOutcome::Interrupted => {}
         }
         // Dropping the last tracing span handle closes the span.
     }
 }
 
-fn record_field(span: &::tracing::Span, field: &EventField<'_>) {
+fn record_field(
+    span: &::tracing::Span,
+    field: &EventField<'_>,
+    #[cfg(feature = "masking")] masking: Option<&crate::masking::MaskingPolicy>,
+) {
     match field.value {
-        FieldValue::Code(value) => span.set_attribute(field.key, value),
+        FieldValue::Code(value) => {
+            #[cfg(feature = "masking")]
+            let value = mask_span_text(span, field.key, value, masking);
+            span.set_attribute(field.key, value);
+        }
+        FieldValue::DiagnosticText(value) => {
+            #[cfg(feature = "masking")]
+            let text = mask_span_text(span, field.key, value.as_str(), masking);
+            #[cfg(not(feature = "masking"))]
+            let text = value.as_str().to_owned();
+            span.set_attribute(field.key, text);
+        }
+        FieldValue::Signed(value) => span.set_attribute(field.key, value),
+        FieldValue::Measurement(value) => span.set_attribute(field.key, value.value()),
         FieldValue::Count(value) | FieldValue::DurationMs(value) => {
             if let Ok(value) = i64::try_from(value) {
                 span.set_attribute(field.key, value);
@@ -190,6 +287,26 @@ fn record_field(span: &::tracing::Span, field: &EventField<'_>) {
         // Free-form diagnostics and identifiers are not exported as span attributes.
         _ => {}
     }
+}
+
+#[cfg(feature = "masking")]
+fn mask_span_text(
+    span: &::tracing::Span,
+    field: &str,
+    text: &str,
+    policy: Option<&crate::masking::MaskingPolicy>,
+) -> String {
+    let Some(policy) = policy else {
+        return text.to_owned();
+    };
+    let result = policy.apply(field, text);
+    if result.masked {
+        span.set_attribute("product_os.text_masked", true);
+    }
+    if result.redacted {
+        span.set_attribute("product_os.text_redacted", true);
+    }
+    result.text.into_owned()
 }
 
 /// Return the active tracing span's OpenTelemetry context, if valid.

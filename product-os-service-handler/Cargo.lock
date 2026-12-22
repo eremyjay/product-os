@@ -733,6 +733,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cecba35d7ad927e23624b22ad55235f2239cfa44fd10428eecbeba6d6a717718"
 
 [[package]]
+name = "futures-macro"
+version = "0.3.32"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e835b70203e41293343137df5c0664546da5745f82ec9b84d40be8336958447b"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.115",
+]
+
+[[package]]
 name = "futures-sink"
 version = "0.3.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -752,6 +763,7 @@ checksum = "389ca41296e6190b48053de0321d02a77f32f8a5d2461dd38762c0593805c6d6"
 dependencies = [
  "futures-core",
  "futures-io",
+ "futures-macro",
  "futures-sink",
  "futures-task",
  "memchr",
@@ -1681,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -1689,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -1702,7 +1714,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.45"
 dependencies = [
  "chrono",
  "cron",
@@ -1726,22 +1738,46 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",
 ]
 
 [[package]]
+name = "product-os-flow"
+version = "0.0.7"
+dependencies = [
+ "async-trait",
+ "futures-util",
+ "headers",
+ "memchr",
+ "pin-project",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "simd-json",
+ "smallvec",
+ "tower",
+ "tower-layer",
+ "tower-service",
+]
+
+[[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -1761,29 +1797,22 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand 0.8.8",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.68"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1809,7 +1838,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.3"
 dependencies = [
  "axum",
  "axum-extra",
@@ -1818,6 +1847,7 @@ dependencies = [
  "memchr",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
@@ -1835,7 +1865,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -1858,7 +1888,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.23"
+version = "0.0.28"
 dependencies = [
  "async-trait",
  "cfg-if",
@@ -1870,7 +1900,6 @@ dependencies = [
  "product-os-command-control",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-router",
  "product-os-security",
  "product-os-store",
@@ -1885,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -1902,7 +1931,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.14"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1911,7 +1940,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]
@@ -3605,3 +3634,7 @@ name = "zmij"
 version = "1.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+
+[[patch.unused]]
+name = "product-os-server"
+version = "0.1.4"

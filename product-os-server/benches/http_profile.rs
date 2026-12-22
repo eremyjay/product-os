@@ -78,7 +78,7 @@ fn main() {
         let shutdown = ServerShutdown::new(Duration::from_secs(5));
         #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
         let server = tokio::spawn(product_os_server::create_flow_http_service_with_shutdown(
-            address, router, false, LogTrace::noop(), Some(shutdown.clone()),
+            address, match router { ProductOSRouter::Flow(router) => router }, false, LogTrace::noop(), Some(shutdown.clone()),
         ));
         #[cfg(feature = "framework_axum")]
         let server = tokio::spawn(product_os_server::create_http_tokio_service_with_shutdown(

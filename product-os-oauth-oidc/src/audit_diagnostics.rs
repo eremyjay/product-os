@@ -75,6 +75,8 @@ pub(crate) async fn record(
         context: EventContext {
             request_id: record.request_id,
             trace_id: None,
+            span_id: None,
+            operation_id: None,
         },
         operation: safe_operation(record.operation),
         decision_outcome: record.outcome.as_str(),

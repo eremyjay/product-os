@@ -48,16 +48,24 @@ pub mod diagnostics;
 #[path = "tracing_adapter.rs"]
 pub mod tracing;
 
+#[cfg(feature = "tracing")]
+pub mod json_lines;
+
 #[cfg(feature = "spans")]
 pub mod spans;
 
 #[cfg(feature = "opentelemetry")]
 pub mod opentelemetry;
 
+mod diagnostic_text;
 mod event;
+pub use diagnostic_text::{DiagnosticText, MAX_DIAGNOSTIC_TEXT_BYTES};
 mod explanation;
 mod identifier;
 mod location;
+#[cfg(feature = "masking")]
+pub mod masking;
+pub mod metrics;
 pub use location::{CodeLocation, CodeLocationError};
 mod hook;
 
@@ -65,8 +73,13 @@ pub use explanation::{Explanation, ExplanationError, MAX_EXPLANATION_BYTES};
 
 pub use event::{
     Event, EventCode, EventContext, EventDescriptor, EventField, EventOutcome, FieldDescriptor,
-    FieldKind, FieldValue, Identifier, SchemaError,
+    FieldKind, FieldValue, Identifier, Measurement, MeasurementUnit, RouteTemplate, SchemaError,
+    SpanIdentifier,
 };
 #[cfg(feature = "alloc")]
 pub use hook::CompositeHook;
-pub use hook::{DispatchError, EmitError, EventHook, LogTrace, NullHook};
+pub use hook::{DetailLevel, DispatchError, EmitError, EventHook, LogTrace, NullHook};
+
+/// Marks a request whose server span is owned by the transport.
+#[derive(Clone, Copy, Debug)]
+pub struct IngressSpanOwned;

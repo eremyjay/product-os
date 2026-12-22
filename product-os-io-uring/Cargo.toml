@@ -1,6 +1,6 @@
 [package]
 name = "product-os-io-uring"
-version = "0.0.8"
+version = "0.0.11"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -20,14 +20,14 @@ socket2 = { version = "0.5", features = ["all"] }
 core_affinity = { version = "0.8", optional = true }
 num_cpus = { version = "1.16", optional = true }
 tokio = { version = "1.43", default-features = false, features = ["rt", "net", "macros", "sync", "time", "io-util"], optional = true }
-product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 tokio-uring = { version = "0.5" }
 io-uring = { version = "0.6" }
 
 [dev-dependencies]
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tokio = { version = "1.43", features = ["rt", "rt-multi-thread", "net", "macros", "time", "io-util"] }
 criterion = { version = "0.5", features = ["html_reports"] }
 
@@ -69,4 +69,3 @@ incremental = false
 
 [patch.crates-io]
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }

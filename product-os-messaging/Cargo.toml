@@ -1,6 +1,6 @@
 [package]
 name = "product-os-messaging"
-version = "0.1.3"
+version = "0.1.5"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.89"
@@ -16,6 +16,7 @@ categories = ["network-programming"]
 exclude = ["tests/fixtures/mailbox-tls/**"]
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 async-trait = "0.1"
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls", "rustls-no-provider", "webpki-roots", "smtp-transport", "builder"] }
 axum = { version = "0.8", default-features = false, features = ["json", "http1", "query", "tokio"] }
@@ -34,15 +35,17 @@ tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "rt-multi
 tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
 tokio-util = { version = "0.7", default-features = false, features = ["io"] }
 uuid = { version = "1", features = ["serde", "v4"] }
-product-os-security = { version = "0.0.73", default-features = false, features = ["auth_verify", "public_private_sign_verify", "quantum_tls", "hmac_sha256"] }
-product-os-request = { version = "0.0.66", default-features = false, features = ["std_hyper", "stream_hyper", "webpki_roots", "json"] }
+product-os-security = { version = "0.0.74", default-features = false, features = ["auth_verify", "public_private_sign_verify", "quantum_tls", "hmac_sha256"] }
+product-os-request = { version = "0.0.68", default-features = false, features = ["std_hyper", "stream_hyper", "webpki_roots", "json"] }
 url = "2"
 webpki-roots = "1"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 futures-util = "0.3"
 
 [features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
 mailbox-public-acme = ["product-os-security/quantum_tls_mailbox_acme"]
 
 [workspace]

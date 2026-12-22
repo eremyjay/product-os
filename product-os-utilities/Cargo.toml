@@ -1,6 +1,6 @@
 [package]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.41"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -47,18 +47,17 @@ pnet = { version = "0.34.0", optional = true }
 base64 = { version = "0.22.1", default-features = false, features = ["alloc"], optional = true }
 
 # Product OS dependencies
-product-os-log-trace = { version = "0.0.8", default-features = false, optional = true }
-product-os-net = { version = "0.0.4", default-features = true, optional = true }
-product-os-security = { version = "0.0.73", features = ["generator", "byte_vector"], default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
+product-os-net = { version = "0.0.5", default-features = true, optional = true }
+product-os-security = { version = "0.0.74", features = ["generator", "byte_vector"], default-features = false }
 
 [patch.crates-io]
 product-os-async-executor = { path = "../product-os-async-executor" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-random = { path = "../product-os-random" }
 # Development patches for local dependencies
 product-os-net = { path = "../product-os-net" }
-product-os-security = { version = "0.0.73", path = "../product-os-security" }
+product-os-security = { version = "0.0.74", path = "../product-os-security" }
 
 [features]
 # Default features work in no_std environments
@@ -105,4 +104,4 @@ panic = "abort"
 incremental = false
 
 [dev-dependencies]
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }

@@ -1,4 +1,4 @@
-# Product OS : Messaging
+# Product OS Messaging
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-messaging)](https://crates.io/crates/product-os-messaging)
 [![Documentation](https://docs.rs/product-os-messaging/badge.svg)](https://docs.rs/product-os-messaging)
@@ -7,11 +7,11 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-messaging)
 
-Product OS : Messaging provides provider-independent outbound message content
+Product OS Messaging provides provider-independent outbound message content
 and delivery interfaces for SMTP email and WhatsApp Business Platform Cloud API
 messages.
 
-## Feature Flags
+## Feature flags
 
 The crate has no feature flags. The SMTP provider is available by default.
 
@@ -19,12 +19,9 @@ The crate has no feature flags. The SMTP provider is available by default.
 
 ```toml
 [dependencies]
-product-os-messaging = "0.1.3"
+product-os-messaging = "0.1.4"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git
-dependencies.
 
 ## Documentation
 
@@ -98,32 +95,24 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 Templates support header/body text parameters and quick-reply button payloads.
 `DeliveryReceipt::provider_message_id` contains Meta's opaque message ID when
 the API accepts a send. A timed-out or otherwise ambiguous request returns
-`MessagingError::DeliveryOutcomeUnknown`; the provider does not retry it.
+`MessagingError::DeliveryOutcomeUnknown`. The provider does not retry it.
 
-`parse_webhook_payload` extracts inbound text and sent/delivered/read/failed
-status values from batched webhook JSON. `verify_webhook_signature` checks the
-`X-Hub-Signature-256` header against the exact raw body and a borrowed Meta App
-Secret. The secret is not stored by this crate. Webhook hosting, account and
-phone-number checks, persistence, and replay-safe processing belong to the
-consumer. The provider uses the repository's restricted quantum TLS
-profile and does not enable a classical fallback. The remote Graph API endpoint
-must support that profile for the TLS connection to succeed.
+`parse_webhook_payload` extracts inbound text and sent/delivered/read/failed status values
+from batched webhook JSON. `verify_webhook_signature` checks the `X-Hub-Signature-256`
+header against the exact raw body and a borrowed Meta App Secret. The secret is not stored
+by this crate.
 
-Adding the WhatsApp message variant and receipt ID is a public API change;
-this release is versioned `0.1.0` under the crate's pre-1.0 policy.
+Webhook hosting, account and phone-number checks, persistence, and replay-safe processing
+belong to the consumer. The provider uses the repository's restricted quantum TLS profile
+and does not enable a classical fallback. The remote Graph API endpoint must support that
+profile for the TLS connection to succeed.
 
 ## API Mailbox
 
 The crate also builds an API-only mailbox service and a restricted local-delivery
 command. The mailbox is a temporary replay buffer for trusted server-side
-consumers; consuming applications remain responsible for their durable message
+consumers. Consuming applications remain responsible for their durable message
 history. It does not provide IMAP or POP.
-
-Build the service binaries for the target host with Cargo's release profile:
-
-```bash
-cargo build --release --bin mailboxd --bin mailbox-ingest
-```
 
 The service exposes a versioned JSON API at `/v1`. It supports route creation,
 alias registration and disablement, idempotent outbound sends, ordered change
@@ -136,8 +125,8 @@ Configure `MAILBOX_*` values in root-owned host configuration. A minimal
 non-secret example is:
 
 ```text
-# Replace with the Pi's reserved LAN address; forward public TCP 9445 to it.
-MAILBOX_BIND=<PI_LAN_IP>:9445
+# Set the listener address for your deployment.
+MAILBOX_BIND=<LISTEN_ADDRESS>:9445
 MAILBOX_POLICY_BIND=127.0.0.1:10040
 MAILBOX_DATABASE_PATH=/var/lib/product-os-messaging/mailbox.sqlite3
 MAILBOX_BLOB_DIRECTORY=/var/lib/product-os-messaging/blobs
@@ -145,7 +134,7 @@ MAILBOX_TLS_CERTIFICATE=/etc/product-os-messaging/tls/mailbox-chain.pem
 MAILBOX_TLS_PRIVATE_KEY=/etc/product-os-messaging/tls/mailbox-key.pem
 MAILBOX_WEBHOOK_SIGNING_KEY=/etc/product-os-messaging/keys/webhook-ml-dsa-65.pk8
 MAILBOX_WEBHOOK_ALLOWED_HOSTS=api.example.com
-MAILBOX_CONSUMERS={"wedding-planner":["replace-with-a-random-token-of-at-least-32-characters"]}
+MAILBOX_CONSUMERS={"example-consumer":["replace-with-a-random-token-of-at-least-32-characters"]}
 MAILBOX_RETENTION_SECONDS=2592000
 MAILBOX_MAX_MESSAGE_BYTES=26214400
 MAILBOX_MAX_ATTACHMENT_BYTES=10485760
@@ -160,17 +149,13 @@ SMTP_PORT=25
 SMTP_SECURITY=loopback
 SMTP_FROM_EMAIL=mailbox@example.com
 ```
-
-The API listener defaults to TLS 1.3 with X25519MLKEM768 and ML-DSA-65.
-The `mailbox-public-acme` Cargo feature and `MAILBOX_TLS_MODE=public-acme`
-explicitly select a P-256 certificate for the Shindig mailbox. This mode keeps
-TLS 1.3 and hybrid key exchange. It has no automatic retry or plaintext fallback.
-The Pi profile manages the public certificate with Certbot and a dedicated
-renewal timer. Verify the consumer's TLS handshake and limit firewall access
-to the approved API ingress before public exposure.
+The API listener defaults to TLS 1.3 with X25519MLKEM768 and ML-DSA-65. The
+`mailbox-public-acme` Cargo feature and `MAILBOX_TLS_MODE=public-acme` explicitly select a
+P-256 certificate for public certificate deployments. This mode keeps TLS 1.3 and hybrid key
+exchange. It has no automatic retry or plaintext fallback.
 
 `MAILBOX_CONSUMERS` maps each consumer ID to one or more bearer tokens so tokens
-can rotate. API requests use `Authorization: Bearer …`; access is scoped to
+can rotate. API requests use `Authorization: Bearer …`. Access is scoped to
 routes owned by that consumer. Route creation, outbound sends, and attachment
 downloads are rate-limited. Raw MIME and attachment downloads use the same
 ownership checks as message retrieval.
@@ -181,7 +166,7 @@ Register an active route with `POST /v1/routes`:
 
 ```json
 {
-  "application_id": "wedding-planner",
+  "application_id": "example-consumer",
   "event_id": "event-123",
   "address": "team@example.test",
   "aliases": [],
@@ -189,52 +174,58 @@ Register an active route with `POST /v1/routes`:
   "webhook_url": "https://api.example.com/mailbox-hints"
 }
 ```
+The service normalizes addresses for matching and preserves original message headers for
+display. Plus-addresses such as `team+thread1@example.test` resolve to `team@example.test`
+when the base address is an active route. An explicitly registered plus-address alias
+takes precedence. A route owner can enumerate its routes with `GET /v1/routes?limit=50`.
 
-The service normalizes addresses for matching and preserves original message
-headers for display. Plus-addresses such as `team+thread1@example.test`
-resolve to `team@example.test` when the base address is an active route;
-an explicitly registered plus-address alias takes precedence. A route owner
-can enumerate its routes with `GET /v1/routes?limit=50`; continue a bounded
-page with `after=<last route id>`. A route owner can update retention or the webhook URL with
-`PATCH /v1/routes/{route_id}`, disable the route with
-`POST /v1/routes/{route_id}/disable`, add a plus-address or other exact alias
-with `POST /v1/routes/{route_id}/aliases`, and remove an alias with
-`DELETE /v1/routes/{route_id}/aliases/{address}`. Disabled routes fail the
-Postfix recipient policy check. Address tags identify routes or threads; they
-do not grant authorization.
+Continue a bounded page with `after=<last route id>`. A route owner can update retention
+or the webhook URL with `PATCH /v1/routes/{route_id}`, disable the route with `POST
+/v1/routes/{route_id}/disable`, add a plus-address or other exact alias with `POST
+/v1/routes/{route_id}/aliases`, and remove an alias with `DELETE
+/v1/routes/{route_id}/aliases/{address}`.
 
-List messages for one owned route within a received-time range with
-`GET /v1/routes/{route_id}/messages?from=<unix-seconds>&to=<unix-seconds>&limit=50`.
-Both timestamps are required UTC Unix seconds; `from` is inclusive and `to` is
-exclusive. Results are ordered newest first and contain message summaries with
-IDs that can be passed to `GET /v1/messages/{id}` for full bodies and headers.
-The default page size is 50 and the maximum is 100. When `has_more` is true,
-pass the returned opaque `next_cursor` as `cursor` with the same route and time
-range. Message-list cursors expire after `MAILBOX_CURSOR_TTL_SECONDS`.
+Disabled routes fail the Postfix recipient policy check. Address tags identify routes or
+threads. They do not grant authorization.
 
-Send email with `POST /v1/outbound` and a required `Idempotency-Key` header.
-The JSON body includes `route_id`, `recipients`, `subject`, `text_body`, and
-optional `from_address`, `from_name`, `reply_to`, `in_reply_to`, `references`,
-`html_body`, and base64 encoded `attachments` (`filename`, `content_type`, and
-`data_base64`). The route address is the only permitted sender; `reply_to` must
-be that route or one of its registered aliases. A new request returns HTTP 202
-with a durable opaque message ID and `pending` state. A same-key, same-body
-retry returns the same message; reusing a key with a different body returns
-HTTP 409. The worker submits through local Postfix with retry backoff. `queued`
-means accepted by Postfix; later `delivered`, `deferred`, or `failed` states can
-be reported with `POST /v1/outbound/{message_id}/delivery`.
+List messages for one owned route within a received-time range with `GET
+/v1/routes/{route_id}/messages?from=<unix-seconds>&to=<unix-seconds>&limit=50`. Both
+timestamps are required UTC Unix seconds. `from` is inclusive and `to` is exclusive.
 
-Changes default to 50 per page and are capped at 100. Retrieve message bodies
-with `GET /v1/messages/{id}`, original RFC 822 bytes with
-`GET /v1/messages/{id}/raw`, and attachments with
-`GET /v1/messages/{id}/attachments/{attachment_id}`. Each message summary
-includes the envelope `recipient`, which lets the consumer resolve a registered
-thread alias. Attachment downloads stream from the blob store and return an
-explicit `Content-Disposition: attachment`. Expired bodies and attachments return HTTP 410 while their
-metadata remains visible. General request errors use an `error` object with a
-stable code such as `invalid_request`, `unauthorized`, `not_found`, `conflict`,
-`cursor_expired`, `message_expired`, `capacity_exceeded`, or
-`message_too_large`, or `mailbox_unavailable`.
+Results are ordered newest first and contain message summaries with IDs that can be passed
+to `GET /v1/messages/{id}` for full bodies and headers. The default page size is 50 and
+the maximum is 100.
+
+When `has_more` is true, pass the returned opaque `next_cursor` as `cursor` with the same
+route and time range. Message-list cursors expire after `MAILBOX_CURSOR_TTL_SECONDS`.
+
+Send email with `POST /v1/outbound` and a required `Idempotency-Key` header. The JSON body
+includes `route_id`, `recipients`, `subject`, `text_body`, and optional `from_address`,
+`from_name`, `reply_to`, `in_reply_to`, `references`, `html_body`, and base64 encoded
+`attachments` (`filename`, `content_type`, and `data_base64`).
+
+The route address is the only permitted sender. `reply_to` must be that route or one of
+its registered aliases. A new request returns HTTP 202 with a durable opaque message ID
+and `pending` state. A same-key, same-body retry returns the same message.
+
+Reusing a key with a different body returns HTTP 409. The worker submits through local
+Postfix with retry backoff. `queued` means accepted by Postfix. Later `delivered`,
+`deferred`, or `failed` states can be reported with `POST
+/v1/outbound/{message_id}/delivery`.
+
+Changes default to 50 per page and are capped at 100. Retrieve message bodies with `GET
+/v1/messages/{id}`, original RFC 822 bytes with `GET /v1/messages/{id}/raw`, and
+attachments with `GET /v1/messages/{id}/attachments/{attachment_id}`. Each message summary
+includes the envelope `recipient`, which lets the consumer resolve a registered thread
+alias.
+
+Attachment downloads stream from the blob store and return an explicit
+`Content-Disposition: attachment`. Expired bodies and attachments return HTTP 410 while
+their metadata remains visible.
+
+General request errors use an `error` object with a stable code such as `invalid_request`,
+`unauthorized`, `not_found`, `conflict`, `cursor_expired`, `message_expired`,
+`capacity_exceeded`, or `message_too_large`, or `mailbox_unavailable`.
 
 Default limits are 25 MiB per message, 10 MiB per attachment, 2 GiB of blob
 storage, 512 MiB per route, and 500 messages per route per day. Override them
@@ -251,7 +242,7 @@ before the policy check so a policy `OK` cannot permit relay:
 
 ```text
 # main.cf; retain the host's existing transport and submission settings.
-virtual_mailbox_domains = wedding.shindigplanner.com
+virtual_mailbox_domains = mail.example.com
 message_size_limit = 26214400
 maximal_queue_lifetime = 5d
 bounce_queue_lifetime = 5d
@@ -266,58 +257,52 @@ virtual_transport = mailbox-delivery
 mailbox-delivery unix - n n - - pipe
   flags=Rq user=product-os-messaging argv=/usr/bin/env MAILBOX_DATABASE_PATH=/var/lib/product-os-messaging/mailbox.sqlite3 MAILBOX_BLOB_DIRECTORY=/var/lib/product-os-messaging/blobs MAILBOX_RETENTION_SECONDS=2592000 MAILBOX_MAX_MESSAGE_BYTES=26214400 MAILBOX_MAX_ATTACHMENT_BYTES=10485760 MAILBOX_MAX_STORAGE_BYTES=2147483648 MAILBOX_MAX_ROUTE_STORAGE_BYTES=536870912 MAILBOX_MAX_ROUTE_MESSAGES_PER_DAY=500 /usr/bin/mailbox-ingest --recipient=${recipient}
 ```
+The pipe command reads RFC 822 bytes from standard input and exits successfully only after
+the message and its blobs commit to SQLite/filesystem storage. It returns a temporary
+failure for storage errors so Postfix retries and a permanent failure for invalid,
+oversized, or no-longer-active recipients.
 
-The pipe command reads RFC 822 bytes from standard input and exits successfully
-only after the message and its blobs commit to SQLite/filesystem storage. It
-returns a temporary failure for storage errors so Postfix retries and a
-permanent failure for invalid, oversized, or no-longer-active recipients. The API
-delivery process receives only storage paths and quota settings; it does not
-need API bearer tokens, TLS private keys, or webhook signing keys. Keep these
-non-secret values identical to the service storage settings. The API
-service owns neither Postfix configuration nor its restart lifecycle; the
-existing host-MTA deployment remains that owner. Continue to use the existing
-authenticated TCP 587 notification submission during mailbox introduction.
+The API delivery process receives only storage paths and quota settings. It does not need
+API bearer tokens, TLS private keys, or webhook signing keys. Keep these non-secret values
+identical to the service storage settings.
 
 ### Synchronization, webhooks, and retention
 
-Call `GET /v1/changes?cursor=<token>&limit=50` to page inbound messages and
-delivery-state changes. An empty cursor starts at sequence zero. Each response
-returns an opaque `next_cursor` and `has_more`; a cursor expires after the
-configured cursor TTL and returns HTTP 410 with `cursor_expired`. Persist all
-changes idempotently in the application database, then call
-`POST /v1/cursors/ack` with that cursor. Replaying an earlier cursor is safe.
+Call `GET /v1/changes?cursor=<token>&limit=50` to page inbound messages and delivery-state
+changes. An empty cursor starts at sequence zero. Each response returns an opaque
+`next_cursor` and `has_more`. A cursor expires after the configured cursor TTL and returns
+HTTP 410 with `cursor_expired`.
 
-Webhook requests are signed hints and never contain body or attachment content.
-The service signs `timestamp.delivery_id.raw_json_body` with an ML-DSA-65
-private key stored as PKCS#8 DER. Headers are `X-Mailbox-Delivery-Id`,
-`X-Mailbox-Timestamp`, and `X-Mailbox-Signature: v1=<base64-signature>`. Verify
-the timestamp freshness and signature with the matching Product OS security
-public key, deduplicate delivery IDs, and reconcile through the changes API.
-Webhook URLs must use HTTPS on port 443 and exactly match an entry in
-`MAILBOX_WEBHOOK_ALLOWED_HOSTS`; redirects are disabled.
+Persist all changes idempotently in the application database, then call `POST
+/v1/cursors/ack` with that cursor. Replaying an earlier cursor is safe.
 
-The default body and attachment retention is 30 days. Expiration removes raw
-MIME and attachment blobs and clears parsed body text at the deadline while
-leaving message metadata and change history available. An unacknowledged message
-is not removed before its configured retention deadline. Back up the SQLite
-database and blob directory as one consistent set; pause mailbox writes or use
-a filesystem snapshot covering both. Restore both together and verify the
-database and blob paths before restarting the service.
+Webhook requests are signed hints and never contain body or attachment content. The
+service signs `timestamp.delivery_id.raw_json_body` with an ML-DSA-65 private key stored
+as PKCS#8 DER. Headers are `X-Mailbox-Delivery-Id`, `X-Mailbox-Timestamp`, and
+`X-Mailbox-Signature: v1=<base64-signature>`.
+
+Verify the timestamp freshness and signature with the matching Product OS security public
+key, deduplicate delivery IDs, and reconcile through the changes API. Webhook URLs must
+use HTTPS on port 443 and exactly match an entry in `MAILBOX_WEBHOOK_ALLOWED_HOSTS`.
+Redirects are disabled.
+
+The default body and attachment retention is 30 days. Expiration removes raw MIME and
+attachment blobs and clears parsed body text at the deadline while leaving message
+metadata and change history available. An unacknowledged message is not removed before its
+configured retention deadline.
+
+Back up the SQLite database and blob directory as one consistent set. Pause mailbox writes
+or use a filesystem snapshot covering both. Restore both together and verify the database
+and blob paths before restarting the service.
 
 HTML bodies are returned as received and must be sanitized by the consuming
 application before display. Attachments are explicit downloads with
-`Content-Disposition: attachment`; do not render remote content automatically.
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
+`Content-Disposition: attachment`. Do not render remote content automatically.
 
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Mailbox observability
+
+Enable `observability` and open the mailbox with `MailboxService::open_with_log_trace` to observe repository ingestion and outbound queueing. Use `run_outbound_worker_with_log_trace` and `run_webhook_worker_with_log_trace` to observe delivery attempts and persistence separately. A successful delivery observation confirms provider acceptance only. Message content, addresses and URLs are excluded.

@@ -89,6 +89,8 @@ pub fn product_os_model_sandbox_default_policy(code: &str) -> Option<EventPolicy
         "duration_ms",
         "deadline_ms",
         "cause_reason",
+        "stdout_bytes",
+        "stderr_bytes",
     ];
     const DECISION_FIELDS: &[&str] = &[
         "reason",
@@ -113,6 +115,47 @@ pub fn product_os_model_sandbox_default_policy(code: &str) -> Option<EventPolicy
             EventLevel::Error,
             "Sandbox policy resolution failed",
             DECISION_FIELDS,
+        )),
+        "product_os.model_sandbox.execution.pty_timeout" => Some(EventPolicy::new(
+            EventLevel::Error,
+            "Sandbox PTY deadline reached",
+            FAILURE_FIELDS,
+        )),
+        "product_os.model_sandbox.gateway.stream.completed" => Some(EventPolicy::new(
+            EventLevel::Debug,
+            "Sandbox gateway stream completed",
+            &[
+                "reason",
+                "explanation",
+                "stage",
+                "outcome",
+                "chunks",
+                "bytes",
+            ],
+        )),
+        "product_os.model_sandbox.gateway.stream.failed" => Some(EventPolicy::new(
+            EventLevel::Error,
+            "Sandbox gateway stream failed",
+            &[
+                "reason",
+                "explanation",
+                "stage",
+                "outcome",
+                "chunks",
+                "bytes",
+            ],
+        )),
+        "product_os.model_sandbox.gateway.stream.interrupted" => Some(EventPolicy::new(
+            EventLevel::Warn,
+            "Sandbox gateway stream interrupted",
+            &[
+                "reason",
+                "explanation",
+                "stage",
+                "outcome",
+                "chunks",
+                "bytes",
+            ],
         )),
         "product_os.model_sandbox.execution.failed" => Some(EventPolicy::new(
             EventLevel::Error,

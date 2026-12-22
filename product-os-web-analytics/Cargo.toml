@@ -1,6 +1,6 @@
 [package]
 name = "product-os-web-analytics"
-version = "0.0.10"
+version = "0.0.13"
 edition = "2021"
 rust-version = "1.85"
 description = "Provider-neutral analytics events, validation, and delivery adapters for Product OS."
@@ -20,9 +20,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 uuid = { version = "1", features = ["serde", "v4"] }
-product-os-request = { version = "0.0.66", optional = true, default-features = false, features = ["std_hyper_full", "json"] }
-product-os-store = { version = "0.0.48", optional = true, default-features = false, features = ["analytics_outbox"] }
-product-os-log-trace = { version = "0.0.8", optional = true, default-features = false }
+product-os-request = { version = "0.0.68", optional = true, default-features = false, features = ["std_hyper_full", "json"] }
+product-os-store = { version = "0.0.50", optional = true, default-features = false, features = ["analytics_outbox"] }
+product-os-log-trace = { version = "0.0.10", optional = true, default-features = false }
 
 [features]
 default = []
@@ -30,7 +30,7 @@ ga4 = ["dep:product-os-request", "dep:product-os-log-trace"]
 store-outbox = ["dep:product-os-store", "dep:product-os-log-trace"]
 
 [dev-dependencies]
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
 
 [workspace]
@@ -40,7 +40,6 @@ product-os-configuration = { path = "../product-os-configuration" }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }
 product-os-store = { path = "../product-os-store" }

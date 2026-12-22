@@ -1,4 +1,4 @@
-# Product OS : Monitoring
+# Product OS Monitoring
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-monitoring)](https://crates.io/crates/product-os-monitoring)
 [![Documentation](https://docs.rs/product-os-monitoring/badge.svg)](https://docs.rs/product-os-monitoring)
@@ -9,7 +9,7 @@
 
 System and process monitoring with structured statistics and byte formatting.
 
-## Feature Flags
+## Feature flags
 
 - `std` (default): Enables standard library support
 - `logging` (default): Enables `tracing`-based logging for deprecated API
@@ -20,66 +20,43 @@ For `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-monitoring = { version = "0.0.12", default-features = false }
+product-os-monitoring = { version = "0.0.13", default-features = false }
 ```
 
 ### With Logging Only
 
 ```toml
 [dependencies]
-product-os-monitoring = { version = "0.0.12", default-features = false, features = ["std", "logging"] }
+product-os-monitoring = { version = "0.0.13", default-features = false, features = ["std", "logging"] }
 ```
-
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-monitoring = "0.0.12"
+product-os-monitoring = "0.0.13"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-monitoring](https://docs.rs/product-os-monitoring).
 
-
 ## Overview
 
 System and process monitoring for `std` and `no_std` targets.
 
-Product OS : Monitoring provides functionality to monitor system memory usage and process statistics with both logging-only functions (for backward compatibility) and structured return types for more flexible usage.
-
+Monitoring provides system memory and process statistics. Use structured return types for new code. Logging-only functions remain available for compatibility.
 
 ## Features
 
-- **System Memory Monitoring**: Track total memory usage and percentage
-- **Process Statistics**: Monitor CPU and memory usage for specific processes  
-- **No-std Support**: Core functionality works in `no_std` environments
-- **Structured Return Types**: New API provides `Result` types with detailed information
-- **Backward Compatible**: Original logging-based API preserved
-- **Byte formatting**: Formats byte counts using logarithmic calculations
-- **Feature-gated Dependencies**: Minimal dependency footprint
-
-## Installation
-
-Add Product OS: Monitoring to your `Cargo.toml`:
-
-```toml
-[dependencies]
-product-os-monitoring = "0.0.12"
-```
-
-Or use cargo:
-
-```bash
-cargo add product-os-monitoring
-```
+- Read system memory and per-process CPU and memory statistics.
+- Use structured results for new code. The logging API remains available for compatibility.
+- Format byte counts and enable optional backends through feature flags.
+- Use the core functionality with `no_std`.
 
 ## Usage
 
-### Using Structured Return Types (Recommended)
+### Structured return types
 
 The new API returns `Result` types with structured data, providing better error handling and flexibility:
 
@@ -118,7 +95,7 @@ fn main() {
 }
 ```
 
-### Byte Formatting Utility
+### Byte formatting
 
 ```rust
 use product_os_monitoring::format_bytes;
@@ -127,7 +104,7 @@ let bytes = 1_073_741_824;
 println!("{}", format_bytes(bytes)); // "1.00 GB"
 ```
 
-### Using Logging API (Deprecated)
+### Logging API (deprecated)
 
 The original API logs output using the `tracing` crate and is maintained for backward compatibility:
 
@@ -148,14 +125,14 @@ fn main() {
 
 **Note**: These functions are deprecated. Consider migrating to the structured API.
 
-## Platform Support
+## Platform support
 
-This crate uses `psutil` under the hood, which supports:
+The `psutil` backend supports:
 - Linux
 - macOS  
 - Windows (limited support)
 
-## Migration Guide
+## Migration guide
 
 ### From v0.0.x to v0.1.x
 
@@ -180,13 +157,13 @@ if let Ok(stats) = process_statistics_info(None) {
 }
 ```
 
-**Benefits of migrating:**
+The structured API provides the following.
 - Better error handling with `Result` types
 - Access to raw data for custom formatting
 - No dependency on `tracing` initialization
 - More testable code
 
-## Error Handling
+## Error handling
 
 The library provides a custom `MonitoringError` enum:
 
@@ -205,70 +182,25 @@ match process_statistics_info(Some(9999)) {
 }
 ```
 
-## Examples
-
-See the [`examples/`](https://github.com/eremyjay/product-os/tree/main/product-os-monitoring/examples) directory for complete working examples:
-
-- `basic_usage.rs` - Simple memory and process monitoring
-- `error_handling.rs` - Error handling examples
-- `custom_formatting.rs` - Using raw data for custom output
-
-Run examples with:
-
-```bash
-cargo run --release --example basic_usage
-```
-
-## Performance
-
-The library uses the following techniques:
-- **Byte formatting**: Logarithmic calculation instead of iterative division
-- **Memory use**: Uses references where possible to limit allocations
-- **Zero-cost abstractions**: No runtime overhead for structured types
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-### Structured sampling outcomes
+## Structured sampling outcomes
 
-Hook-aware probes emit `product_os.monitoring.sample` for each numeric measurement.
-Consumer policies should keep frequent sample points at Debug/Trace or route them to a
-metrics sink. Map `sample.failed` and `sample.partial` to Warn and allow `resource`,
-`stage`, `reason`, `explanation`, and `available_sample_count`. The producer `events::ALL`
-manifest includes all three outcomes. No process IDs or raw OS error messages enter these events.
+Hook-aware probes emit `product_os.monitoring.sample` for numeric measurements.
+Keep frequent samples at Debug or Trace, or route them to a metrics sink.
+Failed and partial probes use Warn. Events include the resource, stage, reason,
+explanation and count of valid samples.
 
-A process probe may obtain RSS and CPU measurements but fail to read total system
-memory. It emits those valid measurements and a `sample.partial` event, omits the
-RSS percentage, and returns `MemoryReadError`. Zero total memory is also rejected.
-This replaces the previous denominator-of-one fallback. Consumers must treat an absent
-measurement as unavailable, not zero. `cpu_seconds_milli` is cumulative CPU time in
-milliseconds, not an instantaneous utilization percentage.
-The `cpu_percent_milli` measurement and `ProcessStats::cpu_percent` report
-average CPU utilization since process start. A multithreaded process can exceed
-100%. Invalid elapsed times and counter overflow produce a partial failure.
-Linux uses the boot-time clock and procfs start ticks. macOS uses the process
-start timestamp and the system clock.
+A process probe can return valid RSS and CPU measurements even if total
+memory is unavailable. In that case, it omits the RSS percentage and returns
+`MemoryReadError`. An absent measurement means unavailable.
 
-These APIs perform one probe per call. They do not own a sampling loop, thresholds,
-staleness detection, or recovery state; hosts must implement those policies when using them.
+CPU time is cumulative. `cpu_percent_milli` and `ProcessStats::cpu_percent`
+report average utilization since process start, which can exceed 100% for a
+multithreaded process.
 
-Platform probe errors now expose `MonitoringError::ProbeFailure(ProbeFailureKind)`
-for permission denial, unavailable probes, malformed data, invalid measurements,
-unsupported platforms, missing features, and other read failures. This is an enum
-addition: downstream exhaustive matches must handle the new variant. Legacy
-string-bearing error variants remain supported, but event explanations never copy
-those strings. Linux no longer substitutes missing CPU fields or invalid clock
-values with zero/default measurements, or silently treats missing `SReclaimable`
-as zero. These cases return typed errors. Pure procfs parser tests also run on
-non-Linux hosts; they do not replace native Linux integration testing.
+Each call performs one probe. Hosts own sampling intervals, thresholds and
+staleness detection. Handle `MonitoringError::ProbeFailure(ProbeFailureKind)`
+in exhaustive matches.

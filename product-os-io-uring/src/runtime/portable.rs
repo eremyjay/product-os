@@ -24,6 +24,7 @@ pub(crate) fn run<H: ConnectionHandler>(
 
     let handler = Arc::new(handler);
     let log_trace = config.log_trace().clone();
+    let metrics = super::metrics::RuntimeMetrics::new(config.metric_trace.clone());
     let mut supervisor =
         super::supervisor::Supervisor::new("portable", log_trace.clone(), n, shutdown);
 
@@ -36,6 +37,7 @@ pub(crate) fn run<H: ConnectionHandler>(
         let pin = config.pin_cores;
         let core = core_ids.get(i).copied();
         let worker_log_trace = log_trace.clone();
+        let metrics = metrics.clone();
 
         supervisor.spawn(i, format!("{prefix}-{i}"), move |mut stop| -> Result<()> {
             if pin {
@@ -87,6 +89,7 @@ pub(crate) fn run<H: ConnectionHandler>(
                 };
 
                 crate::events::emit_state(&worker_log_trace, "portable", true);
+                let _worker = metrics.worker();
                 let mut tasks = tokio::task::JoinSet::new();
                 let result = loop {
                     let accepted = tokio::select! {
@@ -101,7 +104,9 @@ pub(crate) fn run<H: ConnectionHandler>(
                     match accepted {
                         Ok((stream, peer)) => {
                             let handler = Arc::clone(&handler);
+                            let connection = metrics.connection();
                             tasks.spawn_local(async move {
+                                let _connection = connection;
                                 handler.handle(AcceptedStream::Tokio(stream), peer).await;
                             });
                         }

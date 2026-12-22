@@ -3,6 +3,8 @@
 mod api;
 mod blob;
 mod mime;
+#[cfg(feature = "observability")]
+mod observability;
 mod postfix;
 mod repository;
 mod server;
@@ -18,6 +20,8 @@ pub use repository::{
 };
 pub use server::{run_health_server, run_https_server, validate_tls_identity};
 pub use webhook::{run_outbound_worker, run_webhook_worker, WebhookDispatcher};
+#[cfg(feature = "observability")]
+pub use webhook::{run_outbound_worker_with_log_trace, run_webhook_worker_with_log_trace};
 
 use std::{collections::BTreeMap, env, net::SocketAddr, path::PathBuf};
 
@@ -258,6 +262,16 @@ pub struct MailboxService {
 }
 
 impl MailboxService {
+    /// Open storage with a consumer-owned repository observation hook.
+    #[cfg(feature = "observability")]
+    pub fn open_with_log_trace(config: MailboxConfig, trace: product_os_log_trace::LogTrace) -> Result<Self, MailboxError> {
+        let mut service = Self::open(config)?;
+        std::sync::Arc::get_mut(&mut service.repository)
+            .expect("new repository has a single owner")
+            .log_trace = Some(trace);
+        Ok(service)
+    }
+
     /// Opens storage and applies forward-compatible SQLite schema initialization.
     pub fn open(config: MailboxConfig) -> Result<Self, MailboxError> {
         let blobs = std::sync::Arc::new(FileBlobStore::new(

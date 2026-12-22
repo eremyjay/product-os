@@ -1,4 +1,4 @@
-# Product OS : Capabilities
+# Product OS Capabilities
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-capabilities)](https://crates.io/crates/product-os-capabilities)
 [![Documentation](https://docs.rs/product-os-capabilities/badge.svg)](https://docs.rs/product-os-capabilities)
@@ -9,7 +9,7 @@
 
 Traits and registries for server features and background services.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -20,28 +20,21 @@ Traits and registries for server features and background services.
 
 The `default` feature set is `["std_base", "framework_axum"]`.
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-capabilities = "0.0.39"
+product-os-capabilities = "0.0.43"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 The default features select the Axum framework. To use Flow with standard-library support, disable defaults and enable `std_base` and `framework_flow`.
 
 ## Features
 
-Product OS Capabilities supports a modular architecture for building server applications:
-
-- **Feature Registry**: Register HTTP-handling features with path-based routing
-- **Service Registry**: Manage lifecycle of background services
-- **Trait-Based Design**: Implement `Feature` and `Service` traits for your components
-- **Mutable & Immutable Patterns**: Support both shared (`Arc<dyn Trait>`) and exclusive (`Arc<Mutex<dyn Trait>>`) access
-- **Error Handling**: Typed errors (`ServiceError`, `FeatureError`)
-- **no_std Support**: Can be used in `no_std` environments (with `alloc`)
+- Register HTTP features by path and manage background service lifecycles.
+- Implement `Feature` and `Service` for shared or exclusively locked components.
+- Handle failures through `FeatureError` and `ServiceError`.
+- Use the core interfaces with `no_std` and `alloc`.
 
 ## Usage
 
@@ -124,7 +117,7 @@ if let Some(service) = services.get_mut("my-service") {
 }
 ```
 
-### Error Handling
+### Error handling
 
 ```rust
 use product_os_capabilities::{ServiceError, FeatureError};
@@ -143,17 +136,10 @@ match features.add(feature, base, &mut router).await {
 
 Full API documentation is available at [docs.rs/product-os-capabilities](https://docs.rs/product-os-capabilities).
 
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-cargo doc --release
-```
-
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Registry observability
+
+Enable `observability` to use `Services::add_with_log_trace`, `Services::add_mut_with_log_trace`, and the corresponding `Features` methods. These report registration, initialization, router setup and interrupted outcomes without service names or input data. Existing registration methods remain available.

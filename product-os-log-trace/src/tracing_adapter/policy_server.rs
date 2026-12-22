@@ -8,6 +8,13 @@ use super::*;
 /// needs should provide their own resolver to [`TracingEventHook::new`]. An
 /// unknown code remains unmapped and is emitted as a safe error without fields.
 pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
+    if code == "product_os.server.http3.stream_failed" {
+        return Some(EventPolicy::new(
+            EventLevel::Warn,
+            "HTTP/3 stream operation failed",
+            &["reason", "explanation", "stage", "outcome", "connection_id"],
+        ));
+    }
     const TASK: &[&str] = &[
         "connection_id",
         "transport",
@@ -50,6 +57,7 @@ pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
         _ => {}
     }
     const UPGRADE: &[&str] = &[
+        "protocol",
         "connection_id",
         "transport",
         "stage",
@@ -97,6 +105,7 @@ pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
         _ => {}
     }
     const REQUEST_HANDLER: &[&str] = &[
+        "protocol",
         "connection_id",
         "method",
         "status",
@@ -152,6 +161,7 @@ pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
         _ => {}
     }
     const REQUEST_BODY: &[&str] = &[
+        "protocol",
         "connection_id",
         "method",
         "stage",
@@ -187,6 +197,7 @@ pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
         _ => {}
     }
     const RESPONSE_BODY: &[&str] = &[
+        "protocol",
         "connection_id",
         "method",
         "status",
@@ -375,7 +386,14 @@ pub fn product_os_server_default_policy(code: &str) -> Option<EventPolicy> {
             COMMAND_FAILURE,
         ),
         _ => {
-            return product_os_models_default_policy(code)
+            return product_os_operations_default_policy(code)
+                .or_else(|| product_os_capabilities_default_policy(code))
+                .or_else(|| product_os_voice_default_policy(code))
+                .or_else(|| product_os_messaging_default_policy(code))
+                .or_else(|| product_os_vcs_client_default_policy(code))
+                .or_else(|| product_os_compute_default_policy(code))
+                .or_else(|| product_os_patchwork_default_policy(code))
+                .or_else(|| product_os_models_default_policy(code))
                 .or_else(|| product_os_monitoring_default_policy(code))
                 .or_else(|| product_os_utilities_default_policy(code))
                 .or_else(|| product_os_request_default_policy(code))

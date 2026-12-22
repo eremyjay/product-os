@@ -47,6 +47,7 @@ pub struct AxumRouter<S = ()> {
     router: Router<S>,
     state: S,
     middleware: Vec<Arc<dyn Fn(Router<S>) -> Router<S> + Send + Sync>>,
+    log_trace: Option<product_os_log_trace::LogTrace>,
 }
 
 impl<S: Clone> Clone for AxumRouter<S> {
@@ -55,6 +56,7 @@ impl<S: Clone> Clone for AxumRouter<S> {
             router: self.router.clone(),
             state: self.state.clone(),
             middleware: self.middleware.clone(),
+            log_trace: self.log_trace.clone(),
         }
     }
 }
@@ -74,6 +76,7 @@ impl AxumRouter<()> {
             router,
             state: (),
             middleware: Vec::new(),
+            log_trace: None,
         }
     }
 }
@@ -96,6 +99,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
             router: Router::new().with_state(state.clone()),
             state,
             middleware: Vec::new(),
+            log_trace: None,
         }
     }
 
@@ -107,11 +111,22 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
         }
         let router = router.with_state(self.state.clone());
         let router = router.layer(axum::middleware::from_fn(Self::copy_shared_connect_info));
+        let router = if let Some(trace) = self.log_trace.clone() {
+            router.layer(axum::middleware::from_fn(move |request, next| {
+                super::observability::observe(request, next, trace.clone())
+            }))
+        } else {
+            router
+        };
         #[cfg(feature = "distributed-tracing")]
         let router = router.layer(axum::middleware::from_fn(
             crate::distributed_tracing::axum_request,
         ));
         router
+    }
+
+    pub(crate) fn set_log_trace(&mut self, trace: product_os_log_trace::LogTrace) {
+        self.log_trace = Some(trace);
     }
 
     async fn copy_shared_connect_info(

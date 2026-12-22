@@ -1,4 +1,4 @@
-use crate::{CodeLocation, Explanation};
+use crate::{CodeLocation, DiagnosticText, Explanation};
 use core::fmt;
 
 /// Stable producer-owned event identifier. It must remain stable across
@@ -30,6 +30,120 @@ impl fmt::Display for EventCode {
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct Identifier(pub [u8; 16]);
 
+/// A bounded route pattern from router registration, never a request URI.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RouteTemplate<'a>(&'a str);
+
+impl<'a> RouteTemplate<'a> {
+    /// Accept a path pattern without query strings, fragments or escaped values.
+    /// Producers must supply the registered pattern, never a concrete request path.
+    pub fn new(value: &'a str) -> Option<Self> {
+        (value.starts_with('/')
+            && value.len() <= 256
+            && value.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric()
+                    || matches!(byte, b'/' | b'_' | b'-' | b'.' | b'{' | b'}' | b':' | b'*')
+            }))
+        .then_some(Self(value))
+    }
+
+    /// Return the registered pattern.
+    pub const fn as_str(self) -> &'a str {
+        self.0
+    }
+}
+
+#[cfg(test)]
+mod route_template_tests {
+    use super::RouteTemplate;
+
+    #[test]
+    fn accepts_registered_patterns_and_rejects_query_or_fragment() {
+        assert!(RouteTemplate::new("/users/{id}").is_some());
+        assert!(RouteTemplate::new("/files/{*path}").is_some());
+        for value in ["/users/1?token=x", "/users/1#fragment", "/users/%2F", "users/{id}"] {
+            assert!(RouteTemplate::new(value).is_none());
+        }
+        assert!(RouteTemplate::new(&format!("/{}", "x".repeat(256))).is_none());
+    }
+}
+
+/// A nonzero, eight-byte distributed span identifier.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub struct SpanIdentifier([u8; 8]);
+
+impl SpanIdentifier {
+    /// Construct a span identifier, rejecting the all-zero value.
+    pub fn new(bytes: [u8; 8]) -> Option<Self> {
+        (bytes != [0; 8]).then_some(Self(bytes))
+    }
+
+    /// Return the identifier bytes.
+    pub const fn bytes(self) -> [u8; 8] {
+        self.0
+    }
+}
+
+/// Units for numeric observations. Units are part of the field schema.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MeasurementUnit {
+    /// Seconds.
+    Seconds,
+    /// Bytes.
+    Bytes,
+    /// Percentage on a 0–100 scale.
+    Percent,
+    /// Dimensionless ratio.
+    Ratio,
+    /// Events per second.
+    PerSecond,
+    /// A producer-defined, stable unit name.
+    Custom(&'static str),
+}
+
+impl MeasurementUnit {
+    /// Stable representation used by structured exporters.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Seconds => "s",
+            Self::Bytes => "By",
+            Self::Percent => "%",
+            Self::Ratio => "1",
+            Self::PerSecond => "1/s",
+            Self::Custom(unit) => unit,
+        }
+    }
+}
+
+/// A finite floating-point observation with an explicit unit.
+///
+/// Non-finite values are rejected so exporters can preserve numeric JSON values.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Measurement {
+    bits: u64,
+    unit: MeasurementUnit,
+}
+
+impl Measurement {
+    /// Construct a measurement, returning None for NaN or infinity.
+    pub fn new(value: f64, unit: MeasurementUnit) -> Option<Self> {
+        value.is_finite().then_some(Self {
+            bits: value.to_bits(),
+            unit,
+        })
+    }
+
+    /// Return the finite numeric value.
+    pub fn value(self) -> f64 {
+        f64::from_bits(self.bits)
+    }
+
+    /// Return the declared unit.
+    pub const fn unit(self) -> MeasurementUnit {
+        self.unit
+    }
+}
+
 /// Correlation metadata shared by an event and its consumer-side handler.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct EventContext {
@@ -37,6 +151,25 @@ pub struct EventContext {
     pub request_id: Option<Identifier>,
     /// Trace identifier, if supplied by the host runtime.
     pub trace_id: Option<Identifier>,
+    /// Span within the trace, when explicitly known.
+    pub span_id: Option<SpanIdentifier>,
+    /// Local operation or job correlation, independent of distributed trace IDs.
+    pub operation_id: Option<Identifier>,
+}
+
+impl EventContext {
+    /// Fill missing context from a handle. A span is never inherited across traces.
+    pub fn with_defaults(self, defaults: Self) -> Self {
+        let same_trace = self.trace_id.is_none() || self.trace_id == defaults.trace_id;
+        Self {
+            request_id: self.request_id.or(defaults.request_id),
+            trace_id: self.trace_id.or(defaults.trace_id),
+            span_id: self
+                .span_id
+                .or(if same_trace { defaults.span_id } else { None }),
+            operation_id: self.operation_id.or(defaults.operation_id),
+        }
+    }
 }
 
 /// Description of one supported field in an event schema.
@@ -59,10 +192,20 @@ pub struct FieldDescriptor {
 /// Constrained value kind permitted by an event field schema.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FieldKind {
+    /// A registered route pattern, excluding request-specific values.
+    RouteTemplate,
+    /// A signed integer.
+    Signed,
+    /// A finite numeric observation in the declared unit.
+    Measurement(MeasurementUnit),
+    /// Microseconds since the Unix epoch.
+    TimestampMicros,
     /// Reviewed crate-relative code pointer.
     CodeLocation,
     /// Bounded producer-reviewed human-readable diagnostic detail.
     Explanation,
+    /// Bounded, unreviewed text from a diagnostic source.
+    DiagnosticText,
     /// A bounded categorical value from producer-owned code.
     Code,
     /// An opaque internal numeric identifier.
@@ -80,6 +223,33 @@ pub enum FieldKind {
 }
 
 impl FieldDescriptor {
+    /// Declare a registered route pattern field.
+    pub const fn route_template(key: &'static str, guidance: &'static str) -> Self {
+        Self::new(key, FieldKind::RouteTemplate, guidance)
+    }
+    /// Declare bounded diagnostic text explicitly for export.
+    pub const fn diagnostic_text(key: &'static str, guidance: &'static str) -> Self {
+        Self::new(key, FieldKind::DiagnosticText, guidance)
+    }
+    /// Declares a signed integer field.
+    pub const fn signed(key: &'static str, guidance: &'static str) -> Self {
+        Self::new(key, FieldKind::Signed, guidance)
+    }
+
+    /// Declares a numeric observation with a required unit.
+    pub const fn measurement(
+        key: &'static str,
+        unit: MeasurementUnit,
+        guidance: &'static str,
+    ) -> Self {
+        Self::new(key, FieldKind::Measurement(unit), guidance)
+    }
+
+    /// Declares a Unix timestamp in microseconds.
+    pub const fn timestamp_micros(key: &'static str, guidance: &'static str) -> Self {
+        Self::new(key, FieldKind::TimestampMicros, guidance)
+    }
+
     /// Declares an explicitly allowlisted source-code pointer.
     pub const fn code_location(key: &'static str, guidance: &'static str) -> Self {
         Self::new(key, FieldKind::CodeLocation, guidance)
@@ -259,10 +429,20 @@ impl EventDescriptor {
 /// [`Explanation`] type and require an explicitly declared explanation field.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum FieldValue<'a> {
+    /// A registered route pattern.
+    RouteTemplate(RouteTemplate<'a>),
+    /// Signed integer.
+    Signed(i64),
+    /// Finite numeric observation in its declared unit.
+    Measurement(Measurement),
+    /// Microseconds since the Unix epoch.
+    TimestampMicros(u64),
     /// Reviewed crate-relative source-code pointer.
     CodeLocation(CodeLocation),
     /// Bounded text reviewed by the producer; consumers must explicitly allow it.
     Explanation(Explanation<'a>),
+    /// Bounded unreviewed diagnostic text.
+    DiagnosticText(DiagnosticText<'a>),
     /// A bounded categorical value from producer-owned code.
     Code(&'static str),
     /// An opaque internal numeric identifier.
@@ -298,7 +478,12 @@ impl<'a> EventField<'a> {
 impl FieldValue<'_> {
     pub(crate) const fn kind(self) -> FieldKind {
         match self {
+            Self::RouteTemplate(_) => FieldKind::RouteTemplate,
+            Self::Signed(_) => FieldKind::Signed,
+            Self::Measurement(value) => FieldKind::Measurement(value.unit()),
+            Self::TimestampMicros(_) => FieldKind::TimestampMicros,
             Self::Explanation(_) => FieldKind::Explanation,
+            Self::DiagnosticText(_) => FieldKind::DiagnosticText,
             Self::CodeLocation(_) => FieldKind::CodeLocation,
             Self::Code(_) => FieldKind::Code,
             Self::Id(_) => FieldKind::Id,
@@ -345,6 +530,8 @@ impl<'a> Event<'a> {
             context: EventContext {
                 request_id: None,
                 trace_id: None,
+                span_id: None,
+                operation_id: None,
             },
             fields,
         }

@@ -418,37 +418,45 @@ impl ProductOSHyperClient {
         &mut self,
         requester: &ProductOSRequester,
     ) -> Result<(), ProductOSRequestError> {
+        // A failed rebuild must block the previously configured transport.
         self.configuration_error = Some(ConfigurationError::TlsProvider);
+        match Self::try_from_requester(requester) {
+            Ok(client) => {
+                *self = client;
+                Ok(())
+            }
+            Err(error) => {
+                if let ProductOSRequestError::Configuration(kind) = &error {
+                    self.configuration_error = Some(*kind);
+                }
+                Err(error)
+            }
+        }
+    }
+
+    /// Build a configured client directly, without constructing a default TLS
+    /// transport first. Use this when creating a client for a known policy.
+    pub fn try_from_requester(
+        requester: &ProductOSRequester,
+    ) -> Result<Self, ProductOSRequestError> {
         if requester.header_error.is_some() {
-            self.configuration_error = Some(ConfigurationError::InvalidHeader);
             return Err(ProductOSRequestError::Configuration(
                 ConfigurationError::InvalidHeader,
             ));
         }
         if !requester.valid_timeouts() {
-            self.configuration_error = Some(ConfigurationError::InvalidTimeout);
             return Err(ProductOSRequestError::Configuration(
                 ConfigurationError::InvalidTimeout,
             ));
         }
 
-        let tls_config = crate::tls_config::build_tls_config(requester).inspect_err(|error| {
-            if let ProductOSRequestError::Configuration(kind) = error {
-                self.configuration_error = Some(*kind);
-            }
-        })?;
+        let tls_config = crate::tls_config::build_tls_config(requester)?;
         let proxy = requester
             .proxy
             .as_ref()
             .map(ProxyEndpoint::parse)
             .transpose()
-            .map_err(|error| {
-                self.configuration_error = Some(ConfigurationError::InvalidProxy);
-                {
-                    let _ = error;
-                    ProductOSRequestError::Configuration(ConfigurationError::InvalidProxy)
-                }
-            })?;
+            .map_err(|_| ProductOSRequestError::Configuration(ConfigurationError::InvalidProxy))?;
         let proxy_tls = crate::tls_config::build_proxy_tls_config(requester, &tls_config)?;
         #[cfg(feature = "http3")]
         let http3 = if requester.transport_policy != crate::HttpTransportPolicy::Tcp {
@@ -469,17 +477,13 @@ impl ProductOSHyperClient {
             requester.max_idle_per_host,
             requester.pool_idle_timeout,
         )
-        .map_err(|error| {
+        .map_err(|_| {
             let kind = if requester.dns_pin.is_some() {
                 ConfigurationError::InvalidDnsPin
             } else {
                 ConfigurationError::InvalidProxy
             };
-            self.configuration_error = Some(kind);
-            {
-                let _ = error;
-                ProductOSRequestError::Configuration(kind)
-            }
+            ProductOSRequestError::Configuration(kind)
         })?;
         let mut config = ClientConfig {
             #[cfg(feature = "http3")]
@@ -495,12 +499,8 @@ impl ProductOSHyperClient {
                 .as_ref()
                 .map(ProxyEndpoint::http_authorization)
                 .transpose()
-                .map_err(|error| {
-                    self.configuration_error = Some(ConfigurationError::InvalidProxy);
-                    {
-                        let _ = error;
-                        ProductOSRequestError::Configuration(ConfigurationError::InvalidProxy)
-                    }
+                .map_err(|_| {
+                    ProductOSRequestError::Configuration(ConfigurationError::InvalidProxy)
                 })?
                 .flatten(),
             redirect_policy: requester.redirect_policy.clone(),
@@ -508,10 +508,11 @@ impl ProductOSHyperClient {
         };
         config.default_headers = requester.headers.clone();
         config.log_trace = requester.log_trace.clone();
-        self.client = client;
-        self.config = Arc::new(config);
-        self.configuration_error = None;
-        Ok(())
+        Ok(Self {
+            client,
+            config: Arc::new(config),
+            configuration_error: None,
+        })
     }
 
     fn validate_destination(
@@ -541,12 +542,16 @@ impl ProductOSHyperClient {
         request: ProductOSRequest<BodyBytes>,
     ) -> Result<Request<BodyBytes>, ProductOSRequestError> {
         let request = crate::validation::build(request).map_err(|error| {
-            events::emit_operation_failed(
-                &self.config.log_trace,
-                "hyper",
-                "request_build",
-                "invalid_request",
-            );
+            let reason = match &error {
+                ProductOSRequestError::InvalidRequest(crate::InvalidRequestError::HeaderValue) => {
+                    "invalid_header_value"
+                }
+                ProductOSRequestError::InvalidRequest(crate::InvalidRequestError::HeaderName) => {
+                    "invalid_header_name"
+                }
+                _ => "invalid_request",
+            };
+            events::emit_operation_failed(&self.config.log_trace, "hyper", "request_build", reason);
             error
         })?;
         Ok(self.prepare_raw(request))
@@ -1198,12 +1203,14 @@ impl ProductOSClient<product_os_http_body::BodyBytes, product_os_http_body::Body
         r: ProductOSResponse<product_os_http_body::BodyBytes>,
     ) -> Result<bytes::Bytes, ProductOSRequestError> {
         match r.response_async {
-            Some(res) => crate::response_body::collect(
-                res.into_body(),
-                self.config.max_buffered_response_bytes,
-                body_error,
-            )
-            .await,
+            Some(res) => {
+                crate::response_body::collect(
+                    res.into_body(),
+                    self.config.max_buffered_response_bytes,
+                    body_error,
+                )
+                .await
+            }
             None => Err(ProductOSRequestError::Error(String::from(
                 "No response found",
             ))),
@@ -1290,6 +1297,29 @@ impl Default for ProductOSHyperClient {
 #[cfg(test)]
 mod raw_request_tests {
     use super::*;
+
+    #[test]
+    fn direct_configuration_and_failed_rebuild_are_fail_closed() {
+        let requester = ProductOSRequester::new();
+        let mut client = ProductOSHyperClient::try_from_requester(&requester).unwrap();
+        let http = "http://example.com/".parse().unwrap();
+        assert!(matches!(
+            client.validate_destination(&http),
+            Err(ProductOSRequestError::HttpsRequired)
+        ));
+
+        let mut invalid = ProductOSRequester::new();
+        invalid.add_header("invalid\nheader", "value", false);
+        assert!(ProductOSHyperClient::try_from_requester(&invalid).is_err());
+        assert!(client.try_build(&invalid).is_err());
+        let https = "https://example.com/".parse().unwrap();
+        assert!(matches!(
+            client.validate_destination(&https),
+            Err(ProductOSRequestError::Configuration(
+                ConfigurationError::InvalidHeader
+            ))
+        ));
+    }
 
     #[test]
     fn preparation_preserves_extensions_and_explicit_headers() {

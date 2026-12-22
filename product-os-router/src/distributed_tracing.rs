@@ -87,7 +87,7 @@ fn response_outcome(
     }
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 fn observe_axum_response(
     response: axum::response::Response,
     span: Span,
@@ -107,19 +107,7 @@ fn observe_axum_response(
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    feature = "flow_axum_compat"
-))]
-pub(crate) fn observe_flow_response(
-    response: crate::flow_impl::core::body::Response,
-    span: Span,
-    head: bool,
-) -> crate::flow_impl::core::body::Response {
-    observe_axum_response(response, span, head)
-}
-
-#[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub(crate) fn observe_flow_response(
     response: crate::flow_impl::core::body::Response,

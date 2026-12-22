@@ -2,8 +2,8 @@
 use http_body_util::{BodyExt, Full};
 use hyper::{body::Bytes, Request};
 use hyper_util::rt::TokioIo;
+use product_os_flow::{Body, Response, Router};
 use product_os_log_trace::LogTrace;
-use product_os_router::{shared, ProductOSRouter};
 use product_os_security::certificates::{CertificateDer, Certificates, CertificatesFormat};
 use product_os_server::ServerShutdown;
 use std::{sync::Arc, time::Duration, time::Instant};
@@ -72,7 +72,7 @@ fn main() {
             let reservation = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let address = reservation.local_addr().unwrap();
             drop(reservation);
-            let mut router = ProductOSRouter::new();
+            let mut router = Router::new();
             router.add_get("/static", || async { "hello" });
             router.add_get("/stream", || async {
                 let chunks = futures::stream::unfold(0, |index| async move {
@@ -85,7 +85,7 @@ fn main() {
                         index + 1,
                     ))
                 });
-                shared::Response::new(shared::Body::from_stream(chunks))
+                Response::new(Body::from_stream(chunks))
             });
             let shutdown = ServerShutdown::new(Duration::from_secs(5));
             let server = tokio::spawn(product_os_server::create_flow_https_service_with_shutdown(

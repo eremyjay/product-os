@@ -101,7 +101,7 @@ fn main() {
         let server = tokio::spawn(product_os_server::create_flow_https_service_with_shutdown(
             address,
             Some(certs),
-            router,
+            match router { ProductOSRouter::Flow(router) => router },
             false,
             LogTrace::noop(),
             Some(shutdown.clone()),

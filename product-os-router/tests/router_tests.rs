@@ -205,11 +205,7 @@ fn test_add_ws_handler_no_state() {
     // Should not panic
 }
 
-#[cfg(all(
-    feature = "framework_flow",
-    feature = "ws",
-    not(feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "framework_flow", feature = "ws", not(any())))]
 #[test]
 fn test_add_flow_ws_handler_no_state() {
     async fn ws_handler(_socket: product_os_router::WebSocket) {}
@@ -218,11 +214,7 @@ fn test_add_flow_ws_handler_no_state() {
     router.add_ws_callback("/ws", ws_handler);
 }
 
-#[cfg(all(
-    feature = "framework_flow",
-    feature = "sse",
-    not(feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "framework_flow", feature = "sse", not(any())))]
 #[test]
 fn test_add_flow_sse_handler_no_state() {
     async fn sse_handler() -> product_os_router::flow_impl::core::body::Response {

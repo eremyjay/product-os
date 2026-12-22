@@ -46,7 +46,7 @@ async fn shared_upgrade_forwards_server_protocol_preferences_to_the_transport() 
     assert_eq!(*selected.lock().unwrap(), ["chat", "superchat"]);
 }
 
-#[cfg(all(feature = "flow", not(feature = "compat")))]
+#[cfg(feature = "flow")]
 #[tokio::test]
 async fn flow_selects_a_server_protocol_offered_by_the_client() {
     use product_os_router::backend::flow_impl::ws::Http3Upgrade;

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.68"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88"
@@ -42,7 +42,7 @@ h3 = { version = "=0.0.9", features = ["i-implement-a-third-party-backend-and-op
 h3-quinn = { version = "=0.0.12", optional = true }
 h2 = { version = "0.4", optional = true }
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"], optional = true }
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"], optional = true }
+product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"], optional = true }
 cookie_store = { version = "0.21", optional = true }
 publicsuffix = { version = "2.3", optional = true }
 url = { version = "2.5", optional = true }
@@ -50,7 +50,7 @@ mime = { version = "0.3.17", optional = true }
 percent-encoding = { version = "2", optional = true }
 base64 = { version = "0.22", optional = true }
 
-product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
 
 serde = { version = "1.0.217", features = [], default-features = false, optional = true } # Support for serialize/deserialize objects
 serde_json = { version = "1.0.137", features = ["alloc"], default-features = false, optional = true } # Support for JSON structures
@@ -59,8 +59,8 @@ serde_urlencoded = { version = "0.7.1", features = [], default-features = false,
 futures-util = { version = "0.3.31", features = [], default-features = false, optional = true }
 bytes = { version = "1.9.0", features = [], default-features = false, optional = true }
 
-product-os-http = { version = "0.0.12", features = [], default-features = false, optional = true }
-product-os-http-body = { version = "0.0.27", features = [], default-features = false, optional = true }
+product-os-http = { version = "0.0.13", features = [], default-features = false, optional = true }
+product-os-http-body = { version = "0.0.28", features = [], default-features = false, optional = true }
 
 [patch.crates-io]
 product-os-log-trace = { path = "../product-os-log-trace" }
@@ -71,8 +71,8 @@ product-os-http-body = { path = "../product-os-http-body" }
 [dev-dependencies]
 rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs"] }
 futures-util = "0.3.31"
-product-os-log-trace = { version = "0.0.8", features = ["tracing"] }
-product-os-security = { version = "0.0.73", default-features = false, features = ["certificates", "quantum_tls"] }
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
+product-os-security = { version = "0.0.74", default-features = false, features = ["certificates", "quantum_tls"] }
 tokio = { version = "1.44", features = ["macros", "rt-multi-thread", "net", "io-util", "sync", "time"] }
 serde_json = "1.0"
 bytes = "1.9"

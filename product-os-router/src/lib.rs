@@ -122,10 +122,22 @@ compile_error!(
 // Module Imports
 // ============================================================================
 
-#[cfg(feature = "csrf")]
+#[cfg(all(feature = "csrf", feature = "framework_axum"))]
 mod csrf;
-#[cfg(feature = "csrf")]
+#[cfg(all(feature = "csrf", feature = "framework_axum"))]
 pub use csrf::{CsrfConfig, CsrfError, CsrfLayer, CsrfToken, Key as CsrfKey};
+#[cfg(all(
+    feature = "csrf",
+    feature = "framework_flow",
+    not(feature = "framework_axum")
+))]
+pub use product_os_flow::{CsrfConfig, CsrfError, CsrfKey, CsrfLayer, CsrfToken};
+#[cfg(all(
+    feature = "csrf",
+    feature = "framework_flow",
+    not(feature = "framework_axum")
+))]
+mod csrf_bridge;
 
 #[cfg(feature = "cors")]
 mod cors;
@@ -155,16 +167,17 @@ mod axum_impl;
 #[cfg(feature = "distributed-tracing")]
 mod distributed_tracing;
 
+#[cfg(all(feature = "distributed-tracing", feature = "framework_flow"))]
+pub use product_os_flow::IngressSpanOwned;
 /// Marks a request whose server span is owned by an outer HTTP boundary.
 /// Insert this into request extensions before dispatching to a Product OS router.
-#[cfg(feature = "distributed-tracing")]
-#[derive(Clone, Copy, Debug)]
-pub struct IngressSpanOwned;
+#[cfg(all(feature = "distributed-tracing", feature = "framework_axum"))]
+pub use product_os_log_trace::IngressSpanOwned;
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(any(feature = "framework_flow", feature = "framework_axum"))]
 pub mod events;
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
-pub mod flow_impl;
+pub use product_os_flow::flow_impl;
 
 // BTreeMap needed by both frameworks
 #[cfg(any(
@@ -207,94 +220,94 @@ native_use!(axum::response::sse::{Event, KeepAlive, Sse});
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::from_fn::{from_fn, from_fn_with_state, Next};
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
+#[cfg(all(any(), not(feature = "framework_axum")))]
 native_use!(axum::middleware::{from_fn, from_fn_with_state, Next});
 
 // When only Flow is enabled (without axum compat), re-export Flow-native types.
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::core::body::Body;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::core::response::Redirect;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::core::Handler;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::core::{FromRequest, FromRequestParts, IntoResponse};
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::form::StreamingForm as Form;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::json::StreamingJson as Json;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::path::Path;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::query::Query;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::state::FromRef;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::state::State;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::router::NextService;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use product_os_http::uri::Uri;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use product_os_http_body::Body as HttpBody;
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub type BoxError = std::boxed::Box<dyn core::error::Error + Send + Sync>;
 
@@ -302,7 +315,7 @@ pub type BoxError = std::boxed::Box<dyn core::error::Error + Send + Sync>;
     feature = "sse",
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::sse::{Event, KeepAlive, Sse};
 
@@ -310,7 +323,7 @@ pub use flow_impl::sse::{Event, KeepAlive, Sse};
     feature = "ws",
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::ws::{Message, WebSocket, WebSocketUpgrade};
 
@@ -319,54 +332,13 @@ pub use product_os_http::uri::Scheme;
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::method_router::{
     any, delete, get, head, options, patch, post, put, trace, MethodRouter,
 };
 
-// When flow_axum_compat is enabled, re-export from Axum for full compatibility.
-// Path, Query, and State use Flow-native extractors since the Flow router
-// populates extensions differently than Axum's internal machinery.
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-native_use!(axum::{
-    body::{Body, HttpBody},
-    extract::{
-        ws::{Message, WebSocket, WebSocketUpgrade},
-        ConnectInfo, FromRef, FromRequest, FromRequestParts, State,
-    },
-    http::Uri,
-    response::{IntoResponse, Redirect},
-    BoxError, Form, Json,
-});
-
-// Path and Query use Flow-native extractors under flow_axum_compat because
-// the Flow router populates PathParams in extensions, not Axum's internal UrlParams.
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-pub use flow_impl::extractors::path::Path;
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-pub use flow_impl::extractors::query::Query;
-
-#[cfg(all(
-    feature = "sse",
-    feature = "flow_axum_compat",
-    not(feature = "framework_axum")
-))]
-native_use!(axum::response::sse::{Event, KeepAlive, Sse});
-
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-pub use flow_impl::core::Handler;
-
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-pub use flow_impl::router::NextService;
-
-#[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
-native_use!(axum::routing::MethodRouter);
-
-#[cfg(all(
-    feature = "debug",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "debug", any(feature = "framework_axum", any())))]
 native_use!(axum_macros::debug_handler);
 
 #[cfg(feature = "core")]
@@ -434,15 +406,9 @@ pub use flow_impl::extractors::trace_context::TraceContext;
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use flow_impl::extractors::context::{ClientAddr, ConnectInfo, RequestId};
-
-#[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
-    feature = "flow_axum_compat"
-))]
-pub use flow_impl::extractors::context::{ClientAddr, RequestId};
 
 /// Native backend types for transport adapters and integrations.
 ///
@@ -453,10 +419,7 @@ pub mod backend {
     pub use super::*;
     #[cfg(feature = "framework_axum")]
     pub use super::{axum_request_id::RequestId, axum_trace_context::TraceContext};
-    #[cfg(all(
-        feature = "sse",
-        any(feature = "framework_axum", feature = "flow_axum_compat")
-    ))]
+    #[cfg(all(feature = "sse", any(feature = "framework_axum", any())))]
     pub use axum::response::sse::{Event, KeepAlive, Sse};
     #[cfg(feature = "framework_axum")]
     pub use axum::{
@@ -472,7 +435,7 @@ pub mod backend {
         routing::{any, delete, get, head, options, patch, post, put, trace, MethodRouter},
         BoxError, Form, Json, Router,
     };
-    #[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
+    #[cfg(all(any(), not(feature = "framework_axum")))]
     pub use axum::{
         body::{Body, HttpBody},
         extract::{
@@ -738,6 +701,23 @@ impl<S: Clone + Send + Sync + 'static> Clone for ProductOSRouter<S> {
     all(feature = "framework_flow", not(feature = "framework_axum"))
 ))]
 impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
+    /// Attach request outcome diagnostics to the selected router backend.
+    ///
+    /// Call once when configuring the router. Flow adds a middleware layer,
+    /// while Axum replaces its previously configured hook. Attach it before
+    /// other Flow middleware to observe responses returned by that middleware.
+    pub fn with_log_trace(&mut self, trace: product_os_log_trace::LogTrace) -> &mut Self {
+        match self {
+            #[cfg(feature = "framework_axum")]
+            Self::Axum(router) => router.set_log_trace(trace),
+            #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+            Self::Flow(router) => router.add_middleware(
+                flow_impl::observability::TracingLayer::new_with_log_trace(trace),
+            ),
+        }
+        self
+    }
+
     /// Create a new router with the given shared state.
     pub fn new_with_state(state: S) -> Self {
         #[cfg(feature = "framework_axum")]
@@ -1087,14 +1067,10 @@ where
             #[cfg(all(
                 feature = "framework_flow",
                 not(feature = "framework_axum"),
-                not(feature = "flow_axum_compat")
+                not(any())
             ))]
             Self::Flow(router) => tower::util::BoxCloneService::new(router),
-            #[cfg(all(
-                feature = "framework_flow",
-                not(feature = "framework_axum"),
-                feature = "flow_axum_compat"
-            ))]
+            #[cfg(all(feature = "framework_flow", not(feature = "framework_axum"), any()))]
             Self::Flow(router) => {
                 let service = tower::service_fn(move |request: shared::Request| {
                     let router = router.clone();
@@ -1202,12 +1178,12 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 return response.map(axum::body::Body::new);
-                #[cfg(not(feature = "flow_axum_compat"))]
+                #[cfg(not(any()))]
                 return response;
             }
         });
@@ -1315,12 +1291,12 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 return response.map(axum::body::Body::new);
-                #[cfg(not(feature = "flow_axum_compat"))]
+                #[cfg(not(any()))]
                 return response;
             }
         });
@@ -1432,12 +1408,12 @@ where
             let handler = handler.clone();
             let state = state.clone();
             async move {
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 let request = request.map(BodyBytes::from_send_body);
                 let response = shared::Handler::<T, S>::call(handler, request, state).await;
-                #[cfg(feature = "flow_axum_compat")]
+                #[cfg(any())]
                 return response.map(axum::body::Body::new);
-                #[cfg(not(feature = "flow_axum_compat"))]
+                #[cfg(not(any()))]
                 return response;
             }
         });
@@ -1593,7 +1569,7 @@ where
     #[cfg(all(
         feature = "ws",
         all(feature = "framework_flow", not(feature = "framework_axum")),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     pub fn add_ws_callback<F, Fut>(&mut self, path: &str, handler: F)
     where
@@ -1610,7 +1586,7 @@ where
         feature = "ws",
         all(feature = "framework_flow", not(feature = "framework_axum")),
         not(feature = "framework_axum"),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     pub fn lookup_ws_handler(
         &mut self,
@@ -1716,7 +1692,7 @@ where
     /// to be used with Flow's middleware pipeline.
     #[cfg(all(
         all(feature = "framework_flow", not(feature = "framework_axum")),
-        feature = "flow_axum_compat"
+        any()
     ))]
     pub(crate) fn native_middleware<L, ResBody>(&mut self, middleware: L)
     where
@@ -1736,13 +1712,13 @@ where
         }
     }
 
-    /// Add a Tower middleware layer for pure Flow (without `flow_axum_compat`).
+    /// Add a Tower middleware layer for Flow.
     ///
     /// The layer wraps `NextService<S>` and must produce
     /// `Response<Body>` with `Error = Infallible`.
     #[cfg(all(
         all(feature = "framework_flow", not(feature = "framework_axum")),
-        not(feature = "flow_axum_compat"),
+        not(any()),
         not(feature = "framework_axum")
     ))]
     pub(crate) fn native_middleware<L>(&mut self, middleware: L)
@@ -1780,11 +1756,7 @@ where
         self.native_middleware(middleware);
     }
 
-    #[cfg(all(
-        feature = "framework_flow",
-        not(feature = "framework_axum"),
-        feature = "flow_axum_compat"
-    ))]
+    #[cfg(all(feature = "framework_flow", not(feature = "framework_axum"), any()))]
     #[cfg(feature = "backend-adapter")]
     pub fn add_backend_middleware<L, ResBody>(&mut self, middleware: L)
     where
@@ -1805,7 +1777,7 @@ where
     #[cfg(all(
         feature = "framework_flow",
         not(feature = "framework_axum"),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     #[cfg(feature = "backend-adapter")]
     pub fn add_backend_middleware<L>(&mut self, middleware: L)
@@ -1854,6 +1826,20 @@ impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
     }
 }
 
+#[cfg(all(
+    feature = "framework_flow",
+    not(feature = "framework_axum"),
+    feature = "flow_compiled_routes"
+))]
+impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
+    /// Prepare the Flow route index before serving requests.
+    pub fn prepare_routes(&self) {
+        match self {
+            Self::Flow(router) => router.prepare_routes(),
+        }
+    }
+}
+
 // Delegate tower::Service to the inner router variant.
 // This enables `ProductOSRouter` to be used directly with hyper.
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
@@ -1863,9 +1849,7 @@ where
 {
     type Response = flow_impl::core::body::Response;
     type Error = core::convert::Infallible;
-    type Future = core::pin::Pin<
-        Box<dyn core::future::Future<Output = Result<Self::Response, Self::Error>> + Send>,
-    >;
+    type Future = flow_impl::router::RouterFuture;
 
     fn poll_ready(
         &mut self,
@@ -1883,7 +1867,7 @@ where
     }
 }
 
-#[cfg(feature = "std")]
+#[cfg(all(feature = "std", feature = "framework_axum"))]
 mod extension_impl {
     use crate::{Body, FromRequestParts, Request};
     use std::ops::{Deref, DerefMut};
@@ -1948,7 +1932,7 @@ mod extension_impl {
 
     #[cfg(all(
         all(feature = "framework_flow", not(feature = "framework_axum")),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     impl<T, S> FromRequestParts<S> for Option<Extension<T>>
     where
@@ -1964,7 +1948,7 @@ mod extension_impl {
         }
     }
 
-    #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+    #[cfg(any(feature = "framework_axum", any()))]
     impl<T, S> axum::extract::OptionalFromRequestParts<S> for Extension<T>
     where
         T: Clone + Send + Sync + 'static,
@@ -1993,10 +1977,50 @@ mod extension_impl {
     }
 }
 
-#[cfg(feature = "std")]
+#[cfg(all(feature = "std", feature = "framework_axum"))]
 pub use extension_impl::{extension_layer, Extension};
+#[cfg(all(feature = "std", feature = "framework_flow"))]
+pub use product_os_flow::{extension_layer, Extension};
 
 #[cfg(feature = "std")]
 mod source_rate_limit;
 #[cfg(feature = "std")]
 pub use source_rate_limit::{SourceRateLimitLayer, VerifiedClientIp};
+
+#[cfg(all(test, feature = "framework_flow", not(feature = "framework_axum")))]
+mod flow_observability_tests {
+    use crate::_real_std::{prelude::v1::*, sync::{Arc, Mutex}, vec};
+    use product_os_log_trace::{EmitError, Event, EventHook, FieldValue, LogTrace};
+    use tower::ServiceExt;
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<Option<String>>>);
+    impl EventHook for Capture {
+        fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
+            event.validate().unwrap();
+            let route = event.fields.iter().find_map(|field| match field.value {
+                FieldValue::RouteTemplate(route) => Some(route.as_str().to_owned()),
+                _ => None,
+            });
+            self.0.lock().unwrap().push(route);
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn registered_patterns_are_reported_by_flow_router() {
+        let capture = Arc::new(Capture::default());
+        let mut router = crate::ProductOSRouter::new();
+        router.with_log_trace(LogTrace::from_arc(capture.clone()));
+        router.add_get_no_state("/users/:id", || async { "ok" });
+        let service = router.into_service();
+        for uri in ["/users/PRIVATE_ID?token=PRIVATE_TOKEN", "/unknown/PRIVATE_ID"] {
+            let request = product_os_http::Request::builder()
+                .uri(uri)
+                .body(crate::shared::Body::empty())
+                .unwrap();
+            service.clone().oneshot(request).await.unwrap();
+        }
+        assert_eq!(*capture.0.lock().unwrap(), vec![Some("/users/{id}".into()), None]);
+    }
+}

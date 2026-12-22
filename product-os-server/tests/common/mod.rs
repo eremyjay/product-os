@@ -611,7 +611,7 @@ pub async fn start_http_server(server: &mut TestServer) {
             .await
             .expect("failed to start HTTP server");
     }
-    #[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
+    #[cfg(all(any(), not(feature = "framework_axum")))]
     {
         let port = server.get_config().network.port;
         server
@@ -622,7 +622,7 @@ pub async fn start_http_server(server: &mut TestServer) {
     #[cfg(all(
         feature = "framework_flow",
         not(feature = "framework_axum"),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     {
         server.start(false).await.expect("failed to start server");
@@ -638,7 +638,7 @@ pub async fn start_https_server(server: &mut TestServer) {
             .await
             .expect("failed to start HTTPS server");
     }
-    #[cfg(all(feature = "flow_axum_compat", not(feature = "framework_axum")))]
+    #[cfg(all(any(), not(feature = "framework_axum")))]
     {
         let port = server.get_config().network.port;
         server
@@ -649,7 +649,7 @@ pub async fn start_https_server(server: &mut TestServer) {
     #[cfg(all(
         feature = "framework_flow",
         not(feature = "framework_axum"),
-        not(feature = "flow_axum_compat")
+        not(any())
     ))]
     {
         server

@@ -21,6 +21,7 @@ use tower_service::Service as TowerService;
 /// Protocol indicator for HTTP/HTTPS connections
 ///
 /// Used to identify whether a connection is encrypted (TLS) or plain (HTTP).
+#[cfg(feature = "framework_axum")]
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Protocol {
     /// This connection is encrypted with TLS.
@@ -28,6 +29,9 @@ pub enum Protocol {
     /// This connection is unencrypted.
     Plain,
 }
+
+#[cfg(feature = "framework_flow")]
+pub use product_os_flow::Protocol;
 
 /// Layer for upgrading HTTP connections to HTTPS
 ///

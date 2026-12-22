@@ -302,17 +302,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "axum-macros"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7aa268c23bfbbd2c4363b9cd302a4f504fb2a9dfe7e3451d66f35dd392e20aca"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn",
-]
-
-[[package]]
 name = "base64"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1996,7 +1985,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -2006,11 +1995,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.17"
+version = "0.0.19"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-router",
+ "product-os-routing",
 ]
 
 [[package]]
@@ -2021,7 +2010,7 @@ dependencies = [
  "headers",
  "product-os-async-executor",
  "product-os-http-body",
- "product-os-router",
+ "product-os-routing",
  "product-os-server",
  "serde",
  "serde_json",
@@ -2033,20 +2022,20 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.43"
 dependencies = [
  "async-trait",
  "matchit",
  "no-std-compat",
  "parking_lot",
- "product-os-router",
+ "product-os-routing",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.42"
 dependencies = [
  "chrono",
  "cron",
@@ -2060,7 +2049,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
  "product-os-request",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "serde",
@@ -2070,7 +2059,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",
@@ -2078,23 +2067,61 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.16"
+version = "0.0.18"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-router",
+ "product-os-routing",
+]
+
+[[package]]
+name = "product-os-flow"
+version = "0.0.4"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "cookie",
+ "futures-core",
+ "futures-sink",
+ "futures-util",
+ "headers",
+ "hmac 0.12.1",
+ "hyper-tungstenite",
+ "memchr",
+ "multer",
+ "pin-project",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "prometheus",
+ "rand 0.8.5",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2 0.10.9",
+ "simd-json",
+ "smallvec",
+ "tokio",
+ "tokio-tungstenite 0.24.0",
+ "tower",
+ "tower-http",
+ "tower-layer",
+ "tower-service",
+ "validator",
 ]
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -2114,18 +2141,18 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.9"
 
 [[package]]
 name = "product-os-net"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-net",
 ]
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.31"
+version = "0.0.37"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2135,7 +2162,7 @@ dependencies = [
  "product-os-capabilities",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-store",
  "product-os-store-macros",
@@ -2149,14 +2176,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand 0.8.5",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.67"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2182,12 +2209,17 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.1"
+dependencies = [
+ "axum",
+]
+
+[[package]]
+name = "product-os-routing"
+version = "0.1.1"
 dependencies = [
  "async-trait",
- "axum",
  "axum-extra",
- "axum-macros",
  "base64 0.22.1",
  "cookie",
  "futures-core",
@@ -2200,10 +2232,12 @@ dependencies = [
  "multer",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-request",
+ "product-os-router",
  "prometheus",
  "rand 0.8.5",
  "rustc-hash",
@@ -2224,7 +2258,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -2246,7 +2280,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.65"
+version = "0.1.1"
 dependencies = [
  "axum",
  "hyper",
@@ -2258,11 +2292,12 @@ dependencies = [
  "product-os-authentication",
  "product-os-configuration",
  "product-os-content",
+ "product-os-flow",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
- "product-os-router",
+ "product-os-routing",
  "product-os-security",
  "product-os-service-handler",
  "product-os-utilities",
@@ -2276,19 +2311,19 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.23"
+version = "0.0.25"
 dependencies = [
  "cfg-if",
  "hex",
  "product-os-capabilities",
  "product-os-command-control",
  "product-os-log-trace",
- "product-os-router",
+ "product-os-routing",
 ]
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -2305,7 +2340,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2314,14 +2349,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "dns-lookup",
  "no-std-compat",

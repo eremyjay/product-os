@@ -472,9 +472,9 @@ while True:
         assert!(!format!("{rows:?}").contains("PRIVATE_"));
         for descriptor in crate::events::ALL {
             assert_eq!(
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
-                    product_os_log_trace_tracing::product_os_mcp_default_policy(
+                    product_os_log_trace::tracing::product_os_mcp_default_policy(
                         descriptor.code.as_str()
                     ),
                     &[]

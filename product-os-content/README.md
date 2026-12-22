@@ -1,4 +1,4 @@
-# Product OS : Content
+# Product OS Content
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-content)](https://crates.io/crates/product-os-content)
 [![Documentation](https://docs.rs/product-os-content/badge.svg)](https://docs.rs/product-os-content)
@@ -9,7 +9,7 @@
 
 Content storage, templates, and routing for Product OS Server.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Default | Description |
 |---------|---------|-------------|
@@ -20,44 +20,36 @@ Content storage, templates, and routing for Product OS Server.
 
 **`default` features:** `platform`, `utils`
 
-
 ## Installation
 
 ```toml
 [dependencies]
-product-os-content = "0.0.16"
+product-os-content = "0.0.18"
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
 Full API documentation is available at [docs.rs/product-os-content](https://docs.rs/product-os-content).
 
-
-
-
 ## Features
 
-- **Content Management**: Store and serve content through Product OS Server
-- **Markdown Processing**: Convert Markdown to HTML with pulldown-cmark
-- **HTML Processing**: Sanitize HTML with ammonia, convert HTML to text
-- **Expression Evaluation**: Evaluate expressions with evalexpr
-- **Database Integration**: PostgreSQL and SQLite support via Product OS Store
-- **JWT Authentication**: Secure content access with JWT tokens
-- **Password Hashing**: Secure user authentication
+- Store and serve content through Product OS Server.
+- Convert Markdown to HTML, sanitize HTML or extract text.
+- Evaluate expressions with `evalexpr`.
+- Use PostgreSQL or SQLite through Product OS Store.
+- Control content access with JWTs and password hashing.
 
-## Installation
+## Installation examples
 
-Add Product OS : Content to your `Cargo.toml`:
+Add Product OS Content to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-content = { version = "0.0.16", features = ["platform"] }
+product-os-content = { version = "0.0.18", features = ["platform"] }
 tokio = { version = "1", features = ["full"] }
 ```
 
-## Quick Start
+## Quick start
 
 ```rust
 use product_os_content::*;
@@ -94,7 +86,7 @@ async fn main() {
 
 ## Platform Integration
 
-The platform feature provides full integration with:
+The `platform` feature integrates with the following crates.
 
 - **Product OS Router**: HTTP endpoint handling
 - **Product OS Store**: Database persistence
@@ -105,7 +97,7 @@ The platform feature provides full integration with:
 
 ## Database Schema
 
-Content is stored with support for:
+The content store supports the following fields and relationships.
 
 - Content metadata (title, description, timestamps)
 - Content body (text, HTML, Markdown)
@@ -113,107 +105,30 @@ Content is stored with support for:
 - Categories and tags
 - Version history
 
-## Testing
-
-```bash
-# Run all tests
-cargo test --release --all-features
-
-# Run with platform features
-cargo test --release --features "platform"
-
-# Run with utility features only
-cargo test --release --features "utils"
-
-# Generate documentation
-cargo doc --all-features --open
-```
-
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
-## Testing
+## Structured diagnostics
 
-Run the crate checks from its directory:
+Content events include the operation, stage, reason, outcome and explanation.
+The shared tracing policy maps schema acceptance to Info, rejection to Warn
+and failure to Error. Custom policies should cover `events::ALL`.
 
-```bash
-cargo test --release
-cargo check --release
-```
+`setup_content_store_with_log_trace` reports each schema step. Earlier steps
+can remain applied if a later step fails. Acceptance of `CREATE IF NOT EXISTS`
+does not confirm that a new table was created.
 
-### Structured diagnostics
+Asset and template lookups return `ProductOSContentError::StorageFailure`
+with the store error available through `Error::source`. Other failures use
+`Failure(ContentFailureKind)` to identify the operation category. Handle both
+variants in exhaustive matches. Diagnostic fields exclude SQL, paths,
+credentials and content.
 
-Content events require operation, stage, reason, outcome, and a reviewed
-explanation. The shared tracing adapter's content policy maps schema acceptance
-to Info, request rejection to Warn, and operation failure to Error. Consumers
-with custom registries must preserve all five fields and validate against
-`events::ALL`.
+The HTTP handler reports the response status and elapsed handler time.
+`response_ready` means the response was constructed. Body transfer is outside
+that duration. A dropped handler reports an unconfirmed outcome without a status.
 
-`setup_content_store_with_log_trace` retains typed backend causes at each schema
-step. Success means the backend accepted that step; `CREATE IF NOT EXISTS` does
-not establish that a new table was created or that the entire schema is compatible.
-Earlier steps can remain applied when a later step fails.
-
-Content asset/template lookup now returns `ProductOSContentError::StorageFailure`
-with the original store error available through `Error::source`. Its Display text
-is generic; logging classifies the typed cause without SQL, paths, data, or raw
-backend messages. This new platform-gated enum variant requires downstream
-exhaustive matches to be updated. The HTTP handler retains the existing storage
-failure response status. Legacy string-based storage and processing variants are
-still accepted; their explanations explicitly acknowledge missing typed detail.
-
-Missing, non-text, and empty Host headers emit explicit routing rejection reasons.
-They retain the handler's existing 500 rejection-response convention; empty hosts
-now stop before content lookup. Authentication denial and missing content have
-separate reviewed explanations. Deeper authentication, transformation, response
-construction, cache, timing/count, cancellation, and source/stack scenarios still
-require further adoption. Default constructors remain no-op until a host supplies
-a hook; this local implementation does not establish deployed consumer output.
-
-`ProductOSContentError::Failure(ContentFailureKind)` now retains finite categories
-for host/token input, authentication controller setup/lock/dispatch/request,
-template and element format/shape, placeholder compilation, transformation
-value/format/expression failures, and response construction. HTTP handlers classify
-missing/invalid credential input as Warn rejection; unavailable or failed
-controller operations remain Error rather than being described as proven
-credential denial. Existing response-status mappings are preserved independently
-of diagnostic severity. Downstream exhaustive error matches must handle this new
-variant as well as `StorageFailure`.
-
-Authentication request data is constructed as structured JSON; quotes, backslashes,
-and control characters in token/scope values are encoded as values rather than
-interpolated into JSON syntax. The diagnostic fields never include these values.
-Controller dispatch/request failures currently retain their boundary, not the
-underlying controller error chain; deeper controller-cause propagation remains
-open. Direct `generate_content` callers receive typed causes but still need to
-handle/report them; the built-in HTTP handler emits the events.
-
-The built-in HTTP handler also emits a response summary with actual status,
-elapsed handler time, and the last stage (`request_host`, `generate_content`, or
-`error_response`). Normal/redirect responses are Debug, 4xx responses Warn, and
-5xx responses Error. These summaries supplement the causal failure event; a
-legacy HTTP status is not treated as proof of a particular failure cause.
-`response_ready` means response construction finished, not that the body was
-transferred to the client.
-
-A dropped handler scope emits an Info interruption with an unconfirmed outcome
-and no status. Cancellation or unwinding may cause this; it does not establish
-client disconnect, rollback, or termination of downstream work. Custom policies
-must cover the expanded `events::ALL`, including response and interruption
-fields. Response timing excludes subsequent body transfer. Detailed internal-stage timing still needs further instrumentation.
-
-
-Error-page fallback emits its own status, duration, and lookup/render/build stage.
-No configured custom page is a Debug `error_page.default` event. Storage, rendering,
-or response construction failures use Warn `error_page.degraded`, because an empty
-fallback response was still constructed. The original requested status is retained;
-fallback success does not establish delivery to the client. Typed storage and
-rendering causes are preserved without backend messages, domain, references, or
-content. A missing template reference now has the explicit `template_missing`
-configuration cause, while retaining the existing HTTP error mapping.
-
-Release tests exercise the real fallback branch with an injected lookup error,
-a real missing-template rendering error, and the sink backend's absent-page result.
-They verify distinct causes/stages and preserved 401/404/500 status values; they do
-not simulate live database failure or successful custom-page rendering.
+Error-page fallback reports its lookup, render or build stage. If a custom page
+cannot be constructed, the fallback retains the requested status. A missing
+template reference uses the `template_missing` cause.

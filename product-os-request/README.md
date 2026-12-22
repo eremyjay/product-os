@@ -2,9 +2,9 @@
 
 [API documentation](https://docs.rs/product-os-request) · [License](LICENSE)
 
-An asynchronous HTTP client using Hyper, Tokio and Rustls. The client uses
-TLS providers from `product-os-security`. The crate also exposes alloc-only
-request and response types.
+An asynchronous HTTP client using Hyper, Tokio, and Rustls. It uses TLS providers
+from `product-os-security` and also exposes request and response types that require
+only `alloc`.
 
 ## Getting started
 
@@ -13,7 +13,7 @@ No features are enabled by default. For the managed request builder, enable
 
 ```toml
 [dependencies]
-product-os-request = { version = "0.0.66", default-features = false, features = ["http_client"] }
+product-os-request = { version = "0.0.67", default-features = false, features = ["http_client"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -103,13 +103,13 @@ async fn fetch_h3() -> Result<String, Box<dyn std::error::Error>> {
     Ok(response.text().await?)
 }
 ```
-
 For an explicitly configured QUIC address, use
-`.http3_endpoint("https://api.example.com/", address)`. TLS still verifies
-the URL hostname. Required mode uses the origin port when no endpoint is set.
-HTTP URLs remain on TCP in preferred mode and are rejected in required mode.
-HTTPS DNS discovery and 0-RTT are disabled. A request is never retried over
-another transport after its HTTP/3 headers may have been sent.
+`.http3_endpoint("https://api.example.com/", address)`. TLS still verifies the URL
+hostname. Required mode uses the origin port when no endpoint is set. HTTP URLs remain on
+TCP in preferred mode and are rejected in required mode.
+
+HTTPS DNS discovery and 0-RTT are disabled. A request is never retried over another
+transport after its HTTP/3 headers may have been sent.
 
 | API | Configuration |
 | --- | --- |
@@ -130,18 +130,20 @@ provider still enforces the permitted key exchanges and signatures.
 
 Configured proxies remain in force. For HTTP/3 through SOCKS5, select
 `.http3_proxy_mode(Http3ProxyMode::Socks5Udp)`. HTTPS proxies can use
-`Http3ProxyMode::ConnectUdp { uri_template }` with an explicitly configured
-HTTPS proxy URI template containing `{target_host}` and `{target_port}`.
-The proxy must support HTTP/2 extended CONNECT and capsule protocol.
-Ordinary HTTP proxies use TCP fallback in preferred mode and are rejected in
-required mode. UDP is never sent directly around a configured proxy.
+`Http3ProxyMode::ConnectUdp { uri_template }` with an explicitly configured HTTPS proxy
+URI template containing `{target_host}` and `{target_port}`. The proxy must support HTTP/2
+extended CONNECT and capsule protocol.
 
-With `websocket` enabled, `HttpClient::connect_websocket` shares HTTP/3
-discovery and routing state. The standalone `connect_websocket` function
-accepts a requester with an explicit endpoint or required policy. Both use
-HTTP/3 extended CONNECT when the peer advertises support. SSE uses the same
-streaming response path. A `ResponseTrailers` handle from `response.trailers()`
-can be retained while reading the body and inspected after EOF.
+Ordinary HTTP proxies use TCP fallback in preferred mode and are rejected in required
+mode. UDP is never sent directly around a configured proxy.
+
+With `websocket` enabled, `HttpClient::connect_websocket` shares HTTP/3 discovery and
+routing state. The standalone `connect_websocket` function accepts a requester with an
+explicit endpoint or required policy. Both use HTTP/3 extended CONNECT when the peer
+advertises support. SSE uses the same streaming response path.
+
+A `ResponseTrailers` handle from `response.trailers()` can be retained while reading the
+body and inspected after EOF.
 
 ## Requester API
 
@@ -259,13 +261,13 @@ System proxy selection cannot be combined with an explicit proxy or DNS pin.
 
 ### Cookies, compression and bodies
 
-Enable `hyper_cookies` for the shared in-memory cookie jar and
-`hyper_compression` for incremental gzip and Brotli decoding. Independent
-clients have independent cookie jars. Streaming uses backpressure. The managed
-client limits decoded bytes buffered by `bytes`, `text`, and `json` to 10 MiB by
-default. Configure the limit with
-`HttpClient::builder().max_buffered_response_bytes(Some(bytes))`; pass `None`
-to disable it. The lower-level `ProductOSRequester` also supports
+Enable `hyper_cookies` for the shared in-memory cookie jar and `hyper_compression` for
+incremental gzip and Brotli decoding. Independent clients have independent cookie jars.
+Streaming uses backpressure. The managed client limits decoded bytes buffered by `bytes`,
+`text`, and `json` to 10 MiB by default.
+
+Configure the limit with `HttpClient::builder().max_buffered_response_bytes(Some(bytes))`.
+Pass `None` to disable it. The lower-level `ProductOSRequester` also supports
 `set_max_buffered_response_bytes`, and its default remains unlimited.
 
 ### Tracing
@@ -304,21 +306,21 @@ let _ = metadata;
 # Ok(())
 # }
 ```
+Redirects are returned as handshake errors and never followed. Supply cookies and
+authorization explicitly in the handshake headers. Origin and ordered subprotocol offers
+are optional. When offered, a subprotocol must be selected by the server.
 
-Redirects are returned as handshake errors and never followed. Supply cookies
-and authorization explicitly in the handshake headers. Origin and ordered
-subprotocol offers are optional. When offered, a subprotocol must be selected
-by the server. Trace context is stripped unless an exact WSS origin is
-allowlisted through `TracePropagation` with `distributed-tracing` enabled.
-Extensions and HTTP/2 extended CONNECT are unsupported.
+Trace context is stripped unless an exact WSS origin is allowlisted through
+`TracePropagation` with `distributed-tracing` enabled. Extensions and HTTP/2 extended
+CONNECT are unsupported.
 
-The connection has one mutable owner. Sending waits for the sink to flush.
-Receiving processes and flushes automatic pong and close replies. Optional
-heartbeats run while `recv` is polled. Frame, message, write-buffer, upgrade
-and close limits are configurable. Cancelling a send may leave a partial write,
-so discard the connection afterward. Dropping the connection closes it
-immediately. Use `close` for a graceful handshake. Reconnection and replay
-remain caller decisions.
+The connection has one mutable owner. Sending waits for the sink to flush. Receiving
+processes and flushes automatic pong and close replies. Optional heartbeats run while
+`recv` is polled. Frame, message, write-buffer, upgrade and close limits are configurable.
+
+Cancelling a send may leave a partial write, so discard the connection afterward. Dropping
+the connection closes it immediately. Use `close` for a graceful handshake. Reconnection
+and replay remain caller decisions.
 
 ## Server-sent events
 
@@ -346,27 +348,29 @@ while let Some(event) = events.next().await {
 # Ok(())
 # }
 ```
+For a response to any method, including a streaming POST, pass the `HttpResponse` to
+`SseStream::from_response`. Parsing never replays that request. The HTTP client's redirect
+policy still applies before the response is returned. Use `RedirectPolicy::None` when
+redirects must not replay a POST.
 
-For a response to any method, including a streaming POST, pass the
-`HttpResponse` to `SseStream::from_response`. Parsing never replays that request.
-The HTTP client's redirect policy still applies before the response is returned.
-Use `RedirectPolicy::None` when redirects must not replay a POST.
-The response keeps its HTTP deadline. Use `no_timeout()` on the request when
-a long-lived body needs an independent idle timeout.
+The response keeps its HTTP deadline. Use `no_timeout()` on the request when a long-lived
+body needs an independent idle timeout.
 
-GET subscriptions are lazy and reconnect only when configured. They send
-`Accept: text/event-stream` and resume with the last committed event ID.
-HTTP 204 stops the subscription. Redirects are returned as errors, so
-credentials and resume IDs are never automatically forwarded to another origin.
-The subscription uses a connection/header deadline and an optional body idle
-deadline. Dropping it cancels requests, reads and backoff.
+GET subscriptions are lazy and reconnect only when configured. They send `Accept:
+text/event-stream` and resume with the last committed event ID. HTTP 204 stops the
+subscription. Redirects are returned as errors, so credentials and resume IDs are never
+automatically forwarded to another origin.
 
-Reconnection is bounded by the configured attempt count and delay bounds.
-EOF, body failures, idle/header timeouts, connection failures, and HTTP 408,
-429 and 5xx responses are eligible. TLS failures, other statuses, invalid
-media types and parser limits terminate the stream. Server retry hints are
-clamped to the configured bounds. Line and event size limits are configurable.
-Malformed UTF-8 is decoded with replacement characters.
+The subscription uses a connection/header deadline and an optional body idle deadline.
+Dropping it cancels requests, reads and backoff.
+
+Reconnection is bounded by the configured attempt count and delay bounds. EOF, body
+failures, idle/header timeouts, connection failures, and HTTP 408, 429 and 5xx responses
+are eligible. TLS failures, other statuses, invalid media types and parser limits
+terminate the stream.
+
+Server retry hints are clamped to the configured bounds. Line and event size limits are
+configurable. Malformed UTF-8 is decoded with replacement characters.
 
 For authenticated connections, add headers to the options for the original
 destination. Mark credential values sensitive to keep them out of debug output.
@@ -386,14 +390,13 @@ subscription.headers.insert(header::AUTHORIZATION, authorization);
 # Ok(())
 # }
 ```
+Configure an explicit proxy on the `ProductOSRequester` supplied to `connect_websocket`,
+or on the `HttpClient` used for `subscribe_sse`. Both use the selected Product OS TLS
+profile for secure connections. See the TLS and proxy sections above for profile selection
+and proxy credential risks.
 
-Configure an explicit proxy on the `ProductOSRequester` supplied to
-`connect_websocket`, or on the `HttpClient` used for `subscribe_sse`.
-Both use the selected Product OS TLS profile for secure connections. See the
-TLS and proxy sections above for profile selection and proxy credential risks.
-System proxy discovery is available to the HTTP client through `system_proxy`.
-Use `SseStream::with_byte_limit` when a finite response
-also needs a total byte limit.
+System proxy discovery is available to the HTTP client through `system_proxy`. Use
+`SseStream::with_byte_limit` when a finite response also needs a total byte limit.
 
 ## Features
 
@@ -427,21 +430,8 @@ adapter. Configure TLS, timeouts, roots and proxies explicitly. Use
 The `std`, `std_reqwest` and `stream_reqwest` features, the
 `ProductOSReqwestClient` type and reqwest-specific constructors have been
 removed. Use `std_hyper`, `stream_hyper` or `http_client` as appropriate.
-Review TLS policy, proxy handling and timeout defaults during migration.
-The managed client does not promise identical behavior for every reqwest API.
-
-## Verification
-
-From the crate directory, run
-
-```sh
-./scripts/verify-features.sh
-./scripts/verify-features.sh --tests
-```
-
-The second command runs release tests using local loopback HTTP, TLS and
-proxy fixtures. The feature matrix and platform limitations are recorded in
-the [Section 18 checklist](../../private/plans/product-os-request-reqwest-removal/18-feature-and-build-verification.md).
+Review the TLS policy, proxy handling, and timeout defaults when migrating.
+Some reqwest APIs behave differently in the managed client.
 
 ## License
 

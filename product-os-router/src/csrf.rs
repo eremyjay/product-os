@@ -226,7 +226,7 @@ where
     }
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for CsrfToken {
     type Rejection = (StatusCode, &'static str);
     async fn from_request_parts(
@@ -241,7 +241,7 @@ impl<S: Send + Sync> axum::extract::FromRequestParts<S> for CsrfToken {
     }
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 impl axum::response::IntoResponseParts for CsrfToken {
     type Error = std::convert::Infallible;
     fn into_response_parts(
@@ -253,7 +253,7 @@ impl axum::response::IntoResponseParts for CsrfToken {
     }
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 impl axum::response::IntoResponse for CsrfToken {
     fn into_response(self) -> axum::response::Response {
         axum::response::IntoResponse::into_response((self, ()))
@@ -262,7 +262,7 @@ impl axum::response::IntoResponse for CsrfToken {
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 impl<S: Send + Sync> crate::flow_impl::core::FromRequestParts<S> for CsrfToken {
     type Rejection = (StatusCode, &'static str);
@@ -280,7 +280,7 @@ impl<S: Send + Sync> crate::flow_impl::core::FromRequestParts<S> for CsrfToken {
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 impl crate::flow_impl::core::IntoResponse for CsrfToken {
     fn into_response(self) -> crate::flow_impl::core::body::Response {
@@ -290,7 +290,7 @@ impl crate::flow_impl::core::IntoResponse for CsrfToken {
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoResponse
     for (CsrfToken, R)
@@ -304,7 +304,7 @@ impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoRespon
 
 #[cfg(all(
     all(feature = "framework_flow", not(feature = "framework_axum")),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoResponse
     for (StatusCode, CsrfToken, R)

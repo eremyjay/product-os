@@ -437,62 +437,62 @@ handler!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14 ; T15);
 handler!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15 ; T16);
 
 // Backend adapters keep the public middleware contract on the same HTTP types.
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 type NativeBody = axum::body::Body;
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 type NativeBody = Body;
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 fn into_native_request(request: Request) -> product_os_http::Request<NativeBody> {
     request.map(NativeBody::new)
 }
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 fn into_native_request(request: Request) -> product_os_http::Request<NativeBody> {
     request
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 fn from_native_request(request: product_os_http::Request<NativeBody>) -> Request {
     request.map(Body::from_send_body)
 }
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 fn from_native_request(request: product_os_http::Request<NativeBody>) -> Request {
     request
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 fn into_native_response(response: Response) -> product_os_http::Response<NativeBody> {
     response.map(NativeBody::new)
 }
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 fn into_native_response(response: Response) -> product_os_http::Response<NativeBody> {
     response
 }
 
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 fn from_native_response(response: product_os_http::Response<NativeBody>) -> Response {
     response.map(Body::from_send_body)
 }
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 fn from_native_response(response: product_os_http::Response<NativeBody>) -> Response {
     response
@@ -623,14 +623,15 @@ impl<S: Sync, T: serde::de::DeserializeOwned> FromRequestParts<S> for Path<T> {
         _: &S,
     ) -> Result<Self, Self::Rejection> {
         #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
-        let fallback = if let Some(params) =
-            parts.extensions.get::<crate::flow_impl::router::PathParams>()
+        let fallback = if let Some(params) = parts
+            .extensions
+            .get::<crate::flow_impl::router::PathParams>()
         {
             if let Ok(value) = crate::flow_impl::extractors::path::deserialize_params(params) {
                 return Ok(Self(value));
             }
             Some(PathParameters {
-                values: params.0.clone(),
+                values: params.to_vec(),
                 percent_encoded: true,
             })
         } else {
@@ -1172,11 +1173,11 @@ impl<S: Sync> FromRequest<S> for Multipart {
 #[cfg(all(
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 pub use crate::flow_impl::extractors::context::ConnectInfo;
 /// Connection metadata inserted by the selected server transport.
-#[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+#[cfg(any(feature = "framework_axum", any()))]
 pub use axum::extract::ConnectInfo;
 #[cfg(not(any(feature = "framework_axum", feature = "framework_flow")))]
 #[derive(Debug, Clone)]
@@ -1393,23 +1394,17 @@ enum Socket {
     Http3(tokio_tungstenite::WebSocketStream<tokio::io::DuplexStream>),
 }
 
-#[cfg(all(
-    feature = "ws",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
 type NativeWebSocket = axum::extract::ws::WebSocket;
 #[cfg(all(
     feature = "ws",
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 type NativeWebSocket = crate::flow_impl::ws::WebSocket;
 
-#[cfg(all(
-    feature = "ws",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
 fn into_native_message(message: Message) -> axum::extract::ws::Message {
     use axum::extract::ws::{CloseFrame as C, Message as M};
     match message {
@@ -1423,10 +1418,7 @@ fn into_native_message(message: Message) -> axum::extract::ws::Message {
         })),
     }
 }
-#[cfg(all(
-    feature = "ws",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
 fn from_native_message(message: axum::extract::ws::Message) -> Message {
     use axum::extract::ws::Message as M;
     match message {
@@ -1482,12 +1474,12 @@ impl WebSocket {
     pub async fn send(&mut self, message: Message) -> Result<(), WebSocketError> {
         match &mut self.0 {
             Socket::Native(socket) => {
-                #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                #[cfg(any(feature = "framework_axum", any()))]
                 let result = socket.send(into_native_message(message)).await;
                 #[cfg(all(
                     feature = "framework_flow",
                     not(feature = "framework_axum"),
-                    not(feature = "flow_axum_compat")
+                    not(any())
                 ))]
                 let result = socket.send(into_tungstenite_message(message)).await;
                 result.map_err(|error| WebSocketError(error.to_string()))
@@ -1507,7 +1499,7 @@ impl WebSocket {
             match &mut self.0 {
                 Socket::Native(socket) => {
                     let message = socket.recv().await?;
-                    #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                    #[cfg(any(feature = "framework_axum", any()))]
                     return Some(
                         message
                             .map(from_native_message)
@@ -1516,7 +1508,7 @@ impl WebSocket {
                     #[cfg(all(
                         feature = "framework_flow",
                         not(feature = "framework_axum"),
-                        not(feature = "flow_axum_compat")
+                        not(any())
                     ))]
                     match message {
                         Ok(message) => {
@@ -1577,7 +1569,7 @@ impl futures_core::Stream for WebSocket {
         loop {
             let message = match &mut this.0 {
                 Socket::Native(socket) => {
-                    #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                    #[cfg(any(feature = "framework_axum", any()))]
                     let result = Pin::new(socket).poll_next(context).map(|item| {
                         item.map(|result| {
                             result
@@ -1588,7 +1580,7 @@ impl futures_core::Stream for WebSocket {
                     #[cfg(all(
                         feature = "framework_flow",
                         not(feature = "framework_axum"),
-                        not(feature = "flow_axum_compat")
+                        not(any())
                     ))]
                     let result = Pin::new(socket).poll_next(context).map(|item| {
                         item.map(|result| {
@@ -1659,12 +1651,12 @@ impl futures_sink::Sink<Message> for WebSocket {
         let this = self.get_mut();
         match &mut this.0 {
             Socket::Native(socket) => {
-                #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                #[cfg(any(feature = "framework_axum", any()))]
                 let result = Pin::new(socket).start_send(into_native_message(message));
                 #[cfg(all(
                     feature = "framework_flow",
                     not(feature = "framework_axum"),
-                    not(feature = "flow_axum_compat")
+                    not(any())
                 ))]
                 let result = Pin::new(socket).start_send(into_tungstenite_message(message));
                 result.map_err(|error| WebSocketError(error.to_string()))
@@ -1719,16 +1711,13 @@ enum UpgradeKind {
     External(ExternalWebSocketUpgrade),
 }
 
-#[cfg(all(
-    feature = "ws",
-    any(feature = "framework_axum", feature = "flow_axum_compat")
-))]
+#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
 type NativeUpgrade = axum::extract::ws::WebSocketUpgrade;
 #[cfg(all(
     feature = "ws",
     feature = "framework_flow",
     not(feature = "framework_axum"),
-    not(feature = "flow_axum_compat")
+    not(any())
 ))]
 type NativeUpgrade = crate::flow_impl::ws::WebSocketUpgrade;
 
@@ -1776,12 +1765,12 @@ impl WebSocketUpgrade {
                 let response = upgrade
                     .protocols(self.protocols)
                     .on_upgrade(move |socket| callback(WebSocket(Socket::Native(socket))));
-                #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+                #[cfg(any(feature = "framework_axum", any()))]
                 return response.map(Body::from_send_body);
                 #[cfg(all(
                     feature = "framework_flow",
                     not(feature = "framework_axum"),
-                    not(feature = "flow_axum_compat")
+                    not(any())
                 ))]
                 return response;
             }
@@ -1802,7 +1791,7 @@ impl<S: Send + Sync> FromRequestParts<S> for WebSocketUpgrade {
                 protocols: Vec::new(),
             });
         }
-        #[cfg(any(feature = "framework_axum", feature = "flow_axum_compat"))]
+        #[cfg(any(feature = "framework_axum", any()))]
         let upgrade = {
             use axum::extract::FromRequestParts as _;
             use axum::response::IntoResponse as _;
@@ -1813,7 +1802,7 @@ impl<S: Send + Sync> FromRequestParts<S> for WebSocketUpgrade {
         #[cfg(all(
             feature = "framework_flow",
             not(feature = "framework_axum"),
-            not(feature = "flow_axum_compat")
+            not(any())
         ))]
         let upgrade = {
             use crate::flow_impl::core::FromRequestParts as _;

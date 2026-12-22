@@ -893,6 +893,8 @@ mod token_diagnostic_tests {
         EventContext {
             request_id: Some(Identifier([7; 16])),
             trace_id: Some(Identifier([9; 16])),
+            span_id: None,
+            operation_id: None,
         }
     }
     impl EventHook for Capture {

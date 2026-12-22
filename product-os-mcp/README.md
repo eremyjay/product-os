@@ -1,4 +1,4 @@
-# Product OS : MCP
+# Product OS MCP
 
 [![Crates.io](https://img.shields.io/crates/v/product-os-mcp)](https://crates.io/crates/product-os-mcp)
 [![Documentation](https://docs.rs/product-os-mcp/badge.svg)](https://docs.rs/product-os-mcp)
@@ -7,9 +7,9 @@
 
 [Source on GitHub](https://github.com/eremyjay/product-os/tree/main/product-os-mcp)
 
-Product OS : MCP provides a server/client framework with module composition, capability registries, protocol routing over [`product-os-jsonrpc`](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc), response shaping, governance hooks, and optional Product OS integrations.
+Product OS MCP provides a server/client framework with module composition, capability registries, protocol routing over [`product-os-jsonrpc`](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc), response shaping, governance hooks, and optional Product OS integrations.
 
-## Feature Flags
+## Feature flags
 
 | Feature | Purpose |
 |---------|---------|
@@ -33,10 +33,8 @@ OAuth profiles, MCP Apps behavior, and known gaps.
 
 ```toml
 [dependencies]
-product-os-mcp = { version = "0.0.9", features = ["server", "stdio", "client"] }
+product-os-mcp = { version = "0.0.11", features = ["server", "stdio", "client"] }
 ```
-
-Pin the version to match the crate `Cargo.toml` when using path or git dependencies.
 
 ## Documentation
 
@@ -53,7 +51,7 @@ The crate composes MCP modules into a registry and routes protocol requests thro
 ## Quick start (stdio)
 
 Baseline tools (`server.health`, `server.version`, docs resources, `server.docs.search`,
-`server.explain`) are registered automatically — you do not need to add `BaselineModule`
+`server.explain`) are registered automatically. You do not need to add `BaselineModule`
 unless you want to override it.
 
 ```rust
@@ -93,26 +91,21 @@ async fn main() -> product_os_mcp::Result<()> {
 On Unix, opt in to the built-in `server.restart` tool with
 `ProductOSMcpServerBuilder::enable_stdio_restart_tool()`. A caller must pass
 `{"confirmRestart":"restart"}`. The server returns the tool result, flushes
-`notifications/tools/list_changed`, then replaces its process with the
-executable at the same path while preserving the stdio connection and legacy
-initialize context. The replacement reloads the installed binary and
-configuration without restarting the MCP client or Codex. In-memory
-application state is intentionally rebuilt. The tool is omitted from HTTP
-routers and is not registered unless explicitly enabled.
+`notifications/tools/list_changed`, then replaces its process with the executable at the
+same path while preserving the stdio connection and legacy initialize context.
+
+The replacement reloads the installed binary and configuration without restarting the MCP
+client. In-memory application state is intentionally rebuilt. The tool is omitted
+from HTTP routers and is not registered unless explicitly enabled.
 
 The MCP client must honor `notifications/tools/list_changed` and request a new
 `tools/list` for its active connection. If `server.restart` itself is absent
 from a cached tool catalog, the host must reload the MCP connection once to
-bootstrap the new tool; an MCP server cannot invoke a tool the host has not
+bootstrap the new tool. An MCP server cannot invoke a tool the host has not
 exposed.
 
-`tools/list` confirms the server's advertised catalog, not the tools already
-loaded into a host conversation. Hosts may cache or limit model-visible tool
-metadata independently. After changing tools or instructions, verify both the
-server response and the host-visible catalog in a fresh session. Keep shared
-server instructions concise and put detailed workflows in skills or
-tool-specific descriptions.
-
+`tools/list` confirms the server's advertised catalog, not the tools already loaded into a
+host conversation. Hosts may cache or limit model-visible tool metadata independently.
 ## HTTP mount
 
 Enable the `http` feature and register routes on a `ProductOSServer` that carries
@@ -129,38 +122,56 @@ let state = McpHttpState::new(ProductOSMcpServer::from_built(built), mount.clone
 let mut server = ProductOSServer::new_with_state(state);
 register_routes(&mut server, &mount);
 ```
+Routes: `POST /mcp` (modern Streamable HTTP), `GET /mcp/events` (Product OS compatibility
+event stream), `GET /healthz`, `GET /readyz`, `GET /version`, and `GET /build`. The
+standard MCP endpoint accepts POST only. `GET /mcp` returns `405 Method Not Allowed`.
 
-Routes: `POST /mcp` (modern Streamable HTTP), `GET /mcp/events` (Product OS compatibility event stream),
-`GET /healthz`, `GET /readyz`, `GET /version`, and `GET /build`. The standard MCP endpoint is POST-only;
-`GET /mcp` returns `405 Method Not Allowed`. It validates the protocol metadata and routing headers,
-returns a direct JSON-RPC response, and uses `202 Accepted` with an empty body for accepted notifications.
-It does not wrap MCP responses in a Product OS envelope. `GET /mcp/events` remains a separate Product OS
-compatibility route and is not the modern MCP notification subscription mechanism.
+It validates the protocol metadata and routing headers, returns a direct JSON-RPC
+response, and uses `202 Accepted` with an empty body for accepted notifications. It does
+not wrap MCP responses in a Product OS envelope.
 
-`POST /mcp` and `GET /mcp/events` enforce `HttpMountConfig::allowed_origins` when an `Origin` header is present and
-`HttpMountConfig::bearer_token` when configured. Override auth with
-[`McpHttpAuthorizer`](https://github.com/eremyjay/product-os/blob/main/product-os-mcp/src/http/auth.rs) via [`McpHttpState::with_authorizer`] — chain static bearer tokens,
-[`JwtHs256Authorizer`] (`http-jwt`), [`OidcJwksAuthorizer`] (`http-oidc`), or
-[`ProductOSOIDCAuthorizer`] (`http-product-os-oauth-oidc`). OAuth resource metadata can be attached to the mount; the
-metadata URL is served without authentication and missing/invalid tokens receive a `401` Bearer challenge. Configuring
-metadata while keeping the default authorizer fails closed. Verified OIDC claims, issuer, audience, expiry, principal,
-and scopes are propagated to `McpRequestContext`. Scope requirements can be assigned to tools, resources, and prompts;
-HTTP requests with insufficient scopes receive a `403` `insufficient_scope` challenge before invocation. When pending server notifications exist on
-`POST /mcp`, they remain available through Product OS notification-drain extensions rather than being added to the
-JSON-RPC response envelope.
+`GET /mcp/events` remains a separate Product OS compatibility route and is not the modern
+MCP notification subscription mechanism.
+
+`POST /mcp` and `GET /mcp/events` enforce `HttpMountConfig::allowed_origins` when an
+`Origin` header is present and `HttpMountConfig::bearer_token` when configured. Override
+auth with
+[`McpHttpAuthorizer`](https://github.com/eremyjay/product-os/blob/main/product-os-mcp/src/http/auth.rs)
+via `McpHttpState::with_authorizer`. Available authorizers include static bearer tokens,
+`JwtHs256Authorizer` (`http-jwt`), `OidcJwksAuthorizer` (`http-oidc`), and
+`ProductOSOIDCAuthorizer` (`http-product-os-oauth-oidc`). OAuth resource metadata can be attached to the mount.
+
+The metadata URL is served without authentication and missing/invalid tokens receive a
+`401` Bearer challenge. Configuring metadata while keeping the default authorizer fails
+closed. Verified OIDC claims, issuer, audience, expiry, principal, and scopes are
+propagated to `McpRequestContext`.
+
+Scope requirements can be assigned to tools, resources, and prompts. HTTP requests with
+insufficient scopes receive a `403` `insufficient_scope` challenge before invocation.
+
+When pending server notifications exist on `POST /mcp`, they remain available through
+Product OS notification-drain extensions rather than being added to the JSON-RPC response
+envelope.
 
 ## MCP Apps UI resources
 
-`product-os-mcp` can register portable MCP Apps resources using the stable `io.modelcontextprotocol/ui` extension.
-The server advertises `_meta.ui.resourceUri` on a linked tool and reports its UI extension through `server/discover`.
-It serves the view from `resources/read` with MIME type
-`text/html;profile=mcp-app`, and preserves `_meta.ui` settings such as CSP origins, iframe permissions, domain, and
-border preference. Tool results should include readable `content`, optional UI-oriented `structuredContent`, and
-non-model-facing `_meta` when useful. Clients that do not advertise the UI extension receive the normal tool and
-result fallback without the MCP Apps linkage.
-Tools marked `visibility: ["app"]` are omitted from their model-facing list and rejected if called by a client that
-did not advertise MCP Apps support. This check is a compatibility filter, not an authorization boundary: a client
-can claim the capability. Hosts must mediate app-to-server tool calls and enforce the app-only visibility policy.
+`product-os-mcp` can register portable MCP Apps resources using the stable
+`io.modelcontextprotocol/ui` extension. The server advertises `_meta.ui.resourceUri` on a
+linked tool and reports its UI extension through `server/discover`.
+
+It serves the view from `resources/read` with MIME type `text/html;profile=mcp-app`, and
+preserves `_meta.ui` settings such as CSP origins, iframe permissions, domain, and border
+preference. Tool results should include readable `content`, optional UI-oriented
+`structuredContent`, and non-model-facing `_meta` when useful.
+
+Clients that do not advertise the UI extension receive the normal tool and result fallback
+without the MCP Apps linkage. Tools marked `visibility: ["app"]` are omitted from their
+model-facing list and rejected if called by a client that did not advertise MCP Apps
+support.
+
+This check is a compatibility filter, not an authorization boundary: a client can claim
+the capability. Hosts must mediate app-to-server tool calls and enforce the app-only
+visibility policy.
 
 ```rust
 use product_os_mcp::protocol::apps::{
@@ -180,43 +191,50 @@ registry.register_tool_with_mcp_app_ui(
     McpAppsToolUiMetadata::new("ui://example/weather/summary"),
 )?;
 ```
+Leave CSP origin lists empty and omit iframe permissions and `domain` unless the view has
+a specific need. Add only the origins required by the view to `connect_domains`,
+`resource_domains`, or `frame_domains`. The host still applies its own sandbox and policy.
 
-Leave CSP origin lists empty and omit iframe permissions and `domain` unless the view has a specific need. Add only
-the origins required by the view to `connect_domains`, `resource_domains`, or `frame_domains`; the host still applies
-its own sandbox and policy. Permission and dedicated-origin requests are hints for the host to evaluate, not grants.
-The `domain` value is intentionally host-defined by the MCP Apps standard and should be set only with the target
-host's documented format.
+Permission and dedicated-origin requests are hints for the host to evaluate, not grants.
+The `domain` value is intentionally host-defined by the MCP Apps standard and should be
+set only with the target host's documented format.
 
-The UI protocol includes the host-to-view JSON-RPC bridge over `postMessage` and requires a sandboxed iframe.
-That bridge is part of the MCP Apps standard; the `@modelcontextprotocol/ext-apps` `AppBridge` class is an SDK
-implementation of the host side. A host must implement the sandbox, lifecycle, message proxying, tool visibility,
-and CSP enforcement. This crate is an MCP server/client library and does not render remote views or provide a browser
-host. Its child-server federation keeps linked UI resources readable and rewrites their `ui://` URIs safely.
+The UI protocol includes the host-to-view JSON-RPC bridge over `postMessage` and requires
+a sandboxed iframe. That bridge is part of the MCP Apps standard. The
+`@modelcontextprotocol/ext-apps` `AppBridge` class is an SDK implementation of the host
+side.
+
+A host must implement the sandbox, lifecycle, message proxying, tool visibility, and CSP
+enforcement. This crate is an MCP server/client library and does not render remote views
+or provide a browser host.
+
+Its child-server federation keeps linked UI resources readable and rewrites their `ui://`
+URIs safely.
 
 ### Portable SDK reference app
 
-`examples/mcp-app` contains a small view built with the official `@modelcontextprotocol/ext-apps` `App` SDK and a
-Rust server example using this crate's registration API. The view demonstrates initial and partial tool input,
-structured tool results, host theme/context updates, an app-only tool call, model-context updates, host-mediated
-chat messages and external links, file downloads, display-mode requests, teardown, errors, and SDK-managed resize
-notifications. It checks advertised host capabilities before showing optional actions and handles denied requests.
-Vite bundles the SDK and styles into one HTML resource; the view makes no CDN requests and declares no external
-origins or iframe permissions.
+`examples/mcp-app` contains a small view built with the official
+`@modelcontextprotocol/ext-apps` `App` SDK and a Rust server example using this crate's
+registration API.
 
-From `product-os-mcp`, build the view and start the stdio server:
+The view demonstrates initial and partial tool input, structured tool results, host
+theme/context updates, an app-only tool call, model-context updates, host-mediated chat
+messages and external links, file downloads, display-mode requests, teardown, errors, and
+SDK-managed resize notifications.
 
-```sh
-npm --prefix examples/mcp-app ci
-npm --prefix examples/mcp-app run build
-cargo run --release --example mcp_apps_reference
-```
+It checks advertised host capabilities before showing optional actions and handles denied
+requests. Vite bundles the SDK and styles into one HTML resource. The view makes no CDN
+requests and declares no external origins or iframe permissions.
 
-The example is transport-independent at the app protocol layer. Connect it to any compatible host using the host's
-normal MCP stdio configuration. `get_weather` is visible to both the model and app; `refresh_weather` is declared
-with standard MCP Apps `visibility: ["app"]` metadata. The result keeps a readable text fallback and separately
-provides `structuredContent` for the view. The static example data is illustrative and has no external API calls.
+The example is transport-independent at the app protocol layer. Connect it to any
+compatible host using the host's normal MCP stdio configuration. `get_weather` is visible
+to both the model and app. `refresh_weather` is declared with standard MCP Apps
+`visibility: ["app"]` metadata.
 
-For modern MCP requests, protocol version and client capabilities travel in each request's `_meta`; the legacy
+The result keeps a readable text fallback and separately provides `structuredContent` for
+the view. The static example data is illustrative and has no external API calls.
+
+For modern MCP requests, protocol version and client capabilities travel in each request's `_meta`. The legacy
 `initialize` handshake remains available on stdio for older protocol versions. The modern HTTP mount targets the
 stateless `2026-07-28` revision. It currently returns request-scoped JSON responses and does not implement the
 optional long-lived `subscriptions/listen` notification stream.
@@ -233,7 +251,7 @@ stops after 256 pages or 64 MiB of serialized page data.
 Applications that expose a protected remote resource configure
 [`oauth_metadata::ProtectedResourceMetadata`](https://github.com/eremyjay/product-os/blob/main/product-os-mcp/src/oauth_metadata.rs) on the HTTP mount. `register_routes` publishes
 the RFC 9728 document at the derived well-known path and automatically uses the same canonical resource URI in
-`WWW-Authenticate` challenges. Metadata remains opt-in; stdio and unauthenticated HTTP mounts are unchanged.
+`WWW-Authenticate` challenges. Metadata remains opt-in. Stdio and unauthenticated HTTP mounts are unchanged.
 
 ```rust
 use product_os_mcp::{
@@ -283,12 +301,14 @@ let auth = OidcIntrospectionAuthorizer::new(
 .with_audience("https://service.example/mcp")
 .with_issuer("https://login.example");
 ```
+The verifier uses bounded asynchronous requests, rejects redirects and non-HTTPS remote
+endpoints, and accepts `client_secret_basic` by default (`with_client_secret_post` is also
+available). The issuer signs tokens with a configured ML-DSA-65 key and publishes its
+Product OS key profile at its JWKS endpoint.
 
-The verifier uses bounded asynchronous requests, rejects redirects and non-HTTPS remote endpoints, and accepts
-`client_secret_basic` by default (`with_client_secret_post` is also available). The issuer signs tokens with a configured
-ML-DSA-65 key and publishes its Product OS key profile at its JWKS endpoint; this in-process verifier checks the persisted grant
-and does not need public-key parsing. Require `ToolAnnotations.required_scopes` (or the registry resource/prompt
-scope APIs) for operations that need finer-grained permissions.
+This in-process verifier checks the persisted grant and does not need public-key parsing.
+Require `ToolAnnotations.required_scopes` (or the registry resource/prompt scope APIs) for
+operations that need finer-grained permissions.
 
 For the resource `https://service.example/mcp`, the metadata URL is
 `https://service.example/.well-known/oauth-protected-resource/mcp`.
@@ -307,7 +327,7 @@ Rust. Extension manifests can mount docs/resources, add static prompts, call pro
 or HTTP handlers, and federate child MCP servers with `mcp__<server>__<tool>` names.
 
 See [`docs/extensions.md`](https://github.com/eremyjay/product-os/blob/main/product-os-mcp/docs/extensions.md) for the manifest schema, handler
-protocols, Cursor setup, examples, and regression test expectations.
+protocols, Cursor setup and examples.
 
 - **TypeScript example** (process + mcpChild): [`examples/typescript-extension`](https://github.com/eremyjay/product-os/tree/main/product-os-mcp/examples/typescript-extension)
 - **Process handler helper** (`@product-os/mcp-process-handler`): [`packages/mcp-process-handler`](https://github.com/eremyjay/product-os/tree/main/product-os-mcp/packages/mcp-process-handler)
@@ -325,11 +345,11 @@ Modules can register domain-specific [`CompletionHandler`] implementations via
 
 ## Composition API
 
-- **`McpModule`** — register tools, resources, and prompts; declare `dependencies` on other module ids.
-- **`McpOverlay`** — disable, rename, or replace tools after registration.
-- **`ProductOSMcpServerBuilder`** — auto-inserts baseline module, validates dependencies, attaches registry-backed docs.
-- **`CollisionPolicy`** — `Reject` (default), `Prefix`, or `Override` on namespace collisions.
-- **`McpResponseBuilder`** — enforce Cursor-safe response envelopes.
+- **`McpModule`**. Register tools, resources, and prompts. Declare `dependencies` on other module ids.
+- **`McpOverlay`**. Disable, rename, or replace tools after registration.
+- **`ProductOSMcpServerBuilder`**. Auto-inserts baseline module, validates dependencies, attaches registry-backed docs.
+- **`CollisionPolicy`**. `Reject` (default), `Prefix`, or `Override` on namespace collisions.
+- **`McpResponseBuilder`**. Enforce Cursor-safe response envelopes.
 
 ## Client compatibility (`compat`)
 
@@ -343,11 +363,9 @@ Modules can register domain-specific [`CompletionHandler`] implementations via
 
 Set `ClientProfile::Cursor` (default) or `ClientProfile::Generic` on the builder.
 
-Regression fixtures: `tests/golden_protocol.rs`.
-
 ## Governance
 
-- Tool annotations may include `required_scopes`; router denies calls when `McpRequestContext.scopes` is insufficient.
+- Tool annotations may include `required_scopes`. Router denies calls when `McpRequestContext.scopes` is insufficient.
 - `GovernedMcpRuntime` + `PolicyDecision` for audit hooks.
 - `redact_tool_result` / `shape_tool_result` for sensitive field redaction.
 - Structured `approval_required` and `rate_limited` tool results.
@@ -373,13 +391,13 @@ as the inbound request).
 2. Implement `McpModule::register` instead of macro-generated tool tables.
 3. Move tool dispatch into `ToolHandler` impls (or a module adapter that delegates to existing fns).
 4. Use `serve_stdio()` from `product-os-mcp` (dual framing: newline-delimited + `Content-Length`).
-5. Remove manual baseline registration — the builder includes it.
+5. Remove manual baseline registration. The builder includes it.
 
-See migrated crates:
+Examples of integrations include
 
-- `product-os-agents-browser` — `mcp_module.rs` + `mcp.rs`
-- `product-os-semantic-layer` — `server/mcp.rs`
-- `product-os-agents` — `mcp/mod.rs` (client)
+- `product-os-agents-browser`. `mcp_module.rs` + `mcp.rs`
+- `product-os-semantic-layer`. `server/mcp.rs`
+- `product-os-agents`. `mcp/mod.rs` (client)
 
 ## Operator notes
 
@@ -390,29 +408,21 @@ See migrated crates:
 
 ## Related crates
 
-- [`product-os-jsonrpc`](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc) — generic JSON-RPC 2.0 + stdio transport
-
-## Testing
-
-Run the crate checks from its directory:
-
-```bash
-cargo test --release
-cargo check --release
-```
-
+- [`product-os-jsonrpc`](https://github.com/eremyjay/product-os/tree/main/product-os-jsonrpc). Generic JSON-RPC 2.0 + stdio transport
 
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 ## Structured operational diagnostics
 
-MCP operation events require an operation, outcome, reason, reviewed explanation,
-stage, and elapsed duration. Protocol error codes distinguish unavailable methods,
-invalid parameters, and internal handler failures. An explicit tool error remains
-a rejection with guidance to inspect the tool's own diagnostics; raw tool content
-does not enter the event. The tracing adapter's `product_os_mcp_default_policy`
-preserves these fields and is included in the shared server policy fallback.
+MCP operation events require an operation, outcome, reason, reviewed explanation, stage,
+and elapsed duration. Protocol error codes distinguish unavailable methods, invalid
+parameters, and internal handler failures. An explicit tool error remains a rejection with
+guidance to inspect the tool's own diagnostics.
+
+Raw tool content does not enter the event. The tracing adapter's
+`product_os_mcp_default_policy` preserves these fields and is included in the shared
+server policy fallback.
 
 Stdio clients support `spawn_with_options_and_log_trace` and
 `spawn_uninitialized_with_options_and_log_trace`. The supplied hook reaches the
@@ -428,6 +438,3 @@ registration into federated child sessions. Standalone loaders expose
 Manifest diagnostics distinguish read, decoding, and validation failures without
 exporting paths or manifest content. Successful loading confirms validation only,
 not completed capability registration.
-
-HTTP clients, LSP callers, richer tool error causes, and complete host delivery
-checks remain rollout work.

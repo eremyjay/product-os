@@ -73,6 +73,8 @@ fn emit_command_event(
             .get("traceparent")
             .and_then(|value| value.to_str().ok())
             .and_then(parse_traceparent_identifier),
+        span_id: None,
+        operation_id: None,
     };
     crate::events::emit_command_outcome(
         log_trace,

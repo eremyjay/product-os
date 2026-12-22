@@ -10,6 +10,9 @@ pub(crate) mod uring;
 mod connections;
 
 #[cfg(feature = "net")]
+mod metrics;
+
+#[cfg(feature = "net")]
 mod supervisor;
 
 #[cfg(feature = "net")]

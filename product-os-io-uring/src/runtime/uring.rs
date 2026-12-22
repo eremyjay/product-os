@@ -29,6 +29,7 @@ pub(crate) fn run<H: ConnectionHandler>(
     let handler = Arc::new(handler);
     let config = config.clone();
     let log_trace = config.log_trace().clone();
+    let metrics = super::metrics::RuntimeMetrics::new(config.metric_trace.clone());
     let mut supervisor =
         super::supervisor::Supervisor::new("io_uring", log_trace.clone(), n, shutdown);
 
@@ -39,6 +40,7 @@ pub(crate) fn run<H: ConnectionHandler>(
         let pin = config.pin_cores;
         let core = core_ids.get(i).copied();
         let worker_log_trace = log_trace.clone();
+        let metrics = metrics.clone();
 
         supervisor.spawn(i, format!("{prefix}-{i}"), move |mut stop| -> Result<()> {
             if pin {
@@ -97,6 +99,7 @@ pub(crate) fn run<H: ConnectionHandler>(
                 let uring_listener = tokio_uring::net::TcpListener::from_std(std_listener);
 
                 crate::events::emit_state(&worker_log_trace, "io_uring", true);
+                let _worker = metrics.worker();
                 let mut tasks = tokio::task::JoinSet::new();
                 let result = 'accept: loop {
                     // Keep the submitted accept alive while completed handlers
@@ -116,7 +119,9 @@ pub(crate) fn run<H: ConnectionHandler>(
                     match accepted {
                         Ok((stream, peer)) => {
                             let handler = Arc::clone(&handler);
+                            let connection = metrics.connection();
                             tasks.spawn_local(async move {
+                                let _connection = connection;
                                 handler.handle(AcceptedStream::Uring(stream), peer).await;
                             });
                         }

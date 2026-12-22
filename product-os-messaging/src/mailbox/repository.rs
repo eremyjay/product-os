@@ -103,6 +103,8 @@ pub struct SqliteMailboxRepository {
     database_path: PathBuf,
     blobs: Arc<dyn BlobStore>,
     config: MailboxConfig,
+    #[cfg(feature = "observability")]
+    pub(super) log_trace: Option<product_os_log_trace::LogTrace>,
 }
 
 const CURRENT_SCHEMA_VERSION: i64 = 1;
@@ -276,6 +278,8 @@ impl SqliteMailboxRepository {
             database_path,
             blobs,
             config,
+            #[cfg(feature = "observability")]
+            log_trace: None,
         };
         let connection = repository.connection()?;
         connection
@@ -770,6 +774,18 @@ impl SqliteMailboxRepository {
     }
 
     pub fn ingest(
+        &self,
+        recipient: &str,
+        raw_message: &[u8],
+    ) -> Result<MessageSummary, MailboxError> {
+        #[cfg(feature = "observability")]
+        if let Some(trace) = &self.log_trace {
+            return self.ingest_with_log_trace(recipient, raw_message, trace);
+        }
+        self.ingest_inner(recipient, raw_message)
+    }
+
+    pub(super) fn ingest_inner(
         &self,
         recipient: &str,
         raw_message: &[u8],
@@ -1353,6 +1369,17 @@ impl MailboxRepository for SqliteMailboxRepository {
 impl SqliteMailboxRepository {
     /// Persists an outbound message and its idempotency key before returning to the caller.
     pub fn queue_outbound(
+        &self,
+        request: NewOutboundMessage,
+    ) -> Result<(MessageSummary, bool), MailboxError> {
+        #[cfg(feature = "observability")]
+        if let Some(trace) = &self.log_trace {
+            return self.queue_outbound_with_log_trace(request, trace);
+        }
+        self.queue_outbound_inner(request)
+    }
+
+    pub(super) fn queue_outbound_inner(
         &self,
         request: NewOutboundMessage,
     ) -> Result<(MessageSummary, bool), MailboxError> {

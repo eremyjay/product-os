@@ -8,12 +8,10 @@ and reads one `ToolCallResult` JSON line from stdout.
 
 ## Install
 
-From an extension directory:
+Install the package in your extension:
 
 ```bash
 npm install @product-os/mcp-process-handler
-# or, in this monorepo:
-npm install file:../../packages/mcp-process-handler
 ```
 
 Requires **Node >= 18**.

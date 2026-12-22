@@ -2616,7 +2616,7 @@ mod diagnostic_tests {
         assert!(!records[1].1.iter().any(|(key, _)| key == "status"));
         assert!(!format!("{records:?}").contains("PRIVATE_"));
         for descriptor in events::ALL {
-            let suppression = [product_os_log_trace_tracing::FieldSuppression {
+            let suppression = [product_os_log_trace::tracing::FieldSuppression {
                 key: "code_location",
                 rationale: "The shared policy omits source pointers to keep routine output concise. A host may opt in during investigation.",
             }];
@@ -2630,9 +2630,9 @@ mod diagnostic_tests {
                 &[]
             };
             assert_eq!(
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
-                    product_os_log_trace_tracing::product_os_server_default_policy(
+                    product_os_log_trace::tracing::product_os_server_default_policy(
                         descriptor.code.as_str()
                     ),
                     suppressions

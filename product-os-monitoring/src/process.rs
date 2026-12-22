@@ -76,9 +76,32 @@ pub fn process_statistics_info_with_log_trace(
     )
 }
 
+/// Read process statistics and report available measurements to a host-owned metrics sink.
+/// Samples obtained before a later probe failure are still reported.
+pub fn process_statistics_info_with_metrics(
+    process_id: Option<u32>,
+    log_trace: &LogTrace,
+    metrics: &product_os_log_trace::metrics::MetricTrace,
+) -> Result<ProcessStats, MonitoringError> {
+    sample_process_observed(
+        process_id.unwrap_or_else(std::process::id), log_trace, Some(metrics),
+        sys::get_process_info, sys::get_total_memory,
+    )
+}
+
 fn sample_process(
     pid: u32,
     log_trace: &LogTrace,
+    process_probe: impl FnOnce(u32) -> Result<sys::RawProcessInfo, MonitoringError>,
+    memory_probe: impl FnOnce() -> Result<u64, MonitoringError>,
+) -> Result<ProcessStats, MonitoringError> {
+    sample_process_observed(pid, log_trace, None, process_probe, memory_probe)
+}
+
+fn sample_process_observed(
+    pid: u32,
+    log_trace: &LogTrace,
+    metrics: Option<&product_os_log_trace::metrics::MetricTrace>,
     process_probe: impl FnOnce(u32) -> Result<sys::RawProcessInfo, MonitoringError>,
     memory_probe: impl FnOnce() -> Result<u64, MonitoringError>,
 ) -> Result<ProcessStats, MonitoringError> {
@@ -95,6 +118,7 @@ fn sample_process(
         error
     })?;
     crate::events::emit_sample(log_trace, "process", "rss_bytes", raw.rss);
+    crate::events::record_metric(metrics, "process.memory.rss", raw.rss as f64);
     let Some(total_ns) = raw.total_user.checked_add(raw.total_system) else {
         let error = MonitoringError::ProbeFailure(crate::ProbeFailureKind::InvalidMeasurement);
         let (reason, explanation) = error.diagnostic_detail();
@@ -108,6 +132,7 @@ fn sample_process(
         );
         return Err(error);
     };
+    crate::events::record_cpu_time(metrics, total_ns);
     crate::events::emit_sample(
         log_trace,
         "process",
@@ -127,7 +152,9 @@ fn sample_process(
         );
         return Err(error);
     }
-    let cpu_percent = (total_ns as f64 / raw.elapsed_ns as f64 * 100.0) as f32;
+    let cpu_ratio = total_ns as f64 / raw.elapsed_ns as f64 * 100.0;
+    let cpu_percent = cpu_ratio as f32;
+    crate::events::record_metric(metrics, "process.cpu.percent", cpu_ratio);
     crate::events::emit_sample(
         log_trace,
         "process",
@@ -156,7 +183,9 @@ fn sample_process(
             );
             error
         })?;
-    let mem_percent = ((raw.rss as f64 / total_memory as f64) * 100.0) as f32;
+    let memory_ratio = raw.rss as f64 / total_memory as f64 * 100.0;
+    let mem_percent = memory_ratio as f32;
+    crate::events::record_metric(metrics, "process.memory.rss_percent", memory_ratio);
     crate::events::emit_sample(
         log_trace,
         "process",

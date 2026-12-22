@@ -25,6 +25,26 @@ unfinished owned span ends as interrupted when dropped. Use `scope_future` to
 scope a future while retaining the span for subsequent work such as a response
 body. Hosts decide which remote contexts and destinations to trust.
 
+## Diagnostic visibility and masking
+
+`DiagnosticText` carries bounded, unreviewed text when a descriptor explicitly
+declares a diagnostic field. Exporters pass it through by default. Messages can
+contain credentials or personal information. Hosts should configure and test
+masking before sending logs or traces to external systems.
+
+Enable the `masking` feature to compile reusable rules with `MaskingPolicy`.
+`MaskRule::new` accepts a regex, an optional field name, a capture index and a
+`MaskAction`. `Partial` keeps the configured leading and trailing Unicode
+characters and masks the middle. Short values are fully masked. `Redact`
+replaces the entire capture. Rules run in order and operate on the previous
+rule's output. A configured policy replaces oversized inputs or outputs with
+`[REDACTED]` above 64 KiB. Matching is limited to 64 rules.
+
+Use `with_masking` on `TracingEventHook`, `JsonLinesHook` or
+`BufferedJsonLinesHook`. For OpenTelemetry spans use `MaskedTracingSpanHook`.
+The default policy has no rules. Pattern matching cannot guarantee removal of
+all sensitive values. Structured fields must still be selected by the host.
+
 ## Installation
 
 ```toml
@@ -242,3 +262,70 @@ export.
 Host applications configure the SDK, sampling, resource identity, OTLP HTTP transport and shutdown.
 
 The crate requires Rust 1.85 or newer, as declared in Cargo.toml. OpenTelemetry dependency requirements may vary with resolved versions. The span feature requires alloc.
+
+## Production output and health
+
+Enable `tracing` for the tracing adapter or JSON lines output. Tracing keeps
+its existing JSON attribute field for subscriber compatibility. JSON lines
+exports approved attributes as native JSON values, with separate correlation
+fields. Measurements include their unit. Unreviewed diagnostic text is exported only when explicitly selected.
+The default masking policy passes text through. Configure and test masking
+rules before enabling diagnostic fields in production.
+
+```rust,ignore
+use product_os_log_trace::{json_lines::BufferedJsonLinesHook, tracing::{EventLevel, EventPolicy}, LogTrace};
+
+let (hook, controller) = BufferedJsonLinesHook::new(
+    "my-service", std::io::stdout(), 1024,
+    |event| match event.descriptor.code.as_str() {
+        "product_os.example.operation" =>
+            Some(EventPolicy::new(EventLevel::Info, "Operation completed", &["operation"])),
+        _ => None,
+    },
+)?;
+let trace = LogTrace::new(hook);
+// Pass trace to producers. Inspect controller.snapshot() through a separate health path.
+controller.flush()?;
+controller.shutdown()?;
+```
+
+The bounded writer rejects records when its queue is full or closed.
+`snapshot` reports pending, dropped, written and writer-error counts.
+`flush` waits for previously accepted records and reports errors since the
+previous flush. A successful write or flush does not establish durable storage.
+Shutdown drains accepted records and joins the writer. Dropping the controller
+also waits for shutdown. Use a separate durable audit pipeline where required.
+
+`LogTrace::with_statistics` reports hook returns and schema failures.
+`SpanTrace::with_statistics` reports accepted starts, invalid schemas, missing
+backends and declined starts. A declined span can reflect sampling. Attach
+counters before cloning handles and monitor them independently of log output.
+
+## Correlation and detail
+
+`EventContext` carries request, trace, span and local operation IDs. Use
+`EventContext::default()` for unspecified fields. Operation IDs remain
+independent of distributed trace IDs. A span default is not inherited across
+different traces. Use `SpanContext::apply_to` to attach a span's identifiers.
+
+Producers can call `LogTrace::enabled` with a `DetailLevel` before preparing
+expensive optional detail. This is an advisory interest check. Event-aware
+resolvers can select severity and fields based on validated outcome fields.
+Routine source locations can be suppressed by policy and enabled for focused
+investigation. `CodeLocation::caller` captures a crate-relative caller location
+when given the producer's manifest directory.
+
+Use `FieldDescriptor::route_template` and `RouteTemplate::new` for a
+registered route pattern. The constructor bounds and checks its syntax.
+Producers must supply registration metadata and exclude concrete request paths.
+
+## Metrics
+
+The `metrics` module defines unit-checked counters, cumulative counters, gauges
+and histograms. Dimensions require booleans or finite categorical allowlists.
+`MetricTrace` validates observations before calling the host hook. Enable
+`opentelemetry-metrics` to use `metrics::opentelemetry::OpenTelemetryMetricHook`
+with a host-owned meter. Cumulative observations are converted to increments
+per dimension set, with decreases treated as resets. Use a separate hook for
+independent sources with identical names and dimensions. Hosts own aggregation,
+export and shutdown.

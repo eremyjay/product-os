@@ -8,7 +8,7 @@
 //! supplies each event's level, message, and field allowlist, and installs
 //! whatever subscriber and output sink it needs.
 
-use crate::{EmitError, Event, EventHook, FieldValue, Identifier};
+use crate::{DetailLevel, EmitError, Event, EventHook, FieldValue, Identifier};
 use serde_json::{Map, Value};
 use std::sync::Arc;
 
@@ -53,7 +53,13 @@ impl EventPolicy {
     }
 }
 
-type PolicyResolver = dyn Fn(&str) -> Option<EventPolicy> + Send + Sync + 'static;
+type CodeResolver = dyn Fn(&str) -> Option<EventPolicy> + Send + Sync + 'static;
+type EventResolver = dyn for<'a> Fn(&Event<'a>) -> Option<EventPolicy> + Send + Sync + 'static;
+
+enum PolicyResolver {
+    Code(Arc<CodeResolver>),
+    Event(Arc<EventResolver>),
+}
 
 /// A consumer's deliberate decision to omit a declared producer field.
 #[derive(Clone, Copy, Debug)]
@@ -130,7 +136,10 @@ pub fn validate_policy_coverage(
 /// severity, message, and attribute policy.
 pub struct TracingEventHook {
     service: &'static str,
-    resolver: Arc<PolicyResolver>,
+    resolver: PolicyResolver,
+    detail: DetailLevel,
+    #[cfg(feature = "masking")]
+    masking: crate::masking::MaskingPolicy,
 }
 
 impl TracingEventHook {
@@ -141,8 +150,39 @@ impl TracingEventHook {
     {
         Self {
             service,
-            resolver: Arc::new(resolver),
+            resolver: PolicyResolver::Code(Arc::new(resolver)),
+            detail: DetailLevel::Verbose,
+            #[cfg(feature = "masking")]
+            masking: Default::default(),
         }
+    }
+
+    /// Resolve policy using the complete validated event, including its outcome fields.
+    pub fn new_event_aware<F>(service: &'static str, resolver: F) -> Self
+    where
+        F: for<'a> Fn(&Event<'a>) -> Option<EventPolicy> + Send + Sync + 'static,
+    {
+        Self {
+            service,
+            resolver: PolicyResolver::Event(Arc::new(resolver)),
+            detail: DetailLevel::Verbose,
+            #[cfg(feature = "masking")]
+            masking: Default::default(),
+        }
+    }
+
+    /// Set the highest detail level requested by this consumer.
+    /// Producers consult this through `LogTrace::enabled` before preparing optional events.
+    pub fn with_detail_level(mut self, detail: DetailLevel) -> Self {
+        self.detail = detail;
+        self
+    }
+
+    /// Apply host-configured masking to message and selected string attributes.
+    #[cfg(feature = "masking")]
+    pub fn with_masking(mut self, masking: crate::masking::MaskingPolicy) -> Self {
+        self.masking = masking;
+        self
     }
 }
 
@@ -158,6 +198,9 @@ pub use policy_content::*;
 #[path = "tracing_adapter/policy_requests.rs"]
 mod policy_requests;
 pub use policy_requests::*;
+#[path = "tracing_adapter/policy_operations.rs"]
+mod policy_operations;
+pub use policy_operations::*;
 #[path = "tracing_adapter/policy_server.rs"]
 mod policy_server;
 pub use policy_server::*;
@@ -289,20 +332,50 @@ pub fn product_os_server_observed_hook(
 }
 
 impl EventHook for TracingEventHook {
+    fn enabled(&self, descriptor: &crate::EventDescriptor, detail: DetailLevel) -> bool {
+        if detail > self.detail {
+            return false;
+        }
+        match &self.resolver {
+            PolicyResolver::Code(resolve) => resolve(descriptor.code.as_str())
+                .map(|policy| level_enabled(policy.level))
+                .unwrap_or(true),
+            // An event-aware resolver needs the actual fields to decide.
+            PolicyResolver::Event(_) => true,
+        }
+    }
+
     fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
         let code = event.descriptor.code.as_str();
         let outcome_class = event.descriptor.outcome.as_str();
-        let policy = (self.resolver)(code);
+        let policy = match &self.resolver {
+            PolicyResolver::Code(resolve) => resolve(code),
+            PolicyResolver::Event(resolve) => resolve(event),
+        };
         let mapped = policy.is_some();
         let policy = policy.unwrap_or(EventPolicy::new(
             EventLevel::Error,
             "Unmapped structured event code",
             &[],
         ));
-        let attributes = event_attributes(event, policy.fields);
-        let attributes =
-            serde_json::to_string(&Value::Object(attributes)).unwrap_or_else(|_| "{}".into());
+        // Global level filtering is safe for every callsite. The event macro
+        // evaluates attribute serialization only when its own callsite is enabled.
+        if !level_enabled(policy.level) {
+            return if mapped { Ok(()) } else { Err(EmitError) };
+        }
         let request_id = event.context.request_id.map(identifier_hex);
+        #[cfg(feature = "masking")]
+        let message = self.masking.apply("message", policy.message);
+        #[cfg(feature = "masking")]
+        let message_masked = message.masked || message.redacted;
+        #[cfg(feature = "masking")]
+        let message = message.text;
+        #[cfg(not(feature = "masking"))]
+        let message = policy.message;
+        #[cfg(not(feature = "masking"))]
+        let message_masked = false;
+        let (attributes, attributes_masked) = attributes_json(event, policy.fields, self);
+        let operation_id = event.context.operation_id.map(identifier_hex);
         #[cfg(feature = "opentelemetry")]
         let (trace_id, span_id) = {
             let active = crate::opentelemetry::current_context();
@@ -320,10 +393,28 @@ impl EventHook for TracingEventHook {
                         .map(|b| format!("{b:02x}"))
                         .collect::<String>()
                 });
+            let span = event
+                .context
+                .span_id
+                .filter(|_| trace.is_some())
+                .map(|id| id.bytes().iter().map(|b| format!("{b:02x}")).collect())
+                .or(span);
             (trace.map(identifier_hex), span)
         };
         #[cfg(not(feature = "opentelemetry"))]
-        let trace_id = event.context.trace_id.map(identifier_hex);
+        let (trace_id, span_id) = (
+            event.context.trace_id.map(identifier_hex),
+            event
+                .context
+                .span_id
+                .filter(|_| event.context.trace_id.is_some())
+                .map(|id| {
+                    id.bytes()
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                }),
+        );
 
         macro_rules! emit_fields {
             ($level:expr, $($extra:tt)*) => {
@@ -333,23 +424,18 @@ impl EventHook for TracingEventHook {
                     service = self.service,
                     event_code = code,
                     outcome_class,
-                    message = policy.message,
+                    message = %message,
+                    masking_applied = message_masked || attributes_masked,
                     registry_mapped = mapped,
                     request_id = ?request_id,
                     trace_id = ?trace_id,
+                    operation_id = ?operation_id,
                     $($extra)*
                     attributes = %attributes,
                 )
             };
         }
-        #[cfg(feature = "opentelemetry")]
         macro_rules! emit_event { ($level:expr) => { emit_fields!($level, span_id = ?span_id,) }; }
-        #[cfg(not(feature = "opentelemetry"))]
-        macro_rules! emit_event {
-            ($level:expr) => {
-                emit_fields!($level,)
-            };
-        }
         match policy.level {
             EventLevel::Error => emit_event!(::tracing::Level::ERROR),
             EventLevel::Warn => emit_event!(::tracing::Level::WARN),
@@ -367,6 +453,42 @@ impl EventHook for TracingEventHook {
     }
 }
 
+fn level_enabled(level: EventLevel) -> bool {
+    match level {
+        EventLevel::Error => ::tracing::level_enabled!(::tracing::Level::ERROR),
+        EventLevel::Warn => ::tracing::level_enabled!(::tracing::Level::WARN),
+        EventLevel::Info => ::tracing::level_enabled!(::tracing::Level::INFO),
+        EventLevel::Debug => ::tracing::level_enabled!(::tracing::Level::DEBUG),
+        EventLevel::Trace => ::tracing::level_enabled!(::tracing::Level::TRACE),
+    }
+}
+
+fn attributes_json(event: &Event<'_>, fields: &[&str], hook: &TracingEventHook) -> (String, bool) {
+    #[allow(unused_mut)]
+    let mut attributes = event_attributes(event, fields);
+    #[cfg(feature = "masking")]
+    let masked = mask_attributes(&hook.masking, &mut attributes).applied();
+    #[cfg(not(feature = "masking"))]
+    let (masked, _) = (false, hook);
+    (
+        serde_json::to_string(&Value::Object(attributes)).unwrap_or_else(|_| "{}".into()),
+        masked,
+    )
+}
+
+/// Apply a masking policy to selected JSON attributes.
+#[cfg(feature = "masking")]
+pub fn mask_attributes(
+    policy: &crate::masking::MaskingPolicy,
+    attributes: &mut Map<String, Value>,
+) -> crate::masking::MaskingReport {
+    let mut report = crate::masking::MaskingReport::default();
+    for (key, value) in attributes {
+        report.merge(crate::masking::mask_json(policy, key, value));
+    }
+    report
+}
+
 /// Convert only the selected event fields to JSON for a consumer's output sink.
 pub fn event_attributes(event: &Event<'_>, allowed_fields: &[&str]) -> Map<String, Value> {
     let mut attributes = Map::new();
@@ -382,9 +504,18 @@ pub fn event_attributes(event: &Event<'_>, allowed_fields: &[&str]) -> Map<Strin
 
 fn field_value_json(value: FieldValue<'_>) -> Value {
     match value {
+        FieldValue::RouteTemplate(value) => Value::String(value.as_str().to_owned()),
+        FieldValue::Signed(value) => value.into(),
+        FieldValue::Measurement(value) => serde_json::json!({
+            "value": value.value(), "unit": value.unit().as_str()
+        }),
+        FieldValue::TimestampMicros(value) => value.into(),
         FieldValue::Explanation(value) => serde_json::json!({
             "text": value.as_str(),
             "truncated": value.is_truncated(),
+        }),
+        FieldValue::DiagnosticText(value) => serde_json::json!({
+            "text": value.as_str(), "truncated": value.is_truncated(),
         }),
         FieldValue::CodeLocation(value) => serde_json::json!({
             "component": value.component(), "path": value.path(),

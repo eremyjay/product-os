@@ -69,3 +69,6 @@ codegen-units = 1
 lto = "thin"
 panic = "abort"
 incremental = false
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }

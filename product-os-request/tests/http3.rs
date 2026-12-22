@@ -37,11 +37,7 @@ impl Drop for Fixture {
 
 impl Fixture {
     async fn new(extended_connect: bool) -> Self {
-        Self::with_profile(
-            extended_connect,
-            product_os_request::TlsProfile::Quantum,
-        )
-        .await
+        Self::with_profile(extended_connect, product_os_request::TlsProfile::Quantum).await
     }
 
     async fn with_profile(extended_connect: bool, profile: product_os_request::TlsProfile) -> Self {

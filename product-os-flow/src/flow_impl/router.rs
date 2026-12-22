@@ -28,6 +28,29 @@ use super::core::{Handler, RadixTree};
 type HandlerFn<S> =
     Arc<dyn Fn(Request<Body>, S) -> Pin<Box<dyn Future<Output = Response> + Send>> + Send + Sync>;
 
+/// Shared only between the tracing layer and the registered endpoint.
+#[derive(Clone, Default)]
+pub(crate) struct RouteCapture(Arc<std::sync::OnceLock<Arc<str>>>);
+
+impl RouteCapture {
+    pub(crate) fn get(&self) -> Option<&str> {
+        self.0.get().map(AsRef::as_ref)
+    }
+}
+
+fn with_registered_route<S: 'static>(path: &str, handler: HandlerFn<S>) -> HandlerFn<S> {
+    if product_os_log_trace::RouteTemplate::new(path).is_none() {
+        return handler;
+    }
+    let route: Arc<str> = Arc::from(path);
+    Arc::new(move |request, state| {
+        if let Some(capture) = request.extensions().get::<RouteCapture>() {
+            let _ = capture.0.set(route.clone());
+        }
+        handler(request, state)
+    })
+}
+
 fn generated_error(allowed: Option<HeaderValue>) -> Response {
     if let Some(allowed) = allowed {
         product_os_http::Response::builder()
@@ -424,7 +447,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree).insert_with_method(
             &path,
             method,
-            Self::wrap_cors(handler_fn),
+            with_registered_route(&path, Self::wrap_cors(handler_fn)),
         );
     }
 
@@ -454,7 +477,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree).insert_with_method(
             &converted,
             Method::OPTIONS,
-            Self::wrap_cors(options_handler),
+            with_registered_route(&converted, Self::wrap_cors(options_handler)),
         );
     }
 

@@ -4,6 +4,20 @@ use super::*;
 /// Baseline policy for best-effort model experiment metric writes.
 /// Frequent submissions/acknowledgments are Debug; lost writes and errors remain visible.
 pub fn product_os_models_default_policy(code: &str) -> Option<EventPolicy> {
+    if code.starts_with("product_os.models.inference.") {
+        let (level, message) = match code {
+            "product_os.models.inference.request_returned" => (EventLevel::Debug, "Provider response opened"),
+            "product_os.models.inference.request_failed" => (EventLevel::Warn, "Provider request failed"),
+            "product_os.models.inference.request_interrupted" => (EventLevel::Warn, "Provider request interrupted"),
+            "product_os.models.inference.first_output" => (EventLevel::Debug, "First model text observed"),
+            "product_os.models.inference.usage_reported" => (EventLevel::Debug, "Provider token usage observed"),
+            _ => return None,
+        };
+        return Some(EventPolicy::new(level, message, &[
+            "provider", "operation", "channel", "duration_ms", "prompt_tokens",
+            "completion_tokens", "total_tokens", "status",
+        ]));
+    }
     if code.starts_with("product_os.models.response.") {
         let (level, message) = match code {
             "product_os.models.response.progress" => {

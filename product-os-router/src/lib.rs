@@ -175,7 +175,7 @@ pub use product_os_flow::IngressSpanOwned;
 #[derive(Clone, Copy, Debug)]
 pub struct IngressSpanOwned;
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(any(feature = "framework_flow", feature = "framework_axum"))]
 pub mod events;
 #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
 pub use product_os_flow::flow_impl;
@@ -702,6 +702,23 @@ impl<S: Clone + Send + Sync + 'static> Clone for ProductOSRouter<S> {
     all(feature = "framework_flow", not(feature = "framework_axum"))
 ))]
 impl<S: Clone + Send + Sync + 'static> ProductOSRouter<S> {
+    /// Attach request outcome diagnostics to the selected router backend.
+    ///
+    /// Call once when configuring the router. Flow adds a middleware layer,
+    /// while Axum replaces its previously configured hook. Attach it before
+    /// other Flow middleware to observe responses returned by that middleware.
+    pub fn with_log_trace(&mut self, trace: product_os_log_trace::LogTrace) -> &mut Self {
+        match self {
+            #[cfg(feature = "framework_axum")]
+            Self::Axum(router) => router.set_log_trace(trace),
+            #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+            Self::Flow(router) => router.add_middleware(
+                flow_impl::observability::TracingLayer::new_with_log_trace(trace),
+            ),
+        }
+        self
+    }
+
     /// Create a new router with the given shared state.
     pub fn new_with_state(state: S) -> Self {
         #[cfg(feature = "framework_axum")]
@@ -1970,3 +1987,41 @@ pub use product_os_flow::{extension_layer, Extension};
 mod source_rate_limit;
 #[cfg(feature = "std")]
 pub use source_rate_limit::{SourceRateLimitLayer, VerifiedClientIp};
+
+#[cfg(all(test, feature = "framework_flow", not(feature = "framework_axum")))]
+mod flow_observability_tests {
+    use crate::_real_std::{prelude::v1::*, sync::{Arc, Mutex}, vec};
+    use product_os_log_trace::{EmitError, Event, EventHook, FieldValue, LogTrace};
+    use tower::ServiceExt;
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<Option<String>>>);
+    impl EventHook for Capture {
+        fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
+            event.validate().unwrap();
+            let route = event.fields.iter().find_map(|field| match field.value {
+                FieldValue::RouteTemplate(route) => Some(route.as_str().to_owned()),
+                _ => None,
+            });
+            self.0.lock().unwrap().push(route);
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn registered_patterns_are_reported_by_flow_router() {
+        let capture = Arc::new(Capture::default());
+        let mut router = crate::ProductOSRouter::new();
+        router.with_log_trace(LogTrace::from_arc(capture.clone()));
+        router.add_get_no_state("/users/:id", || async { "ok" });
+        let service = router.into_service();
+        for uri in ["/users/PRIVATE_ID?token=PRIVATE_TOKEN", "/unknown/PRIVATE_ID"] {
+            let request = product_os_http::Request::builder()
+                .uri(uri)
+                .body(crate::shared::Body::empty())
+                .unwrap();
+            service.clone().oneshot(request).await.unwrap();
+        }
+        assert_eq!(*capture.0.lock().unwrap(), vec![Some("/users/{id}".into()), None]);
+    }
+}

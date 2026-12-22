@@ -1,6 +1,6 @@
 [package]
 name = "product-os-log-trace"
-version = "0.0.9"
+version = "0.0.10"
 edition = "2021"
 license = "Apache-2.0"
 description = "Consumer-configured structured event hooks for Product OS crates"
@@ -19,19 +19,22 @@ default = ["std"]
 alloc = []
 # Explicit opt-in; does not affect default std or no-allocation builds.
 diagnostics = ["alloc"]
+masking = ["std", "dep:regex"]
 std = ["alloc"]
 tracing = ["std", "dep:tracing", "dep:serde_json"]
 spans = ["alloc"]
 opentelemetry = ["std", "spans", "tracing", "dep:opentelemetry", "dep:tracing-opentelemetry"]
+opentelemetry-metrics = ["std", "dep:opentelemetry", "opentelemetry/metrics"]
 
 [dependencies]
 tracing = { version = "0.1", optional = true }
 serde_json = { version = "1", optional = true }
+regex = { version = "1", optional = true }
 opentelemetry = { version = "0.32", default-features = false, features = ["trace"], optional = true }
 tracing-opentelemetry = { version = "0.33", default-features = false, optional = true }
 
 [dev-dependencies]
-opentelemetry_sdk = { version = "0.32.1", default-features = false, features = ["trace"] }
+opentelemetry_sdk = { version = "0.32.1", default-features = false, features = ["trace", "testing"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
 
 [[bench]]
@@ -39,3 +42,9 @@ name = "span_overhead"
 path = "benches/span_overhead.rs"
 harness = false
 required-features = ["opentelemetry"]
+
+[[bench]]
+name = "event_overhead"
+path = "benches/event_overhead.rs"
+harness = false
+required-features = ["tracing"]

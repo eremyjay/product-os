@@ -59,8 +59,8 @@ product-os-command-control = { version = "0.0.44", features = [], default-featur
 
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-product-os-log-trace = { version = "0.0.9", features = ["tracing"], default-features = false }
 
 [patch.crates-io]
 product-os-content = { path = "." }

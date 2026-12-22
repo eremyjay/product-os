@@ -21,6 +21,25 @@ pub enum CodeLocationError {
 }
 
 impl CodeLocation {
+    /// Capture the caller's compiler location relative to the producer's manifest.
+    ///
+    /// Pass `env!("CARGO_MANIFEST_DIR")` from the producer crate. A wrapper
+    /// should also use `#[track_caller]` to preserve its caller's location.
+    #[track_caller]
+    pub fn caller(
+        component: &'static str,
+        manifest_dir: &'static str,
+    ) -> Result<Self, CodeLocationError> {
+        let location = core::panic::Location::caller();
+        Self::from_compiler_location(
+            component,
+            manifest_dir,
+            location.file(),
+            location.line(),
+            location.column(),
+        )
+    }
+
     /// Validate producer-owned metadata without allocating.
     ///
     /// Paths must use `/`, end in `.rs`, and begin with `src/`, `tests/`,

@@ -239,6 +239,11 @@ pub fn product_os_browser_proxy_default_policy(code: &str) -> Option<EventPolicy
             "Proxy network operation completed",
             &["explanation", "reason", "stage", "duration_ms"],
         ),
+        "product_os.proxy.request.phase_returned" => EventPolicy::new(
+            EventLevel::Debug,
+            "Proxy request phase returned",
+            &["stage", "duration_ms"],
+        ),
         "product_os.proxy.request.rejected" => EventPolicy::new(
             Warn,
             "Proxy request returned client error",

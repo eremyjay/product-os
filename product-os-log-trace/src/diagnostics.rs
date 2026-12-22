@@ -557,6 +557,8 @@ mod tests {
             event_context: EventContext {
                 request_id: Some(Identifier([9; 16])),
                 trace_id: None,
+                span_id: None,
+                operation_id: None,
             },
         }
     }

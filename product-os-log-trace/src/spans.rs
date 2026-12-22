@@ -8,6 +8,7 @@ use alloc::{boxed::Box, string::String, sync::Arc};
 use core::{
     future::Future,
     pin::Pin,
+    sync::atomic::{AtomicUsize, Ordering},
     task::{Context, Poll},
 };
 
@@ -42,6 +43,13 @@ pub struct SpanContext {
 }
 
 impl SpanContext {
+    /// Attach this span's distributed identifiers to an event context.
+    pub fn apply_to(&self, mut context: crate::EventContext) -> crate::EventContext {
+        context.trace_id = Some(self.trace_id);
+        context.span_id = crate::SpanIdentifier::new(self.span_id.bytes());
+        context
+    }
+
     /// Construct context with nonzero identifiers and bounded, printable trace state.
     /// The transport propagator must also validate the W3C trace-state grammar.
     pub fn new(
@@ -151,6 +159,9 @@ impl SpanDescriptor {
             if !matches!(
                 allowed.kind,
                 FieldKind::Code
+                    | FieldKind::DiagnosticText
+                    | FieldKind::Signed
+                    | FieldKind::Measurement(_)
                     | FieldKind::Count
                     | FieldKind::DurationMs
                     | FieldKind::StatusCode
@@ -159,7 +170,7 @@ impl SpanDescriptor {
                 return Err(SchemaError::InvalidValueKind);
             }
             if let crate::FieldValue::Code(value) = field.value {
-                if allowed.allowed_codes.is_empty() || !allowed.allowed_codes.contains(&value) {
+                if !allowed.allowed_codes.is_empty() && !allowed.allowed_codes.contains(&value) {
                     return Err(SchemaError::InvalidCodeValue);
                 }
             }
@@ -214,6 +225,50 @@ pub trait SpanHook: Send + Sync + 'static {
 #[derive(Clone, Default)]
 pub struct SpanTrace {
     hook: Option<Arc<dyn SpanHook>>,
+    counters: Option<Arc<SpanCounters>>,
+}
+
+/// Host-readable span start health, independent of event delivery.
+#[derive(Default)]
+pub struct SpanCounters {
+    started: AtomicUsize,
+    invalid_schema: AtomicUsize,
+    missing_backend: AtomicUsize,
+    declined: AtomicUsize,
+}
+
+/// A point-in-time view of span start attempts.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct SpanSnapshot {
+    /// Starts accepted by the backend.
+    pub started: usize,
+    /// Starts rejected before reaching the backend.
+    pub invalid_schema: usize,
+    /// Starts attempted without an installed backend.
+    pub missing_backend: usize,
+    /// Starts declined by an installed backend, including sampling.
+    pub declined: usize,
+}
+
+impl SpanCounters {
+    /// Read the counters without creating another span.
+    pub fn snapshot(&self) -> SpanSnapshot {
+        SpanSnapshot {
+            started: self.started.load(Ordering::Relaxed),
+            invalid_schema: self.invalid_schema.load(Ordering::Relaxed),
+            missing_backend: self.missing_backend.load(Ordering::Relaxed),
+            declined: self.declined.load(Ordering::Relaxed),
+        }
+    }
+}
+
+/// Failure to start an observable span.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SpanStartError {
+    /// The supplied attributes did not match the descriptor.
+    Schema(SchemaError),
+    /// The host did not install a backend or the backend declined the span.
+    BackendUnavailable,
 }
 
 impl SpanTrace {
@@ -221,11 +276,39 @@ impl SpanTrace {
     pub fn new(hook: impl SpanHook) -> Self {
         Self {
             hook: Some(Arc::new(hook)),
+            counters: None,
         }
     }
     /// Create a no-op factory.
     pub const fn noop() -> Self {
-        Self { hook: None }
+        Self {
+            hook: None,
+            counters: None,
+        }
+    }
+    /// Attach counters before cloning the factory.
+    pub fn with_statistics(mut self) -> (Self, Arc<SpanCounters>) {
+        let counters = Arc::new(SpanCounters::default());
+        self.counters = Some(counters.clone());
+        (self, counters)
+    }
+
+    fn count(&self, counter: impl FnOnce(&SpanCounters) -> &AtomicUsize) {
+        if let Some(counters) = &self.counters {
+            let _ = counter(counters).fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
+                Some(value.saturating_add(1))
+            });
+        }
+    }
+
+    fn observe_start(&self, active: bool) {
+        if active {
+            self.count(|c| &c.started);
+        } else if self.hook.is_none() {
+            self.count(|c| &c.missing_backend);
+        } else {
+            self.count(|c| &c.declined);
+        }
     }
     /// Start a validated operation. Invalid attributes produce a no-op span.
     pub fn start(
@@ -247,11 +330,15 @@ impl SpanTrace {
         fields: &[EventField<'_>],
         links: &[SpanContext],
     ) -> Result<Span, SchemaError> {
-        descriptor.validate(fields)?;
+        if let Err(error) = descriptor.validate(fields) {
+            self.count(|c| &c.invalid_schema);
+            return Err(error);
+        }
         let handle = self
             .hook
             .as_ref()
             .and_then(|hook| hook.start_linked(descriptor, fields, &links[..links.len().min(8)]));
+        self.observe_start(handle.is_some());
         Ok(Span { handle, descriptor })
     }
 
@@ -262,12 +349,33 @@ impl SpanTrace {
         fields: &[EventField<'_>],
         parent: Option<&SpanContext>,
     ) -> Result<Span, SchemaError> {
-        descriptor.validate(fields)?;
+        if let Err(error) = descriptor.validate(fields) {
+            self.count(|c| &c.invalid_schema);
+            return Err(error);
+        }
         let handle = self
             .hook
             .as_ref()
             .and_then(|hook| hook.start(descriptor, fields, parent));
+        self.observe_start(handle.is_some());
         Ok(Span { handle, descriptor })
+    }
+
+    /// Start a span and distinguish invalid attributes from an unavailable backend.
+    pub fn start_active(
+        &self,
+        descriptor: &'static SpanDescriptor,
+        fields: &[EventField<'_>],
+        parent: Option<&SpanContext>,
+    ) -> Result<Span, SpanStartError> {
+        let span = self
+            .try_start(descriptor, fields, parent)
+            .map_err(SpanStartError::Schema)?;
+        if span.is_active() {
+            Ok(span)
+        } else {
+            Err(SpanStartError::BackendUnavailable)
+        }
     }
 }
 
@@ -286,6 +394,11 @@ impl Drop for Span {
 }
 
 impl Span {
+    /// Whether the backend accepted this span. This does not guarantee export.
+    pub fn is_active(&self) -> bool {
+        self.handle.is_some()
+    }
+
     /// Start using a borrowed host hook without allocating a factory.
     pub fn start_with(
         hook: &dyn SpanHook,
@@ -317,7 +430,11 @@ impl Span {
         }
     }
     /// Record a declared attribute after validating its kind and code.
-    pub fn record(&self, field: &EventField<'_>) -> Result<(), SchemaError> {
+    pub fn record<'a>(
+        &self,
+        field: impl core::borrow::Borrow<EventField<'a>>,
+    ) -> Result<(), SchemaError> {
+        let field = field.borrow();
         // Validate the individual field without requiring all initial attributes.
         let allowed = self
             .descriptor
@@ -331,6 +448,9 @@ impl Span {
         if !matches!(
             allowed.kind,
             FieldKind::Code
+                | FieldKind::DiagnosticText
+                | FieldKind::Signed
+                | FieldKind::Measurement(_)
                 | FieldKind::Count
                 | FieldKind::DurationMs
                 | FieldKind::StatusCode
@@ -339,7 +459,7 @@ impl Span {
             return Err(SchemaError::InvalidValueKind);
         }
         if let crate::FieldValue::Code(value) = field.value {
-            if allowed.allowed_codes.is_empty() || !allowed.allowed_codes.contains(&value) {
+            if !allowed.allowed_codes.is_empty() && !allowed.allowed_codes.contains(&value) {
                 return Err(SchemaError::InvalidCodeValue);
             }
         }

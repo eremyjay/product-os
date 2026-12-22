@@ -161,6 +161,8 @@ fn request_context(headers: &HeaderMap) -> product_os_log_trace::EventContext {
     product_os_log_trace::EventContext {
         request_id,
         trace_id: None,
+        span_id: None,
+        operation_id: None,
     }
 }
 

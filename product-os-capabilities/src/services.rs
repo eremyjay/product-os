@@ -44,6 +44,34 @@ impl Services {
         let _ = service_arc.init_service().await;
     }
 
+    /// Register a service with optional, payload-free lifecycle observations.
+    #[cfg(feature = "observability")]
+    pub async fn add_with_log_trace(
+        &mut self,
+        service_arc: Arc<dyn Service>,
+        trace: &product_os_log_trace::LogTrace,
+    ) {
+        use crate::observability::{Registration, COMPLETED, DEGRADED};
+        let mut observation = Registration::new(trace, "service");
+        let identifier = service_arc.identifier();
+        let key = service_arc.key();
+        let registered = service_arc.register(service_arc.clone()).await;
+        self.service_map.insert(identifier.clone(), registered);
+        self.key_map.insert(key, identifier);
+        observation.stage = "initialize";
+        if service_arc.init_service().await.is_ok() {
+            observation.finish(
+                &COMPLETED,
+                "Service registration and initialization returned successfully.",
+            );
+        } else {
+            observation.finish(
+                &DEGRADED,
+                "The service was registered but initialization returned an error.",
+            );
+        }
+    }
+
     /// Register a mutable service
     ///
     /// # Errors
@@ -72,6 +100,42 @@ impl Services {
             }
             None => Err(ServiceError::LockTimeout),
         }
+    }
+
+    /// Register a mutable service with lifecycle observations.
+    #[cfg(feature = "observability")]
+    #[allow(clippy::await_holding_lock)]
+    pub async fn add_mut_with_log_trace(
+        &mut self,
+        service: Arc<Mutex<dyn Service>>,
+        trace: &product_os_log_trace::LogTrace,
+    ) -> Result<(), ServiceError> {
+        use crate::observability::{Registration, COMPLETED, DEGRADED, FAILED};
+        let mut observation = Registration::new(trace, "service");
+        observation.stage = "lock";
+        let Some(mut locked) = service.try_lock_for(core::time::Duration::from_secs(10)) else {
+            observation.finish(&FAILED, "The service lock timed out before registration.");
+            return Err(ServiceError::LockTimeout);
+        };
+        observation.stage = "register";
+        let identifier = locked.identifier();
+        let key = locked.key();
+        let registered = locked.register_mut(service.clone()).await;
+        self.service_map.insert(identifier.clone(), registered);
+        self.key_map.insert(key, identifier);
+        observation.stage = "initialize";
+        if locked.init_service_mut().await.is_ok() {
+            observation.finish(
+                &COMPLETED,
+                "Service registration and initialization returned successfully.",
+            );
+        } else {
+            observation.finish(
+                &DEGRADED,
+                "The service was registered but initialization returned an error.",
+            );
+        }
+        Ok(())
     }
 
     /// Remove a service by identifier

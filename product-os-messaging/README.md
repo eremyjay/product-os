@@ -302,3 +302,7 @@ application before display. Attachments are explicit downloads with
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Mailbox observability
+
+Enable `observability` and open the mailbox with `MailboxService::open_with_log_trace` to observe repository ingestion and outbound queueing. Use `run_outbound_worker_with_log_trace` and `run_webhook_worker_with_log_trace` to observe delivery attempts and persistence separately. A successful delivery observation confirms provider acceptance only. Message content, addresses and URLs are excluded.

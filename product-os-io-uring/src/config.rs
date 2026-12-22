@@ -67,6 +67,7 @@ pub struct RuntimeConfig {
     pub(crate) strict_uring_features: bool,
     pub(crate) drain_timeout: Duration,
     pub(crate) log_trace: LogTrace,
+    pub(crate) metric_trace: Option<product_os_log_trace::metrics::MetricTrace>,
 }
 
 impl RuntimeConfig {
@@ -158,6 +159,11 @@ impl RuntimeConfig {
     #[must_use]
     pub fn log_trace(&self) -> &LogTrace {
         &self.log_trace
+    }
+
+    /// Host-owned metric sink for worker and connection gauges.
+    pub fn metric_trace(&self) -> Option<&product_os_log_trace::metrics::MetricTrace> {
+        self.metric_trace.as_ref()
     }
 
     /// Resolve [`BackendPreference`] to a concrete [`BackendKind`] for this OS.
@@ -255,6 +261,7 @@ pub struct RuntimeConfigBuilder {
     strict_uring_features: bool,
     drain_timeout: Duration,
     log_trace: LogTrace,
+    metric_trace: Option<product_os_log_trace::metrics::MetricTrace>,
 }
 
 impl Default for RuntimeConfigBuilder {
@@ -274,6 +281,7 @@ impl Default for RuntimeConfigBuilder {
             strict_uring_features: false,
             drain_timeout: Duration::from_secs(5),
             log_trace: LogTrace::noop(),
+            metric_trace: None,
         }
     }
 }
@@ -382,6 +390,12 @@ impl RuntimeConfigBuilder {
         self
     }
 
+    /// Export runtime worker and connection gauges to a host-owned sink.
+    pub fn metric_trace(mut self, trace: product_os_log_trace::metrics::MetricTrace) -> Self {
+        self.metric_trace = Some(trace);
+        self
+    }
+
     /// Build an immutable [`RuntimeConfig`].
     #[must_use]
     pub fn build(self) -> RuntimeConfig {
@@ -411,6 +425,7 @@ impl RuntimeConfigBuilder {
             strict_uring_features: self.strict_uring_features,
             drain_timeout: self.drain_timeout,
             log_trace: self.log_trace,
+            metric_trace: self.metric_trace,
         }
     }
 }

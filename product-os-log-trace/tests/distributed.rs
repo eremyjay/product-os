@@ -27,8 +27,20 @@ static FIELDS: &[FieldDescriptor] = &[FieldDescriptor::count("count", "Result co
 static ROOT: SpanDescriptor = SpanDescriptor::new("test.request", SpanKind::Server, &[]);
 static CHILD: SpanDescriptor = SpanDescriptor::new("test.query", SpanKind::Client, FIELDS);
 
+// These tests install different thread-local subscribers, including an absent
+// subscriber. Tracing's callsite interest cache is process-wide, so concurrent
+// installation can make an unrelated test's span temporarily disabled.
+static TRACING_TESTS: Mutex<()> = Mutex::new(());
+
+fn tracing_test_guard() -> std::sync::MutexGuard<'static, ()> {
+    TRACING_TESTS
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+}
+
 #[test]
 fn exports_remote_parent_child_and_approved_attributes() {
+    let _guard = tracing_test_guard();
     let capture = Capture::default();
     let provider = SdkTracerProvider::builder()
         .with_simple_exporter(capture.clone())
@@ -83,6 +95,7 @@ fn exports_remote_parent_child_and_approved_attributes() {
 
 #[test]
 fn invalid_fields_and_absent_subscriber_are_safe() {
+    let _guard = tracing_test_guard();
     let trace = SpanTrace::new(TracingSpanHook);
     assert!(trace
         .try_start(
@@ -98,6 +111,7 @@ fn invalid_fields_and_absent_subscriber_are_safe() {
 
 #[test]
 fn independent_root_links_and_unsampled_context() {
+    let _guard = tracing_test_guard();
     use opentelemetry_sdk::trace::Sampler;
     let capture = Capture::default();
     let provider = SdkTracerProvider::builder()
@@ -141,6 +155,7 @@ fn independent_root_links_and_unsampled_context() {
 
 #[test]
 fn event_correlation_respects_explicit_trace_id_and_sampling() {
+    let _guard = tracing_test_guard();
     use product_os_log_trace::{
         tracing::{EventLevel, EventPolicy, TracingEventHook},
         Event, EventCode, EventContext, EventDescriptor, Identifier, LogTrace,
@@ -192,6 +207,8 @@ fn event_correlation_respects_explicit_trace_id_and_sampling() {
             hook.emit(&Event::new(&EVENT, &[]).with_context(EventContext {
                 trace_id: Some(Identifier([9; 16])),
                 request_id: None,
+                span_id: None,
+                operation_id: None,
             }))
             .unwrap();
         });
@@ -212,6 +229,7 @@ fn event_correlation_respects_explicit_trace_id_and_sampling() {
 
 #[test]
 fn exporter_failure_does_not_change_business_result() {
+    let _guard = tracing_test_guard();
     use opentelemetry_sdk::error::OTelSdkError;
     use std::sync::atomic::{AtomicUsize, Ordering};
     #[derive(Debug)]
@@ -244,6 +262,7 @@ fn exporter_failure_does_not_change_business_result() {
 
 #[test]
 fn interleaved_futures_restore_context_on_every_poll() {
+    let _guard = tracing_test_guard();
     use std::{
         future::Future,
         pin::Pin,

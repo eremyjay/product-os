@@ -29,6 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 # Core dependencies
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
@@ -56,9 +57,11 @@ product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-request = { path = "../product-os-request" }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
 
 [features]
+observability = ["std_base", "dep:product-os-log-trace", "product-os-log-trace/std"]
 default = ["std_base", "framework_flow"]
 
 # Everything except framework choice.

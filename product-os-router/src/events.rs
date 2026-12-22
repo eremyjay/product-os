@@ -1,10 +1,12 @@
 //! Stable operational event points for the Flow router and servers.
+use crate::_real_std::vec;
 use product_os_log_trace::{
     Event, EventCode, EventDescriptor, EventField, Explanation, FieldDescriptor, FieldValue,
     LogTrace,
 };
 
 const REQUEST_FIELDS: &[FieldDescriptor] = &[
+    FieldDescriptor::route_template("route_template", "Registered route pattern when matched."),
     FieldDescriptor::code("method", "Allowlisted HTTP method category.").required(),
     FieldDescriptor::status_code("status", "Returned HTTP response status.").required(),
     FieldDescriptor::duration_ms(
@@ -22,6 +24,7 @@ const REQUEST_FIELDS: &[FieldDescriptor] = &[
     .required(),
 ];
 const REQUEST_INTERRUPTED_FIELDS: &[FieldDescriptor] = &[
+    FieldDescriptor::route_template("route_template", "Registered route pattern when matched."),
     FieldDescriptor::code("method", "Allowlisted HTTP method category.").required(),
     FieldDescriptor::duration_ms("duration_ms", "Elapsed time since service call.").required(),
     FieldDescriptor::code("stage", "Last observed service or future boundary.").required(),
@@ -117,6 +120,16 @@ pub fn emit_request_completed(
     status: u16,
     duration_ms: u64,
 ) {
+    emit_request_completed_with_route(trace, method, status, duration_ms, None);
+}
+
+pub(crate) fn emit_request_completed_with_route(
+    trace: &LogTrace,
+    method: &'static str,
+    status: u16,
+    duration_ms: u64,
+    route: Option<&str>,
+) {
     let (descriptor, reason, outcome, detail) = match status {
         100..=199 => (&REQUEST_COMPLETED, "http_informational", "response_returned", "An informational response returned. A final response or protocol upgrade completion is not established."),
         200..=299 => (&REQUEST_COMPLETED, "http_success", "response_returned", "A successful HTTP response returned. Body delivery and application-side durable effects are not established by this event."),
@@ -125,7 +138,7 @@ pub fn emit_request_completed(
         500..=599 => (&REQUEST_FAILED, "http_server_error", "failed", "The service returned a server-error status. Inspect application and dependency events for the actual cause; response body delivery and recovery are unconfirmed."),
         _ => (&REQUEST_UNEXPECTED, "http_nonstandard_status", "response_returned", "A status outside the standard HTTP response classes returned. Check the handler or protocol adapter; no success is inferred."),
     };
-    let fields = [
+    let mut fields = vec![
         EventField::new("method", FieldValue::Code(method)),
         EventField::new("status", FieldValue::StatusCode(status)),
         EventField::new("duration_ms", FieldValue::DurationMs(duration_ms)),
@@ -134,6 +147,9 @@ pub fn emit_request_completed(
         EventField::new("outcome", FieldValue::Code(outcome)),
         EventField::new("explanation", explanation(detail)),
     ];
+    if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
+        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+    }
     let _ = trace.emit(&Event::new(descriptor, &fields));
 }
 
@@ -143,8 +159,9 @@ pub(crate) fn emit_request_interrupted(
     stage: &'static str,
     duration_ms: u64,
     panicked: bool,
+    route: Option<&str>,
 ) {
-    let fields = [
+    let mut fields = vec![
         EventField::new("method", FieldValue::Code(method)),
         EventField::new("duration_ms", FieldValue::DurationMs(duration_ms)),
         EventField::new("stage", FieldValue::Code(stage)),
@@ -166,6 +183,9 @@ pub(crate) fn emit_request_interrupted(
             }),
         ),
     ];
+    if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
+        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+    }
     let descriptor = if panicked {
         &REQUEST_PANICKED
     } else {
@@ -347,3 +367,22 @@ pub const CONNECTION_PANICKED: EventDescriptor = EventDescriptor::new(
     EventCode::new("product_os.router.connection.panicked"), "Router connection serving unwound",
     "During panic unwinding; payloads are excluded and aborts/process termination are not observable.", CONNECTION_FIELDS)
     .with_outcome(::product_os_log_trace::EventOutcome::Failed);
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

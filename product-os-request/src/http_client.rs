@@ -728,10 +728,7 @@ impl HttpRequestBuilder {
             .inner
             .request_stream_raw_with_timeout(request, timeout)
             .await?;
-        Ok(HttpResponse {
-            client,
-            response,
-        })
+        Ok(HttpResponse { client, response })
     }
 }
 

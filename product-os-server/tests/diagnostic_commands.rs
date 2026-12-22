@@ -59,6 +59,8 @@ fn diagnostic_command_outcomes_keep_correlation_and_required_detail() {
     let context = EventContext {
         request_id: Some(Identifier([7; 16])),
         trace_id: None,
+        span_id: None,
+        operation_id: None,
     };
     for operation in [
         "auth_exchange",

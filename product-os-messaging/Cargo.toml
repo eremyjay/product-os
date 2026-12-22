@@ -16,6 +16,7 @@ categories = ["network-programming"]
 exclude = ["tests/fixtures/mailbox-tls/**"]
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 async-trait = "0.1"
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls", "rustls-no-provider", "webpki-roots", "smtp-transport", "builder"] }
 axum = { version = "0.8", default-features = false, features = ["json", "http1", "query", "tokio"] }
@@ -40,9 +41,11 @@ url = "2"
 webpki-roots = "1"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 futures-util = "0.3"
 
 [features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
 mailbox-public-acme = ["product-os-security/quantum_tls_mailbox_acme"]
 
 [workspace]

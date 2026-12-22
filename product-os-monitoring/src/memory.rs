@@ -72,6 +72,18 @@ pub fn memory_usage_info_with_log_trace(
     }
 }
 
+/// Read memory and report numeric gauges to a host-owned metrics sink.
+/// Probe errors are returned independently of metric delivery.
+pub fn memory_usage_info_with_metrics(
+    log_trace: &LogTrace,
+    metrics: &product_os_log_trace::metrics::MetricTrace,
+) -> Result<MemoryInfo, MonitoringError> {
+    let info = memory_usage_info_with_log_trace(log_trace)?;
+    crate::events::record_metric(Some(metrics), "system.memory.used", info.used as f64);
+    crate::events::record_metric(Some(metrics), "system.memory.used_percent", f64::from(info.percent));
+    Ok(info)
+}
+
 /// Legacy silent sampling API, retained for source compatibility.
 ///
 /// **Note:** Deprecated in favor of [`memory_usage_info()`]

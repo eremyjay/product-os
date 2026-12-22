@@ -58,6 +58,8 @@ mod tests {
         let context = EventContext {
             request_id: Some(Identifier([1; 16])),
             trace_id: Some(Identifier([2; 16])),
+            span_id: None,
+            operation_id: None,
         };
         let observer = WebSocketUpgradeObserver::new(
             LogTrace::from_static(capture),
@@ -99,6 +101,8 @@ mod tests {
             EventContext {
                 request_id: Some(Identifier([1; 16])),
                 trace_id: Some(Identifier([2; 16])),
+                span_id: None,
+                operation_id: None,
             },
             crate::ConnectionId::next(),
         );

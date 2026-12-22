@@ -90,5 +90,5 @@ product-os-urlencoding = { path = "../product-os-urlencoding" }
 
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }
 tokio = { version = "1", features = ["rt", "macros"] }
-product-os-log-trace = { version = "0.0.9", features = ["tracing"], default-features = false }

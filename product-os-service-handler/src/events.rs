@@ -194,3 +194,24 @@ pub const OPERATION_INTERRUPTED: EventDescriptor = EventDescriptor::new(
     OPERATION_FIELDS,
 )
 .with_outcome(::product_os_log_trace::EventOutcome::Interrupted);
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage, FieldSuppression};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = if descriptor.code.as_str().starts_with("product_os.service_handler.operation.") {
+                    &[FieldSuppression { key: "code_location", rationale: "Routine output omits source locations; focused host policies can enable them." }][..]
+                } else { &[][..] };
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

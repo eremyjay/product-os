@@ -98,11 +98,28 @@ where
                     .and_then(|value| value.to_str().ok())
                     .and_then(Identifier::from_traceparent)
             }),
+            span_id: inherited.span_id,
+            operation_id: inherited.operation_id,
         };
         req.extensions_mut().insert(context);
+        let route = [
+            &crate::events::REQUEST_COMPLETED,
+            &crate::events::REQUEST_REJECTED,
+            &crate::events::REQUEST_FAILED,
+            &crate::events::REQUEST_UNEXPECTED,
+            &crate::events::REQUEST_INTERRUPTED,
+            &crate::events::REQUEST_PANICKED,
+        ]
+        .iter()
+        .any(|descriptor| self.log_trace.enabled(descriptor, product_os_log_trace::DetailLevel::Diagnostic))
+        .then(super::super::router::RouteCapture::default);
+        if let Some(route) = &route {
+            req.extensions_mut().insert(route.clone());
+        }
         let mut observation = RequestObservation {
             log_trace: self.log_trace.clone().with_context(context),
             method,
+            route,
             started: Instant::now(),
             stage: "service_call",
             active: true,
@@ -135,11 +152,12 @@ where
             let status = response.status().as_u16();
             // A consumer panic is not an interrupted handler operation.
             observation.active = false;
-            crate::events::emit_request_completed(
+            crate::events::emit_request_completed_with_route(
                 &observation.log_trace,
                 method,
                 status,
                 observation.elapsed(),
+                observation.route.as_ref().and_then(|route| route.get()),
             );
 
             Ok(response)
@@ -163,6 +181,7 @@ where
 struct RequestObservation {
     log_trace: LogTrace,
     method: &'static str,
+    route: Option<super::super::router::RouteCapture>,
     started: Instant,
     stage: &'static str,
     active: bool,
@@ -181,6 +200,7 @@ impl Drop for RequestObservation {
                 self.stage,
                 self.elapsed(),
                 real_std::thread::panicking(),
+                self.route.as_ref().and_then(|route| route.get()),
             );
         }
     }
@@ -212,6 +232,7 @@ mod diagnostic_tests {
                         (
                             field.key.into(),
                             match field.value {
+                                FieldValue::RouteTemplate(v) => v.as_str().into(),
                                 FieldValue::Code(v) => v.into(),
                                 FieldValue::Explanation(v) => v.as_str().into(),
                                 FieldValue::DurationMs(v) | FieldValue::Count(v) => v.to_string(),
@@ -239,6 +260,60 @@ mod diagnostic_tests {
             capture,
             TracingLayer::new_with_log_trace(LogTrace::from_static(capture)),
         )
+    }
+
+    #[tokio::test]
+    async fn registered_routes_are_reported_without_request_values() {
+        let (capture, layer) = capture();
+        let mut router = crate::Router::new();
+        router.add_get("/users/:id", || async { "ok" });
+        let mut service = layer.layer(router);
+        for uri in ["/users/PRIVATE_ID?token=PRIVATE_TOKEN", "/missing/PRIVATE_ID"] {
+            let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
+            service.call(request).await.unwrap();
+        }
+        let rows = capture.0.lock().unwrap();
+        assert!(rows[0].2.contains(&("route_template".into(), "/users/{id}".into())));
+        assert!(!rows[1].2.iter().any(|(key, _)| key == "route_template"));
+        assert!(!format!("{rows:?}").contains("PRIVATE_"));
+    }
+
+    #[cfg(feature = "distributed-tracing")]
+    #[tokio::test(flavor = "current_thread")]
+    async fn ingress_span_is_reused_when_already_owned() {
+        use opentelemetry::trace::TracerProvider as _;
+        use real_std::sync::{atomic::{AtomicUsize, Ordering}, Arc};
+        use tracing_subscriber::{layer::Context as LayerContext, prelude::*, Layer, Registry};
+
+        struct CountSpans(Arc<AtomicUsize>);
+        impl<S: tracing::Subscriber> Layer<S> for CountSpans {
+            fn on_new_span(
+                &self,
+                _: &tracing::span::Attributes<'_>,
+                _: &tracing::span::Id,
+                _: LayerContext<'_, S>,
+            ) {
+                self.0.fetch_add(1, Ordering::Relaxed);
+            }
+        }
+        let provider = opentelemetry_sdk::trace::SdkTracerProvider::builder().build();
+        let count = Arc::new(AtomicUsize::new(0));
+        let subscriber = Registry::default()
+            .with(tracing_opentelemetry::layer().with_tracer(provider.tracer("flow-test")))
+            .with(CountSpans(count.clone()));
+        let _subscriber = tracing::subscriber::set_default(subscriber);
+        let mut router = crate::Router::new();
+        router.add_get("/", || async { "ok" });
+        let make_request = || Request::builder().uri("/").body(Body::empty()).unwrap();
+        router.call(make_request()).await.unwrap();
+        assert_eq!(count.load(Ordering::Relaxed), 1);
+        let mut owned = make_request();
+        owned.extensions_mut().insert(crate::IngressSpanOwned);
+        router.call(owned).await.unwrap();
+        assert_eq!(count.load(Ordering::Relaxed), 1);
+        let mut service = TracingLayer::new().layer(router);
+        service.call(make_request()).await.unwrap();
+        assert_eq!(count.load(Ordering::Relaxed), 2);
     }
 
     #[tokio::test]
@@ -299,6 +374,8 @@ mod diagnostic_tests {
         let host = EventContext {
             request_id: Some(Identifier([9; 16])),
             trace_id: Some(Identifier([8; 16])),
+            span_id: None,
+            operation_id: None,
         };
         let layer =
             TracingLayer::new_with_log_trace(LogTrace::from_static(capture).with_context(host));
@@ -327,6 +404,8 @@ mod diagnostic_tests {
         inherited.extensions_mut().insert(EventContext {
             request_id: Some(Identifier([0x55; 16])),
             trace_id: Some(Identifier([0x77; 16])),
+            span_id: None,
+            operation_id: None,
         });
         let first_future = service.call(first);
         let second_future = service.call(second);
@@ -341,15 +420,21 @@ mod diagnostic_tests {
             &[
                 EventContext {
                     request_id: Some(Identifier([0x44; 16])),
-                    trace_id: host.trace_id
+                    trace_id: host.trace_id,
+                    span_id: None,
+                    operation_id: None,
                 },
                 EventContext {
                     request_id: Some(Identifier([0x11; 16])),
-                    trace_id: Some(Identifier([0x22; 16]))
+                    trace_id: Some(Identifier([0x22; 16])),
+                    span_id: None,
+                    operation_id: None,
                 },
                 EventContext {
                     request_id: Some(Identifier([0x55; 16])),
-                    trace_id: Some(Identifier([0x77; 16]))
+                    trace_id: Some(Identifier([0x77; 16])),
+                    span_id: None,
+                    operation_id: None,
                 },
                 host,
             ]

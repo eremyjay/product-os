@@ -139,3 +139,7 @@ Full API documentation is available at [docs.rs/product-os-capabilities](https:/
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Registry observability
+
+Enable `observability` to use `Services::add_with_log_trace`, `Services::add_mut_with_log_trace`, and the corresponding `Features` methods. These report registration, initialization, router setup and interrupted outcomes without service names or input data. Existing registration methods remain available.

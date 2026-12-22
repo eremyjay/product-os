@@ -274,8 +274,7 @@ async fn strict_profile_checks_issuer_signature_algorithms() {
     let (quantum_ca, quantum_leaf) = issued_identity(true);
     let (classical_ca, classical_leaf) = issued_identity(false);
     let quantum_server = start_server(&quantum_leaf, TlsProfile::Quantum, false).await;
-    let classical_issuer_server =
-        start_server(&classical_leaf, TlsProfile::Quantum, false).await;
+    let classical_issuer_server = start_server(&classical_leaf, TlsProfile::Quantum, false).await;
     assert!(client(TlsProfile::Quantum, &[&quantum_ca])
         .get(url(&quantum_server))
         .send()
@@ -471,11 +470,7 @@ async fn sse_uses_each_selected_profile() {
         TlsProfile::PublicCa,
         TlsProfile::Quantum,
     ] {
-        let id = identity(
-            "localhost",
-            matches!(profile, TlsProfile::Quantum),
-            false,
-        );
+        let id = identity("localhost", matches!(profile, TlsProfile::Quantum), false);
         let server = start_server(&id, profile, false).await;
         let mut events = client(profile, &[&id])
             .subscribe_sse(&url(&server), Default::default())
@@ -497,11 +492,7 @@ async fn wss_exposes_negotiated_tls_for_each_profile() {
         TlsProfile::PublicCa,
         TlsProfile::Quantum,
     ] {
-        let id = identity(
-            "localhost",
-            matches!(profile, TlsProfile::Quantum),
-            false,
-        );
+        let id = identity("localhost", matches!(profile, TlsProfile::Quantum), false);
         let server = start_server(&id, profile, true).await;
         let mut requester = ProductOSRequester::new();
         requester.set_tls_profile(profile);

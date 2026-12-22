@@ -58,6 +58,44 @@ impl Features {
         Ok(())
     }
 
+    /// Register a feature with optional lifecycle observations.
+    #[cfg(feature = "observability")]
+    pub async fn add_with_log_trace(
+        &mut self,
+        feature: Arc<dyn crate::Feature>,
+        base_path: String,
+        router: &mut product_os_router::ProductOSRouter,
+        trace: &product_os_log_trace::LogTrace,
+    ) -> Result<(), FeatureError> {
+        use crate::observability::{Registration, COMPLETED, DEGRADED, FAILED};
+        let mut observation = Registration::new(trace, "feature");
+        let registered = feature.register(feature.clone(), base_path, router).await;
+        self.feature_map
+            .insert(registered.identifier.clone(), registered);
+        observation.stage = "initialize";
+        let initialized = feature.init_feature().await.is_ok();
+        observation.stage = "router";
+        let result = self.setup_router();
+        if result.is_err() {
+            observation.finish(
+                &FAILED,
+                "The feature was registered but router setup returned an error.",
+            );
+        } else if !initialized {
+            observation.stage = "initialize";
+            observation.finish(
+                &DEGRADED,
+                "The feature was registered but initialization returned an error.",
+            );
+        } else {
+            observation.finish(
+                &COMPLETED,
+                "Feature registration and router setup returned successfully.",
+            );
+        }
+        result
+    }
+
     /// Register a mutable feature
     ///
     /// # Errors
@@ -88,6 +126,53 @@ impl Features {
             }
             None => Err(FeatureError::LockTimeout),
         }
+    }
+
+    /// Register a mutable feature with lifecycle observations.
+    #[cfg(feature = "observability")]
+    #[allow(clippy::await_holding_lock)]
+    pub async fn add_mut_with_log_trace(
+        &mut self,
+        feature: Arc<Mutex<dyn crate::Feature>>,
+        base_path: String,
+        router: &mut product_os_router::ProductOSRouter,
+        trace: &product_os_log_trace::LogTrace,
+    ) -> Result<(), FeatureError> {
+        use crate::observability::{Registration, COMPLETED, DEGRADED, FAILED};
+        let mut observation = Registration::new(trace, "feature");
+        observation.stage = "lock";
+        let Some(mut locked) = feature.try_lock_for(core::time::Duration::from_secs(10)) else {
+            observation.finish(&FAILED, "The feature lock timed out before registration.");
+            return Err(FeatureError::LockTimeout);
+        };
+        observation.stage = "register";
+        let registered = locked
+            .register_mut(feature.clone(), base_path, router)
+            .await;
+        self.feature_map
+            .insert(registered.identifier.clone(), registered);
+        observation.stage = "initialize";
+        let initialized = locked.init_feature_mut().await.is_ok();
+        observation.stage = "router";
+        let result = self.setup_router();
+        if result.is_err() {
+            observation.finish(
+                &FAILED,
+                "The feature was registered but router setup returned an error.",
+            );
+        } else if !initialized {
+            observation.stage = "initialize";
+            observation.finish(
+                &DEGRADED,
+                "The feature was registered but initialization returned an error.",
+            );
+        } else {
+            observation.finish(
+                &COMPLETED,
+                "Feature registration and router setup returned successfully.",
+            );
+        }
+        result
     }
 
     /// Remove a feature by identifier

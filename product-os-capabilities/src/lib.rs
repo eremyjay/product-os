@@ -66,6 +66,8 @@ use serde::{Deserialize, Serialize};
 #[cfg(feature = "std_base")]
 mod features;
 mod services;
+#[cfg(feature = "observability")]
+mod observability;
 
 #[cfg(feature = "std_base")]
 pub use features::Features;

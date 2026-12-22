@@ -184,3 +184,22 @@ pub static SERVER_ALL: &[&EventDescriptor] = &[
     &SERVER_CONNECTION_FAILED,
     &SERVER_REJECTED,
 ];
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [SERVER_ALL, STORE_ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

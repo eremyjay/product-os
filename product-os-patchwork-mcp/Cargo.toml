@@ -1,6 +1,6 @@
 [package]
 name = "product-os-patchwork-mcp"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.89"
 description = "MCP server for Patchwork Worklooms"
@@ -16,8 +16,9 @@ name = "patchwork-mcp"
 path = "src/main.rs"
 
 [dependencies]
-product-os-patchwork = { version = "0.1.0", path = "../product-os-patchwork", default-features = false }
-product-os-vcs-client = { version = "0.1.0", path = "../product-os-vcs-client" }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
+product-os-patchwork = { version = "0.1.2", path = "../product-os-patchwork", default-features = false }
+product-os-vcs-client = { version = "0.1.2", path = "../product-os-vcs-client" }
 libc = "0.2"
 rmcp = { version = "=3.12.1", default-features = false, features = ["server", "macros", "schemars", "transport-io"] }
 tokio = { version = "1", features = ["io-util", "macros", "process", "rt-multi-thread", "time"] }
@@ -28,6 +29,13 @@ serde_json = "1"
 sha2 = "0.10"
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tempfile = "3"
 
 [workspace]
+
+[features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }

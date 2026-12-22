@@ -960,7 +960,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-daemon"
-version = "0.0.7"
+version = "0.0.9"
 dependencies = [
  "product-os-log-trace",
  "serde",
@@ -980,7 +980,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-jobs"
-version = "0.0.1"
+version = "0.0.3"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -998,7 +998,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -1008,7 +1008,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "no-std-compat",
  "rustls",
@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -2137,15 +2137,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[patch.unused]]
-name = "product-os-async-executor"
-version = "0.0.22"
-
-[[patch.unused]]
-name = "product-os-random"
-version = "0.0.34"
-
-[[patch.unused]]
-name = "product-os-urlencoding"
-version = "0.0.4"

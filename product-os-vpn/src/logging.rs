@@ -2,6 +2,48 @@
 use crate::events;
 use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace};
 
+/// Correlates one new connection attempt and its subsequent child lifecycle.
+pub(crate) struct ConnectionAttempt {
+    pub(crate) trace: LogTrace,
+    started: std::time::Instant,
+    finished: bool,
+}
+
+impl ConnectionAttempt {
+    pub(crate) fn new(parent: &LogTrace) -> Self {
+        let trace = parent.clone().with_context(product_os_log_trace::EventContext {
+            operation_id: Some(product_os_log_trace::Identifier(*uuid::Uuid::new_v4().as_bytes())),
+            ..Default::default()
+        });
+        Self { trace, started: std::time::Instant::now(), finished: false }
+    }
+
+    pub(crate) fn finish(&mut self, status: &crate::protocols::Status) {
+        self.finished = true;
+        use crate::protocols::Status;
+        let (reason, outcome) = match status {
+            Status::CONNECTED => ("provider_connected", "connected"),
+            Status::FAILED | Status::ERROR(_) => ("provider_failed", "failed"),
+            _ => ("provider_returned_other", "unconfirmed"),
+        };
+        detail(&self.trace, &events::CONNECTION_ATTEMPT_FINISHED, "connect", reason, outcome,
+            "The provider returned from the local connection attempt. Elapsed time includes configuration selection. Connected status does not independently verify routing, DNS, or remote reachability.",
+            Some(self.started.elapsed()), &[]);
+    }
+}
+
+impl Drop for ConnectionAttempt {
+    fn drop(&mut self) {
+        if !self.finished {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                detail(&self.trace, &events::CONNECTION_INTERRUPTED, "connect", "scope_ended", "unconfirmed",
+                    "The connection attempt ended before the provider returned. Local child termination and network cleanup are unconfirmed.",
+                    Some(self.started.elapsed()), &[]);
+            }));
+        }
+    }
+}
+
 pub(crate) fn detail(
     trace: &LogTrace,
     descriptor: &'static product_os_log_trace::EventDescriptor,
@@ -107,6 +149,36 @@ pub(crate) fn io_failure(
 pub(crate) mod tests {
     use super::*;
     use std::sync::Mutex;
+    #[test]
+    fn connection_attempts_preserve_parent_and_report_unconfirmed_drop() {
+        #[derive(Default)]
+        struct ContextCapture(Mutex<Vec<(String, product_os_log_trace::EventContext)>>);
+        impl product_os_log_trace::EventHook for ContextCapture {
+            fn emit(&self, event: &Event<'_>) -> Result<(), product_os_log_trace::EmitError> {
+                event.validate().unwrap();
+                self.0.lock().unwrap().push((event.descriptor.code.as_str().into(), event.context));
+                Ok(())
+            }
+        }
+        let capture = std::sync::Arc::new(ContextCapture::default());
+        let parent_id = product_os_log_trace::Identifier([1; 16]);
+        let trace = LogTrace::from_arc(capture.clone()).with_context(product_os_log_trace::EventContext {
+            trace_id: Some(parent_id),
+            ..Default::default()
+        });
+        {
+            let mut attempt = ConnectionAttempt::new(&trace);
+            attempt.finish(&crate::protocols::Status::CONNECTED);
+        }
+        drop(ConnectionAttempt::new(&trace));
+        let records = capture.0.lock().unwrap();
+        assert_eq!(records[0].0, events::CONNECTION_ATTEMPT_FINISHED.code.as_str());
+        assert_eq!(records[1].0, events::CONNECTION_INTERRUPTED.code.as_str());
+        assert_eq!(records[0].1.trace_id, Some(parent_id));
+        assert_eq!(records[1].1.trace_id, Some(parent_id));
+        assert!(records[0].1.operation_id.is_some());
+        assert_ne!(records[0].1.operation_id, records[1].1.operation_id);
+    }
     #[derive(Default)]
     pub(crate) struct Capture(pub(crate) Mutex<Vec<(String, Vec<(String, String)>)>>);
     impl product_os_log_trace::EventHook for Capture {

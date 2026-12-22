@@ -2,6 +2,44 @@
 
 use std::collections::BTreeMap;
 use std::sync::Mutex;
+use product_os_log_trace::{metrics::{Metric, MetricDescriptor, MetricKind, MetricTrace, MetricValue}, Measurement, MeasurementUnit};
+
+static ASSIGNMENT_LATENCY: MetricDescriptor = MetricDescriptor {
+    name: "product_os.relay.assignment.duration",
+    unit: MeasurementUnit::Seconds,
+    kind: MetricKind::Histogram,
+    description: "Time to successfully assign a relay request.",
+    fields: &[],
+};
+
+#[cfg(test)]
+mod metric_export_tests {
+    use super::*;
+    use product_os_log_trace::{metrics::MetricHook, EmitError};
+
+    struct Capture(Mutex<Vec<f64>>);
+    static CAPTURE: Capture = Capture(Mutex::new(Vec::new()));
+    impl MetricHook for Capture {
+        fn record(&self, metric: &Metric<'_>) -> Result<(), EmitError> {
+            assert_eq!(metric.descriptor, &ASSIGNMENT_LATENCY);
+            if let MetricValue::Histogram(value) = metric.value {
+                self.0.lock().unwrap().push(value.value());
+            } else {
+                panic!("expected histogram");
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn exports_each_assignment_latency_in_seconds() {
+        let metrics = RelayMetrics::default().with_metric_trace(MetricTrace::from_static(&CAPTURE));
+        metrics.assignment(250);
+        metrics.assignment(1250);
+        assert_eq!(*CAPTURE.0.lock().unwrap(), [0.25, 1.25]);
+        assert_eq!(metrics.snapshot().assignments, 2);
+    }
+}
 
 /// Counters and gauges exported by a relay host.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -51,9 +89,15 @@ pub struct RelayMetricsSnapshot {
 #[derive(Default)]
 pub struct RelayMetrics {
     inner: Mutex<RelayMetricsSnapshot>,
+    metric_trace: Option<MetricTrace>,
 }
 
 impl RelayMetrics {
+    /// Export individual assignment latencies to a host-owned metrics sink.
+    pub fn with_metric_trace(mut self, trace: MetricTrace) -> Self {
+        self.metric_trace = Some(trace);
+        self
+    }
     /// Replaces the client state gauges.
     pub fn set_clients(&self, online: u64, draining: u64) {
         if let Ok(mut metrics) = self.inner.lock() {
@@ -67,6 +111,15 @@ impl RelayMetrics {
             metrics.assignments += 1;
             metrics.assignment_latency_ms =
                 metrics.assignment_latency_ms.saturating_add(latency_ms);
+        }
+        if let Some(trace) = &self.metric_trace {
+            if let Some(value) = Measurement::new(latency_ms as f64 / 1000.0, MeasurementUnit::Seconds) {
+                let _ = trace.record(&Metric {
+                    descriptor: &ASSIGNMENT_LATENCY,
+                    value: MetricValue::Histogram(value),
+                    fields: &[],
+                });
+            }
         }
     }
     /// Records bytes transferred in one direction.

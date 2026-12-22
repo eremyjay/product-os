@@ -120,6 +120,7 @@ pub static CONNECTION_FAILED: EventDescriptor = EventDescriptor::new(
     .with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
 pub static ALL: &[&EventDescriptor] = &[
+    &CONNECTION_ATTEMPT_FINISHED,
     &PROCESS_STATE,
     &REFRESH_COMPLETED,
     &REFRESH_FAILED,
@@ -137,6 +138,14 @@ pub static ALL: &[&EventDescriptor] = &[
     &CONNECTION_ESTABLISHED,
     &CONNECTION_FAILED,
 ];
+
+pub static CONNECTION_ATTEMPT_FINISHED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.vpn.connection.attempt_finished"),
+    "VPN connection attempt returned",
+    "Measures the entire local attempt through provider return, including configuration selection. Initialization does not independently verify routing or DNS.",
+    STAGE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Contextual);
 
 pub static DISCONNECTED: EventDescriptor = EventDescriptor::new(
     EventCode::new("product_os.vpn.connection.disconnected"),
@@ -231,3 +240,22 @@ const PROCESS_FIELDS: &[FieldDescriptor] = &[
         "Observed Unix termination signal when available.",
     ),
 ];
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

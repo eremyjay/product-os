@@ -1,6 +1,6 @@
 [package]
 name = "product-os-voice"
-version = "0.1.5"
+version = "0.1.7"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94"
@@ -16,6 +16,7 @@ categories = ["multimedia::audio", "text-processing"]
 resolver = "2"
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 thiserror = "1.0"
 libc = "0.2"
 
@@ -41,7 +42,7 @@ serde_json = { version = "1", optional = true, default-features = false, feature
 tempfile = { version = "3", optional = true }
 symphonia = { version = "0.5.5", default-features = false, features = ["mp3"], optional = true }
 # TTS via product-os-models: path-based load for embedded iOS/Android (Kokoro ONNX, Sherpa/XTTS/RHVoice runtimes; Kokoro uses ONNX like Piper).
-product-os-models = { version = "0.0.15", optional = true, default-features = false }
+product-os-models = { version = "0.0.17", optional = true, default-features = false }
 
 [lib]
 # cdylib for uniffi-bindgen and Android; staticlib for iOS (.a) so the app links the native TTS lib
@@ -58,6 +59,7 @@ path = "examples/try_parakeet.rs"
 required-features = ["models_voice"]
 
 [features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
 default = ["process_tts"]
 # File/process-based adapters are for desktop hosts only. Mobile build scripts
 # explicitly disable default features so a submitted app cannot accidentally
@@ -105,7 +107,12 @@ ort_dynamic = ["ort/load-dynamic"]
 
 [workspace]
 
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+product-os-models = { path = "../product-os-models" }
+
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter"] }
 
 
@@ -119,7 +126,3 @@ codegen-units = 1
 lto = "thin"
 panic = "abort"
 incremental = false
-
-[patch.crates-io]
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-models = { path = "../product-os-models" }

@@ -1,7 +1,7 @@
 //! Consumer policy helpers for standalone sandbox applications.
 
 use product_os_log_trace::{Event, EventField, Explanation, FieldValue, LogTrace};
-use product_os_log_trace_tracing::{EventLevel, EventPolicy, TracingEventHook};
+use product_os_log_trace::tracing::{EventLevel, EventPolicy, TracingEventHook};
 
 use crate::events;
 
@@ -66,7 +66,7 @@ pub fn policy_for(code: &str) -> Option<EventPolicy> {
             ],
         ));
     }
-    product_os_log_trace_tracing::product_os_server_default_policy(code)
+    product_os_log_trace::tracing::product_os_server_default_policy(code)
 }
 
 fn detail_fields<'a>(
@@ -348,7 +348,7 @@ pub(crate) mod tests {
                 );
             }
             let policy = policy_for(event.descriptor.code.as_str()).unwrap();
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 event.descriptor,
                 Some(policy),
                 &[],
@@ -452,7 +452,7 @@ pub(crate) mod tests {
             .chain(product_os_request::events::ALL.iter())
         {
             assert_eq!(
-                product_os_log_trace_tracing::validate_policy_coverage(
+                product_os_log_trace::tracing::validate_policy_coverage(
                     descriptor,
                     policy_for(descriptor.code.as_str()),
                     &[],

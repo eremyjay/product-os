@@ -118,7 +118,17 @@ pub static INTERRUPTED: EventDescriptor = EventDescriptor::new(
 )
 .with_outcome(::product_os_log_trace::EventOutcome::Interrupted);
 /// Manifest for consumer policy validation.
-pub static ALL: &[&EventDescriptor] = &[&PROGRESS, &DEGRADED, &FAILED, &INTERRUPTED];
+pub static ALL: &[&EventDescriptor] = &[
+    &PROGRESS,
+    &DEGRADED,
+    &FAILED,
+    &INTERRUPTED,
+    &REQUEST_RETURNED,
+    &REQUEST_FAILED,
+    &REQUEST_INTERRUPTED,
+    &FIRST_OUTPUT,
+    &USAGE_REPORTED,
+];
 
 pub(crate) struct ResponseDiagnostics {
     pub log_trace: LogTrace,
@@ -128,6 +138,10 @@ pub(crate) struct ResponseDiagnostics {
     pub body_bytes: u64,
     pub body_errors: u64,
     started: Instant,
+    pub(crate) provider: &'static str,
+    pub(crate) operation: &'static str,
+    first_output_observed: bool,
+    usage_observed: bool,
 }
 impl Default for ResponseDiagnostics {
     fn default() -> Self {
@@ -139,10 +153,25 @@ impl Default for ResponseDiagnostics {
             body_bytes: 0,
             body_errors: 0,
             started: Instant::now(),
+            provider: "unknown",
+            operation: "unknown",
+            first_output_observed: false,
+            usage_observed: false,
         }
     }
 }
 impl ResponseDiagnostics {
+    pub(crate) fn set_request_origin(
+        &mut self,
+        provider: &'static str,
+        operation: &'static str,
+        started: Instant,
+    ) {
+        self.provider = provider;
+        self.operation = operation;
+        self.started = started;
+    }
+
     pub fn emit(
         &self,
         descriptor: &'static EventDescriptor,
@@ -356,6 +385,8 @@ mod tests {
         EventContext {
             request_id: Some(product_os_log_trace::Identifier([3; 16])),
             trace_id: None,
+            span_id: None,
+            operation_id: None,
         }
     }
     fn response(
@@ -569,5 +600,304 @@ mod tests {
         assert!(rows
             .iter()
             .any(|row| row.field("reason") == Some("invalid_utf8")));
+    }
+}
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}
+
+const INFERENCE_FIELDS: &[FieldDescriptor] = &[
+    FieldDescriptor::code_with_values(
+        "provider",
+        &["ollama", "vllm", "sglang", "max", "cli", "unknown"],
+        "Provider family.",
+    )
+    .required(),
+    FieldDescriptor::code_with_values(
+        "operation",
+        &["chat", "prompt", "unknown"],
+        "Request operation.",
+    )
+    .required(),
+    FieldDescriptor::code_with_values(
+        "channel",
+        &["response", "thinking"],
+        "First observed text channel.",
+    ),
+    FieldDescriptor::duration_ms(
+        "duration_ms",
+        "Elapsed time since request start, when known.",
+    )
+    .required(),
+    FieldDescriptor::count("prompt_tokens", "Provider-reported input tokens."),
+    FieldDescriptor::count("completion_tokens", "Provider-reported output tokens."),
+    FieldDescriptor::count("total_tokens", "Provider-reported total tokens."),
+    FieldDescriptor::status_code("status", "Provider HTTP status when available."),
+];
+
+/// The provider request returned response headers.
+pub static REQUEST_RETURNED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.models.inference.request_returned"),
+    "Provider response opened",
+    "Response headers were received; generation and application success remain unconfirmed.",
+    INFERENCE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Completed);
+/// The provider request failed before response headers were received.
+pub static REQUEST_FAILED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.models.inference.request_failed"),
+    "Provider request failed",
+    "The transport returned an error. Provider receipt may be unconfirmed.",
+    INFERENCE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Failed);
+/// The provider request ended before a result was observed.
+pub static REQUEST_INTERRUPTED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.models.inference.request_interrupted"),
+    "Provider request interrupted",
+    "The request future was dropped before a result was observed.",
+    INFERENCE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Interrupted);
+/// The first text output was observed.
+pub static FIRST_OUTPUT: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.models.inference.first_output"),
+    "First model text observed",
+    "The response reader produced its first nonempty text or thinking token.",
+    INFERENCE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Observed);
+/// Provider-reported token usage became available.
+pub static USAGE_REPORTED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.models.inference.usage_reported"),
+    "Provider token usage observed",
+    "Reported token counts are included when available. Counts are not estimates.",
+    INFERENCE_FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Observed);
+
+fn inference_event(
+    trace: &LogTrace,
+    context: EventContext,
+    descriptor: &'static EventDescriptor,
+    provider: &'static str,
+    operation: &'static str,
+    started: Instant,
+    extras: &[EventField<'_>],
+) {
+    if !trace.enabled(descriptor, product_os_log_trace::DetailLevel::Standard) {
+        return;
+    }
+    let mut fields = vec![
+        EventField::new("provider", FieldValue::Code(provider)),
+        EventField::new("operation", FieldValue::Code(operation)),
+        EventField::new(
+            "duration_ms",
+            FieldValue::DurationMs(started.elapsed().as_millis().min(u64::MAX as u128) as u64),
+        ),
+    ];
+    fields.extend_from_slice(extras);
+    let _ = trace.emit(&Event::new(descriptor, &fields).with_context(context));
+}
+
+#[cfg(feature = "llm-api")]
+struct RequestObservation<'a> {
+    trace: &'a LogTrace,
+    provider: &'static str,
+    operation: &'static str,
+    started: Instant,
+    finished: bool,
+}
+
+#[cfg(feature = "llm-api")]
+impl Drop for RequestObservation<'_> {
+    fn drop(&mut self) {
+        if !self.finished {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                inference_event(
+                    self.trace,
+                    EventContext::default(),
+                    &REQUEST_INTERRUPTED,
+                    self.provider,
+                    self.operation,
+                    self.started,
+                    &[],
+                )
+            }));
+        }
+    }
+}
+
+#[cfg(feature = "llm-api")]
+pub(crate) async fn observe_request<E>(
+    trace: &LogTrace,
+    provider: &'static str,
+    operation: &'static str,
+    started: Instant,
+    request: impl std::future::Future<
+        Output = Result<product_os_request::ProductOSResponse<product_os_request::BodyBytes>, E>,
+    >,
+) -> Result<product_os_request::ProductOSResponse<product_os_request::BodyBytes>, E> {
+    let mut observation = RequestObservation {
+        trace,
+        provider,
+        operation,
+        started,
+        finished: false,
+    };
+    let result = request.await;
+    observation.finished = true;
+    match &result {
+        Ok(response) => inference_event(
+            trace,
+            EventContext::default(),
+            &REQUEST_RETURNED,
+            provider,
+            operation,
+            started,
+            &[EventField::new(
+                "status",
+                FieldValue::StatusCode(response.status_code()),
+            )],
+        ),
+        Err(_) => inference_event(
+            trace,
+            EventContext::default(),
+            &REQUEST_FAILED,
+            provider,
+            operation,
+            started,
+            &[],
+        ),
+    }
+    result
+}
+
+impl ResponseDiagnostics {
+    pub(crate) fn observe_output(
+        &mut self,
+        response: Option<&str>,
+        thinking: Option<&str>,
+        done: bool,
+        usage: Option<&super::model_response::TokenUsage>,
+    ) {
+        if !self.first_output_observed {
+            let channel = if response.is_some_and(|s| !s.is_empty()) {
+                Some("response")
+            } else if thinking.is_some_and(|s| !s.is_empty()) {
+                Some("thinking")
+            } else {
+                None
+            };
+            if let Some(channel) = channel {
+                self.first_output_observed = true;
+                inference_event(
+                    &self.log_trace,
+                    self.context,
+                    &FIRST_OUTPUT,
+                    self.provider,
+                    self.operation,
+                    self.started,
+                    &[EventField::new("channel", FieldValue::Code(channel))],
+                );
+            }
+        }
+        if done && !self.usage_observed {
+            if let Some(usage) = usage {
+                let mut fields = Vec::new();
+                for (key, value) in [
+                    ("prompt_tokens", usage.prompt_tokens),
+                    ("completion_tokens", usage.completion_tokens),
+                    ("total_tokens", usage.total_tokens),
+                ] {
+                    if let Some(value) = value {
+                        fields.push(EventField::new(key, FieldValue::Count(value as u64)));
+                    }
+                }
+                self.usage_observed = true;
+                inference_event(
+                    &self.log_trace,
+                    self.context,
+                    &USAGE_REPORTED,
+                    self.provider,
+                    self.operation,
+                    self.started,
+                    &fields,
+                );
+            }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "llm-api"))]
+mod inference_observation_tests {
+    use super::*;
+    use product_os_log_trace::{EmitError, EventHook};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Default)]
+    struct Capture(Mutex<Vec<&'static str>>);
+
+    impl EventHook for Capture {
+        fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
+            event.validate().unwrap();
+            if event.descriptor.code == USAGE_REPORTED.code {
+                assert!(event.fields.iter().any(|field| field.key == "total_tokens"));
+            }
+            self.0.lock().unwrap().push(event.descriptor.code.as_str());
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn first_output_usage_and_interruption_are_reported_once() {
+        let capture = Arc::new(Capture::default());
+        let trace = LogTrace::from_arc(capture.clone());
+        let mut diagnostics = ResponseDiagnostics {
+            log_trace: trace.clone(),
+            ..Default::default()
+        };
+        diagnostics.set_request_origin("ollama", "chat", Instant::now());
+        let usage = super::super::model_response::TokenUsage {
+            prompt_tokens: Some(2),
+            completion_tokens: Some(3),
+            total_tokens: Some(5),
+        };
+        diagnostics.observe_output(None, None, false, None);
+        diagnostics.observe_output(None, Some("private content"), false, None);
+        diagnostics.observe_output(Some("private content"), None, true, Some(&usage));
+        diagnostics.observe_output(Some("private content"), None, true, Some(&usage));
+        drop(RequestObservation {
+            trace: &trace,
+            provider: "ollama",
+            operation: "chat",
+            started: Instant::now(),
+            finished: false,
+        });
+        assert_eq!(
+            *capture.0.lock().unwrap(),
+            [
+                FIRST_OUTPUT.code.as_str(),
+                USAGE_REPORTED.code.as_str(),
+                REQUEST_INTERRUPTED.code.as_str()
+            ]
+        );
     }
 }

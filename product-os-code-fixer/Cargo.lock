@@ -1267,7 +1267,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-code-fixer"
-version = "0.0.5"
+version = "0.0.10"
 dependencies = [
  "assert_cmd",
  "base64 0.22.1",
@@ -1276,7 +1276,6 @@ dependencies = [
  "notify",
  "predicates",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-model-sandbox",
  "product-os-request",
  "product-os-security",
@@ -1291,14 +1290,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "bytes",
  "futures",
@@ -1317,22 +1316,15 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-model-sandbox"
-version = "0.2.5"
+version = "0.3.4"
 dependencies = [
  "chrono",
  "clap",
@@ -1345,7 +1337,6 @@ dependencies = [
  "nix 0.29.0",
  "portable-pty",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "regex",
  "serde",
  "serde_json",
@@ -1363,7 +1354,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.68"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1391,7 +1382,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "no-std-compat",
  "rustls",

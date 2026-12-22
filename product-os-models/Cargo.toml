@@ -1,6 +1,6 @@
 [package]
 name = "product-os-models"
-version = "0.0.15"
+version = "0.0.17"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # rust-version - The minimal supported Rust version. min 1.94
@@ -33,7 +33,7 @@ resolver = "2"
 serde = { version = "1.0.219", default-features = false, features = ["derive"] }
 serde_json = { version = "1.0.140", default-features = false, features = ["std"] }
 tracing = { version = "0.1.41", default-features = false }
-product-os-log-trace = { version = "0.0.8" }
+product-os-log-trace = { version = "0.0.10" }
 thiserror = "1.0"
 sha2 = "0.10"
 
@@ -57,13 +57,13 @@ burn-ndarray = { version = "0.19", optional = true }
 burn-autodiff = { version = "0.19", optional = true }
 
 # API backends (behind 'llm-api' feature)
-product-os-request = { version = "0.0.66", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
+product-os-request = { version = "0.0.68", features = ["json", "std_hyper_full", "stream_hyper"], optional = true }
 
 # Async runtime (experiments metric logger; CLI backends need process/io)
 tokio = { version = "1", default-features = false, features = ["rt", "sync", "process", "io-util", "io-std", "macros", "time"], optional = true }
 
 # Storage (behind 'store' feature)
-product-os-store = { version = "0.0.48", optional = true, features = ["sqlx_sqlite_relational_store", "sqlx-extension"] }
+product-os-store = { version = "0.0.50", optional = true, features = ["sqlx_sqlite_relational_store", "sqlx-extension"] }
 
 # TTS backends (optional; enable one or more so you are not locked to a single model)
 espeak-rs = { version = "0.1.9", optional = true }
@@ -203,7 +203,8 @@ all = ["ml-full", "llm", "llm-api", "llm-ollama", "llm-vllm", "llm-sglang", "llm
 
 
 [dev-dependencies]
-product-os-http-body = { version = "0.0.27", default-features = false, features = ["box_body"] }
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
+product-os-http-body = { version = "0.0.28", default-features = false, features = ["box_body"] }
 tokio = { version = "1", features = ["rt", "macros", "time"] }
 tempfile = "3"
 

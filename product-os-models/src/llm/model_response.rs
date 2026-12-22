@@ -853,6 +853,12 @@ impl ModelResponse {
         self
     }
 
+    #[cfg(feature = "llm-api")]
+    pub(crate) fn with_request_origin(mut self, provider: &'static str, operation: &'static str, started: std::time::Instant) -> Self {
+        self.stream_diagnostics.set_request_origin(provider, operation, started);
+        self
+    }
+
     /// Supplies approved request/trace identifiers for response diagnostics.
     #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
     pub fn with_event_context(mut self, context: product_os_log_trace::EventContext) -> Self {
@@ -1357,6 +1363,17 @@ impl ModelResponse {
     pub async fn next_token_full(
         &mut self,
     ) -> Result<(Option<String>, Option<String>, bool), Error> {
+        let result = self.next_token_full_inner().await;
+        if let Ok((response, thinking, done)) = &result {
+            self.stream_diagnostics.observe_output(response.as_deref(), thinking.as_deref(), *done, self.token_usage.as_ref());
+        }
+        result
+    }
+
+    #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+    async fn next_token_full_inner(
+        &mut self,
+    ) -> Result<(Option<String>, Option<String>, bool), Error> {
         #[cfg(feature = "llm-cli")]
         if self.cli_stream.is_some() {
             return self.next_token_full_cli().await;
@@ -1694,6 +1711,20 @@ impl ModelResponse {
     /// Used by vLLM, SGLang, and MAX.
     #[cfg(feature = "llm-api")]
     pub async fn next_token_http_sse(&mut self) -> Result<(Option<String>, bool), Error> {
+        let result = self.next_token_http_sse_inner().await;
+        if let Ok((response, done)) = &result {
+            self.stream_diagnostics.observe_output(
+                response.as_deref(),
+                None,
+                *done,
+                self.token_usage.as_ref(),
+            );
+        }
+        result
+    }
+
+    #[cfg(feature = "llm-api")]
+    async fn next_token_http_sse_inner(&mut self) -> Result<(Option<String>, bool), Error> {
         if let Some(status) = self.http_status.filter(|status| *status >= 400) {
             return Err(self.http_status_failure(status).await);
         }
@@ -2608,6 +2639,8 @@ mod cli_diagnostic_tests {
             .with_event_context(EventContext {
                 request_id: None,
                 trace_id: Some(Identifier([7; 16])),
+                span_id: None,
+                operation_id: None,
             })
     }
 
@@ -2669,6 +2702,8 @@ mod cli_diagnostic_tests {
             runner.set_log_trace(LogTrace::new(capture.clone()).with_context(EventContext {
                 request_id: None,
                 trace_id: Some(Identifier([7; 16])),
+                span_id: None,
+                operation_id: None,
             }));
             let mut model: Box<dyn Model> = Box::new(NoopModel);
             assert!(runner

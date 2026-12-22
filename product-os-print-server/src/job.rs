@@ -330,6 +330,9 @@ impl Job {
         let operation = async {
             self.processing_at = Some(Utc::now());
             self.state = JOB_PROCESSING;
+            let queue_ms = self.processing_at.and_then(|at| {
+                u64::try_from(at.signed_duration_since(self.created_at).num_milliseconds()).ok()
+            });
 
             let data = std::mem::take(&mut self.request_object.data);
             let bytes = data.len() as u64;
@@ -337,9 +340,13 @@ impl Job {
             let result = processor.process(self.id, data).await;
             let duration = started.elapsed().as_millis().min(u64::MAX as u128) as u64;
             match &result {
-                Ok(()) => logging::emit_detail(log_trace, &events::PRINT_JOB_COMPLETED, "processor_completed",
-                    "The configured processor returned success; physical output completion depends on the processor's contract.", "processor", Some(bytes), Some(duration)),
-                Err(error) => logging::emit_error(log_trace, &events::PRINT_JOB_FAILED, error, "processor", Some(bytes), Some(duration)),
+                Ok(()) => logging::emit_job_detail(log_trace, &events::PRINT_JOB_COMPLETED, "processor_completed",
+                    "The configured processor returned success; physical output completion depends on the processor's contract.", "processor", Some(bytes), Some(duration), Some(self.id), queue_ms),
+                Err(error) => {
+                    let (reason, explanation) = logging::error_detail(error);
+                    logging::emit_job_detail(log_trace, &events::PRINT_JOB_FAILED, reason, explanation,
+                        "processor", Some(bytes), Some(duration), Some(self.id), queue_ms);
+                }
             }
             let succeeded = result.is_ok();
             self.done(result);
@@ -393,8 +400,12 @@ impl Job {
         let result = processor.cancel(self.id).await;
         let duration = Some(started.elapsed().as_millis().min(u64::MAX as u128) as u64);
         match &result {
-            Ok(()) => logging::emit_detail(log_trace, &events::JOB_CANCELLED, "processor_cancelled", "The processor cancellation callback succeeded; any physical output already produced cannot be inferred from this result.", "processor_cancel", None, duration),
-            Err(error) => logging::emit_error(log_trace, &events::JOB_CANCELLATION_FAILED, error, "processor_cancel", None, duration),
+            Ok(()) => logging::emit_job_detail(log_trace, &events::JOB_CANCELLED, "processor_cancelled", "The processor cancellation callback succeeded; any physical output already produced cannot be inferred from this result.", "processor_cancel", None, duration, Some(self.id), None),
+            Err(error) => {
+                let (reason, explanation) = logging::error_detail(error);
+                logging::emit_job_detail(log_trace, &events::JOB_CANCELLATION_FAILED, reason, explanation,
+                    "processor_cancel", None, duration, Some(self.id), None);
+            }
         }
         result
     }

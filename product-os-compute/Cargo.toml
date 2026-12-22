@@ -1,6 +1,6 @@
 [package]
 name = "product-os-compute"
-version = "0.0.2"
+version = "0.0.4"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -20,6 +20,7 @@ resolver = "2"
 build = "build.rs"
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 bitflags = "2.9"
 wide = { version = "0.7", default-features = false, optional = true }
 
@@ -28,6 +29,7 @@ bindgen = "0.71"
 cc = "1.2"
 
 [features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
 default = ["runtime", "backend_cpu_simd"]
 
 runtime = []
@@ -67,6 +69,12 @@ required-features = ["backend_cpu_simd"]
 
 # This crate is an independent project, not a member of the parent workspace.
 [workspace]
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }
+
+[dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 
 
 # Compact default artifacts; full symbols remain available through the repository's

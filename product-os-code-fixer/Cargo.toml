@@ -1,6 +1,6 @@
 [package]
 name = "product-os-code-fixer"
-version = "0.0.5"
+version = "0.0.10"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -18,20 +18,19 @@ name = "code-fixer"
 path = "src/main.rs"
 
 [dependencies]
-product-os-request = { version = "0.0.66", default-features = false, features = ["blocking_client"], optional = true }
+product-os-request = { version = "0.0.68", default-features = false, features = ["blocking_client"], optional = true }
 hyper-util = { version = "0.1.20", default-features = false, features = ["client-proxy", "client-proxy-system"], optional = true }
 base64 = { version = "0.22", optional = true }
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls"] }
+product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_tls"] }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tracing = "0.1"
-product-os-log-trace = { version = "0.0.8" }
-product-os-log-trace-tracing = { version = "0.0.7" }
+product-os-log-trace = { features = ["tracing"], version = "0.0.10" }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 thiserror = "1.0"
 toml = "0.8"
-product-os-model-sandbox = { version = "0.2.5", optional = true, default-features = false }
+product-os-model-sandbox = { version = "0.3.4", optional = true, default-features = false }
 notify = { version = "6", optional = true }
 
 [features]
@@ -69,10 +68,10 @@ panic = "abort"
 incremental = false
 
 [patch.crates-io]
+product-os-code-fixer = { path = "." }
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-log-trace-tracing = { path = "../product-os-log-trace-tracing" }
 product-os-model-sandbox = { path = "../product-os-model-sandbox" }
 product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }

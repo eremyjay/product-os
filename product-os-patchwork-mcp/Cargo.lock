@@ -556,8 +556,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-log-trace"
+version = "0.0.10"
+dependencies = [
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "product-os-patchwork"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "libc",
  "rusqlite",
@@ -572,9 +580,10 @@ dependencies = [
 
 [[package]]
 name = "product-os-patchwork-mcp"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "libc",
+ "product-os-log-trace",
  "product-os-patchwork",
  "product-os-vcs-client",
  "rmcp",
@@ -589,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vcs-client"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "libc",
  "product-os-patchwork",

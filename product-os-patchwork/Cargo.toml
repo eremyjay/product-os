@@ -1,6 +1,6 @@
 [package]
 name = "product-os-patchwork"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.89"
 description = "Native local version control for parallel, agent-driven work"
@@ -12,6 +12,7 @@ license = "Apache-2.0"
 exclude = ["deploy/**/data/**", "**/target/**", "**/__pycache__/**", "**/.env", "**/ssh_host_*_key"]
 
 [features]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/std"]
 default = []
 git-shim = []
 benchmark-brotli = ["dep:brotli"]
@@ -35,6 +36,7 @@ path = "benchmarks/codec_benchmark.rs"
 required-features = ["benchmark-brotli"]
 
 [dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 libc = "0.2"
 rusqlite = { version = "0.41.1", features = ["bundled", "fallible_uint"] }
 serde = { version = "1", features = ["derive"] }
@@ -56,4 +58,8 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
 tempfile = "3"
+
+[patch.crates-io]
+product-os-log-trace = { path = "../product-os-log-trace" }

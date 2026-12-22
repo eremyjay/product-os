@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay"
-version = "0.0.8"
+version = "0.0.13"
 authors = ["Jeremy de Oliveira-Kumar <eremyj@gmail.com>"]
 edition = "2021"
 rust-version = "1.85"
@@ -32,21 +32,22 @@ unsafe_code = "forbid"
 all = "deny"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.8", default-features = false }
+product-os-log-trace = { version = "0.0.10", default-features = false }
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 serde = { version = "1", default-features = false, features = ["derive", "std"] }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 sha2 = { version = "0.10", default-features = false }
 sha1 = { version = "0.10", default-features = false }
 hmac = { version = "0.12", default-features = false }
-product-os-vm = { version = "0.0.7" }
+product-os-vm = { version = "0.0.9" }
 thiserror = { version = "2", default-features = false }
 axum = { version = "0.8", default-features = false, features = ["ws", "json", "http1", "http2"], optional = true }
 futures-util = "0.3"
 tokio = { version = "1", features = ["sync", "net", "time", "rt-multi-thread", "macros"] }
-product-os-router = { version = "0.0.54", default-features = false, optional = true }
+product-os-router = { version = "0.1.3", default-features = false, optional = true }
 
 [dev-dependencies]
+product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
 http-body-util = "0.1"
 hyper = { version = "1", default-features = false, features = ["client", "http2"] }
 hyper-util = { version = "0.1", default-features = false, features = ["tokio", "server-auto", "http2"] }
@@ -66,10 +67,14 @@ panic = "abort"
 incremental = false
 
 [patch.crates-io]
+product-os-relay = { path = "." }
+product-os-flow = { path = "../product-os-flow" }
+product-os-router = { path = "../product-os-router" }
+product-os-server = { path = "../product-os-server" }
+
 product-os-http = { path = "../product-os-http" }
 product-os-http-body = { path = "../product-os-http-body" }
 product-os-request = { path = "../product-os-request" }
 product-os-security = { path = "../product-os-security" }
 product-os-log-trace = { path = "../product-os-log-trace" }
 product-os-vm = { path = "../product-os-vm" }
-product-os-router = { path = "../product-os-router" }

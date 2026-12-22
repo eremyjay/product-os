@@ -265,6 +265,14 @@ async fn internal_setup_site_content(
     store: Arc<ProductOSRelationalStore>,
     log_trace: &LogTrace,
 ) -> Result<(), ProductOSStoreError> {
+    // Each import gets its own operation ID while retaining the host's trace context.
+    let scoped_trace = log_trace.clone().with_context(product_os_log_trace::EventContext {
+        operation_id: Some(product_os_log_trace::Identifier(*uuid::Uuid::new_v4().as_bytes())),
+        ..Default::default()
+    });
+    let log_trace = &scoped_trace;
+    let mut stages = logging::ImportStages::new(log_trace);
+    stages.enter("site");
     let mut random_generator = RandomGenerator::new(None);
 
     // Create default site entry
@@ -282,7 +290,6 @@ async fn internal_setup_site_content(
             Action::DoNothingIfExists,
         ))
         .await
-        .map(|_| logging::emit_stage(log_trace, "site"))
         .map_err(|e| {
             logging::store_failed(log_trace, &events::CONTENT_WRITE_FAILED, "site_write", &e);
             e
@@ -292,7 +299,7 @@ async fn internal_setup_site_content(
     let root_path = &content_setup_config.base_path;
 
     // Add templates
-    logging::emit_stage(log_trace, "templates");
+    stages.enter("templates");
     crate::templates::add_templates_to_database_with_log_trace(
         store.clone(),
         content_setup_config.add_templates,
@@ -305,7 +312,7 @@ async fn internal_setup_site_content(
         })?;
 
     // Add JavaScript files
-    logging::emit_stage(log_trace, "javascript");
+    stages.enter("javascript");
     crate::assets::add_files_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -323,7 +330,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add CSS files
-    logging::emit_stage(log_trace, "stylesheet");
+    stages.enter("stylesheet");
     crate::assets::add_files_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -341,7 +348,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add fonts
-    logging::emit_stage(log_trace, "fonts");
+    stages.enter("fonts");
     crate::assets::add_files_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -359,7 +366,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add images
-    logging::emit_stage(log_trace, "images");
+    stages.enter("images");
     crate::assets::add_files_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -377,7 +384,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add general files
-    logging::emit_stage(log_trace, "files");
+    stages.enter("files");
     crate::assets::add_files_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -395,7 +402,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add error pages
-    logging::emit_stage(log_trace, "error_pages");
+    stages.enter("error_pages");
     crate::content::add_content_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -414,7 +421,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add views
-    logging::emit_stage(log_trace, "views");
+    stages.enter("views");
     crate::content::add_content_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -433,7 +440,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add applets
-    logging::emit_stage(log_trace, "applets");
+    stages.enter("applets");
     crate::content::add_content_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -452,7 +459,7 @@ async fn internal_setup_site_content(
     })?;
 
     // Add CMS content
-    logging::emit_stage(log_trace, "cms");
+    stages.enter("cms");
     crate::content::add_content_to_database_with_log_trace(
         store.clone(),
         &mut random_generator,
@@ -470,6 +477,7 @@ async fn internal_setup_site_content(
         e
     })?;
 
+    stages.finish_current(true);
     logging::emit_stage(log_trace, "complete");
     logging::emit(log_trace, &events::CONTENT_SETUP_COMPLETED);
     Ok(())

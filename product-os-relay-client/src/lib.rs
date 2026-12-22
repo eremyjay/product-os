@@ -7,6 +7,10 @@
 //! enrollment credential lifecycle and emits only typed relay protocol frames.
 
 mod gateway_endpoints;
+#[cfg(feature = "observability")]
+mod observability;
+#[cfg(feature = "observability")]
+pub use observability::ObservedNativeRequestExecutor;
 
 pub use gateway_endpoints::{GatewayEndpoint, GatewayEndpointSet};
 

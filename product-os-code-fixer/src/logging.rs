@@ -3,7 +3,7 @@ use product_os_log_trace::{
     Event, EventCode, EventDescriptor, EventField, Explanation, FieldDescriptor, FieldValue,
     LogTrace,
 };
-use product_os_log_trace_tracing::{EventLevel, EventPolicy, TracingEventHook};
+use product_os_log_trace::tracing::{EventLevel, EventPolicy, TracingEventHook};
 use std::sync::{Arc, OnceLock};
 
 const FIELDS: &[FieldDescriptor] = &[
@@ -142,8 +142,8 @@ pub(crate) fn log_trace() -> &'static LogTrace {
 }
 
 /// Keep this guard alive for the entire command, including error returns.
-pub(crate) fn start_dispatch_monitor() -> product_os_log_trace_tracing::DispatchMonitor {
-    product_os_log_trace_tracing::DispatchMonitor::start(
+pub(crate) fn start_dispatch_monitor() -> product_os_log_trace::tracing::DispatchMonitor {
+    product_os_log_trace::tracing::DispatchMonitor::start(
         "product_os_code_fixer",
         Arc::clone(&observed_trace().1),
         std::time::Duration::from_secs(60),
@@ -263,7 +263,7 @@ mod tests {
             &BASELINE_FINISHED,
             &OPERATION_FAILED,
         ] {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
                 policy(descriptor.code.as_str()),
                 &[],
@@ -271,12 +271,12 @@ mod tests {
             .unwrap();
         }
         #[cfg(feature = "watch")]
-        product_os_log_trace_tracing::validate_policy_coverage(
+        product_os_log_trace::tracing::validate_policy_coverage(
             &WATCH_LIFECYCLE, policy(WATCH_LIFECYCLE.code.as_str()), &[],
         ).unwrap();
         #[cfg(feature = "sandbox")]
         for descriptor in product_os_model_sandbox::events::ALL {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
                 policy(descriptor.code.as_str()),
                 &[],

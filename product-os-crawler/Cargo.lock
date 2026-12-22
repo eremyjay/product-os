@@ -2904,7 +2904,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "bytes",
  "chrono",
@@ -2914,7 +2914,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.17"
+version = "0.0.22"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2923,7 +2923,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-browser"
-version = "0.0.46"
+version = "0.0.51"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2964,7 +2964,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.39"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -2977,7 +2977,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.40"
+version = "0.0.45"
 dependencies = [
  "chrono",
  "cron",
@@ -3001,7 +3001,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.48"
+version = "0.0.49"
 dependencies = [
  "serde",
  "serde_json",
@@ -3009,7 +3009,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.16"
+version = "0.0.21"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -3018,7 +3018,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-crawler"
-version = "0.0.23"
+version = "0.0.28"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3027,7 +3027,6 @@ dependencies = [
  "product-os-capabilities",
  "product-os-configuration",
  "product-os-log-trace",
- "product-os-log-trace-tracing",
  "product-os-proxy",
  "product-os-random",
  "product-os-request",
@@ -3049,15 +3048,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-flow"
+version = "0.0.7"
+dependencies = [
+ "async-trait",
+ "futures-core",
+ "futures-sink",
+ "futures-util",
+ "headers",
+ "hyper-tungstenite 0.15.0",
+ "memchr",
+ "pin-project",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "simd-json",
+ "smallvec",
+ "tokio",
+ "tokio-tungstenite 0.24.0",
+ "tower",
+ "tower-layer",
+ "tower-service",
+]
+
+[[package]]
 name = "product-os-http"
-version = "0.0.12"
+version = "0.0.13"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "axum-core",
  "bytes",
@@ -3077,29 +3105,22 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "serde_json",
  "tracing",
 ]
 
 [[package]]
-name = "product-os-log-trace-tracing"
-version = "0.0.7"
-dependencies = [
- "product-os-log-trace",
-]
-
-[[package]]
 name = "product-os-net"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-net",
 ]
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.31"
+version = "0.0.39"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3123,7 +3144,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.27"
+version = "0.0.32"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -3165,14 +3186,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.34"
+version = "0.0.35"
 dependencies = [
  "rand 0.8.6",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.66"
+version = "0.0.68"
 dependencies = [
  "async-compression",
  "base64 0.22.1",
@@ -3202,7 +3223,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.0.54"
+version = "0.1.3"
 dependencies = [
  "async-trait",
  "axum",
@@ -3215,6 +3236,7 @@ dependencies = [
  "memchr",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
@@ -3234,7 +3256,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -3258,7 +3280,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.0.65"
+version = "0.1.4"
 dependencies = [
  "axum",
  "hyper",
@@ -3270,6 +3292,7 @@ dependencies = [
  "product-os-authentication",
  "product-os-configuration",
  "product-os-content",
+ "product-os-flow",
  "product-os-http-body",
  "product-os-log-trace",
  "product-os-net",
@@ -3288,7 +3311,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.23"
+version = "0.0.28"
 dependencies = [
  "cfg-if",
  "hex",
@@ -3300,7 +3323,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.48"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
@@ -3318,7 +3341,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.12"
+version = "0.0.14"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3327,14 +3350,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "no-std-compat",
 ]
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.39"
+version = "0.0.41"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
@@ -3348,7 +3371,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.12"
+version = "0.0.14"
 dependencies = [
  "product-os-configuration",
  "product-os-log-trace",
@@ -3357,6 +3380,7 @@ dependencies = [
  "product-os-utilities",
  "serde",
  "tokio",
+ "uuid",
  "walkdir",
  "zip",
 ]

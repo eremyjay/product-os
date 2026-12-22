@@ -31,6 +31,8 @@ use std::sync::Mutex;
 #[cfg(all(feature = "visual-chrome", unix))]
 mod visual_console;
 
+mod observability;
+
 /// Validated, non-secret VM relay configuration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Configuration {
@@ -1069,13 +1071,13 @@ fn run() -> Result<(), Error> {
         "vm-attach-admission-serve" => vm_attach_admission_serve(&mut arguments),
         "vm-console-doctor" => vm_console_doctor(&mut arguments),
         "runtime-probe" => runtime_probe(&mut arguments),
-        "mission-provision" => mission_provision(&mut arguments),
-        "mission-status" => mission_status(&mut arguments),
-        "mission-freeze" => mission_freeze(&mut arguments),
-        "mission-resume" => mission_resume(&mut arguments),
-        "mission-save" => mission_save(&mut arguments),
-        "mission-teardown" => mission_teardown(&mut arguments),
-        "mission-exec" => mission_exec(&mut arguments),
+        "mission-provision" => observability::run("provision", |stage| mission_provision(&mut arguments, stage)),
+        "mission-status" => observability::run("status", |stage| mission_status(&mut arguments, stage)),
+        "mission-freeze" => observability::run("freeze", |stage| mission_freeze(&mut arguments, stage)),
+        "mission-resume" => observability::run("resume", |stage| mission_resume(&mut arguments, stage)),
+        "mission-save" => observability::run("save", |stage| mission_save(&mut arguments, stage)),
+        "mission-teardown" => observability::run("teardown", |stage| mission_teardown(&mut arguments, stage)),
+        "mission-exec" => observability::run("execute", |stage| mission_exec(&mut arguments, stage)),
         #[cfg(all(feature = "visual-chrome", unix))]
         "visual-console-serve" => visual_console::serve(&mut arguments),
         #[cfg(feature = "visual-chrome")]
@@ -1144,16 +1146,10 @@ struct RuntimeProbe {
 /// Arguments are a bounded Mission ID, template ID, canonical workspace, and
 /// optional runtime preference. No argument can select an arbitrary image or
 /// shell command.
-fn mission_provision(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new(
-                    "product_os.vm.mission_provision", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn mission_provision(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
+        *stage = "validate";
         let id = required_argument(arguments, "Mission workload ID")?;
         validate_vm_id(&id)?;
         let template_id = required_argument(arguments, "Mission workload template")?;
@@ -1161,6 +1157,7 @@ fn mission_provision(arguments: &mut impl Iterator<Item = String>) -> Result<(),
         let workspace = PathBuf::from(required_argument(arguments, "Mission workspace")?);
         let preference = arguments.next().unwrap_or_else(|| "auto".to_owned());
         no_extra_arguments(arguments)?;
+        *stage = "prepare";
         let template = mission_template(&template_id)?;
         let runtime = ComposeRuntime::detect_with_preference(&preference.trim().to_ascii_lowercase())?;
         let store = MissionWorkloadStore::open()?;
@@ -1182,6 +1179,7 @@ fn mission_provision(arguments: &mut impl Iterator<Item = String>) -> Result<(),
             command.args(["--env", &format!("{name}={value}")]);
         }
         command.arg(&template.image).args(&template.command);
+        *stage = "provision";
         let output = command.output().map_err(|error| {
             Error::new(
                 error.kind(),
@@ -1209,6 +1207,7 @@ fn mission_provision(arguments: &mut impl Iterator<Item = String>) -> Result<(),
             lifecycle: MissionWorkloadLifecycle::Running,
             saved_image: None,
         };
+        *stage = "persist";
         if let Err(error) = store.create(&record) {
             let _ = runtime
                 .oci_command()
@@ -1227,17 +1226,7 @@ fn mission_provision(arguments: &mut impl Iterator<Item = String>) -> Result<(),
         print_mission_workload_status(&record);
         Ok(())
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() {
-            product_os_log_trace::spans::SpanOutcome::Completed
-        } else {
-            product_os_log_trace::spans::SpanOutcome::Failed
-        });
-        result
+        operation()
     }
 
 /// Selects a host bind mount by default. A controller co-located in a Docker
@@ -1281,7 +1270,8 @@ fn mission_workspace_mount(
 }
 
 /// Shows the durable redacted record for an isolated Mission workload.
-fn mission_status(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
+fn mission_status(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
+    *stage = "load";
     let id = required_argument(arguments, "Mission workload ID")?;
     no_extra_arguments(arguments)?;
     let record = MissionWorkloadStore::open()?.load(&id)?;
@@ -1290,16 +1280,10 @@ fn mission_status(arguments: &mut impl Iterator<Item = String>) -> Result<(), Er
 }
 
 /// Freezes a running workload without destroying its writable layer.
-fn mission_freeze(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new(
-                    "product_os.vm.mission_freeze", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn mission_freeze(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
+        *stage = "validate";
         let id = required_argument(arguments, "Mission workload ID")?;
         no_extra_arguments(arguments)?;
         let store = MissionWorkloadStore::open()?;
@@ -1307,6 +1291,7 @@ fn mission_freeze(arguments: &mut impl Iterator<Item = String>) -> Result<(), Er
         if record.lifecycle != MissionWorkloadLifecycle::Running {
             return Err(invalid("only a running Mission workload can be frozen"));
         }
+        *stage = "freeze";
         mission_runtime(&record)?
             .oci_command()
             .args(["pause", &record.container_name])
@@ -1324,34 +1309,19 @@ fn mission_freeze(arguments: &mut impl Iterator<Item = String>) -> Result<(), Er
                     .ok_or_else(|| Error::other("could not freeze Mission workload"))
             })?;
         record.lifecycle = MissionWorkloadLifecycle::Frozen;
+        *stage = "persist";
         store.save(&record)?;
         print_mission_workload_status(&record);
         Ok(())
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() {
-            product_os_log_trace::spans::SpanOutcome::Completed
-        } else {
-            product_os_log_trace::spans::SpanOutcome::Failed
-        });
-        result
+        operation()
     }
 
 /// Resumes a workload previously frozen by [`mission_freeze`].
-fn mission_resume(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new(
-                    "product_os.vm.mission_resume", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn mission_resume(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
+        *stage = "validate";
         let id = required_argument(arguments, "Mission workload ID")?;
         no_extra_arguments(arguments)?;
         let store = MissionWorkloadStore::open()?;
@@ -1359,6 +1329,7 @@ fn mission_resume(arguments: &mut impl Iterator<Item = String>) -> Result<(), Er
         if record.lifecycle != MissionWorkloadLifecycle::Frozen {
             return Err(invalid("only a frozen Mission workload can be resumed"));
         }
+        *stage = "resume";
         mission_runtime(&record)?
             .oci_command()
             .args(["unpause", &record.container_name])
@@ -1376,35 +1347,20 @@ fn mission_resume(arguments: &mut impl Iterator<Item = String>) -> Result<(), Er
                     .ok_or_else(|| Error::other("could not resume Mission workload"))
             })?;
         record.lifecycle = MissionWorkloadLifecycle::Running;
+        *stage = "persist";
         store.save(&record)?;
         print_mission_workload_status(&record);
         Ok(())
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() {
-            product_os_log_trace::spans::SpanOutcome::Completed
-        } else {
-            product_os_log_trace::spans::SpanOutcome::Failed
-        });
-        result
+        operation()
     }
 
 /// Commits the workload's writable layer to a local image and removes the
 /// container. This provides the requested save/store-and-remove lifecycle.
-fn mission_save(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new(
-                    "product_os.vm.mission_save", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn mission_save(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
+        *stage = "validate";
         let id = required_argument(arguments, "Mission workload ID")?;
         no_extra_arguments(arguments)?;
         let store = MissionWorkloadStore::open()?;
@@ -1417,6 +1373,7 @@ fn mission_save(arguments: &mut impl Iterator<Item = String>) -> Result<(), Erro
                 "only a running or frozen Mission workload can be saved",
             ));
         }
+        *stage = "save";
         let runtime = mission_runtime(&record)?;
         let image = format!("product-os-mission-saved:{id}");
         command_success(
@@ -1433,27 +1390,19 @@ fn mission_save(arguments: &mut impl Iterator<Item = String>) -> Result<(), Erro
         )?;
         record.lifecycle = MissionWorkloadLifecycle::Saved;
         record.saved_image = Some(image);
+        *stage = "persist";
         store.save(&record)?;
         print_mission_workload_status(&record);
         Ok(())
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() {
-            product_os_log_trace::spans::SpanOutcome::Completed
-        } else {
-            product_os_log_trace::spans::SpanOutcome::Failed
-        });
-        result
+        operation()
     }
 
 /// Runs the fixed worker entrypoint in an already-provisioned Mission
 /// workload. The only caller-controlled value is a bounded base64url dispatch
 /// envelope; it is passed as data, never interpreted as a shell command.
-fn mission_exec(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
+fn mission_exec(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
+    *stage = "validate";
     let id = required_argument(arguments, "Mission workload ID")?;
     let payload = required_argument(arguments, "Mission worker payload")?;
     no_extra_arguments(arguments)?;
@@ -1472,6 +1421,7 @@ fn mission_exec(arguments: &mut impl Iterator<Item = String>) -> Result<(), Erro
             "only a running Mission workload can execute a worker cycle",
         ));
     }
+    *stage = "execute";
     let output = mission_runtime(&record)?
         .oci_command()
         .args([
@@ -1497,16 +1447,10 @@ fn mission_exec(arguments: &mut impl Iterator<Item = String>) -> Result<(), Erro
 }
 
 /// Stops and removes an isolated workload, retaining only its lifecycle receipt.
-fn mission_teardown(arguments: &mut impl Iterator<Item = String>) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new(
-                    "product_os.vm.mission_teardown", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn mission_teardown(arguments: &mut impl Iterator<Item = String>, stage: &mut &'static str) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
+        *stage = "validate";
         let id = required_argument(arguments, "Mission workload ID")?;
         no_extra_arguments(arguments)?;
         let store = MissionWorkloadStore::open()?;
@@ -1517,6 +1461,7 @@ fn mission_teardown(arguments: &mut impl Iterator<Item = String>) -> Result<(), 
         ) {
             return Err(invalid("Mission workload is already removed"));
         }
+        *stage = "teardown";
         command_success(
             mission_runtime(&record)?
                 .oci_command()
@@ -1532,21 +1477,12 @@ fn mission_teardown(arguments: &mut impl Iterator<Item = String>) -> Result<(), 
             )?;
         }
         record.lifecycle = MissionWorkloadLifecycle::Removed;
+        *stage = "persist";
         store.save(&record)?;
         print_mission_workload_status(&record);
         Ok(())
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() {
-            product_os_log_trace::spans::SpanOutcome::Completed
-        } else {
-            product_os_log_trace::spans::SpanOutcome::Failed
-        });
-        result
+        operation()
     }
 
 fn mission_template(id: &str) -> Result<MissionWorkloadTemplate, Error> {

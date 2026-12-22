@@ -1,6 +1,6 @@
 [package]
 name = "product-os-vm"
-version = "0.0.7"
+version = "0.0.9"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -14,15 +14,16 @@ keywords = ["product-os", "virtual-machine", "isolation", "networking"]
 categories = ["command-line-utilities", "network-programming"]
 exclude = [".DS_Store", "target/"]
 [features]
-distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]
+observability = ["dep:product-os-log-trace", "product-os-log-trace/tracing"]
+distributed-tracing = ["observability", "product-os-log-trace/opentelemetry"]
 # Keeps the browser demonstration separate from the application-neutral relay
 # workload runtime. It is intentionally opt-in.
 visual-chrome = []
 
 [dependencies]
-product-os-log-trace = { version = "0.0.8", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
 base64 = "0.22"
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_jwt"] }
+product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_jwt"] }
 serde = { version = "1", default-features = false, features = ["derive", "std"] }
 serde_json = "1"
 sha1 = "0.10"

@@ -19491,3 +19491,5 @@ mod tests {
         ));
     }
 }
+#[cfg(feature = "observability")]
+mod observability;

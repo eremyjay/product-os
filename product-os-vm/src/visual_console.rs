@@ -69,13 +69,14 @@ pub(crate) fn serve(arguments: &mut impl Iterator<Item = String>) -> Result<(), 
     Ok(())
 }
 
-fn serve_client(mut console: UnixStream) -> Result<(), Error> {
-        #[cfg(feature = "distributed-tracing")]
-        let span = {
-            static DESCRIPTOR: product_os_log_trace::spans::SpanDescriptor =
-                product_os_log_trace::spans::SpanDescriptor::new("product_os.vm.visual_console_session", product_os_log_trace::spans::SpanKind::Internal, &[]);
-            product_os_log_trace::opentelemetry::start_span(&DESCRIPTOR)
-        };
+fn serve_client(console: UnixStream) -> Result<(), Error> {
+    crate::observability::run("console", |stage| {
+        *stage = "console";
+        serve_client_inner(console)
+    })
+}
+
+fn serve_client_inner(mut console: UnixStream) -> Result<(), Error> {
         #[allow(unused_mut)]
         let mut operation = || {
         console.set_nonblocking(true)?;
@@ -103,13 +104,7 @@ fn serve_client(mut console: UnixStream) -> Result<(), Error> {
             thread::sleep(Duration::from_millis(10));
         }
         };
-        #[cfg(feature = "distributed-tracing")]
-        let result = span.in_scope(operation);
-        #[cfg(not(feature = "distributed-tracing"))]
-        let result = operation();
-        #[cfg(feature = "distributed-tracing")]
-        span.end(if result.is_ok() { product_os_log_trace::spans::SpanOutcome::Completed } else { product_os_log_trace::spans::SpanOutcome::Failed });
-        result
+        operation()
     }
 
 fn fill(stream: &mut UnixStream, received: &mut Vec<u8>) -> Result<(), Error> {

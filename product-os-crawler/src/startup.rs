@@ -263,7 +263,7 @@ pub(crate) mod tests {
         assert_eq!(field(&failed.1, "cause_reason"), Some("browser_timeout"));
         assert_eq!(field(&failed.1, "browser_index"), Some("1"));
         assert_eq!(field(&failed.1, "timeout_ms"), None); // No initialization deadline is imposed.
-        use product_os_log_trace_tracing::{product_os_crawler_default_policy, EventLevel};
+        use product_os_log_trace::tracing::{product_os_crawler_default_policy, EventLevel};
         for (descriptor, level) in [
             (&crate::events::STARTUP_PROGRESS, EventLevel::Debug),
             (&crate::events::STARTUP_RETURNED, EventLevel::Info),
@@ -272,9 +272,9 @@ pub(crate) mod tests {
             (&crate::events::STARTUP_INTERRUPTED, EventLevel::Info),
             (&crate::events::STARTUP_PANICKED, EventLevel::Error),
         ] {
-            product_os_log_trace_tracing::validate_policy_coverage(
+            product_os_log_trace::tracing::validate_policy_coverage(
                 descriptor,
-                product_os_log_trace_tracing::product_os_server_default_policy(
+                product_os_log_trace::tracing::product_os_server_default_policy(
                     descriptor.code.as_str(),
                 ),
                 &[],

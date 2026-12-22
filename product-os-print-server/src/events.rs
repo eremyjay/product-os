@@ -12,7 +12,17 @@ const DETAIL_FIELDS: &[FieldDescriptor] = &[
         "Document bytes supplied to the processor, when known.",
     ),
     FieldDescriptor::duration_ms("duration_ms", "Elapsed operation time, when measured."),
+    FieldDescriptor::count("job_id", "Job identifier scoped to this printer instance."),
+    FieldDescriptor::duration_ms("queue_ms", "Time from job creation to processing, when known."),
 ];
+
+/// Printer discovery registration failed.
+pub static DISCOVERY_FAILED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.print_server.discovery.failed"),
+    "Printer discovery registration failed.",
+    "When the local printer advertisement could not be registered.",
+    DETAIL_FIELDS,
+).with_outcome(product_os_log_trace::EventOutcome::Failed);
 
 pub static REQUEST_RECEIVED: EventDescriptor = EventDescriptor::new(
     EventCode::new("product_os.print_server.request.received"),
@@ -92,6 +102,7 @@ pub static JOB_CANCELLATION_FAILED: EventDescriptor = EventDescriptor::new(
 .with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
 pub static ALL: &[&EventDescriptor] = &[
+    &DISCOVERY_FAILED,
     &REQUEST_RECEIVED,
     &REQUEST_REJECTED,
     &REQUEST_FAILED,
@@ -104,3 +115,22 @@ pub static ALL: &[&EventDescriptor] = &[
     &JOB_CANCELLED,
     &JOB_CANCELLATION_FAILED,
 ];
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

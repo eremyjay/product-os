@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.8"
+version = "0.0.10"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.74"
 dependencies = [
  "aws-lc-rs",
  "no-std-compat",
@@ -278,7 +278,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.7"
+version = "0.0.9"
 dependencies = [
  "base64",
  "product-os-log-trace",

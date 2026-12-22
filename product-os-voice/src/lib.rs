@@ -134,3 +134,7 @@ pub fn create_engine(
 ) -> Result<std::sync::Arc<dyn VoiceEngine>, VoiceError> {
     backends::create_engine(name, config)
 }
+#[cfg(feature = "observability")]
+mod observability;
+#[cfg(feature = "observability")]
+pub use observability::{create_engine_with_log_trace, ObservedVoiceEngine};

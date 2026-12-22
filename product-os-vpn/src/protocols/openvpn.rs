@@ -39,6 +39,10 @@ pub(crate) fn resolve_path(path: &str) -> PathBuf {
 }
 
 impl OpenVPN {
+    pub(crate) fn set_log_trace(&mut self, trace: LogTrace) {
+        self.log_trace = trace;
+    }
+
     pub fn new_with_log_trace(
         config: String,
         creds: String,

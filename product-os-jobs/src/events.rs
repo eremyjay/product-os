@@ -74,5 +74,32 @@ pub static PANICKED: EventDescriptor = EventDescriptor::new(
     FIELDS,
 )
 .with_outcome(::product_os_log_trace::EventOutcome::Failed);
+/// A scheduler operation ended before its result was observed.
+pub static INTERRUPTED: EventDescriptor = EventDescriptor::new(
+    EventCode::new("product_os.jobs.operation.interrupted"),
+    "Scheduler operation interrupted",
+    "The operation ended before returning and its effects may be unconfirmed.",
+    FIELDS,
+)
+.with_outcome(::product_os_log_trace::EventOutcome::Interrupted);
 /// All scheduler operation descriptors.
-pub static ALL: &[&EventDescriptor] = &[&COMPLETED, &FAILED, &PANICKED];
+pub static ALL: &[&EventDescriptor] = &[&COMPLETED, &FAILED, &PANICKED, &INTERRUPTED];
+
+
+#[cfg(test)]
+mod observability_policy_contract {
+    use super::*;
+    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+
+    #[test]
+    fn shared_policy_covers_compiled_descriptors() {
+        for manifest in [ALL] {
+            for descriptor in manifest {
+                let suppressions = &[];
+                let policy = product_os_server_default_policy(descriptor.code.as_str());
+                let result = validate_policy_coverage(descriptor, policy, suppressions);
+                assert!(result.is_ok(), "{}: {result:?}", descriptor.code.as_str());
+            }
+        }
+    }
+}

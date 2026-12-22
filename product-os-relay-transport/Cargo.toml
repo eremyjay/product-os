@@ -1,0 +1,59 @@
+[package]
+name = "product-os-relay-transport"
+version = "0.1.1"
+edition = "2021"
+rust-version = "1.88"
+description = "Authenticated QUIC streams and datagrams for Product OS Relay."
+documentation = "https://docs.rs/product-os-relay-transport"
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os"
+repository = "https://github.com/eremyjay/product-os"
+license = "AGPL-3.0-only"
+keywords = ["quic", "relay", "networking", "transport"]
+categories = ["network-programming", "asynchronous"]
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"
+
+[dependencies]
+product-os-log-trace = { version = "0.0.6", default-features = false, optional = true }
+base64 = { version = "0.22", default-features = false, features = ["alloc"] }
+bytes = "1"
+product-os-relay = { version = "0.0.9" }
+product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls", "public_private_sign_verify", "quantum_jwt"] }
+quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+turn-client-proto = "0.7.2"
+rustls-pki-types = "1"
+rustls = { version = "0.23.44", default-features = false, features = ["aws_lc_rs", "std"] }
+serde = { version = "1", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1", default-features = false, features = ["std"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+x509-parser = "0.16"
+
+[dev-dependencies]
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+futures-util = "0.3"
+http = "1"
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem"] }
+webpki-roots = "1"
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false
+
+[features]
+distributed-tracing = ["dep:product-os-log-trace", "product-os-log-trace/opentelemetry"]

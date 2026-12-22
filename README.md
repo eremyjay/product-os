@@ -181,6 +181,7 @@ Each link opens the crate directory, where you can find its README, manifest, so
 | [`product-os-proxy`](product-os-proxy/) | HTTP proxy server with optional VPN integration. |
 | [`product-os-relay`](product-os-relay/) | Relay contracts and gateway with integrated TURN/STUN support. |
 | [`product-os-relay-client`](product-os-relay-client/) | Native relay client and transport. |
+| [`product-os-relay-transport`](product-os-relay-transport/) | Authenticated QUIC streams and datagrams for relay peers. |
 | [`product-os-urlencoding`](product-os-urlencoding/) | RFC 3986 percent-encoding and decoding. |
 | [`product-os-usb-mitm`](product-os-usb-mitm/) | Experimental Linux USB gadget testing for printing and data transfer. |
 | [`product-os-vm`](product-os-vm/) | Isolated Linux workloads with Product OS Relay integration. |

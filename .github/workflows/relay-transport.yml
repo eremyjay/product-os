@@ -1,0 +1,44 @@
+name: Relay transport
+
+on:
+  push:
+    paths:
+      - 'product-os-relay-transport/**'
+      - '.github/workflows/relay-transport.yml'
+  pull_request:
+    paths:
+      - 'product-os-relay-transport/**'
+      - '.github/workflows/relay-transport.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  msrv:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-os-relay-transport
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.88.0
+      - run: cargo check --release --locked --all-targets --all-features
+  release-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-os-relay-transport
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --check
+      - run: cargo test --release --locked --all-features
+      - run: cargo clippy --release --locked --all-targets --all-features
+      - run: cargo doc --release --locked --no-deps --all-features
+      - run: cargo package --no-verify --locked
+      - run: |
+          mkdir -p "$RUNNER_TEMP/relay-transport-package"
+          tar -xzf target/package/product-os-relay-transport-0.1.1.crate -C "$RUNNER_TEMP/relay-transport-package"
+          cargo check --release --locked --all-targets --all-features --manifest-path "$RUNNER_TEMP/relay-transport-package/product-os-relay-transport-0.1.1/Cargo.toml"

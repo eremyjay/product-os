@@ -1,6 +1,6 @@
 [package]
 name = "product-os-vpn"
-version = "0.0.14"
+version = "0.0.15"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-request.
@@ -15,6 +15,7 @@ categories = ["network-programming", "api-bindings"]
 resolver = "2"
 
 [dependencies]
+uuid = { version = "1.12.1", features = ["v4"] }
 walkdir = "2.5"
 product-os-log-trace = { version = "0.0.10" }
 tokio = { version = "1.43.0", features = ["rt", "rt-multi-thread", "sync", "time", "process", "io-util"], default-features = false }

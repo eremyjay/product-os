@@ -1,6 +1,6 @@
 [package]
 name = "product-os-print-server"
-version = "0.0.15"
+version = "0.0.16"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-capabilities.
@@ -99,7 +99,7 @@ serde-support = []
 job-naming = []
 
 [package.metadata.docs.rs]
-all-features = true
+features = ["distributed-tracing"]
 rustdoc-args = ["--cfg", "docsrs"]
 
 

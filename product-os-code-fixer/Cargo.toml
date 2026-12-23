@@ -1,6 +1,6 @@
 [package]
 name = "product-os-code-fixer"
-version = "0.0.10"
+version = "0.0.11"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"

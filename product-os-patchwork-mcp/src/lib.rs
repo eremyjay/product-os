@@ -20,7 +20,9 @@ pub async fn serve_stdio() -> Result<(), Box<dyn std::error::Error>> {
 
 /// Serve MCP with a host-owned tool observation hook.
 #[cfg(feature = "observability")]
-pub async fn serve_stdio_with_log_trace(trace: product_os_log_trace::LogTrace) -> Result<(), Box<dyn std::error::Error>> {
+pub async fn serve_stdio_with_log_trace(
+    trace: product_os_log_trace::LogTrace,
+) -> Result<(), Box<dyn std::error::Error>> {
     let config = config::Config::from_environment().map_err(std::io::Error::other)?;
     serve_with_api(api::PatchworkApi::new(config).with_log_trace(trace)).await
 }

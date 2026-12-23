@@ -9,10 +9,10 @@ mod discovery;
 mod dual;
 mod git;
 mod install;
-mod patchwork;
-mod remote;
 #[cfg(feature = "observability")]
 mod observability;
+mod patchwork;
+mod remote;
 
 pub use config::{ClientConfig, Mode};
 pub use coordinator::{Coordinator, CoordinatorOperation, CoordinatorOutcome};

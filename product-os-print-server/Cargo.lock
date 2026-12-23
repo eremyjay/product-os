@@ -915,7 +915,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -1014,7 +1014,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "axum",
  "futures-util",
@@ -1774,4 +1774,4 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 
 [[patch.unused]]
 name = "product-os-server"
-version = "0.1.4"
+version = "0.1.5"

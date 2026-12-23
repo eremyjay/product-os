@@ -1006,7 +1006,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2185,7 +2185,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -3064,7 +3064,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "async-trait",
  "futures-core",
@@ -3275,7 +3275,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "async-trait",
  "axum",
@@ -3332,7 +3332,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "axum",
  "hyper",
@@ -5182,7 +5182,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

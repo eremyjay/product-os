@@ -363,6 +363,7 @@ mod tests {
         let expected_context = EventContext {
             request_id: Some(Identifier([0x11; 16])),
             trace_id: Some(Identifier([0x22; 16])),
+            ..EventContext::default()
         };
         for (record, suffix) in records.iter().zip([
             "returned",

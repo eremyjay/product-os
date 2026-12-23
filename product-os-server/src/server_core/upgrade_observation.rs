@@ -226,6 +226,7 @@ mod tests {
         let context = EventContext {
             request_id: Some(Identifier([1; 16])),
             trace_id: Some(Identifier([2; 16])),
+            ..EventContext::default()
         };
         let observer = WebSocketUpgradeObserver::new(
             LogTrace::from_static(capture),

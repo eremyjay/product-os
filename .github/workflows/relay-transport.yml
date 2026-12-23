@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# checkout v4 initializes Git without an object-format argument. This repository
+# uses SHA-256 object IDs, so initialize the matching format before fetching.
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   msrv:
     runs-on: ubuntu-latest

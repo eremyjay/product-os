@@ -580,7 +580,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-patchwork-mcp"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libc",
  "product-os-log-trace",
@@ -598,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vcs-client"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libc",
  "product-os-patchwork",

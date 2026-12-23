@@ -28,7 +28,11 @@ pub struct PatchworkApi {
 
 impl PatchworkApi {
     pub fn new(config: Config) -> Self {
-        Self { config, #[cfg(feature = "observability")] trace: None }
+        Self {
+            config,
+            #[cfg(feature = "observability")]
+            trace: None,
+        }
     }
 
     /// Install a consumer-owned hook for tool operations.
@@ -77,11 +81,14 @@ impl PatchworkApi {
         #[cfg(feature = "observability")]
         if let Some(trace) = &self.trace {
             let observation = crate::observability::Observation::new(trace, command);
-            let result = self.call_inner(command, arguments, operation_key, cancellation).await;
+            let result = self
+                .call_inner(command, arguments, operation_key, cancellation)
+                .await;
             observation.finish(&result);
             return result;
         }
-        self.call_inner(command, arguments, operation_key, cancellation).await
+        self.call_inner(command, arguments, operation_key, cancellation)
+            .await
     }
 
     async fn call_inner(

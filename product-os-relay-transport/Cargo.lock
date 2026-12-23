@@ -1704,7 +1704,7 @@ version = "0.0.23"
 
 [[patch.unused]]
 name = "product-os-flow"
-version = "0.0.7"
+version = "0.0.8"
 
 [[patch.unused]]
 name = "product-os-http"
@@ -1728,7 +1728,7 @@ version = "0.0.68"
 
 [[patch.unused]]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.4"
 
 [[patch.unused]]
 name = "product-os-urlencoding"

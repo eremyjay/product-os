@@ -267,14 +267,20 @@ mod diagnostic_tests {
         let (capture, layer) = capture();
         let mut router = crate::Router::new();
         router.add_get("/users/:id", || async { "ok" });
+        router.add_route("/teams/:id", crate::get(|| async { "ok" }));
         let mut service = layer.layer(router);
-        for uri in ["/users/PRIVATE_ID?token=PRIVATE_TOKEN", "/missing/PRIVATE_ID"] {
+        for uri in [
+            "/users/PRIVATE_ID?token=PRIVATE_TOKEN",
+            "/teams/PRIVATE_ID",
+            "/missing/PRIVATE_ID",
+        ] {
             let request = Request::builder().uri(uri).body(Body::empty()).unwrap();
             service.call(request).await.unwrap();
         }
         let rows = capture.0.lock().unwrap();
         assert!(rows[0].2.contains(&("route_template".into(), "/users/{id}".into())));
-        assert!(!rows[1].2.iter().any(|(key, _)| key == "route_template"));
+        assert!(rows[1].2.contains(&("route_template".into(), "/teams/{id}".into())));
+        assert!(!rows[2].2.iter().any(|(key, _)| key == "route_template"));
         assert!(!format!("{rows:?}").contains("PRIVATE_"));
     }
 

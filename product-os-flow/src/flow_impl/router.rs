@@ -375,7 +375,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         let handler_fn: HandlerFn<S> =
             Arc::new(move |req: Request<Body>, state: S| handler.clone().call_boxed(req, state));
         Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree)
-            .insert_with_method(&path, method, handler_fn);
+            .insert_with_method(&path, method, with_registered_route(&path, handler_fn));
     }
 
     pub fn add_get<H, T>(&mut self, path: &str, handler: H)
@@ -606,7 +606,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         let path = Self::param_to_field(path);
         for (method, endpoint) in method_router.endpoints {
             Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree)
-                .insert_with_method(&path, method, endpoint);
+                .insert_with_method(&path, method, with_registered_route(&path, endpoint));
         }
     }
 

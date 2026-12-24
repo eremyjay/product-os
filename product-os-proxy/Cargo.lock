@@ -2247,7 +2247,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.21"
+version = "0.0.22"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2256,7 +2256,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "async-trait",
  "matchit",
@@ -2269,7 +2269,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.44"
+version = "0.0.45"
 dependencies = [
  "chrono",
  "cron",
@@ -2281,7 +2281,7 @@ dependencies = [
  "product-os-async-executor",
  "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-request",
  "product-os-router",
  "product-os-security",
@@ -2301,7 +2301,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.20"
+version = "0.0.21"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2310,7 +2310,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2319,7 +2319,7 @@ dependencies = [
  "pin-project",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -2362,6 +2362,12 @@ dependencies = [
 [[package]]
 name = "product-os-log-trace"
 version = "0.0.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d8633eab74037585011c260984521ec7d0433494a7949627037ea92eef06e11"
+
+[[package]]
+name = "product-os-log-trace"
+version = "0.0.10"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -2378,7 +2384,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.38"
+version = "0.0.39"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2387,7 +2393,7 @@ dependencies = [
  "parking_lot",
  "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-router",
  "product-os-security",
  "product-os-store",
@@ -2402,7 +2408,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.31"
+version = "0.0.32"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -2423,7 +2429,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-relay",
  "product-os-relay-client",
  "product-os-request",
@@ -2462,12 +2468,14 @@ dependencies = [
 [[package]]
 name = "product-os-relay"
 version = "0.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "151afa46462acb947f6c72246fe2354635d9dc7e38e158d7f8829443bc71d98e"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "futures-util",
  "hmac 0.12.1",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.9",
  "product-os-vm",
  "serde",
  "serde_json",
@@ -2480,6 +2488,8 @@ dependencies = [
 [[package]]
 name = "product-os-relay-client"
 version = "0.0.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd33d30c4826975844774f8b964d386ba5d09a38b50e2b973e0ea2ca0582ef0a"
 dependencies = [
  "futures-util",
  "product-os-relay",
@@ -2494,7 +2504,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
+version = "0.0.68"
 dependencies = [
  "async-compression",
  "base64 0.22.1",
@@ -2508,7 +2518,7 @@ dependencies = [
  "percent-encoding",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-security",
  "publicsuffix",
  "rustls",
@@ -2524,7 +2534,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "async-trait",
  "axum",
@@ -2537,7 +2547,7 @@ dependencies = [
  "product-os-flow",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -2576,7 +2586,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "axum",
  "hyper",
@@ -2588,7 +2598,7 @@ dependencies = [
  "product-os-content",
  "product-os-flow",
  "product-os-http-body",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-net",
  "product-os-oauth-oidc",
  "product-os-router",
@@ -2602,25 +2612,25 @@ dependencies = [
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.27"
+version = "0.0.28"
 dependencies = [
  "cfg-if",
  "hex",
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-router",
 ]
 
 [[package]]
 name = "product-os-store"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "bigdecimal",
  "chrono",
  "futures",
  "product-os-configuration",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-security",
  "regex",
  "serde",
@@ -2631,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2647,11 +2657,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-net",
  "product-os-security",
  "serde",
@@ -2662,6 +2672,8 @@ dependencies = [
 [[package]]
 name = "product-os-vm"
 version = "0.0.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e61d2a9f18f9fbba07747e32f5c79923cd47e3899e54d506e2ae300e0251e86"
 dependencies = [
  "base64 0.22.1",
  "product-os-security",
@@ -2672,15 +2684,16 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.13"
+version = "0.0.15"
 dependencies = [
  "product-os-configuration",
- "product-os-log-trace",
+ "product-os-log-trace 0.0.10",
  "product-os-request",
  "product-os-security",
  "product-os-utilities",
  "serde",
  "tokio",
+ "uuid",
  "walkdir",
  "zip",
 ]
@@ -4736,3 +4749,15 @@ dependencies = [
  "cc",
  "pkg-config",
 ]
+
+[[patch.unused]]
+name = "product-os-relay"
+version = "0.0.13"
+
+[[patch.unused]]
+name = "product-os-relay-client"
+version = "0.0.13"
+
+[[patch.unused]]
+name = "product-os-vm"
+version = "0.0.9"

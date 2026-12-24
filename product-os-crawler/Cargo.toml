@@ -1,6 +1,6 @@
 [package]
 name = "product-os-crawler"
-version = "0.0.28"
+version = "0.0.29"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # Required by product-os-store.
@@ -61,8 +61,8 @@ product-os-capabilities = {  version = "0.0.45", features = ["std_base"], defaul
 product-os-security = { version = "0.0.74", features = ["generator", "hash"], default-features = true, optional = false }
 product-os-random = { version = "0.0.35", features = ["names", "first_names", "last_names"], default-features = true, optional = false }
 product-os-store = {  version = "0.0.50", features = ["key_value_store", "queue_store"], default-features = true, optional = false }
-product-os-proxy = { version = "0.0.31", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
-product-os-browser = { version = "0.0.51", features = ["local_search"], default-features = false, optional = false }
+product-os-proxy = { version = "0.0.32", features = ["decoder", "rcgen_ca", "rustls_client", "http2"], default-features = false, optional = false }
+product-os-browser = { version = "0.0.52", features = ["local_search"], default-features = false, optional = false }
 
 
 [patch.crates-io]
@@ -88,9 +88,9 @@ product-os-store-macros = { path = "../product-os-store-macros" }
 product-os-urlencoding = { path = "../product-os-urlencoding" }
 product-os-utilities = { path = "../product-os-utilities" }
 product-os-server = { version = "0.1.4", path = "../product-os-server" }
-product-os-proxy = { version = "0.0.31", path = "../product-os-proxy" }
-product-os-browser = { version = "0.0.51", path = "../product-os-browser" }
-product-os-vpn = { version = "0.0.14", path = "../product-os-vpn" }
+product-os-proxy = { version = "0.0.32", path = "../product-os-proxy" }
+product-os-browser = { version = "0.0.52", path = "../product-os-browser" }
+product-os-vpn = { version = "0.0.15", path = "../product-os-vpn" }
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.10", features = ["tracing"], default-features = false }

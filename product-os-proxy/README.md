@@ -27,7 +27,7 @@ Product OS Proxy uses feature flags to minimize dependencies and binary size:
 
 ```toml
 [dependencies]
-product-os-proxy = "0.0.30"
+product-os-proxy = "0.0.32"
 ```
 
 ## Documentation

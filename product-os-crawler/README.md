@@ -24,7 +24,7 @@ Browser-based web crawling with link following, throttling, and content scoring.
 
 ```toml
 [dependencies]
-product-os-crawler = "0.0.26"
+product-os-crawler = "0.0.29"
 ```
 
 ## Documentation
@@ -37,7 +37,7 @@ Add Product OS Crawler to the `[dependencies]` section of your `Cargo.toml`.
 
 ```toml
 [dependencies]
-product-os-crawler = { version = "0.0.26", features = [], default-features = true }
+product-os-crawler = { version = "0.0.29", features = [], default-features = true }
 ```
 
 ## Features

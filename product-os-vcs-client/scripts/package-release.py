@@ -148,8 +148,8 @@ def main():
         shutil.copyfile(crate_dir(CRATES[0], args) / "SUPPORT.md", bundle / "SUPPORT.md")
         shutil.copyfile(crate_dir(CRATES[2], args) / "README.md", bundle / "MCP-README.md")
         for document, old, new in (
-            ("README.md", "../product-os-patchwork-mcp/README.md", "MCP-README.md"),
-            ("VERIFICATION.md", "product-os-patchwork/SUPPORT.md", "SUPPORT.md"),
+            ("README.md", "https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork-mcp", "MCP-README.md"),
+            ("VERIFICATION.md", "https://github.com/eremyjay/product-os-patchwork/blob/main/product-os-patchwork/SUPPORT.md", "SUPPORT.md"),
         ):
             path = bundle / document
             path.write_text(path.read_text().replace(old, new))
@@ -178,8 +178,10 @@ def main():
                 dest = source / crate / relative
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(original, dest)
-        for filename in ("Cargo.toml", "Cargo.lock"):
-            shutil.copyfile(args.patchwork_root / filename, source / filename)
+        for filename in ("Cargo.toml", "Cargo.lock", "README.md", ".cargo/config.toml"):
+            destination = source / filename
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(args.patchwork_root / filename, destination)
         shutil.copyfile(PUBLIC / CRATES[1] / "RELEASE.md", source / "RELEASE.md")
         archives = []
         for folder, label in ((bundle, name), (source, f"{name}-source")):

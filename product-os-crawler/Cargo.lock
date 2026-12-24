@@ -1006,7 +1006,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2185,7 +2185,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2916,14 +2916,14 @@ dependencies = [
 name = "product-os-authentication"
 version = "0.0.22"
 dependencies = [
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-command-control",
  "product-os-router",
 ]
 
 [[package]]
 name = "product-os-browser"
-version = "0.0.51"
+version = "0.0.52"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2935,19 +2935,19 @@ dependencies = [
  "image",
  "oxc",
  "parking_lot",
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-proxy",
  "product-os-random",
- "product-os-request 0.0.68",
+ "product-os-request",
  "product-os-router",
  "product-os-security",
  "product-os-server",
  "product-os-store",
  "product-os-urlencoding",
- "product-os-utilities 0.0.41",
- "product-os-vpn 0.0.14",
+ "product-os-utilities",
+ "product-os-vpn",
  "rand 0.8.6",
  "regex",
  "scraper",
@@ -2960,21 +2960,6 @@ dependencies = [
  "url",
  "uuid",
  "zstd",
-]
-
-[[package]]
-name = "product-os-capabilities"
-version = "0.0.44"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19caee4a94c6f0055adf28fd1f1fc3f2d149e46cd404964669f73f84c10da37d"
-dependencies = [
- "async-trait",
- "matchit",
- "no-std-compat",
- "parking_lot",
- "product-os-router",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -3002,10 +2987,10 @@ dependencies = [
  "once_cell",
  "parking_lot",
  "product-os-async-executor",
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
- "product-os-request 0.0.68",
+ "product-os-log-trace",
+ "product-os-request",
  "product-os-router",
  "product-os-security",
  "product-os-store",
@@ -3026,25 +3011,25 @@ dependencies = [
 name = "product-os-content"
 version = "0.0.21"
 dependencies = [
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-command-control",
  "product-os-router",
 ]
 
 [[package]]
 name = "product-os-crawler"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "async-trait",
  "chrono",
  "parking_lot",
  "product-os-browser",
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-proxy",
  "product-os-random",
- "product-os-request 0.0.68",
+ "product-os-request",
  "product-os-security",
  "product-os-server",
  "product-os-store",
@@ -3076,8 +3061,8 @@ dependencies = [
  "pin-project",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
- "product-os-request 0.0.68",
+ "product-os-log-trace",
+ "product-os-request",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3120,12 +3105,6 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d8633eab74037585011c260984521ec7d0433494a7949627037ea92eef06e11"
-
-[[package]]
-name = "product-os-log-trace"
 version = "0.0.10"
 dependencies = [
  "serde_json",
@@ -3148,9 +3127,9 @@ dependencies = [
  "chrono",
  "oxide-auth",
  "parking_lot",
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-router",
  "product-os-security",
  "product-os-store",
@@ -3165,7 +3144,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.31"
+version = "0.0.32"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -3177,16 +3156,16 @@ dependencies = [
  "hyper-util",
  "moka",
  "parking_lot",
- "product-os-capabilities 0.0.44",
+ "product-os-capabilities",
  "product-os-configuration",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.9",
- "product-os-request 0.0.67",
+ "product-os-log-trace",
+ "product-os-request",
  "product-os-security",
  "product-os-server",
- "product-os-utilities 0.0.40",
- "product-os-vpn 0.0.13",
+ "product-os-utilities",
+ "product-os-vpn",
  "rand 0.8.6",
  "rcgen",
  "rustls",
@@ -3214,37 +3193,6 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.67"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "14ede0b6aa8c2dcac32334becae87dd9a6022fde61195471c00f619d6b9c6bc9"
-dependencies = [
- "async-compression",
- "base64 0.22.1",
- "bytes",
- "cookie_store",
- "futures-util",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-util",
- "percent-encoding",
- "product-os-http",
- "product-os-http-body",
- "product-os-log-trace 0.0.9",
- "product-os-security",
- "publicsuffix",
- "rustls",
- "rustls-native-certs",
- "serde",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "tower",
- "url",
-]
-
-[[package]]
-name = "product-os-request"
 version = "0.0.68"
 dependencies = [
  "async-compression",
@@ -3259,7 +3207,7 @@ dependencies = [
  "percent-encoding",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-security",
  "publicsuffix",
  "rustls",
@@ -3291,8 +3239,8 @@ dependencies = [
  "product-os-flow",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
- "product-os-request 0.0.68",
+ "product-os-log-trace",
+ "product-os-request",
  "rustc-hash",
  "serde",
  "serde_json",
@@ -3346,13 +3294,13 @@ dependencies = [
  "product-os-content",
  "product-os-flow",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
  "product-os-router",
  "product-os-security",
  "product-os-service-handler",
- "product-os-utilities 0.0.41",
+ "product-os-utilities",
  "rustls",
  "serde",
  "serde_json",
@@ -3367,9 +3315,9 @@ version = "0.0.28"
 dependencies = [
  "cfg-if",
  "hex",
- "product-os-capabilities 0.0.45",
+ "product-os-capabilities",
  "product-os-command-control",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-router",
 ]
 
@@ -3381,7 +3329,7 @@ dependencies = [
  "chrono",
  "futures",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-security",
  "redb",
  "regex",
@@ -3409,27 +3357,11 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.40"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7118ab15f03c77f7768217ee5fa6cd287dc2a7de07b405f63a4ee3c80bff3b1"
-dependencies = [
- "dns-lookup",
- "no-std-compat",
- "product-os-log-trace 0.0.9",
- "product-os-net",
- "product-os-security",
- "serde",
- "tracing",
- "walkdir",
-]
-
-[[package]]
-name = "product-os-utilities"
 version = "0.0.41"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-net",
  "product-os-security",
  "serde",
@@ -3439,32 +3371,16 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.13"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4b9ee4d0efe51e9ef936fbd8bf9eebdc573d2744d405478db888b43b715f126c"
+version = "0.0.15"
 dependencies = [
  "product-os-configuration",
- "product-os-log-trace 0.0.9",
- "product-os-request 0.0.67",
+ "product-os-log-trace",
+ "product-os-request",
  "product-os-security",
- "product-os-utilities 0.0.40",
+ "product-os-utilities",
  "serde",
  "tokio",
- "walkdir",
- "zip",
-]
-
-[[package]]
-name = "product-os-vpn"
-version = "0.0.14"
-dependencies = [
- "product-os-configuration",
- "product-os-log-trace 0.0.10",
- "product-os-request 0.0.68",
- "product-os-security",
- "product-os-utilities 0.0.41",
- "serde",
- "tokio",
+ "uuid",
  "walkdir",
  "zip",
 ]
@@ -5182,7 +5098,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.59.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

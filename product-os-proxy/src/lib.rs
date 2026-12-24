@@ -3,6 +3,7 @@
 //! HTTP and HTTPS proxy with request and response middleware and optional
 //! VPN or Tor tunneling. The proxy builds on `hudsucker`.
 
+#![cfg_attr(docsrs, feature(doc_cfg))]
 #![warn(missing_docs)]
 #![warn(clippy::all)]
 #![warn(clippy::pedantic)]

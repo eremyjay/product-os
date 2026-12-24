@@ -307,18 +307,24 @@ mod diagnostic_tests {
         let subscriber = Registry::default()
             .with(tracing_opentelemetry::layer().with_tracer(provider.tracer("flow-test")))
             .with(CountSpans(count.clone()));
-        let _subscriber = tracing::subscriber::set_default(subscriber);
+        let dispatch = tracing::Dispatch::new(subscriber);
         let mut router = crate::Router::new();
         router.add_get("/", || async { "ok" });
         let make_request = || Request::builder().uri("/").body(Body::empty()).unwrap();
-        router.call(make_request()).await.unwrap();
+        tracing::dispatcher::with_default(&dispatch, || router.call(make_request()))
+            .await
+            .unwrap();
         assert_eq!(count.load(Ordering::Relaxed), 1);
         let mut owned = make_request();
         owned.extensions_mut().insert(crate::IngressSpanOwned);
-        router.call(owned).await.unwrap();
+        tracing::dispatcher::with_default(&dispatch, || router.call(owned))
+            .await
+            .unwrap();
         assert_eq!(count.load(Ordering::Relaxed), 1);
         let mut service = TracingLayer::new().layer(router);
-        service.call(make_request()).await.unwrap();
+        tracing::dispatcher::with_default(&dispatch, || service.call(make_request()))
+            .await
+            .unwrap();
         assert_eq!(count.load(Ordering::Relaxed), 2);
     }
 

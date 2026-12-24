@@ -76,7 +76,7 @@ native grants, runs Git non-interactively without writing to the host's stdout, 
 preserves the coordinator journals. It requires a conventional local `.git` directory.
 
 Hosts are responsible for permission policy, cancellation before starting and idempotency
-keys. The [MCP server](../product-os-patchwork-mcp/README.md) provides these controls.
+keys. The [MCP server](https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork-mcp) provides these controls.
 
 Construct a `GitRequest` with the original OS arguments, call `plan`, then `execute`.
 Plans expose the route and action. Execution revalidates routing before starting. Git
@@ -217,3 +217,7 @@ fast-forward. Changed tips and divergent histories are refused.
 ## License
 
 Licensed under [Apache License 2.0](LICENSE).
+
+## Coordination observability
+
+Enable `observability` and call `Coordinator::execute_with_log_trace` with a host-owned hook to observe operation categories, elapsed time and exit status. Repository paths, arguments and commit messages are excluded.

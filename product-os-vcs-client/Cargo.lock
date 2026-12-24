@@ -242,6 +242,8 @@ dependencies = [
 [[package]]
 name = "product-os-patchwork"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dc740a3bba050ea743b84310b758ecb5ed0a7700fefc88af1e0b2f5ac53c020a"
 dependencies = [
  "libc",
  "rusqlite",

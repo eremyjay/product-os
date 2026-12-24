@@ -16,7 +16,7 @@ verification. The CI workflow configures macOS and Ubuntu runners and pins
 Rust 1.89. Local verification used Rust 1.94.1. A configured workflow is not
 evidence of a successful hosted run.
 The native engine's broader support and filesystem limitations remain in
-`product-os-patchwork/SUPPORT.md`.
+[Patchwork support](https://github.com/eremyjay/product-os-patchwork/blob/main/product-os-patchwork/SUPPORT.md).
 
 Two macOS release builds using separate Cargo target directories produced
 identical binary archives. Repeated packaging also produced identical hashes.

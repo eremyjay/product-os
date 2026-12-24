@@ -5,7 +5,8 @@
 From the public repository root, run
 
 ```sh
-python3 product-os-vcs-client/scripts/package-release.py --output /path/to/output
+python3 product-os-vcs-client/scripts/package-release.py \
+  --patchwork-root /path/to/patchwork --output /path/to/output
 ```
 
 Use `--offline` with a populated Cargo cache and `--target-dir` to reuse a
@@ -16,7 +17,7 @@ produce identical archives. Binary reproducibility also depends on the
 compiler, linker, build paths and environment. The manifest records the
 target, compiler and file hashes.
 
-The source archive includes the three packages and their lockfiles. Cargo
+The source archive includes the three packages and the Patchwork workspace lockfile. Cargo
 retrieves third-party dependencies from their configured sources. The binary
 archive includes license and notice files discovered in the resolved dependency
 graph and an inventory under `licenses/dependencies`. Review the inventory,
@@ -25,7 +26,7 @@ binaries. This process does not publish packages or establish legal clearance.
 
 ## Publish Rust crates
 
-The client and MCP manifests use versioned path dependencies on the public
+The client and MCP manifests use versioned dependencies on the published
 Patchwork crate. Publish `product-os-patchwork` first, then
 `product-os-vcs-client`, then `product-os-patchwork-mcp`. Confirm each
 version is available in the registry before validating the next package.

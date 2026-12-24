@@ -3,14 +3,10 @@ name: Patchwork client verification
 on:
   push:
     paths:
-      - "product-os-patchwork/**"
-      - "product-os-patchwork-mcp/**"
       - "product-os-vcs-client/**"
       - ".github/workflows/patchwork-client.yml"
   pull_request:
     paths:
-      - "product-os-patchwork/**"
-      - "product-os-patchwork-mcp/**"
       - "product-os-vcs-client/**"
       - ".github/workflows/patchwork-client.yml"
 
@@ -27,29 +23,28 @@ jobs:
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/target/patchwork-client
       RUSTUP_TOOLCHAIN: 1.89.0
+      PATCHWORK_REPO: ${{ github.workspace }}/patchwork
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: eremyjay/product-os-patchwork
+          path: patchwork
       - name: Install Rust
         run: rustup toolchain install 1.89.0 --profile minimal --component clippy --component rustfmt
+      - name: Build standalone tools
+        run: cargo build --release --locked --workspace --manifest-path patchwork/Cargo.toml
       - name: Check formatting
-        run: |
-          for package in product-os-patchwork product-os-vcs-client product-os-patchwork-mcp; do
-            cargo fmt --manifest-path "$package/Cargo.toml" -- --check
-          done
-      - name: Test native Patchwork
-        run: cargo test --release --locked --manifest-path product-os-patchwork/Cargo.toml -- --test-threads=1
-      - name: Test MCP
-        run: cargo test --release --locked --manifest-path product-os-patchwork-mcp/Cargo.toml -- --test-threads=1
+        run: cargo fmt --manifest-path product-os-vcs-client/Cargo.toml -- --check
       - name: Test client
+        env:
+          PRODUCT_OS_TEST_PATCHWORK: ${{ github.workspace }}/target/patchwork-client/release/patchwork
         run: cargo test --release --locked --manifest-path product-os-vcs-client/Cargo.toml -- --test-threads=1
-      - name: Check client and MCP lint
+      - name: Lint client
+        run: cargo clippy --release --locked --manifest-path product-os-vcs-client/Cargo.toml --all-targets -- -D warnings
+      - name: Package release
         run: |
-          for package in product-os-vcs-client product-os-patchwork-mcp; do
-            cargo clippy --release --locked --manifest-path "$package/Cargo.toml" --all-targets -- -D warnings
-          done
-      - name: Package and smoke-test the release
-        run: |
-          python3 product-os-vcs-client/scripts/package-release.py --output "$RUNNER_TEMP/bundles" --target-dir "$CARGO_TARGET_DIR"
+          python3 product-os-vcs-client/scripts/package-release.py --patchwork-root patchwork --output "$RUNNER_TEMP/bundles" --target-dir "$CARGO_TARGET_DIR"
           cd "$RUNNER_TEMP/bundles"
           shasum -a 256 -c SHA256SUMS
           mkdir extracted
@@ -65,4 +60,5 @@ jobs:
           sudo apt-get install -y openssh-server
           sudo mkdir -p /run/sshd
       - name: Test authenticated SSH exchange
+        if: runner.os == 'Linux'
         run: PRODUCT_OS_VCS_TEST_PREBUILT=1 sh product-os-vcs-client/tests/real_sshd_dual.sh

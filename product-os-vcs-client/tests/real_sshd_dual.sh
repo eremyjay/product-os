@@ -2,7 +2,9 @@
 # Exercise the dual client against a temporary authenticated loopback OpenSSH server.
 set -eu
 CLIENT_DIR=$(cd "$(dirname "$0")/.." && pwd)
-PATCHWORK_DIR=$(cd "$CLIENT_DIR/../product-os-patchwork" && pwd)
+PATCHWORK_REPO=${PATCHWORK_REPO:-"$CLIENT_DIR/../../public-solutions/patchwork"}
+PATCHWORK_DIR=$(cd "$PATCHWORK_REPO/product-os-patchwork" && pwd)
+MCP_DIR=$(cd "$PATCHWORK_REPO/product-os-patchwork-mcp" && pwd)
 REAL_GIT=$(command -v git)
 REAL_SSH=$(command -v ssh)
 SSHD=$(command -v sshd || printf /usr/sbin/sshd)
@@ -76,7 +78,7 @@ export CARGO_TARGET_DIR="$TARGET"
 if [ "${PRODUCT_OS_VCS_TEST_PREBUILT:-0}" != 1 ]; then
 cargo build --offline --locked --release --manifest-path "$PATCHWORK_DIR/Cargo.toml" --bin patchwork
 cargo build --offline --locked --release --manifest-path "$CLIENT_DIR/Cargo.toml" --bin git --bin vcs-client
-cargo build --offline --locked --release --manifest-path "$CLIENT_DIR/../product-os-patchwork-mcp/Cargo.toml" --bin patchwork-mcp
+cargo build --offline --locked --release --manifest-path "$MCP_DIR/Cargo.toml" --bin patchwork-mcp
 fi
 PATCHWORK="$TARGET/release/patchwork"
 CLIENT="$TARGET/release/vcs-client"
@@ -148,7 +150,7 @@ cmp "$TEST_DIR/reader/file" "$TEST_DIR/source/file"
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["observation"]["relation"] == "synchronized"' "$TEST_DIR/reconcile.json"
 "$REAL_GIT" -C "$TEST_DIR/reader" config user.name 'SSH Test'
 "$REAL_GIT" -C "$TEST_DIR/reader" config user.email 'ssh-test@example.test'
-python3 "$CLIENT_DIR/../product-os-patchwork-mcp/tests/real_sshd_client.py" \
+python3 "$MCP_DIR/tests/real_sshd_client.py" \
     "$TARGET/release/patchwork-mcp" "$PATCHWORK" "$TEST_DIR/reader"
 (cd "$TEST_DIR/source" && "$SHIM" fetch origin && "$SHIM" pull --ff-only origin)
 cmp "$TEST_DIR/reader/file" "$TEST_DIR/source/file"

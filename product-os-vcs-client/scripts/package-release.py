@@ -43,8 +43,12 @@ def archive(directory, name, destination):
                 tar.addfile(info, source)
 
 
+def crate_dir(crate, args):
+    return (PUBLIC if crate == "product-os-vcs-client" else args.patchwork_root) / crate
+
+
 def cargo_args(command, crate, args):
-    result = ["cargo", command, "--locked", "--manifest-path", str(PUBLIC / crate / "Cargo.toml")]
+    result = ["cargo", command, "--locked", "--manifest-path", str(crate_dir(crate, args) / "Cargo.toml")]
     if args.offline:
         result.append("--offline")
     return result
@@ -100,7 +104,9 @@ def main():
     parser.add_argument("--target", help="Rust target triple, defaults to the host")
     parser.add_argument("--target-dir", type=Path, help="Cargo build directory")
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--patchwork-root", type=Path, default=Path(os.environ.get("PATCHWORK_REPO", PUBLIC.parent / "public-solutions" / "patchwork")), help="Standalone Patchwork checkout")
     args = parser.parse_args()
+    args.patchwork_root = args.patchwork_root.resolve()
     host = next(line.split(": ", 1)[1] for line in run(["rustc", "-vV"]).splitlines()
                 if line.startswith("host: "))
     target = args.target or host
@@ -135,12 +141,12 @@ def main():
         for crate in CRATES:
             dest = bundle / "licenses" / crate
             dest.mkdir(parents=True)
-            shutil.copyfile(PUBLIC / crate / "LICENSE", dest / "LICENSE")
+            shutil.copyfile(crate_dir(crate, args) / "LICENSE", dest / "LICENSE")
         dependency_notices(args, target, bundle / "licenses" / "dependencies")
         for document in ("README.md", "RELEASE.md", "COMPATIBILITY.md", "VERIFICATION.md"):
             shutil.copyfile(PUBLIC / CRATES[1] / document, bundle / document)
-        shutil.copyfile(PUBLIC / CRATES[0] / "SUPPORT.md", bundle / "SUPPORT.md")
-        shutil.copyfile(PUBLIC / CRATES[2] / "README.md", bundle / "MCP-README.md")
+        shutil.copyfile(crate_dir(CRATES[0], args) / "SUPPORT.md", bundle / "SUPPORT.md")
+        shutil.copyfile(crate_dir(CRATES[2], args) / "README.md", bundle / "MCP-README.md")
         for document, old, new in (
             ("README.md", "../product-os-patchwork-mcp/README.md", "MCP-README.md"),
             ("VERIFICATION.md", "product-os-patchwork/SUPPORT.md", "SUPPORT.md"),
@@ -164,12 +170,16 @@ def main():
                 relative = Path(entry)
                 if relative.is_absolute() or ".." in relative.parts:
                     raise ValueError(f"unsafe package path: {entry}")
-                original = PUBLIC / crate / relative
+                if entry == "Cargo.lock" and crate != "product-os-vcs-client":
+                    continue  # The workspace lockfile is copied at the archive root.
+                original = crate_dir(crate, args) / relative
                 if not original.is_file() or original.is_symlink():
                     raise ValueError(f"unsupported package entry: {original}")
                 dest = source / crate / relative
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(original, dest)
+        for filename in ("Cargo.toml", "Cargo.lock"):
+            shutil.copyfile(args.patchwork_root / filename, source / filename)
         shutil.copyfile(PUBLIC / CRATES[1] / "RELEASE.md", source / "RELEASE.md")
         archives = []
         for folder, label in ((bundle, name), (source, f"{name}-source")):

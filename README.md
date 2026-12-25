@@ -20,8 +20,7 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
 | Automate browser tasks | [Browser](product-os-browser/) and [Crawler](product-os-crawler/) |
-| Manage local version control for agents | [Patchwork](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork) (experimental) |
-| Route Git requests to Git or Patchwork | [VCS Client](product-os-vcs-client/) |
+| Route Git requests by working directory | [VCS Client](product-os-vcs-client/) |
 | Run persistent background jobs | [Jobs](product-os-jobs/) and [Daemon](product-os-daemon/) |
 | Observe application behavior | [Log Trace](product-os-log-trace/) and [Monitoring](product-os-monitoring/) |
 
@@ -65,9 +64,10 @@ covers configuration and optional integrations.
 
 Use [Flow](product-os-flow/README.md) for native routing and standalone listeners.
 Use [Router](product-os-router/README.md) for shared route registration. Flow is
-the default; enable `framework_axum` with default features disabled to use Axum.
-The [Server performance configuration](product-os-server/README.md#flow-performance-configuration)
-covers optional Flow route indexing and capture storage.
+the default. To serve with Axum, disable Server's default features and enable
+`framework_axum`, `core`, and `executor_tokio`. See the
+[Flow feature flags](product-os-flow/README.md#feature-flags) for optional route
+indexing and capture storage.
 
 ## Choosing features
 
@@ -156,7 +156,7 @@ Each link opens the crate directory. Its README and manifest describe how to use
 | --- | --- |
 | [`product-os-escp-parser`](product-os-escp-parser/) | ESC/P, ESC/P2, ESC/POS, and 9-pin printer protocol parsing. |
 | [`product-os-net`](product-os-net/) | Network types for standard and `no_std` environments. |
-| [`product-os-png-encoder`](product-os-png-encoder-decoder/) | PNG encoding and decoding with `no_std` support. |
+| [`product-os-png-encoder`](product-os-png-encoder-decoder/) | PNG encoding and decoding with standard library support. |
 | [`product-os-print-server`](product-os-print-server/) | IPP printing server with optional mDNS discovery. |
 | [`product-os-proxy`](product-os-proxy/) | HTTP proxy server with optional VPN integration. |
 | [`product-os-relay`](product-os-relay/) | Relay contracts and gateway with integrated TURN/STUN support. |
@@ -171,9 +171,7 @@ Each link opens the crate directory. Its README and manifest describe how to use
 
 | Crate | Purpose |
 | --- | --- |
-| [`product-os-patchwork`](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork) | Experimental native version control for agent workflows. |
-| [`product-os-patchwork-mcp`](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork-mcp) | MCP server for the Patchwork API and VCS coordination. |
-| [`product-os-vcs-client`](product-os-vcs-client/) | Client for routing supported Git and Patchwork operations. |
+| [`product-os-vcs-client`](product-os-vcs-client/) | Client for routing Git requests by working directory. |
 
 ## Requirements
 

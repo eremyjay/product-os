@@ -76,7 +76,7 @@ native grants, runs Git non-interactively without writing to the host's stdout, 
 preserves the coordinator journals. It requires a conventional local `.git` directory.
 
 Hosts are responsible for permission policy, cancellation before starting and idempotency
-keys. The [MCP server](https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork-mcp) provides these controls.
+keys. The [MCP server](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork-mcp) provides these controls.
 
 Construct a `GitRequest` with the original OS arguments, call `plan`, then `execute`.
 Plans expose the route and action. Execution revalidates routing before starting. Git

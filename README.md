@@ -20,7 +20,7 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
 | Automate browser tasks | [Browser](product-os-browser/) and [Crawler](product-os-crawler/) |
-| Manage local version control for agents | [Patchwork](https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork) (experimental) |
+| Manage local version control for agents | [Patchwork](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork) (experimental) |
 | Route Git requests to Git or Patchwork | [VCS Client](product-os-vcs-client/) |
 | Run persistent background jobs | [Jobs](product-os-jobs/) and [Daemon](product-os-daemon/) |
 | Observe application behavior | [Log Trace](product-os-log-trace/) and [Monitoring](product-os-monitoring/) |
@@ -171,8 +171,8 @@ Each link opens the crate directory. Its README and manifest describe how to use
 
 | Crate | Purpose |
 | --- | --- |
-| [`product-os-patchwork`](https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork) | Experimental native version control for agent workflows. |
-| [`product-os-patchwork-mcp`](https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork-mcp) | MCP server for the Patchwork API and VCS coordination. |
+| [`product-os-patchwork`](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork) | Experimental native version control for agent workflows. |
+| [`product-os-patchwork-mcp`](https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork-mcp) | MCP server for the Patchwork API and VCS coordination. |
 | [`product-os-vcs-client`](product-os-vcs-client/) | Client for routing supported Git and Patchwork operations. |
 
 ## Requirements

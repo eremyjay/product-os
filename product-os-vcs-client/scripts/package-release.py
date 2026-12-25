@@ -148,8 +148,8 @@ def main():
         shutil.copyfile(crate_dir(CRATES[0], args) / "SUPPORT.md", bundle / "SUPPORT.md")
         shutil.copyfile(crate_dir(CRATES[2], args) / "README.md", bundle / "MCP-README.md")
         for document, old, new in (
-            ("README.md", "https://github.com/eremyjay/product-os-patchwork/tree/main/product-os-patchwork-mcp", "MCP-README.md"),
-            ("VERIFICATION.md", "https://github.com/eremyjay/product-os-patchwork/blob/main/product-os-patchwork/SUPPORT.md", "SUPPORT.md"),
+            ("README.md", "https://github.com/eremyjay/patchwork/tree/main/product-os-patchwork-mcp", "MCP-README.md"),
+            ("VERIFICATION.md", "https://github.com/eremyjay/patchwork/blob/main/product-os-patchwork/SUPPORT.md", "SUPPORT.md"),
         ):
             path = bundle / document
             path.write_text(path.read_text().replace(old, new))

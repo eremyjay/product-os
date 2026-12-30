@@ -1,4 +1,4 @@
-//! Request ID extractor for framework_axum.
+//! Request ID extractor for the `framework-axum` feature.
 //!
 //! Standalone version that implements `axum::extract::FromRequestParts`.
 

@@ -45,9 +45,9 @@ pub fn observe_body<B: Body<Data = Bytes>>(
     observed
 }
 
-/// Preserve frames and the native Flow body error mapping when boxing the
+/// Preserve frames and the Pathway service body error mapping when boxing the
 /// observed request for the Flow router.
-#[cfg(all(all(), not(any())))]
+#[cfg(feature = "framework-flow")]
 pub fn observe_flow_body<B>(
     body: B,
     log_trace: LogTrace,
@@ -426,8 +426,9 @@ mod tests {
         assert_eq!(field(3, "reason"), "dropped");
         assert!(!format!("{records:?}").contains("private"));
     }
+    #[cfg(feature = "framework-flow")]
     #[test]
-    fn native_flow_boxing_preserves_frames_and_errors() {
+    fn pathway_flow_boxing_preserves_frames_and_errors() {
         let capture: &'static Capture = Box::leak(Box::new(Capture::default()));
         let log = LogTrace::from_static(capture);
         let waker = Waker::from(Arc::new(Noop));

@@ -894,7 +894,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.23"
+version = "0.0.24"
 dependencies = [
  "bytes",
  "chrono",
@@ -902,7 +902,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.45"
+version = "0.0.46"
 dependencies = [
  "async-trait",
  "matchit",
@@ -915,7 +915,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -924,6 +924,7 @@ dependencies = [
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
+ "product-os-pathway",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -938,14 +939,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "axum-core",
  "bytes",
@@ -965,7 +966,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -974,8 +975,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-pathway"
+version = "0.0.1"
+dependencies = [
+ "pin-project-lite",
+]
+
+[[package]]
 name = "product-os-print-server"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "async-trait",
  "chrono",
@@ -996,14 +1004,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.35"
+version = "0.0.36"
 dependencies = [
  "rand 0.8.8",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.68"
+version = "0.0.69"
 dependencies = [
  "bytes",
  "product-os-http",
@@ -1014,7 +1022,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "axum",
  "futures-util",
@@ -1025,6 +1033,7 @@ dependencies = [
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
+ "product-os-pathway",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -1039,7 +1048,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "chrono",
  "no-std-compat",
@@ -1051,7 +1060,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "no-std-compat",
  "product-os-security",
@@ -1225,9 +1234,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -1771,7 +1780,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[patch.unused]]
-name = "product-os-server"
-version = "0.1.5"

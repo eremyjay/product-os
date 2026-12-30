@@ -84,8 +84,11 @@ pub fn process_statistics_info_with_metrics(
     metrics: &product_os_log_trace::metrics::MetricTrace,
 ) -> Result<ProcessStats, MonitoringError> {
     sample_process_observed(
-        process_id.unwrap_or_else(std::process::id), log_trace, Some(metrics),
-        sys::get_process_info, sys::get_total_memory,
+        process_id.unwrap_or_else(std::process::id),
+        log_trace,
+        Some(metrics),
+        sys::get_process_info,
+        sys::get_total_memory,
     )
 }
 

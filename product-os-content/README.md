@@ -14,17 +14,29 @@ Content storage, templates, and routing for Product OS Server.
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `platform` | yes | Core content platform (templates, rendering, store integration) |
+| `framework_flow` | yes | Selects the Flow framework |
+| `framework_axum` | no | Selects the Axum framework |
+| `pathway-service` | yes | Flow service execution through Pathway |
+| `tower-service` | no | Flow service execution through Tower |
 | `utils` | yes | Content utilities and helpers |
 | `postgres_relational_store` | no | `platform` + PostgreSQL relational backend |
 | `sqlite_relational_store` | no | `platform` + SQLite relational backend |
 
-**`default` features:** `platform`, `utils`
+**`default` features:** `platform`, `utils`, `framework_flow`, `pathway-service`
+
+Framework and Flow service selection are separate. To use the Tower-backed
+Flow service, disable defaults and select `framework_flow,tower-service`.
+Select `framework_axum` for Axum.
+
+SQLite content lookup matches literal path segments and named `:parameter`
+segments. PostgreSQL uses its `SIMILAR TO` operator; paths containing pattern
+metacharacters can therefore behave differently between the backends.
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-content = "0.0.19"
+product-os-content = "0.0.22"
 ```
 
 ## Documentation
@@ -45,7 +57,7 @@ Add Product OS Content to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-content = { version = "0.0.19", features = ["platform"] }
+product-os-content = { version = "0.0.22", features = ["platform"] }
 tokio = { version = "1", features = ["full"] }
 ```
 

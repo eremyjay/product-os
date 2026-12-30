@@ -1,14 +1,16 @@
 use product_os_flow::flow_impl::middleware::circuit_breaker::{
     CircuitBreakerConfig, CircuitBreakerLayer, State,
 };
-#[cfg(feature = "compression")]
-use product_os_flow::flow_impl::middleware::compression::{CompressionConfig, CompressionLayer};
+#[cfg(feature = "tower-compression")]
+use product_os_flow::flow_impl::middleware::compression::{
+    TowerCompressionConfig, TowerCompressionLayer,
+};
 use product_os_flow::flow_impl::middleware::rate_limit::{RateLimitConfig, RateLimitLayer};
 use product_os_flow::flow_impl::middleware::validation::{ValidationConfig, ValidationLayer};
 use product_os_flow::{Body, IntoResponse, Request, Response, StatusCode};
 use std::convert::Infallible;
 use std::time::Duration;
-use tower::{Layer, Service, ServiceExt};
+use tower::{Layer, Service};
 
 type BoxResponse = Response<Body>;
 
@@ -73,192 +75,213 @@ fn make_request() -> Request<Body> {
 
 // === Circuit Breaker Tests ===
 
-#[tokio::test]
-async fn test_circuit_breaker_closed_allows_requests() {
-    let config = CircuitBreakerConfig {
-        failure_threshold: 3,
-        timeout: Duration::from_secs(5),
-        half_open_successes: 1,
-    };
-    let layer = CircuitBreakerLayer::new(config);
-    assert_eq!(layer.state(), State::Closed);
+#[test]
+fn test_circuit_breaker_closed_allows_requests() {
+    futures::executor::block_on(async {
+        let config = CircuitBreakerConfig {
+            failure_threshold: 3,
+            timeout: Duration::from_secs(5),
+            half_open_successes: 1,
+        };
+        let layer = CircuitBreakerLayer::new(config);
+        assert_eq!(layer.state(), State::Closed);
 
-    let mut svc = layer.layer(OkService);
-    let resp = svc.call(make_request()).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::OK);
+        let mut svc = layer.layer(OkService);
+        let resp = svc.call(make_request()).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_circuit_breaker_opens_after_failures() {
-    let config = CircuitBreakerConfig {
-        failure_threshold: 2,
-        timeout: Duration::from_secs(60),
-        half_open_successes: 1,
-    };
-    let layer = CircuitBreakerLayer::new(config);
-    let mut svc = layer.layer(ErrorService);
+#[test]
+fn test_circuit_breaker_opens_after_failures() {
+    futures::executor::block_on(async {
+        let config = CircuitBreakerConfig {
+            failure_threshold: 2,
+            timeout: Duration::from_secs(60),
+            half_open_successes: 1,
+        };
+        let layer = CircuitBreakerLayer::new(config);
+        let mut svc = layer.layer(ErrorService);
 
-    // Two failures should open the circuit
-    let _ = svc.call(make_request()).await;
-    let _ = svc.call(make_request()).await;
+        // Two failures should open the circuit
+        let _ = svc.call(make_request()).await;
+        let _ = svc.call(make_request()).await;
 
-    assert_eq!(layer.state(), State::Open);
+        assert_eq!(layer.state(), State::Open);
 
-    // Next request should be rejected
-    let resp = svc.call(make_request()).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
+        // Next request should be rejected
+        let resp = svc.call(make_request()).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
+    });
 }
 
 // === Rate Limiter Tests ===
 
-#[tokio::test]
-async fn test_rate_limiter_allows_under_limit() {
-    let config = RateLimitConfig {
-        max_tokens: 5,
-        refill_amount: 0,
-        refill_interval: Duration::from_secs(100),
-    };
-    let layer = RateLimitLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_rate_limiter_allows_under_limit() {
+    futures::executor::block_on(async {
+        let config = RateLimitConfig {
+            max_tokens: 5,
+            refill_amount: 1,
+            refill_interval: Duration::from_secs(100),
+        };
+        let layer = RateLimitLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    for _ in 0..5 {
-        let resp = svc.call(make_request()).await.unwrap();
-        assert_eq!(resp.status(), StatusCode::OK);
-    }
+        for _ in 0..5 {
+            let resp = svc.call(make_request()).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+        }
+    });
 }
 
-#[tokio::test]
-async fn test_rate_limiter_rejects_over_limit() {
-    let config = RateLimitConfig {
-        max_tokens: 2,
-        refill_amount: 0,
-        refill_interval: Duration::from_secs(100),
-    };
-    let layer = RateLimitLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_rate_limiter_rejects_over_limit() {
+    futures::executor::block_on(async {
+        let config = RateLimitConfig {
+            max_tokens: 2,
+            refill_amount: 1,
+            refill_interval: Duration::from_secs(100),
+        };
+        let layer = RateLimitLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    let _ = svc.call(make_request()).await;
-    let _ = svc.call(make_request()).await;
+        let _ = svc.call(make_request()).await;
+        let _ = svc.call(make_request()).await;
 
-    let resp = svc.call(make_request()).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::TOO_MANY_REQUESTS);
+        let resp = svc.call(make_request()).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::TOO_MANY_REQUESTS);
+    });
 }
 
 // === Compression Tests ===
 
-#[cfg(feature = "compression")]
-#[tokio::test]
-async fn test_compression_adds_vary_header() {
-    let layer = CompressionLayer::new(CompressionConfig::default());
-    let mut svc = layer.layer(OkService);
+#[cfg(feature = "tower-compression")]
+#[test]
+fn test_compression_adds_vary_header() {
+    futures::executor::block_on(async {
+        let layer = TowerCompressionLayer::new(TowerCompressionConfig::default());
+        let mut svc = layer.layer(OkService);
 
-    let resp = svc.call(make_request()).await.unwrap();
-    assert_eq!(
-        resp.headers().get("vary").unwrap().to_str().unwrap(),
-        "Accept-Encoding"
-    );
+        let resp = svc.call(make_request()).await.unwrap();
+        assert_eq!(
+            resp.headers().get("vary").unwrap().to_str().unwrap(),
+            "Accept-Encoding"
+        );
+    });
 }
 
-#[cfg(feature = "compression")]
-#[tokio::test]
-async fn test_compression_picks_encoding_from_accept() {
-    let layer = CompressionLayer::new(CompressionConfig {
-        min_size: 0,
-        gzip: true,
-        brotli: false,
-        zstd: false,
+#[cfg(feature = "tower-compression")]
+#[test]
+fn test_compression_picks_encoding_from_accept() {
+    futures::executor::block_on(async {
+        let layer = TowerCompressionLayer::new(TowerCompressionConfig {
+            min_size: 0,
+            gzip: true,
+            brotli: false,
+            zstd: false,
+            deflate: false,
+        });
+        let mut svc = layer.layer(OkService);
+
+        let req = Request::builder()
+            .uri("/test")
+            .header("accept-encoding", "gzip, deflate")
+            .body(Body::empty())
+            .unwrap();
+
+        let resp = svc.call(req).await.unwrap();
+        assert_eq!(
+            resp.headers()
+                .get("content-encoding")
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "gzip"
+        );
     });
-    let mut svc = layer.layer(OkService);
-
-    let req = Request::builder()
-        .uri("/test")
-        .header("accept-encoding", "gzip, deflate")
-        .body(Body::empty())
-        .unwrap();
-
-    let resp = svc.call(req).await.unwrap();
-    assert_eq!(
-        resp.headers()
-            .get("content-encoding")
-            .unwrap()
-            .to_str()
-            .unwrap(),
-        "gzip"
-    );
 }
 
 // === Validation Tests ===
 
-#[tokio::test]
-async fn test_validation_accepts_valid_content_type() {
-    let config = ValidationConfig {
-        allowed_content_types: vec!["application/json".to_string()],
-        max_body_size: 0,
-        required_headers: vec![],
-    };
-    let layer = ValidationLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_validation_accepts_valid_content_type() {
+    futures::executor::block_on(async {
+        let config = ValidationConfig {
+            allowed_content_types: vec!["application/json".to_string()],
+            max_body_size: 0,
+            required_headers: vec![],
+        };
+        let layer = ValidationLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    let req = Request::builder()
-        .uri("/test")
-        .header("content-type", "application/json")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/test")
+            .header("content-type", "application/json")
+            .body(Body::empty())
+            .unwrap();
 
-    let resp = svc.call(req).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::OK);
+        let resp = svc.call(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_validation_rejects_invalid_content_type() {
-    let config = ValidationConfig {
-        allowed_content_types: vec!["application/json".to_string()],
-        max_body_size: 0,
-        required_headers: vec![],
-    };
-    let layer = ValidationLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_validation_rejects_invalid_content_type() {
+    futures::executor::block_on(async {
+        let config = ValidationConfig {
+            allowed_content_types: vec!["application/json".to_string()],
+            max_body_size: 0,
+            required_headers: vec![],
+        };
+        let layer = ValidationLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    let req = Request::builder()
-        .uri("/test")
-        .header("content-type", "text/plain")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/test")
+            .header("content-type", "text/plain")
+            .body(Body::empty())
+            .unwrap();
 
-    let resp = svc.call(req).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+        let resp = svc.call(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    });
 }
 
-#[tokio::test]
-async fn test_validation_rejects_missing_required_header() {
-    let config = ValidationConfig {
-        allowed_content_types: vec![],
-        max_body_size: 0,
-        required_headers: vec!["x-api-key".to_string()],
-    };
-    let layer = ValidationLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_validation_rejects_missing_required_header() {
+    futures::executor::block_on(async {
+        let config = ValidationConfig {
+            allowed_content_types: vec![],
+            max_body_size: 0,
+            required_headers: vec!["x-api-key".to_string()],
+        };
+        let layer = ValidationLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    let resp = svc.call(make_request()).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+        let resp = svc.call(make_request()).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    });
 }
 
-#[tokio::test]
-async fn test_validation_rejects_oversized_body() {
-    let config = ValidationConfig {
-        allowed_content_types: vec![],
-        max_body_size: 100,
-        required_headers: vec![],
-    };
-    let layer = ValidationLayer::new(config);
-    let mut svc = layer.layer(OkService);
+#[test]
+fn test_validation_rejects_oversized_body() {
+    futures::executor::block_on(async {
+        let config = ValidationConfig {
+            allowed_content_types: vec![],
+            max_body_size: 100,
+            required_headers: vec![],
+        };
+        let layer = ValidationLayer::new(config);
+        let mut svc = layer.layer(OkService);
 
-    let req = Request::builder()
-        .uri("/test")
-        .header("content-length", "200")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/test")
+            .header("content-length", "200")
+            .body(Body::empty())
+            .unwrap();
 
-    let resp = svc.call(req).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
+        let resp = svc.call(req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::PAYLOAD_TOO_LARGE);
+    });
 }

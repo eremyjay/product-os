@@ -27,7 +27,7 @@ The `default` feature set is `["std", "compression", "discovery", "logging"]`.
 
 ```toml
 [dependencies]
-product-os-print-server = "0.0.13"
+product-os-print-server = "0.0.17"
 ```
 
 ## Documentation
@@ -42,7 +42,7 @@ The server implements IPP 1.1 and supports printer discovery through mDNS.
 
 ```toml
 [dependencies]
-product-os-print-server = "0.0.13"
+product-os-print-server = "0.0.17"
 ```
 
 ## Features

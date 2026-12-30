@@ -51,7 +51,8 @@ pub fn create_nonce(
 ) -> Result<orion::hazardous::stream::xchacha20::Nonce, CryptoError> {
     #[cfg(feature = "jwt_encrypt_decrypt_std")]
     {
-        Ok(orion::hazardous::stream::xchacha20::Nonce::generate())
+        orion::hazardous::stream::xchacha20::Nonce::generate()
+            .map_err(|e| CryptoError::Unknown(e.to_string()))
     }
     #[cfg(not(feature = "jwt_encrypt_decrypt_std"))]
     {
@@ -60,7 +61,7 @@ pub fn create_nonce(
             return Err(CryptoError::RandomnessUnavailable);
         }
         let bytes = product_os_random::RandomGenerator::get_random_bytes_one_time(24, gen);
-        orion::hazardous::aead::xchacha20poly1305::Nonce::from_slice(&bytes)
+        orion::hazardous::aead::xchacha20poly1305::Nonce::try_from(bytes.as_slice())
             .map_err(|e| CryptoError::Unknown(e.to_string()))
     }
 }
@@ -106,7 +107,7 @@ pub fn symmetric_encrypt(
     message: &[u8],
     #[cfg(not(feature = "jwt_encrypt_decrypt_std"))] gen: &mut Option<product_os_random::RNG>,
 ) -> Result<(Vec<u8>, Vec<u8>), CryptoError> {
-    match orion::hazardous::aead::xchacha20poly1305::SecretKey::from_slice(key) {
+    match orion::hazardous::aead::xchacha20poly1305::SecretKey::try_from(key) {
         Ok(secret) => {
             let nonce = create_nonce(
                 #[cfg(not(feature = "jwt_encrypt_decrypt_std"))]
@@ -114,7 +115,7 @@ pub fn symmetric_encrypt(
             )?;
             let poly1305_outsize = 16;
             let mut output = vec![0u8; message.len() + poly1305_outsize];
-            match orion::hazardous::aead::xchacha20poly1305::seal(
+            match orion::hazardous::aead::xchacha20poly1305::XChaCha20Poly1305::seal(
                 &secret,
                 &nonce,
                 message,
@@ -166,8 +167,8 @@ pub fn symmetric_encrypt(
 #[cfg(feature = "symmetric_encrypt_decrypt")]
 #[allow(clippy::missing_errors_doc)]
 pub fn symmetric_decrypt(key: &[u8], nonce: &[u8], cipher: &[u8]) -> Result<Vec<u8>, CryptoError> {
-    match orion::hazardous::aead::xchacha20poly1305::SecretKey::from_slice(key) {
-        Ok(secret) => match orion::hazardous::aead::xchacha20poly1305::Nonce::from_slice(nonce) {
+    match orion::hazardous::aead::xchacha20poly1305::SecretKey::try_from(key) {
+        Ok(secret) => match orion::hazardous::aead::xchacha20poly1305::Nonce::try_from(nonce) {
             Ok(nonce) => {
                 let poly1305_outsize = 16;
                 if cipher.len() < poly1305_outsize {
@@ -176,7 +177,7 @@ pub fn symmetric_decrypt(key: &[u8], nonce: &[u8], cipher: &[u8]) -> Result<Vec<
                     ));
                 }
                 let mut output = vec![0u8; cipher.len() - poly1305_outsize];
-                match orion::hazardous::aead::xchacha20poly1305::open(
+                match orion::hazardous::aead::xchacha20poly1305::XChaCha20Poly1305::open(
                     &secret,
                     &nonce,
                     cipher,

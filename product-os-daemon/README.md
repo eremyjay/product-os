@@ -22,7 +22,7 @@ A standalone daemon with a job queue, file persistence, and a client SDK.
 Enable the backend that matches your build target, for example:
 
 ```toml
-product-os-daemon = { version = "0.0.8", features = ["service-linux"] }
+product-os-daemon = { version = "0.0.10", features = ["service-linux"] }
 ```
 
 ### OS services (systemd / launchd / SCM)
@@ -53,7 +53,7 @@ Use [`product_os_daemon::service`](https://docs.rs/product-os-daemon/latest/prod
 
 ```toml
 [dependencies]
-product-os-daemon = "0.0.8"
+product-os-daemon = "0.0.10"
 ```
 
 ## Documentation

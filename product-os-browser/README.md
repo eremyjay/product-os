@@ -23,7 +23,7 @@ Browser automation through a proxy and WebSocket control interface.
 
 ```toml
 [dependencies]
-product-os-browser = "0.0.52"
+product-os-browser = "0.0.53"
 ```
 
 ## Documentation
@@ -293,3 +293,10 @@ detached descendants stopped.
 Action and script submission events mark entry into the request method.
 Navigation completion means content became available. Capture byte counts do
 not establish visual correctness or delivery.
+
+Enable `observability-spans` and install a host-owned `SpanTrace` with
+`ProductOSBrowser::with_span_trace` to observe content retrieval and actor
+execution. The parent-aware methods accept a `SpanContext` from the caller.
+Span attributes exclude URLs, scripts and action content. Cancellation ends
+the span with an interrupted outcome. Browser-side trace propagation remains
+the responsibility of the embedding application.

@@ -80,7 +80,11 @@ pub fn memory_usage_info_with_metrics(
 ) -> Result<MemoryInfo, MonitoringError> {
     let info = memory_usage_info_with_log_trace(log_trace)?;
     crate::events::record_metric(Some(metrics), "system.memory.used", info.used as f64);
-    crate::events::record_metric(Some(metrics), "system.memory.used_percent", f64::from(info.percent));
+    crate::events::record_metric(
+        Some(metrics),
+        "system.memory.used_percent",
+        f64::from(info.percent),
+    );
     Ok(info)
 }
 

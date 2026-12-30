@@ -33,7 +33,7 @@ Random number, text, key, and name generation with selectable RNGs.
 
 ```toml
 [dependencies]
-product-os-random = { version = "0.0.35", features = ["core", "names", "first_names", "last_names"] }
+product-os-random = { version = "0.0.36", features = ["core", "names", "first_names", "last_names"] }
 ```
 
 ```rust
@@ -63,7 +63,7 @@ let last_name = RandomGenerator::get_simple_random_last_name_one_time();
 
 ```toml
 [dependencies]
-product-os-random = "0.0.35"
+product-os-random = "0.0.36"
 ```
 
 ## Documentation
@@ -88,7 +88,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-random = "0.0.35"
+product-os-random = "0.0.36"
 ```
 
 ### Basic usage
@@ -188,7 +188,7 @@ This crate supports `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-random = { version = "0.0.35", default-features = false, features = ["constrained"] }
+product-os-random = { version = "0.0.36", default-features = false, features = ["constrained"] }
 ```
 
 Note: In `constrained` mode, you must provide an RNG to all generation functions.

@@ -295,9 +295,7 @@ impl SpanTrace {
 
     fn count(&self, counter: impl FnOnce(&SpanCounters) -> &AtomicUsize) {
         if let Some(counters) = &self.counters {
-            let _ = counter(counters).fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
-                Some(value.saturating_add(1))
-            });
+            crate::dispatch::increment_saturating(counter(counters));
         }
     }
 

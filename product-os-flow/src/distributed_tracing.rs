@@ -6,7 +6,19 @@ use product_os_log_trace::{
     EventField, FieldDescriptor, FieldValue,
 };
 
+// Tracing's callsite interest cache is shared across test threads, while test
+// subscribers are thread-local. Serialize request-span creation so one test's
+// subscriber cannot race another test's default dispatch at the same callsite.
+#[cfg(test)]
+static REQUEST_SPAN_TEST_LOCK: crate::_real_std::sync::Mutex<()> =
+    crate::_real_std::sync::Mutex::new(());
+
 pub(crate) fn request_span(method: &str, headers: &product_os_http::HeaderMap) -> Option<Span> {
+    #[cfg(test)]
+    let _serial = REQUEST_SPAN_TEST_LOCK
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+
     static FIELDS: &[FieldDescriptor] = &[
         FieldDescriptor::code_with_values(
             "http.method",

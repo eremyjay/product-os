@@ -8,6 +8,30 @@
 #[cfg(feature = "passkeys")]
 pub use crate::passkeys::{require_passkey_session, PasskeyAuth, PasskeyIdentity};
 
+/// Install the shared source limiter through the selected Router backend.
+#[cfg(any(feature = "capabilities_integration", feature = "passkeys"))]
+pub(crate) fn install_source_limiter<S>(
+    router: &mut product_os_router::ProductOSRouter<S>,
+    limiter: product_os_router::SourceRateLimitLayer,
+) where
+    S: Clone + Send + Sync + 'static,
+{
+    #[cfg(all(
+        feature = "pathway-service",
+        feature = "framework_flow",
+        not(feature = "framework_axum")
+    ))]
+    router.add_pathway_wrapper(limiter, |_| {
+        product_os_router::pathway::RequestContext::new()
+    });
+    #[cfg(not(all(
+        feature = "pathway-service",
+        feature = "framework_flow",
+        not(feature = "framework_axum")
+    )))]
+    router.add_shared_middleware(limiter);
+}
+
 /// Registers only the public login/account-bootstrap endpoints. Protected host
 /// resources still require the host's authentication middleware.
 #[cfg(feature = "capabilities_integration")]
@@ -49,5 +73,5 @@ pub fn register_routes(
                 .with_state(feature.clone()),
         );
     }
-    router.add_shared_middleware(limiter);
+    install_source_limiter(router, limiter);
 }

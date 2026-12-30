@@ -134,21 +134,20 @@ where
     I: hyper::rt::Read + hyper::rt::Write + Unpin + Send + 'static,
 {
     use crate::flow_impl::core::body::Body;
-    use tower::Service;
 
     let mut observation =
         super::connection_observation::ConnectionObservation::new(log_trace, "portable");
 
     let hyper_svc =
         hyper::service::service_fn(move |req: hyper::Request<hyper::body::Incoming>| {
-            let mut router = router.clone();
+            let router = router.clone();
             async move {
                 let (parts, body) = req.into_parts();
                 #[cfg(any())]
                 let body = Body::new(body);
                 let body = Body::from(body);
                 let req = hyper::Request::from_parts(parts, body);
-                router.call(req).await
+                super::dispatch(router, req).await
             }
         });
 
@@ -169,6 +168,55 @@ mod diagnostic_connection_tests {
         time::Duration,
     };
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    #[cfg(feature = "perf-portable")]
+    #[tokio::test]
+    async fn native_connection_propagates_and_completes_request_scope() {
+        use crate::Body;
+        use product_os_pathway::{service_fn_with_context, RequestContext};
+        use real_std::{
+            convert::Infallible,
+            sync::{Arc, Mutex},
+        };
+
+        let seen = Arc::new(Mutex::new(None));
+        let mut router = crate::flow_impl::Router::<()>::new();
+        router.add_pathway_service(
+            "/native",
+            service_fn_with_context({
+                let seen = seen.clone();
+                move |_: crate::Request<Body>, context: RequestContext| {
+                    *seen.lock().unwrap() = context.cancellation().cloned();
+                    async { Ok::<_, Infallible>(crate::Response::new(Body::from("native"))) }
+                }
+            }),
+            |_: &crate::Request<Body>| panic!("transport context expected"),
+        );
+        let (server, mut client) = tokio::io::duplex(4096);
+        client
+            .write_all(b"GET /native HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await
+            .unwrap();
+        let server = serve_connection(
+            hyper_util::rt::TokioIo::new(server),
+            router,
+            LogTrace::noop(),
+        );
+        let client = async move {
+            let mut response = Vec::new();
+            client.read_to_end(&mut response).await.unwrap();
+            response
+        };
+        let (_, response) = tokio::time::timeout(Duration::from_secs(2), async {
+            tokio::join!(server, client)
+        })
+        .await
+        .unwrap();
+        let response = String::from_utf8(response).unwrap();
+        assert!(response.starts_with("HTTP/1.1 200"));
+        assert!(response.ends_with("native"));
+        assert!(seen.lock().unwrap().as_ref().unwrap().is_cancelled());
+    }
 
     #[tokio::test]
     async fn diagnostic_actual_http_connections_report_normal_malformed_and_truncated_results() {

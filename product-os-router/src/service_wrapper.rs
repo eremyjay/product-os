@@ -8,10 +8,12 @@ use std::{
 };
 
 use axum::body::HttpBody;
-use axum::http::{Request, Response};
+#[cfg(test)]
+use axum::http::Request;
+use axum::http::Response;
 
 use tower_layer::Layer;
-use tower_service::Service;
+use tower_service_crate::Service;
 
 use crate::{Body, BoxError, Bytes, IntoResponse, StatusCode};
 
@@ -34,17 +36,27 @@ impl<L: Clone, S, ResBody> Clone for WrapperLayer<L, S, ResBody> {
     }
 }
 
-impl<L, S, ResBody> WrapperLayer<L, S, ResBody>
-where
-    L: Layer<S>,
-    S: Service<Request<Body>> + Clone + Send + Sync + 'static,
-{
+impl<L, S, ResBody> WrapperLayer<L, S, ResBody> {
     pub fn new(layer: L) -> Self {
         Self {
             inner_layer: layer,
             service_phantom: PhantomData,
             body_phantom: PhantomData,
         }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<L, S, ResBody> product_os_pathway::ServiceWrapper<S> for WrapperLayer<L, S, ResBody>
+where
+    L: product_os_pathway::ServiceWrapper<S>,
+    ResBody: HttpBody<Data = Bytes> + Send + 'static,
+    ResBody::Error: Into<BoxError>,
+{
+    type Service = WrapperService<L::Service, ResBody>;
+
+    fn wrap(&self, inner_service: S) -> Self::Service {
+        WrapperService::new(self.inner_layer.layer(inner_service))
     }
 }
 impl<L, S, ResBody> Layer<S> for WrapperLayer<L, S, ResBody>
@@ -132,6 +144,43 @@ where
     }
 }
 
+/// Native calls map inner failures to the same generic HTTP 500 as Tower calls.
+/// They have no Tower readiness phase or readiness reservation.
+#[cfg(feature = "pathway")]
+impl<S, Req, ResBody> product_os_pathway::Service<Req> for WrapperService<S, ResBody>
+where
+    S: product_os_pathway::Service<Req, Response = Response<ResBody>>,
+    S::Error: Into<BoxError>,
+    for<'a> S::Future<'a>: Send,
+    ResBody: HttpBody<Data = Bytes> + Send + 'static,
+    ResBody::Error: Into<BoxError>,
+{
+    type Response = Response<Body>;
+    type Error = std::convert::Infallible;
+    type Future<'a>
+        = product_os_pathway::SendBoxFuture<'a, Result<Self::Response, Self::Error>>
+    where
+        Self: 'a,
+        Req: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Req,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Req: 'a,
+    {
+        let future = self.inner_service.execute(request, context);
+        Box::pin(async move {
+            match future.await {
+                Ok(response) => Ok(response.into_response()),
+                Err(_) => Ok(internal_server_error()),
+            }
+        })
+    }
+}
+
 fn internal_server_error() -> Response<Body> {
     product_os_request::Response::builder()
         .status(StatusCode::INTERNAL_SERVER_ERROR)
@@ -147,7 +196,7 @@ mod tests {
         atomic::{AtomicUsize, Ordering},
         Arc,
     };
-    use tower_service::Service;
+    use tower_service_crate::Service;
 
     #[derive(Clone)]
     struct FailingService {
@@ -215,5 +264,54 @@ mod tests {
         .unwrap();
         assert_generic_error(response).await;
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[cfg(feature = "pathway")]
+    #[tokio::test]
+    async fn native_service_errors_use_the_same_redacted_response() {
+        let service = product_os_pathway::service_fn(|_: Request<Body>| async {
+            Err::<Response<Body>, _>(io::Error::other("private native diagnostic"))
+        });
+        let wrapper = WrapperService::<_, Body>::new(service);
+        let response = product_os_pathway::Service::execute(
+            &wrapper,
+            Request::new(Body::empty()),
+            &product_os_pathway::RequestContext::new(),
+        )
+        .await
+        .unwrap();
+        assert_generic_error(response).await;
+    }
+
+    #[cfg(feature = "pathway")]
+    #[test]
+    fn dropping_native_wrapper_future_drops_the_inner_future() {
+        struct Pending(Arc<AtomicUsize>);
+        impl Future for Pending {
+            type Output = Result<Response<Body>, io::Error>;
+            fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<Self::Output> {
+                Poll::Pending
+            }
+        }
+        impl Drop for Pending {
+            fn drop(&mut self) {
+                self.0.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        let drops = Arc::new(AtomicUsize::new(0));
+        let service = product_os_pathway::service_fn({
+            let drops = drops.clone();
+            move |_: Request<Body>| Pending(drops.clone())
+        });
+        let wrapper = WrapperService::<_, Body>::new(service);
+        let context = product_os_pathway::RequestContext::new();
+        let mut future =
+            product_os_pathway::Service::execute(&wrapper, Request::new(Body::empty()), &context);
+        assert!(future
+            .as_mut()
+            .poll(&mut Context::from_waker(std::task::Waker::noop()))
+            .is_pending());
+        drop(future);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
     }
 }

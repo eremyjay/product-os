@@ -158,7 +158,7 @@ async fn test_security_set_after_creation() {
 // CSRF Feature Tests
 // =============================================================================
 
-#[cfg(feature = "csrf")]
+#[cfg(any(feature = "csrf", feature = "tower-csrf"))]
 mod csrf_tests {
     use super::*;
 
@@ -259,7 +259,7 @@ mod csp_tests {
 // Compression Feature Tests
 // =============================================================================
 
-#[cfg(feature = "compression")]
+#[cfg(any(feature = "compression", feature = "tower-compression"))]
 mod compression_tests {
     use super::*;
     use product_os_server::backend::Compression;
@@ -738,7 +738,7 @@ mod sse_tests {
 // CORS Feature Tests
 // =============================================================================
 
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 mod cors_tests {
     use super::*;
     use product_os_server::backend::{Method, Response, StatusCode};

@@ -27,7 +27,7 @@ A portable compute runtime with a common API for devices, buffers, and kernels. 
 
 ```toml
 [dependencies]
-product-os-compute = "0.0.3"
+product-os-compute = "0.0.5"
 ```
 
 ## Documentation
@@ -92,3 +92,7 @@ that the backend is unavailable.
 ## License
 
 This project is licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Compute observability
+
+Enable `observability` to use `observability::ObservedDevice` for synchronization, vector addition and matrix multiplication. Use `observability::measure` around other host-selected initialization, transfer or dispatch boundaries. A host call returning does not establish completion of asynchronous device work.

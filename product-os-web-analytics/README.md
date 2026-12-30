@@ -22,7 +22,7 @@ The default feature set is empty. Enable only the integrations used by the appli
 
 ```toml
 [dependencies]
-product-os-web-analytics = { version = "0.0.12", default-features = false, features = ["ga4", "store-outbox"] }
+product-os-web-analytics = { version = "0.0.14", default-features = false, features = ["ga4", "store-outbox"] }
 ```
 
 ## Documentation

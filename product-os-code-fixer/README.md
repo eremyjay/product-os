@@ -31,7 +31,7 @@ A CLI that scans Rust crates for stubs and code-quality issues. It can report fi
 
 ```toml
 [dependencies]
-product-os-code-fixer = "0.0.8"
+product-os-code-fixer = "0.0.12"
 ```
 
 ## Binaries

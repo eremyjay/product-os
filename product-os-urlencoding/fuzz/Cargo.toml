@@ -1,0 +1,23 @@
+[workspace]
+members = ["."]
+resolver = "2"
+
+[package]
+name = "product-os-urlencoding-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+product-os-urlencoding = { path = ".." }
+
+[[bin]]
+name = "urlencoding"
+path = "fuzz_targets/urlencoding.rs"
+test = false
+doc = false
+bench = false

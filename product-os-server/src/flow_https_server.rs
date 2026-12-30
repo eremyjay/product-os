@@ -8,12 +8,21 @@
 extern crate std as real_std;
 use core::error::Error;
 use real_std::prelude::v1::*;
+use real_std::{format, vec};
 
 use product_os_async_executor::{Executor, TokioExecutor};
 use product_os_flow::Router;
 use product_os_log_trace::LogTrace;
 use product_os_security::certificates::Certificates;
 use real_std::net::SocketAddr;
+
+#[cfg(any(
+    feature = "pathway-service-tls-nodelay",
+    feature = "tower-service-tls-nodelay"
+))]
+fn configure_flow_tcp_socket(connection: &tokio::net::TcpStream) -> std::io::Result<()> {
+    connection.set_nodelay(true)
+}
 
 /// Creates an HTTPS server that serves a `ProductOSRouter` over TLS.
 ///
@@ -67,6 +76,7 @@ where
     .await
 }
 
+/// Create a Flow HTTPS listener with the requested TLS mode and response policy.
 pub async fn create_flow_https_with_mode<S>(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -96,6 +106,7 @@ where
     .await
 }
 
+/// Create a Flow HTTPS listener and report listener readiness through the supplied channel.
 pub async fn create_flow_https_with_mode_readiness<S>(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -207,8 +218,11 @@ where
             break;
         };
 
-        #[cfg(feature = "flow_tls_nodelay")]
-        if let Err(error) = cnx.set_nodelay(true) {
+        #[cfg(any(
+            feature = "pathway-service-tls-nodelay",
+            feature = "tower-service-tls-nodelay"
+        ))]
+        if let Err(error) = configure_flow_tcp_socket(&cnx) {
             crate::server_core::events::emit_connection_io_failed(
                 &log_trace,
                 "flow_https",
@@ -277,6 +291,7 @@ where
                     let advertisement = advertisement.clone();
                     let mut req = req;
                     req.extensions_mut().insert(product_os_flow::Protocol::Tls);
+                    #[allow(unused_mut)]
                     let mut router = router.clone();
                     let peer_addr = addr;
                     let request_log_trace = service_log_trace.clone();
@@ -341,7 +356,6 @@ where
                             None
                         };
 
-                        use product_os_flow::Service;
                         #[cfg(any())]
                         let req = req.map(|body| {
                             crate::server_core::request_body_observation::observe_body(
@@ -363,18 +377,26 @@ where
                         #[cfg(any())]
                         let body = product_os_flow::Body::new(body);
                         if with_connect_info {
-                            parts.extensions.insert(
-                                product_os_flow::flow_impl::extractors::context::ConnectInfo(
-                                    peer_addr,
-                                ),
-                            );
+                            parts
+                                .extensions
+                                .insert(product_os_flow::ConnectInfo(peer_addr));
                         }
                         let req = hyper::Request::from_parts(parts, body);
-                        crate::server_core::request_service_observation::observe_service(
-                            || router.call(req),
+                        #[cfg(feature = "pathway")]
+                        let scope = crate::pathway_request_scope::RequestScope::new();
+                        #[cfg(feature = "pathway")]
+                        let observed = crate::server_core::request_service_observation::observe_service(
+                            || product_os_router::pathway::Service::execute(&router, req, scope.context()),
                             request_log_trace.clone(),
                             response_context.clone(),
-                        )
+                        );
+                        #[cfg(not(feature = "pathway"))]
+                        let observed = crate::server_core::request_service_observation::observe_service(
+                            || crate::tower_dispatch::dispatch(router, req),
+                            request_log_trace.clone(),
+                            response_context.clone(),
+                        );
+                        observed
                         .await
                         .map(|mut response| {
                             #[cfg(all(feature = "ws", not(any())))]
@@ -464,4 +486,25 @@ where
     );
     crate::server_core::tcp_io_registry::finish_drain(result, transport_result, &log_trace)?;
     Ok(())
+}
+
+#[cfg(all(
+    test,
+    any(
+        feature = "pathway-service-tls-nodelay",
+        feature = "tower-service-tls-nodelay"
+    )
+))]
+mod nodelay_tests {
+    #[tokio::test]
+    async fn accepted_connection_is_configured() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let client = tokio::net::TcpStream::connect(listener.local_addr().unwrap());
+        let (client, accepted) = tokio::join!(client, listener.accept());
+        let _client = client.unwrap();
+        let (connection, _) = accepted.unwrap();
+        connection.set_nodelay(false).unwrap();
+        super::configure_flow_tcp_socket(&connection).unwrap();
+        assert!(connection.nodelay().unwrap());
+    }
 }

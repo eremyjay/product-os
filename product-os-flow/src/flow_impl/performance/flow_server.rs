@@ -1,9 +1,12 @@
 //! `FlowServer` -- auto-selecting server facade.
 //!
 //! Picks the best available backend at compile time:
-//! - `flow_perf_native` on Linux: `product-os-io-uring` io_uring backend
-//! - `flow_perf_portable` (or native on non-Linux): `product-os-io-uring` portable backend
+//! - `perf-native` on Linux: `product-os-io-uring` io_uring backend
+//! - `perf-portable` (or native on non-Linux): `product-os-io-uring` portable backend
 //! - Neither feature: returns an error suggesting which to enable.
+//!
+//! Flow's `perf-portable` and `perf-native` select the same
+//! backends with native Pathway dispatch.
 
 use std::prelude::v1::*;
 
@@ -22,9 +25,15 @@ impl FlowServer {
     pub fn new() -> Self {
         Self {
             log_trace: LogTrace::noop(),
-            #[cfg(any(feature = "perf-native", feature = "perf-portable"))]
+            #[cfg(any(
+                any(feature = "tower-perf-native", feature = "perf-native"),
+                any(feature = "tower-perf-portable", feature = "perf-portable")
+            ))]
             num_workers: num_cpus::get(),
-            #[cfg(not(any(feature = "perf-native", feature = "perf-portable")))]
+            #[cfg(not(any(
+                any(feature = "tower-perf-native", feature = "perf-native"),
+                any(feature = "tower-perf-portable", feature = "perf-portable")
+            )))]
             num_workers: 1,
         }
     }
@@ -49,8 +58,8 @@ impl FlowServer {
     /// Run the server, auto-selecting the best available backend.
     ///
     /// Priority:
-    /// 1. `flow_perf_native` on Linux: uses `IoUringServer` (`product-os-io-uring` io_uring)
-    /// 2. `flow_perf_portable` (or native on non-Linux): uses `PortableServer` (`product-os-io-uring` portable)
+    /// 1. `perf-native` on Linux: uses `IoUringServer` (`product-os-io-uring` io_uring)
+    /// 2. `perf-portable` (or native on non-Linux): uses `PortableServer` (`product-os-io-uring` portable)
     /// 3. Neither feature enabled: returns an error
     pub fn run<S>(
         self,
@@ -61,7 +70,10 @@ impl FlowServer {
         S: Clone + Send + Sync + 'static,
     {
         // Priority 1: io_uring on Linux
-        #[cfg(all(feature = "perf-native", target_os = "linux"))]
+        #[cfg(all(
+            any(feature = "tower-perf-native", feature = "perf-native"),
+            target_os = "linux"
+        ))]
         {
             return super::io_uring::IoUringServer::with_workers(self.num_workers)
                 .with_log_trace(self.log_trace.clone())
@@ -70,8 +82,11 @@ impl FlowServer {
 
         // Priority 2: portable backend (also used when native is enabled on non-Linux)
         #[cfg(all(
-            feature = "perf-portable",
-            not(all(feature = "perf-native", target_os = "linux"))
+            any(feature = "tower-perf-portable", feature = "perf-portable"),
+            not(all(
+                any(feature = "tower-perf-native", feature = "perf-native"),
+                target_os = "linux"
+            ))
         ))]
         {
             return super::portable_server::PortableServer::with_workers(self.num_workers)
@@ -81,15 +96,19 @@ impl FlowServer {
 
         // Fallback: no usable backend
         #[cfg(not(any(
-            all(feature = "perf-native", target_os = "linux"),
-            feature = "perf-portable",
+            all(
+                any(feature = "tower-perf-native", feature = "perf-native"),
+                target_os = "linux"
+            ),
+            any(feature = "tower-perf-portable", feature = "perf-portable"),
         )))]
         {
             let _ = (addr, router);
             return Err("No server backend available. Enable one of:\n  \
-                 - flow_perf_native   (Linux: product-os-io-uring io_uring)\n  \
-                 - flow_perf_portable (cross-platform: product-os-io-uring portable)\n\
-                 Note: flow_perf_native on non-Linux requires flow_perf_portable as fallback."
+                 - perf-native   (Linux: product-os-io-uring io_uring)\n  \
+                 - perf-portable (cross-platform: product-os-io-uring portable)\n  \
+                 - perf-native or perf-portable for Pathway dispatch\n\
+                 Note: perf-native on non-Linux requires perf-portable as fallback."
                 .into());
         }
     }

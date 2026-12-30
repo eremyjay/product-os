@@ -13,6 +13,7 @@ use crate::_real_std::vec::Vec;
 use crate::shared::{Body, Response, StatusCode};
 use pin_project::pin_project;
 use prometheus::{HistogramOpts, HistogramVec, IntCounterVec, IntGauge, Opts};
+#[cfg(feature = "tower-compat")]
 use tower::{Layer, Service};
 
 struct HttpMetrics {
@@ -81,10 +82,19 @@ impl MetricsLayer {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S> Layer<S> for MetricsLayer {
     type Service = MetricsService<S>;
 
     fn layer(&self, inner: S) -> Self::Service {
+        MetricsService { inner }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for MetricsLayer {
+    type Service = MetricsService<S>;
+    fn wrap(&self, inner: S) -> Self::Service {
         MetricsService { inner }
     }
 }
@@ -140,6 +150,7 @@ where
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S, ReqBody, ResBody> Service<product_os_http::Request<ReqBody>> for MetricsService<S>
 where
     S: Service<product_os_http::Request<ReqBody>, Response = product_os_http::Response<ResBody>>,
@@ -153,17 +164,62 @@ where
     }
 
     fn call(&mut self, request: product_os_http::Request<ReqBody>) -> Self::Future {
-        let method = match request.method().as_str() {
-            "GET" | "HEAD" | "POST" | "PUT" | "DELETE" | "CONNECT" | "OPTIONS" | "TRACE"
-            | "PATCH" => String::from(request.method().as_str()),
-            _ => String::from("OTHER"),
-        };
+        let method = method_label(request.method().as_str());
         let started = Instant::now();
         let metrics = HttpMetrics::global();
         metrics.active_requests.inc();
         let guard = ActiveRequestGuard;
         let future = self.inner.call(request);
 
+        MetricsFuture {
+            inner: future,
+            method,
+            started,
+            metrics,
+            guard: Some(guard),
+        }
+    }
+}
+
+fn method_label(method: &str) -> String {
+    match method {
+        "GET" | "HEAD" | "POST" | "PUT" | "DELETE" | "CONNECT" | "OPTIONS" | "TRACE" | "PATCH" => {
+            String::from(method)
+        }
+        _ => String::from("OTHER"),
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S, ReqBody, ResBody> product_os_pathway::Service<product_os_http::Request<ReqBody>>
+    for MetricsService<S>
+where
+    S: product_os_pathway::Service<
+        product_os_http::Request<ReqBody>,
+        Response = product_os_http::Response<ResBody>,
+    >,
+{
+    type Response = product_os_http::Response<ResBody>;
+    type Error = S::Error;
+    type Future<'a>
+        = MetricsFuture<S::Future<'a>>
+    where
+        Self: 'a,
+        product_os_http::Request<ReqBody>: 'a;
+    fn execute<'a>(
+        &'a self,
+        request: product_os_http::Request<ReqBody>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        product_os_http::Request<ReqBody>: 'a,
+    {
+        let method = method_label(request.method().as_str());
+        let started = Instant::now();
+        let metrics = HttpMetrics::global();
+        metrics.active_requests.inc();
+        let guard = ActiveRequestGuard;
+        let future = self.inner.execute(request, context);
         MetricsFuture {
             inner: future,
             method,

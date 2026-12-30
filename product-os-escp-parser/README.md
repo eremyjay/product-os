@@ -17,10 +17,10 @@ This crate has no optional Cargo features. It is `no_std` and uses `alloc`, so i
 
 ```toml
 [dependencies]
-product-os-escp-parser = "0.0.3"
+product-os-escp-parser = "0.0.4"
 ```
 
-Alternatively, run `cargo add product-os-escp-parser@0.0.3`.
+Alternatively, run `cargo add product-os-escp-parser@0.0.2`.
 
 ## Documentation
 

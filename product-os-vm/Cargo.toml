@@ -1,6 +1,6 @@
 [package]
 name = "product-os-vm"
-version = "0.0.9"
+version = "0.0.10"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -21,9 +21,9 @@ distributed-tracing = ["observability", "product-os-log-trace/opentelemetry"]
 visual-chrome = []
 
 [dependencies]
-product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.11", default-features = false, optional = true, path = "../product-os-log-trace" }
 base64 = "0.22"
-product-os-security = { version = "0.0.74", default-features = false, features = ["quantum_jwt"] }
+product-os-security = { version = "0.0.75", default-features = false, features = ["quantum_jwt"], path = "../product-os-security" }
 serde = { version = "1", default-features = false, features = ["derive", "std"] }
 serde_json = "1"
 sha1 = "0.10"
@@ -45,7 +45,3 @@ codegen-units = 1
 lto = "thin"
 panic = "abort"
 incremental = false
-
-[patch.crates-io]
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-security = { path = "../product-os-security" }

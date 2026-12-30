@@ -1,5 +1,5 @@
 #![cfg(feature = "legacy-api")]
-#![cfg(all(feature = "distributed-tracing", feature = "framework_axum"))]
+#![cfg(all(feature = "distributed-tracing", feature = "framework-axum"))]
 
 use opentelemetry::trace::TracerProvider;
 use opentelemetry_sdk::{

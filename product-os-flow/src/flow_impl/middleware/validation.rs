@@ -11,6 +11,7 @@ use std::pin::Pin;
 use std::prelude::v1::*;
 use std::task::{Context, Poll};
 
+#[cfg(feature = "tower-compat")]
 use tower::{Layer, Service};
 
 use super::super::core::body::{Body, Response};
@@ -47,10 +48,23 @@ impl ValidationLayer {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S> Layer<S> for ValidationLayer {
     type Service = ValidationService<S>;
 
     fn layer(&self, inner: S) -> Self::Service {
+        ValidationService {
+            inner,
+            config: self.config.clone(),
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for ValidationLayer {
+    type Service = ValidationService<S>;
+
+    fn wrap(&self, inner: S) -> Self::Service {
         ValidationService {
             inner,
             config: self.config.clone(),
@@ -132,24 +146,78 @@ impl<S> ValidationService<S> {
     }
 }
 
+#[pin_project::pin_project(project = ValidationFutureProj)]
+pub enum ValidationFuture<F> {
+    Inner {
+        #[pin]
+        future: F,
+    },
+    Rejected {
+        response: Option<Response>,
+    },
+}
+impl<F: Future<Output = Result<Response, Infallible>>> Future for ValidationFuture<F> {
+    type Output = Result<Response, Infallible>;
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        match self.project() {
+            ValidationFutureProj::Inner { future } => future.poll(cx),
+            ValidationFutureProj::Rejected { response } => {
+                Poll::Ready(Ok(response.take().expect("future polled after completion")))
+            }
+        }
+    }
+}
+#[cfg(feature = "tower-compat")]
 impl<S> Service<Request<Body>> for ValidationService<S>
 where
-    S: Service<Request<Body>, Response = Response, Error = Infallible> + Clone + Send + 'static,
-    S::Future: Send,
+    S: Service<Request<Body>, Response = Response, Error = Infallible>,
 {
     type Response = Response;
     type Error = Infallible;
-    type Future = Pin<Box<dyn Future<Output = Result<Response, Infallible>> + Send>>;
-
+    type Future = ValidationFuture<S::Future>;
     fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
         self.inner.poll_ready(cx)
     }
-
     fn call(&mut self, req: Request<Body>) -> Self::Future {
-        if let Err(rejection) = self.validate_request(&req) {
-            return Box::pin(async move { Ok(rejection) });
+        match self.validate_request(&req) {
+            Err(response) => ValidationFuture::Rejected {
+                response: Some(response),
+            },
+            Ok(()) => ValidationFuture::Inner {
+                future: self.inner.call(req),
+            },
         }
-        let fut = self.inner.call(req);
-        Box::pin(async move { fut.await })
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::Service<Request<Body>> for ValidationService<S>
+where
+    S: product_os_pathway::Service<Request<Body>, Response = Response, Error = Infallible>,
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a>
+        = ValidationFuture<S::Future<'a>>
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        match self.validate_request(&request) {
+            Err(response) => ValidationFuture::Rejected {
+                response: Some(response),
+            },
+            Ok(()) => ValidationFuture::Inner {
+                future: self.inner.execute(request, context),
+            },
+        }
     }
 }

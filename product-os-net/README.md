@@ -21,14 +21,14 @@ Networking address types re-exported from `std::net` or `no-std-net`.
 
 ```toml
 [dependencies]
-product-os-net = "0.0.5"
+product-os-net = "0.0.6"
 ```
 
 For `no_std`, disable default features:
 
 ```toml
 [dependencies]
-product-os-net = { version = "0.0.5", default-features = false }
+product-os-net = { version = "0.0.6", default-features = false }
 ```
 
 ## Documentation
@@ -216,7 +216,7 @@ In your `Cargo.toml`:
 # no-std-net = "0.6.0"
 
 # After
-product-os-net = { version = "0.0.5", default-features = false }
+product-os-net = { version = "0.0.6", default-features = false }
 ```
 
 ## Platform support

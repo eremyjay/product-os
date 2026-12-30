@@ -575,7 +575,9 @@ pub fn product_os_print_server_default_policy(code: &str) -> Option<EventPolicy>
         "queue_ms",
     ];
     let (level, message) = match code {
-        "product_os.print_server.discovery.failed" => (EventLevel::Warn, "Printer discovery registration failed"),
+        "product_os.print_server.discovery.failed" => {
+            (EventLevel::Warn, "Printer discovery registration failed")
+        }
         "product_os.print_server.request.received" => {
             return Some(EventPolicy::new(
                 EventLevel::Debug,

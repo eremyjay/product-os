@@ -58,7 +58,7 @@ pub fn test_config(port: u16) -> ServerConfig {
     config.network.secure = false;
     config.network.protocol = "http".to_string();
     config.network.connect_info = true;
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     {
         config.compression = Some(product_os_server::backend::config::Compression {
             enable: true,
@@ -193,7 +193,7 @@ pub fn build_server(port: u16, framework_name: &'static str) -> TestServer {
             ws.on_upgrade(handle_ws_socket)
         });
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     server.add_cors_middleware();
 
     server
@@ -239,7 +239,7 @@ pub fn build_server_https(port: u16, framework_name: &'static str) -> TestServer
             format!("Hello, {}!", name)
         });
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     server.add_cors_middleware();
 
     server
@@ -311,7 +311,7 @@ pub async fn run_test_suite(port: u16, framework_name: &str) {
     assert_eq!(resp.status(), 404, "GET /nonexistent status");
 }
 
-pub async fn run_extended_test_suite(port: u16, framework_name: &str) {
+pub async fn run_extended_test_suite(port: u16, _framework_name: &str) {
     let base = format!("http://127.0.0.1:{}", port);
     let client = product_os_request::http_client::HttpClient::new();
 
@@ -377,7 +377,7 @@ pub async fn run_extended_test_suite(port: u16, framework_name: &str) {
         "x-server header mismatch"
     );
 
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     {
         let resp = client
             .get(format!("{}/large", base))
@@ -394,7 +394,7 @@ pub async fn run_extended_test_suite(port: u16, framework_name: &str) {
             ce.as_deref(),
             Some("gzip"),
             "[{}] Expected gzip content-encoding",
-            framework_name
+            _framework_name
         );
 
         let resp = client
@@ -412,12 +412,12 @@ pub async fn run_extended_test_suite(port: u16, framework_name: &str) {
             ce_br.as_deref(),
             Some("br"),
             "[{}] Expected brotli content-encoding",
-            framework_name
+            _framework_name
         );
     }
 }
 
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 pub async fn run_cors_test_suite(
     port: u16,
     _framework_name: &str,
@@ -494,7 +494,9 @@ pub async fn run_cors_test_suite(
 }
 
 fn test_root_der(pem: &[u8]) -> Vec<u8> {
-    rustls_pemfile::certs(&mut std::io::Cursor::new(pem))
+    use rustls::pki_types::{pem::PemObject, CertificateDer};
+
+    CertificateDer::pem_slice_iter(pem)
         .next()
         .expect("test root certificate missing")
         .expect("parse test root certificate")
@@ -527,7 +529,7 @@ pub async fn run_https_test_suite(port: u16, framework_name: &str, root_certific
     let body = resp.text().await.expect("read body");
     assert_eq!(body, "Hello, Secure!");
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     run_cors_test_suite(port, framework_name, "https", Some(root_certificate_pem)).await;
 }
 
@@ -603,7 +605,7 @@ pub async fn run_ws_test_suite(port: u16, _framework_name: &str) {
 ///
 /// Returns the framework name and port for assertions.
 pub async fn start_http_server(server: &mut TestServer) {
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     {
         let port = server.get_config().network.port;
         server
@@ -611,7 +613,7 @@ pub async fn start_http_server(server: &mut TestServer) {
             .await
             .expect("failed to start HTTP server");
     }
-    #[cfg(all(any(), not(feature = "framework_axum")))]
+    #[cfg(all(any(), not(feature = "framework-axum")))]
     {
         let port = server.get_config().network.port;
         server
@@ -620,8 +622,8 @@ pub async fn start_http_server(server: &mut TestServer) {
             .expect("failed to start HTTP server");
     }
     #[cfg(all(
-        feature = "framework_flow",
-        not(feature = "framework_axum"),
+        feature = "framework-flow",
+        not(feature = "framework-axum"),
         not(any())
     ))]
     {
@@ -630,7 +632,7 @@ pub async fn start_http_server(server: &mut TestServer) {
 }
 
 pub async fn start_https_server(server: &mut TestServer) {
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     {
         let port = server.get_config().network.port;
         server
@@ -638,7 +640,7 @@ pub async fn start_https_server(server: &mut TestServer) {
             .await
             .expect("failed to start HTTPS server");
     }
-    #[cfg(all(any(), not(feature = "framework_axum")))]
+    #[cfg(all(any(), not(feature = "framework-axum")))]
     {
         let port = server.get_config().network.port;
         server
@@ -647,8 +649,8 @@ pub async fn start_https_server(server: &mut TestServer) {
             .expect("failed to start HTTPS server");
     }
     #[cfg(all(
-        feature = "framework_flow",
-        not(feature = "framework_axum"),
+        feature = "framework-flow",
+        not(feature = "framework-axum"),
         not(any())
     ))]
     {

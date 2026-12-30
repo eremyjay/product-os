@@ -258,7 +258,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "aws-lc-rs",
  "no-std-compat",
@@ -278,7 +278,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "base64",
  "product-os-log-trace",
@@ -341,9 +341,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

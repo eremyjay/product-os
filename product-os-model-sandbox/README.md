@@ -20,7 +20,7 @@ Sandboxed CLI and optional gateway for isolated model and tool execution (`produ
 
 ```toml
 [dependencies]
-product-os-model-sandbox = "0.3.2"
+product-os-model-sandbox = "0.3.5"
 ```
 
 ## Binaries

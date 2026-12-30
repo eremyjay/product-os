@@ -415,12 +415,11 @@ impl JWTGenerator {
                         &mut gen,
                     )
                     .map_err(|_| JWTError::InvalidKey)?;
-                    let secret = orion::hazardous::aead::xchacha20poly1305::SecretKey::from_slice(
-                        enc_secret,
-                    )
-                    .map_err(|_| JWTError::InvalidKey)?;
+                    let secret =
+                        orion::hazardous::aead::xchacha20poly1305::SecretKey::try_from(enc_secret)
+                            .map_err(|_| JWTError::InvalidKey)?;
                     let mut output = vec![0; jwt.len() + 16];
-                    orion::hazardous::aead::xchacha20poly1305::seal(
+                    orion::hazardous::aead::xchacha20poly1305::XChaCha20Poly1305::seal(
                         &secret,
                         &nonce,
                         jwt.as_bytes(),
@@ -485,15 +484,14 @@ impl JWTGenerator {
                     if ciphertext.len() < 16 {
                         return Err(JWTError::InvalidSignature);
                     }
-                    let secret = orion::hazardous::aead::xchacha20poly1305::SecretKey::from_slice(
-                        dec_secret,
-                    )
-                    .map_err(|_| JWTError::InvalidKey)?;
+                    let secret =
+                        orion::hazardous::aead::xchacha20poly1305::SecretKey::try_from(dec_secret)
+                            .map_err(|_| JWTError::InvalidKey)?;
                     let nonce =
-                        orion::hazardous::aead::xchacha20poly1305::Nonce::from_slice(nonce_bytes)
+                        orion::hazardous::aead::xchacha20poly1305::Nonce::try_from(nonce_bytes)
                             .map_err(|_| JWTError::InvalidNonce)?;
                     let mut output = vec![0; ciphertext.len() - 16];
-                    orion::hazardous::aead::xchacha20poly1305::open(
+                    orion::hazardous::aead::xchacha20poly1305::XChaCha20Poly1305::open(
                         &secret,
                         &nonce,
                         ciphertext,

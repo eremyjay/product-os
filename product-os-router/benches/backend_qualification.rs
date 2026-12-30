@@ -2,37 +2,8 @@
 use product_os_http_body::BodyExt;
 use product_os_router::shared::{Body, Path, RequestBuilder, Response};
 use product_os_router::ProductOSRouter;
-use std::{
-    alloc::{GlobalAlloc, Layout, System},
-    sync::atomic::{AtomicUsize, Ordering::Relaxed},
-    time::Instant,
-};
+use std::time::Instant;
 use tower::ServiceExt;
-
-struct MeasuredAllocator;
-static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
-static LIVE_BYTES: AtomicUsize = AtomicUsize::new(0);
-static PEAK_BYTES: AtomicUsize = AtomicUsize::new(0);
-
-unsafe impl GlobalAlloc for MeasuredAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let ptr = unsafe { System.alloc(layout) };
-        if !ptr.is_null() {
-            ALLOCATIONS.fetch_add(1, Relaxed);
-            let live = LIVE_BYTES.fetch_add(layout.size(), Relaxed) + layout.size();
-            PEAK_BYTES.fetch_max(live, Relaxed);
-        }
-        ptr
-    }
-
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        unsafe { System.dealloc(ptr, layout) };
-        LIVE_BYTES.fetch_sub(layout.size(), Relaxed);
-    }
-}
-
-#[global_allocator]
-static ALLOCATOR: MeasuredAllocator = MeasuredAllocator;
 
 async fn parameter(Path(id): Path<u64>) -> String {
     id.to_string()
@@ -69,9 +40,7 @@ fn main() {
         .filter(|n| *n > 0)
         .unwrap_or(10_000);
 
-    println!(
-        "path,requests_per_second,p95_ns,p99_ns,allocations_per_request,peak_extra_heap_bytes"
-    );
+    println!("path,requests_per_second,p95_ns,p99_ns");
     runtime.block_on(async {
         for path in ["/static", "/items/42", "/missing", "/stream"] {
             let request = || RequestBuilder::new().uri(path).body(Body::empty()).unwrap();
@@ -80,9 +49,6 @@ fn main() {
                 let _ = response.into_body().collect().await.unwrap();
             }
             let mut times = Vec::with_capacity(iterations);
-            let initial_live = LIVE_BYTES.load(Relaxed);
-            PEAK_BYTES.store(initial_live, Relaxed);
-            let initial_allocations = ALLOCATIONS.load(Relaxed);
             let start = Instant::now();
             for _ in 0..iterations {
                 let sample = Instant::now();
@@ -91,15 +57,12 @@ fn main() {
                 times.push(sample.elapsed().as_nanos());
             }
             let elapsed = start.elapsed().as_secs_f64();
-            let allocations = ALLOCATIONS.load(Relaxed) - initial_allocations;
-            let peak = PEAK_BYTES.load(Relaxed).saturating_sub(initial_live);
             times.sort_unstable();
             println!(
-                "{path},{:.0},{},{},{:.2},{peak}",
+                "{path},{:.0},{},{}",
                 iterations as f64 / elapsed,
                 times[(iterations - 1) * 95 / 100],
-                times[(iterations - 1) * 99 / 100],
-                allocations as f64 / iterations as f64
+                times[(iterations - 1) * 99 / 100]
             );
         }
     });

@@ -82,7 +82,13 @@ pub async fn run_outbound_worker(
     heartbeats: Arc<[AtomicU64; 2]>,
 ) {
     #[cfg(feature = "observability")]
-    return run_outbound_worker_inner(repository, smtp, heartbeats, super::observability::Observer::default()).await;
+    return run_outbound_worker_inner(
+        repository,
+        smtp,
+        heartbeats,
+        super::observability::Observer::default(),
+    )
+    .await;
     #[cfg(not(feature = "observability"))]
     run_outbound_worker_inner(repository, smtp, heartbeats).await;
 }
@@ -90,14 +96,24 @@ pub async fn run_outbound_worker(
 /// Run the outbound worker with content-free delivery and commit observations.
 #[cfg(feature = "observability")]
 pub async fn run_outbound_worker_with_log_trace(
-    repository: Arc<dyn MailboxRepository>, smtp: Arc<crate::SmtpEmailProvider>,
-    heartbeats: Arc<[AtomicU64; 2]>, trace: product_os_log_trace::LogTrace,
+    repository: Arc<dyn MailboxRepository>,
+    smtp: Arc<crate::SmtpEmailProvider>,
+    heartbeats: Arc<[AtomicU64; 2]>,
+    trace: product_os_log_trace::LogTrace,
 ) {
-    run_outbound_worker_inner(repository, smtp, heartbeats, super::observability::Observer::new(trace)).await;
+    run_outbound_worker_inner(
+        repository,
+        smtp,
+        heartbeats,
+        super::observability::Observer::new(trace),
+    )
+    .await;
 }
 
 async fn run_outbound_worker_inner(
-    repository: Arc<dyn MailboxRepository>, smtp: Arc<crate::SmtpEmailProvider>, heartbeats: Arc<[AtomicU64; 2]>,
+    repository: Arc<dyn MailboxRepository>,
+    smtp: Arc<crate::SmtpEmailProvider>,
+    heartbeats: Arc<[AtomicU64; 2]>,
     #[cfg(feature = "observability")] observer: super::observability::Observer,
 ) {
     loop {
@@ -114,12 +130,30 @@ async fn run_outbound_worker_inner(
                     .await
                     .is_ok();
                 #[cfg(feature = "observability")]
-                observer.report("outbound", "delivery", if accepted { "accepted" } else { "unconfirmed" }, started, None, Some(&job.message_id));
+                observer.report(
+                    "outbound",
+                    "delivery",
+                    if accepted { "accepted" } else { "unconfirmed" },
+                    started,
+                    None,
+                    Some(&job.message_id),
+                );
                 #[cfg(feature = "observability")]
                 let commit_started = std::time::Instant::now();
                 let _committed = repository.finish_outbound(&job.message_id, accepted);
                 #[cfg(feature = "observability")]
-                observer.report("outbound", "commit", if _committed.is_ok() { "stored" } else { "failed" }, commit_started, None, Some(&job.message_id));
+                observer.report(
+                    "outbound",
+                    "commit",
+                    if _committed.is_ok() {
+                        "stored"
+                    } else {
+                        "failed"
+                    },
+                    commit_started,
+                    None,
+                    Some(&job.message_id),
+                );
             }
             Ok(None) => tokio::time::sleep(std::time::Duration::from_secs(2)).await,
             Err(_) => {
@@ -137,7 +171,13 @@ pub async fn run_webhook_worker(
     heartbeats: Arc<[AtomicU64; 2]>,
 ) {
     #[cfg(feature = "observability")]
-    return run_webhook_worker_inner(repository, dispatcher, heartbeats, super::observability::Observer::default()).await;
+    return run_webhook_worker_inner(
+        repository,
+        dispatcher,
+        heartbeats,
+        super::observability::Observer::default(),
+    )
+    .await;
     #[cfg(not(feature = "observability"))]
     run_webhook_worker_inner(repository, dispatcher, heartbeats).await;
 }
@@ -145,14 +185,24 @@ pub async fn run_webhook_worker(
 /// Run the webhook worker with content-free delivery and commit observations.
 #[cfg(feature = "observability")]
 pub async fn run_webhook_worker_with_log_trace(
-    repository: Arc<dyn MailboxRepository>, dispatcher: Arc<WebhookDispatcher>,
-    heartbeats: Arc<[AtomicU64; 2]>, trace: product_os_log_trace::LogTrace,
+    repository: Arc<dyn MailboxRepository>,
+    dispatcher: Arc<WebhookDispatcher>,
+    heartbeats: Arc<[AtomicU64; 2]>,
+    trace: product_os_log_trace::LogTrace,
 ) {
-    run_webhook_worker_inner(repository, dispatcher, heartbeats, super::observability::Observer::new(trace)).await;
+    run_webhook_worker_inner(
+        repository,
+        dispatcher,
+        heartbeats,
+        super::observability::Observer::new(trace),
+    )
+    .await;
 }
 
 async fn run_webhook_worker_inner(
-    repository: Arc<dyn MailboxRepository>, dispatcher: Arc<WebhookDispatcher>, heartbeats: Arc<[AtomicU64; 2]>,
+    repository: Arc<dyn MailboxRepository>,
+    dispatcher: Arc<WebhookDispatcher>,
+    heartbeats: Arc<[AtomicU64; 2]>,
     #[cfg(feature = "observability")] observer: super::observability::Observer,
 ) {
     loop {
@@ -165,12 +215,30 @@ async fn run_webhook_worker_inner(
                 let started = std::time::Instant::now();
                 let delivered = dispatcher.deliver(&job).await;
                 #[cfg(feature = "observability")]
-                observer.report("webhook", "delivery", if delivered { "accepted" } else { "unconfirmed" }, started, Some(job.attempts.saturating_add(1)), Some(&job.id));
+                observer.report(
+                    "webhook",
+                    "delivery",
+                    if delivered { "accepted" } else { "unconfirmed" },
+                    started,
+                    Some(job.attempts.saturating_add(1)),
+                    Some(&job.id),
+                );
                 #[cfg(feature = "observability")]
                 let commit_started = std::time::Instant::now();
                 let _committed = repository.finish_webhook(&job, delivered);
                 #[cfg(feature = "observability")]
-                observer.report("webhook", "commit", if _committed.is_ok() { "stored" } else { "failed" }, commit_started, Some(job.attempts.saturating_add(1)), Some(&job.id));
+                observer.report(
+                    "webhook",
+                    "commit",
+                    if _committed.is_ok() {
+                        "stored"
+                    } else {
+                        "failed"
+                    },
+                    commit_started,
+                    Some(job.attempts.saturating_add(1)),
+                    Some(&job.id),
+                );
             }
             Ok(None) => tokio::time::sleep(std::time::Duration::from_secs(2)).await,
             Err(_) => {

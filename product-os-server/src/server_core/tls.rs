@@ -14,6 +14,7 @@ use product_os_security::certificates::{
 use real_std::sync;
 use rustls::pki_types::pem::PemObject;
 use rustls::ServerConfig;
+#[cfg(test)]
 pub fn create_rustls_config(
     certs: Option<Certificates>,
 ) -> Result<sync::Arc<ServerConfig>, Box<dyn real_std::error::Error + Send + Sync>> {
@@ -21,6 +22,7 @@ pub fn create_rustls_config(
 }
 
 /// Creates a Rustls configuration with an explicit ALPN protocol list.
+#[cfg(test)]
 pub fn create_rustls_config_with_alpn(
     certs: Option<Certificates>,
     alpn_protocols: Vec<Vec<u8>>,

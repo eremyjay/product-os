@@ -50,7 +50,7 @@ Use [`product-os-async-executor`](https://crates.io/crates/product-os-async-exec
 
 ```toml
 [dependencies]
-product-os-io-uring = { version = "0.0.10", features = ["bridge_tokio"] }
+product-os-io-uring = { version = "0.0.12", features = ["bridge_tokio"] }
 ```
 
 ```rust,no_run

@@ -13,7 +13,7 @@ in-memory, file-backed, or optional relational storage.
 
 ```toml
 [dependencies]
-product-os-jobs = "0.0.2"
+product-os-jobs = "0.0.4"
 serde_json = "1"
 ```
 
@@ -71,7 +71,7 @@ Disable default features to omit the daemon integration.
 
 ```toml
 [dependencies]
-product-os-jobs = { version = "0.0.2", default-features = false }
+product-os-jobs = { version = "0.0.4", default-features = false }
 ```
 
 ## Scheduling

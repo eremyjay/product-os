@@ -27,7 +27,7 @@ Product OS Proxy uses feature flags to minimize dependencies and binary size:
 
 ```toml
 [dependencies]
-product-os-proxy = "0.0.32"
+product-os-proxy = "0.0.33"
 ```
 
 ## Documentation
@@ -310,3 +310,8 @@ A stop-wait timeout can occur before the drain completes.
 `Proxy::add_log_trace` adds a hook alongside the existing consumer.
 `with_log_trace` replaces it. Adding the same consumer twice can deliver
 duplicate events.
+
+Diagnostic request-phase events measure request middleware, upstream forwarding
+and response middleware separately when the hook requests diagnostic detail.
+Forwarding time can include upstream response buffering. It excludes downstream
+socket delivery and does not expose retries internal to a transport.

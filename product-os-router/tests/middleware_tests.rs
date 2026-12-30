@@ -1,6 +1,6 @@
 //! Unit tests for middleware traits and implementations
 
-#[cfg(feature = "middleware")]
+#[cfg(feature = "tower-middleware")]
 mod middleware_tests {
     use product_os_http::{Request, Response};
     use product_os_http_body::BodyBytes;

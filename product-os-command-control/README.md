@@ -14,8 +14,10 @@ Service discovery, health monitoring, and workload coordination for Product OS s
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `std_base` | Yes | Standard library support. Pulls in core Product OS dependencies with their defaults. |
-| `framework_axum` | Yes | Use Axum as the HTTP framework (forwarded to router and capabilities). |
-| `framework_flow` | No | Use Flow as the HTTP framework (forwarded to router and capabilities). |
+| `framework_axum` | No | Select the Axum framework (forwarded to router and capabilities). |
+| `framework_flow` | Yes | Select the Flow framework (forwarded to router and capabilities). |
+| `pathway-service` | Yes | Select Pathway service execution for Flow. |
+| `tower-service` | No | Select Tower service execution for Flow. |
 | `monitor` | Yes (via `std_base`) | Enable the monitoring service via `product-os-monitoring`. |
 | `tokio` | No | Enable the Tokio async executor via `product-os-async-executor`. |
 | `distributed` | No | Enable distributed node discovery and communication (placeholder). |
@@ -28,7 +30,7 @@ Service discovery, health monitoring, and workload coordination for Product OS s
 | `redis_queue_store` | No | Redis queue store. |
 | `memory_queue_store` | No | In-memory queue store. |
 
-The `default` feature set is `["std_base", "framework_axum"]`.
+The `default` feature set is `["std_base", "framework_flow", "pathway-service"]`.
 
 ## Features
 
@@ -43,7 +45,7 @@ Add Product OS Command and Control to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-command-control = { version = "0.0.43" }
+product-os-command-control = { version = "0.0.46" }
 ```
 
 ## Quick start

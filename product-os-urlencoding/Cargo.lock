@@ -10,7 +10,7 @@ checksum = "b93853da6d84c2e3c7d730d6473e8817692dd89be387eb01b94d7f108ecb5b8c"
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "no-std-compat",
 ]

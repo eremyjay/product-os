@@ -1,6 +1,6 @@
 //! Unit tests for DefaultHeadersLayer
 
-#![cfg(feature = "framework_axum")]
+#![cfg(feature = "framework-axum")]
 
 use product_os_router::{DefaultHeadersLayer, HeaderMap, HeaderName, HeaderValue};
 

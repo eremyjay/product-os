@@ -2289,7 +2289,11 @@ mod diagnostic_tests {
             .await
             .err()
             .unwrap();
+        // The backends classify a missing path parameter differently.
+        #[cfg(feature = "framework_axum")]
         assert!(response.status().is_server_error());
+        #[cfg(not(feature = "framework_axum"))]
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
         let request = Request::builder()
             .header("content-type", "application/json")
             .body(Body::from("{\"ok\":true}"))
@@ -2341,6 +2345,36 @@ mod diagnostic_tests {
         assert!(!format!("{records:?}").contains("PRIVATE_"));
     }
 
+    #[cfg(all(
+        feature = "pathway-service",
+        feature = "framework_flow",
+        not(feature = "framework_axum")
+    ))]
+    #[tokio::test]
+    async fn native_registered_routes_reject_malformed_json_before_crud() {
+        use product_os_router::pathway::{RequestContext, Service};
+
+        let (service, capture) = fixture();
+        let mut router = product_os_router::backend::ProductOSRouter::new();
+        ProductOSServiceHandler::service_handler("/PRIVATE_ROUTE".into(), &mut router, service);
+        let request = product_os_router::backend::Request::builder()
+            .method("POST")
+            .uri("/PRIVATE_ROUTE")
+            .header("content-type", "application/json")
+            .body(Body::from("{PRIVATE_BODY"))
+            .unwrap();
+        let response = router
+            .execute(request, &RequestContext::new())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+        let records = capture.0.lock().unwrap();
+        assert!(records
+            .iter()
+            .any(|(code, _)| code == events::OPERATION_REJECTED.code.as_str()));
+        assert!(!format!("{records:?}").contains("PRIVATE_BODY"));
+    }
+
     #[test]
     fn invalid_total_is_reported_without_a_fabricated_count() {
         let (service, capture) = fixture();
@@ -2352,6 +2386,113 @@ mod diagnostic_tests {
         assert!(records[0].0.ends_with("operation.degraded"));
         assert!(has(&records[0].1, "reason", "invalid_total_count"));
         assert!(!records[0].1.iter().any(|(key, _)| key == "total_count"));
+    }
+
+    #[cfg(all(
+        feature = "sqlite_store",
+        any(
+            feature = "pathway-service",
+            feature = "framework_axum",
+            feature = "framework_flow"
+        )
+    ))]
+    #[tokio::test]
+    async fn routes_round_trip_sqlite_crud() {
+        use http_body_util::BodyExt;
+        use product_os_router::shared::{Body as PortableBody, Request, RequestBuilder, Response};
+
+        async fn dispatch(
+            router: &product_os_router::backend::ProductOSRouter,
+            request: Request,
+        ) -> Response {
+            #[cfg(all(
+                feature = "pathway-service",
+                feature = "framework_flow",
+                not(feature = "framework_axum")
+            ))]
+            {
+                use product_os_router::pathway::{RequestContext, Service};
+                router
+                    .execute(request, &RequestContext::new())
+                    .await
+                    .unwrap()
+            }
+            #[cfg(not(all(
+                feature = "pathway-service",
+                feature = "framework_flow",
+                not(feature = "framework_axum")
+            )))]
+            {
+                use product_os_router::ServiceExt;
+                router
+                    .clone()
+                    .into_service()
+                    .oneshot(request)
+                    .await
+                    .unwrap()
+            }
+        }
+
+        let (mut service, _) = fixture();
+        let mut store = ProductOSRelationalStore::try_new(&product_os_store::RelationalStore {
+            enabled: true,
+            kind: product_os_store::RelationalKind::Sqlite,
+            db_name: ":memory:".into(),
+            pool_size: 1,
+            ..Default::default()
+        })
+        .unwrap();
+        store.connect().await.unwrap();
+        store
+            .execute_raw("CREATE TABLE private_table (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+            .await
+            .unwrap();
+        Arc::get_mut(&mut service).unwrap().store = Arc::new(store);
+        let mut router = product_os_router::backend::ProductOSRouter::new();
+        ProductOSServiceHandler::service_handler("/items".into(), &mut router, service);
+        for (method, path, body) in [
+            ("POST", "/items", r#"{"id":1,"name":"first"}"#),
+            ("PATCH", "/items/1", r#"{"name":"updated"}"#),
+        ] {
+            let request = RequestBuilder::new()
+                .method(method)
+                .uri(path)
+                .header("content-type", "application/json")
+                .body(PortableBody::from(body))
+                .unwrap();
+            let response = dispatch(&router, request).await;
+            assert_eq!(response.status(), StatusCode::OK, "{method} {path}");
+        }
+        let duplicate = RequestBuilder::new()
+            .method("POST")
+            .uri("/items")
+            .header("content-type", "application/json")
+            .body(PortableBody::from(r#"{"id":1,"name":"duplicate"}"#))
+            .unwrap();
+        assert_eq!(
+            dispatch(&router, duplicate).await.status(),
+            StatusCode::INTERNAL_SERVER_ERROR
+        );
+        let list = |router: product_os_router::backend::ProductOSRouter| async move {
+            let request = RequestBuilder::new()
+                .uri("/items")
+                .body(PortableBody::empty())
+                .unwrap();
+            let response = dispatch(&router, request).await;
+            assert_eq!(response.status(), StatusCode::OK);
+            let bytes = response.into_body().collect().await.unwrap().to_bytes();
+            serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()
+        };
+        let result = list(router.clone()).await;
+        assert_eq!(result["total"], 1);
+        assert_eq!(result["data"][0]["name"], "updated");
+        let request = RequestBuilder::new()
+            .method("DELETE")
+            .uri("/items/1")
+            .body(PortableBody::empty())
+            .unwrap();
+        assert_eq!(dispatch(&router, request).await.status(), StatusCode::OK);
+        assert_eq!(list(router).await["total"], 0);
     }
 
     #[cfg(feature = "sqlite_store")]
@@ -2744,7 +2885,12 @@ mod diagnostic_tests {
         let mut router = product_os_router::backend::ProductOSRouter::new();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             ProductOSServiceHandler::service_handler(
-                "/PRIVATE_ROUTE/{unclosed".into(),
+                if cfg!(feature = "framework_axum") {
+                    "/PRIVATE_ROUTE/{unclosed"
+                } else {
+                    "PRIVATE_ROUTE"
+                }
+                .into(),
                 &mut router,
                 service,
             );

@@ -452,11 +452,12 @@ pub static ACCESS_TOKEN_PANICKED: EventDescriptor = EventDescriptor::new(
 )
 .with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
-
 #[cfg(test)]
 mod observability_policy_contract {
     use super::*;
-    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
 
     #[test]
     fn shared_policy_covers_compiled_descriptors() {

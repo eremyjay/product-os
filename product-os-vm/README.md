@@ -275,3 +275,12 @@ arbitrary virtual machines.
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Mission lifecycle observations
+
+Build the CLI with the `observability` feature and set
+`PRODUCT_OS_VM_OBSERVABILITY=1` to emit structured lifecycle records to stderr.
+The `distributed-tracing` feature includes observability support. Mission
+operation names, local stages and elapsed times are recorded. Workload IDs,
+paths, environment values and command output are excluded. A successful
+local return does not independently verify workload health.

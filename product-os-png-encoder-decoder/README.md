@@ -22,7 +22,7 @@ The `default` feature set is `["std"]`.
 
 ```toml
 [dependencies]
-product-os-png-encoder = "0.0.4"
+product-os-png-encoder = "0.0.5"
 ```
 
 ## Documentation

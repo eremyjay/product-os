@@ -21,14 +21,14 @@ When `std` is disabled, the crate provides minimal HTTP type stubs for `no_std` 
 
 ```toml
 [dependencies]
-product-os-http = "0.0.13"
+product-os-http = "0.0.14"
 ```
 
 For `no_std`, disable default features:
 
 ```toml
 [dependencies]
-product-os-http = { version = "0.0.13", default-features = false }
+product-os-http = { version = "0.0.14", default-features = false }
 ```
 
 ## Documentation
@@ -59,7 +59,7 @@ let status = StatusCode::OK;
 
 ```toml
 [dependencies]
-product-os-http = { version = "0.0.13", default-features = false }
+product-os-http = { version = "0.0.14", default-features = false }
 ```
 
 ## License

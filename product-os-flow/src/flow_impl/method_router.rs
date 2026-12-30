@@ -86,7 +86,56 @@ method_routes! {
 }
 
 impl<S: Clone + Send + Sync + 'static> MethodRouter<S> {
+    /// Apply a native Pathway wrapper to each method endpoint.
+    ///
+    /// An upstream Pathway context is inherited, otherwise the factory creates
+    /// a context for that request. The wrapper is cloned per endpoint and
+    /// applied per invocation.
+    #[cfg(feature = "pathway")]
+    pub fn pathway_wrapper<W, F>(mut self, wrapper: W, context_factory: F) -> Self
+    where
+        W: product_os_pathway::ServiceWrapper<super::router::NextService<S>>
+            + Clone
+            + Send
+            + Sync
+            + 'static,
+        W::Service: product_os_pathway::Service<
+                Request<Body>,
+                Response = Response,
+                Error = core::convert::Infallible,
+            > + Send
+            + 'static,
+        for<'a> <W::Service as product_os_pathway::Service<Request<Body>>>::Future<'a>: Send,
+        F: Fn(&Request<Body>) -> product_os_pathway::RequestContext + Send + Sync + 'static,
+    {
+        let factory = Arc::new(context_factory);
+        for endpoint in self.endpoints.values_mut() {
+            let next = endpoint.clone();
+            let wrapper = wrapper.clone();
+            let factory = factory.clone();
+            *endpoint = Arc::new(move |request, state: S| {
+                let context = request
+                    .extensions()
+                    .get::<super::router::PathwayContext>()
+                    .map(|context| context.0.clone())
+                    .unwrap_or_else(|| factory(&request));
+                let service = wrapper.wrap(super::router::NextService {
+                    next: next.clone(),
+                    state,
+                });
+                Box::pin(async move {
+                    match product_os_pathway::Service::execute(&service, request, &context).await {
+                        Ok(response) => response,
+                        Err(error) => match error {},
+                    }
+                })
+            });
+        }
+        self
+    }
+
     /// Apply a Tower layer to every method in this router.
+    #[cfg(feature = "tower-compat")]
     pub fn layer<L>(mut self, layer: L) -> Self
     where
         L: tower::Layer<super::router::NextService<S>> + Clone + Send + Sync + 'static,

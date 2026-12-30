@@ -93,6 +93,7 @@ pub fn deserialize_params<T: DeserializeOwned>(params: &PathParams) -> Result<T,
         return T::deserialize(ParamsDeserializer { map, single: None }).map_err(|e| e.to_string());
     }
 
+    // Most routes have only a few captures; keep the decoded list inline.
     let decoded_params = params
         .iter()
         .map(|(key, value)| {
@@ -103,7 +104,7 @@ pub fn deserialize_params<T: DeserializeOwned>(params: &PathParams) -> Result<T,
             };
             Ok((key, value))
         })
-        .collect::<Result<Vec<_>, String>>()?;
+        .collect::<Result<smallvec::SmallVec<[_; 4]>, String>>()?;
     let pairs = decoded_params
         .iter()
         .map(|(key, value)| (PathPart(key), PathPart(value.as_ref())));

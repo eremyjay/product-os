@@ -148,11 +148,15 @@ pub(crate) fn emit_request_completed_with_route(
         EventField::new("explanation", explanation(detail)),
     ];
     if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
-        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+        fields.push(EventField::new(
+            "route_template",
+            FieldValue::RouteTemplate(route),
+        ));
     }
     let _ = trace.emit(&Event::new(descriptor, &fields));
 }
 
+#[cfg(feature = "framework-axum")]
 pub(crate) fn emit_request_interrupted(
     trace: &LogTrace,
     method: &'static str,
@@ -184,7 +188,10 @@ pub(crate) fn emit_request_interrupted(
         ),
     ];
     if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
-        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+        fields.push(EventField::new(
+            "route_template",
+            FieldValue::RouteTemplate(route),
+        ));
     }
     let descriptor = if panicked {
         &REQUEST_PANICKED
@@ -288,27 +295,6 @@ pub fn emit_server_io_failed(
     emit_server_failed(trace, backend, stage, reason);
 }
 
-#[cfg(any(feature = "flow_perf_native", feature = "flow_perf_portable"))]
-pub(crate) fn emit_runtime_failed(
-    trace: &LogTrace,
-    backend: &'static str,
-    stage: &'static str,
-    error: &product_os_io_uring::Error,
-) {
-    use product_os_io_uring::Error;
-    let reason = match error {
-        Error::Io(error) | Error::Listen(error) => {
-            return emit_server_io_failed(trace, backend, stage, error)
-        }
-        Error::UnsupportedFeature { .. } => "unsupported_backend_feature",
-        Error::BackendSetup(_) => "backend_setup_failed",
-        Error::Affinity(_) => "affinity_failed",
-        Error::WorkerPanic => "worker_panicked",
-        Error::BufferRegister(_) => "buffer_registration_failed",
-    };
-    emit_server_failed(trace, backend, stage, reason);
-}
-
 const CONNECTION_FIELDS: &[FieldDescriptor] = &[
     FieldDescriptor::code("backend", "Serving backend category.").required(),
     FieldDescriptor::code("stage", "Observed connection driver boundary.").required(),
@@ -368,11 +354,12 @@ pub const CONNECTION_PANICKED: EventDescriptor = EventDescriptor::new(
     "During panic unwinding; payloads are excluded and aborts/process termination are not observable.", CONNECTION_FIELDS)
     .with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
-
 #[cfg(test)]
 mod observability_policy_contract {
     use super::*;
-    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
 
     #[test]
     fn shared_policy_covers_compiled_descriptors() {

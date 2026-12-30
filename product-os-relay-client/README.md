@@ -21,8 +21,8 @@ Add the client core and relay protocol contracts to your application:
 
 ```toml
 [dependencies]
-product-os-relay-client = "0.0.11"
-product-os-relay = "0.0.10"
+product-os-relay-client = "0.0.14"
+product-os-relay = "0.0.14"
 ```
 
 ## Responsibilities

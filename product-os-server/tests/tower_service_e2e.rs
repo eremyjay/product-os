@@ -1,18 +1,18 @@
-//! End-to-end integration tests for pure `framework_flow`.
+//! End-to-end integration tests for Flow with the Tower service.
 //!
 //! Run with:
-//!   cargo test --test framework_flow_e2e --no-default-features --features "framework_flow,core,executor_tokio,tls,ws,sse,cors,compression"
+//!   cargo test --release --test tower_service_e2e --no-default-features --features "framework-flow,tower-service,core,executor_tokio,tls,ws,sse,tower-cors,tower-compression"
 
 #![cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any()),
+    feature = "framework-flow",
+    feature = "tower-service",
+    not(feature = "framework-axum"),
     feature = "core",
     feature = "executor_tokio",
     feature = "ws",
     feature = "sse",
-    feature = "cors",
-    feature = "compression",
+    feature = "tower-cors",
+    feature = "tower-compression",
 ))]
 
 mod common;
@@ -23,7 +23,7 @@ use common::{
     run_ws_test_suite, start_http_server, start_https_server,
 };
 
-const FW: &str = "framework_flow";
+const FW: &str = "framework-flow";
 
 #[tokio::test]
 async fn http_basic() {

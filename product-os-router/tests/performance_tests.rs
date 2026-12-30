@@ -1,9 +1,9 @@
 #![cfg(feature = "legacy-api")]
 //! Performance-related tests
 
-#[cfg(feature = "framework_flow")]
+#[cfg(feature = "framework-flow")]
 mod flow_performance {
-    use product_os_router::flow_impl::performance::*;
+    use product_os_flow::flow_impl::performance::*;
 
     #[test]
     fn test_buffer_pooling() {
@@ -92,7 +92,7 @@ mod flow_performance {
 
     #[test]
     fn test_radix_tree_basic() {
-        use product_os_router::flow_impl::core::RadixTree;
+        use product_os_flow::flow_impl::core::RadixTree;
 
         let mut tree = RadixTree::new();
         tree.insert("/api/users", "users_handler");
@@ -116,7 +116,7 @@ mod flow_performance {
 
     #[test]
     fn test_radix_tree_wildcard() {
-        use product_os_router::flow_impl::core::RadixTree;
+        use product_os_flow::flow_impl::core::RadixTree;
 
         let mut tree = RadixTree::new();
         tree.insert("/files/*path", "file_handler");

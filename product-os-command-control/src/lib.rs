@@ -61,8 +61,10 @@
 //! | Feature | Default | Description |
 //! |---------|---------|-------------|
 //! | `std_base` | Yes | Std support with core Product OS dependencies |
-//! | `framework_axum` | Yes | Axum HTTP framework |
-//! | `framework_flow` | No | Flow HTTP framework |
+//! | `framework_axum` | No | Axum HTTP framework |
+//! | `framework_flow` | Yes | Flow HTTP framework |
+//! | `pathway-service` | Yes | Pathway service execution for Flow |
+//! | `tower-service` | No | Tower service execution for Flow |
 //! | `monitor` | Yes | Monitoring via `product-os-monitoring` |
 //! | `tokio` | No | Tokio async executor |
 //! | `distributed` | No | Distributed node discovery (placeholder) |

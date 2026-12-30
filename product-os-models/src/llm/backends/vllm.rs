@@ -12,11 +12,31 @@ use product_os_request::{
 };
 use serde_json::{Map, Value};
 
+/// Resolve an OpenRouter key from the environment or the operator's private key file.
+/// The key is never included in error messages.
+pub fn openrouter_api_key() -> Result<String, Error> {
+    let raw = match std::env::var("OPENROUTER_API_KEY") {
+        Ok(value) if !value.trim().is_empty() => value,
+        _ => {
+            let home = std::env::var_os("HOME")
+                .ok_or_else(|| Error::msg("OpenRouter credentials require HOME or OPENROUTER_API_KEY"))?;
+            std::fs::read_to_string(std::path::Path::new(&home).join(".openrouter/key-product-os-agents"))
+                .map_err(|_| Error::msg("OpenRouter key unavailable; set OPENROUTER_API_KEY or provide ~/.openrouter/key-product-os-agents"))?
+        }
+    };
+    let key = raw.trim();
+    if key.is_empty() || key.chars().any(char::is_whitespace) || key.chars().any(char::is_control) {
+        return Err(Error::msg("Invalid OpenRouter key format"));
+    }
+    Ok(key.to_owned())
+}
+
 /// vLLM API backend for running models via vLLM’s HTTP chat API.
 pub struct VLlm {
     params: Parameters,
     client: ProductOSRequestClient,
     log_trace: product_os_log_trace::LogTrace,
+    openrouter: bool,
 }
 
 impl VLlm {
@@ -33,7 +53,25 @@ impl VLlm {
             params,
             client,
             log_trace: product_os_log_trace::LogTrace::noop(),
+            openrouter: false,
         }
+    }
+
+    /// Create an OpenRouter chat client. Credentials are sent only to OpenRouter.
+    pub fn new_openrouter(mut params: Parameters) -> Self {
+        params.root_url = Some("https://openrouter.ai/api".to_string());
+        let mut backend = Self::new(params);
+        backend.client = super::http_client::openrouter_http_client();
+        backend.openrouter = true;
+        backend
+    }
+
+    fn authorize(&self, request: &mut ProductOSRequest<BodyBytes>) -> Result<(), Error> {
+        if self.openrouter {
+            let key = openrouter_api_key()?;
+            request.add_header("Authorization", &format!("Bearer {key}"), true);
+        }
+        Ok(())
     }
 
     /// Supplies the host hook to HTTP setup, transport, and returned response diagnostics.
@@ -145,12 +183,26 @@ impl VLlm {
         extras: ExecuteChatExtras,
     ) -> Result<ModelResponse, Error> {
         let (mut request, mut body) = self.new_chat_request();
+        self.authorize(&mut request)?;
         body.remove("response_format");
         if let Some(f) = merged_http_chat_response_format_value(&self.params, &extras) {
             body.insert("response_format".to_string(), f);
         }
 
-        let msgs = chat_messages_to_http_json_values(messages);
+        let mut msgs = chat_messages_to_http_json_values(messages);
+        if self.openrouter {
+            // Fenced tool results have no native call ID. OpenAI compatible APIs
+            // require one for role=tool, so replay these as user messages.
+            for (message, wire) in messages.iter().zip(msgs.iter_mut()) {
+                if message.role == "tool" && message.tool_call_id.is_none() {
+                    let name = message.tool_name.as_deref().unwrap_or("tool");
+                    *wire = serde_json::json!({
+                        "role": "user",
+                        "content": format!("Tool result ({name}):\n{}", message.content)
+                    });
+                }
+            }
+        }
         body.insert("messages".to_string(), Value::Array(msgs));
         if let Some(tools) = tools {
             if !tools.is_empty() {
@@ -177,7 +229,8 @@ impl VLlm {
             .unwrap_or_default();
 
         let request_started = std::time::Instant::now();
-        let response = crate::llm::response_events::observe_request(&self.log_trace, "vllm", "chat", request_started, self.client.request_stream(request)).await;
+        let provider = if self.openrouter { "openrouter" } else { "vllm" };
+        let response = crate::llm::response_events::observe_request(&self.log_trace, provider, "chat", request_started, self.client.request_stream(request)).await;
         match response {
             Ok(response) => Ok(ModelResponse::from_stream(
                 prompt_summary,
@@ -185,7 +238,7 @@ impl VLlm {
                 self.params.verbose_trace_stream,
             )
             .with_log_trace(self.log_trace.clone())
-            .with_request_origin("vllm", "chat", request_started)),
+            .with_request_origin(provider, "chat", request_started)),
             Err(e) => Err(Error::msg(e.to_string())),
         }
     }
@@ -224,9 +277,17 @@ impl ModelImplementation for VLlm {
         _model: &mut Box<dyn Model>,
         _silent: bool,
     ) -> Result<ModelResponse, Error> {
-        let (mut request, mut body) = self.new_request();
-
-        body.insert("prompt".to_string(), Value::String(prompt.to_string()));
+        let (mut request, mut body) = if self.openrouter {
+            self.new_chat_request()
+        } else {
+            self.new_request()
+        };
+        self.authorize(&mut request)?;
+        if self.openrouter {
+            body.insert("messages".to_string(), serde_json::json!([{"role": "user", "content": prompt}]));
+        } else {
+            body.insert("prompt".to_string(), Value::String(prompt.to_string()));
+        }
 
         let body_string =
             serde_json::to_string_pretty(&body).expect("request body serializes to valid JSON");
@@ -240,7 +301,8 @@ impl ModelImplementation for VLlm {
         request.set_body(body_bytes);
 
         let request_started = std::time::Instant::now();
-        let response = crate::llm::response_events::observe_request(&self.log_trace, "vllm", "prompt", request_started, self.client.request_stream(request)).await;
+        let provider = if self.openrouter { "openrouter" } else { "vllm" };
+        let response = crate::llm::response_events::observe_request(&self.log_trace, provider, "prompt", request_started, self.client.request_stream(request)).await;
         match response {
             Ok(response) => Ok(ModelResponse::from_stream(
                 prompt.to_owned(),
@@ -248,7 +310,7 @@ impl ModelImplementation for VLlm {
                 self.params.verbose_trace_stream,
             )
             .with_log_trace(self.log_trace.clone())
-            .with_request_origin("vllm", "prompt", request_started)),
+            .with_request_origin(provider, "prompt", request_started)),
             Err(e) => Err(Error::msg(e.to_string())),
         }
     }

@@ -19,14 +19,14 @@ For minimal builds without MIME detection:
 
 ```toml
 [dependencies]
-product-os-content-setup = { version = "0.0.15", default-features = false }
+product-os-content-setup = { version = "0.0.18", default-features = false }
 ```
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.15"
+product-os-content-setup = "0.0.18"
 ```
 
 ## Documentation
@@ -169,3 +169,7 @@ Asset summaries include elapsed time, `observed_files`, `asset_count` and
 `skipped_paths`. The counts describe processed entries, not inserted rows.
 Hidden and depth-filtered entries are excluded. An interrupted write may have
 taken effect even when its outcome is unconfirmed.
+
+Each site import carries a distinct operation ID alongside any inherited
+request and trace context. Stage completion and interruption events include
+elapsed milliseconds. A returned stage can include disabled work.

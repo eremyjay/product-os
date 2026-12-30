@@ -183,7 +183,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-compute"
-version = "0.0.4"
+version = "0.0.5"
 dependencies = [
  "bindgen",
  "bitflags",
@@ -194,7 +194,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "serde_json",
  "tracing",

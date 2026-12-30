@@ -1,10 +1,14 @@
 # Backend selection and migration
 
-Flow is the default for Product OS Router and Server. The controller and integration crates use the same default. The framework features are mutually exclusive across the resolved Cargo graph.
+Product OS Router and Server default to `framework-flow` with
+`pathway-service`. Framework and service selection are separate. Select one of
+`framework-flow` or `framework-axum`; when using Flow, select one of
+`pathway-service` or `tower-service`. The two Flow service features are
+mutually exclusive across the resolved Cargo graph.
 
 ## Select a backend
 
-For a Flow application, use the normal dependency declaration.
+For a Pathway service application, use the normal dependency declaration.
 
 ```toml
 [dependencies]
@@ -15,7 +19,7 @@ For an Axum application, disable defaults and enable the server capabilities it 
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.0.64", default-features = false, features = ["framework_axum", "core", "executor_tokio"] }
+product-os-server = { version = "0.0.64", default-features = false, features = ["framework-axum", "core", "executor_tokio"] }
 ```
 
 If an application also depends directly on the router or integration crates, disable their defaults and select the same framework on each. Cargo features are additive. Use `cargo tree -e features -i product-os-router` to locate conflicting edges.
@@ -27,8 +31,8 @@ feature set. Product OS packages currently have feature-specific MSRV floors:
 
 | Package and selected features | Minimum Rust |
 | --- | ---: |
-| `product-os-router` with Flow or Axum | 1.88 |
-| `product-os-server` default `core,executor_tokio` with Flow or Axum | 1.88 |
+| `product-os-router` with Pathway service or Axum | 1.88 |
+| `product-os-server` default `core,executor_tokio` with Pathway service or Axum | 1.88 |
 | `product-os-server` with `controller`, `oidc`, `authentication`, `content`, `service_handler`, or a storage feature | 1.94 |
 | `product-os-capabilities` with either backend | 1.88 |
 | `product-os-command-control`, `product-os-authentication`, `product-os-content`, or `product-os-service-handler` default features | 1.94 |
@@ -96,12 +100,12 @@ The `sse` feature exposes the portable `shared::{Event, KeepAlive, Sse}` API.
 Both backends accept pinned event streams and use the same event framing and
 keep-alive behavior.
 
-Use `add_shared_ws_handler` for portable TCP and HTTP/3 upgrades. The legacy `WebSocketUpgrade` and `Http3WebSocketUpgrade` APIs remain available for existing applications. SSE accepts streams that need pinning on both backends. The `debug` handler macro remains Axum-specific. Select it with `default-features = false` and `framework_axum`.
+Use `add_shared_ws_handler` for portable TCP and HTTP/3 upgrades. The legacy `WebSocketUpgrade` and `Http3WebSocketUpgrade` APIs remain available for existing applications. SSE accepts streams that need pinning on both backends. The `debug` handler macro remains Axum-specific. Select it with `default-features = false` and `framework-axum`.
 
-When embedding `product-os-mcp` with defaults disabled, select `framework_flow` or `framework_axum` alongside its `http` and integration features. Its default feature set selects Flow.
+When embedding `product-os-mcp` with defaults disabled, select its framework and service features alongside its `http` and integration features. Its default feature set selects Flow with Pathway service execution.
 
-CSRF provides a token extractor and an authenticated, encrypted cookie. Applications must verify submitted tokens with `CsrfToken::verify` on state-changing requests. Enabling the feature alone does not reject requests. For multiple replicas, configure the same persistent `CsrfConfig::from_keys` keys on each instance and require secure cookies for HTTPS. The server's automatic configuration generates keys per instance. To supply shared keys, disable its automatic CSRF setting and register a `CsrfLayer` with the shared configuration through the router.
+With the Flow Pathway service, `csrf` enables `CsrfWrapper`. It provides a `CsrfToken` extension, sets its authenticated encrypted cookie on responses, and rejects unsafe requests with 403 unless the submitted `x-csrf-token` verifies against that cookie. For multiple replicas, configure the same persistent `CsrfConfig::from_keys` keys on each instance and require secure cookies for HTTPS. The server's automatic configuration generates keys per instance; register `CsrfWrapper` with shared keys when replicas need a common key. Tower profiles use `tower-csrf`.
 
 ## Rollback and qualification
 
-Rollback by selecting `framework_axum` with default features disabled. Keep application code on the shared API. Run `public/product-os-server/scripts/qualify-backends.sh` from the repository checkout to check the feature graph, release builds, shared contracts, local protocol suites, SQLite integrations and the Vercel adapter. The script records logs in a temporary directory and requires local socket access. External storage, deployed Vercel, HTTP/3 interoperability and production performance still require their own qualification.
+Select `framework-axum` with default features disabled to use Axum. Keep application code on the shared API. Run `public/product-os-server/scripts/qualify-backends.sh` from the repository checkout to check the feature graph, release builds, shared contracts, local protocol suites, SQLite integrations and the Vercel adapter. The script records logs in a temporary directory and requires local socket access. External storage, deployed Vercel, HTTP/3 interoperability and production performance still require their own qualification.

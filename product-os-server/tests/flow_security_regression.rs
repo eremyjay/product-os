@@ -1,16 +1,16 @@
 #![cfg(all(
-    feature = "framework_flow",
+    feature = "framework-flow",
     feature = "core",
     feature = "executor_tokio",
     not(any()),
-    not(feature = "framework_axum")
+    not(feature = "framework-axum")
 ))]
 
 use product_os_async_executor::TokioExecutor;
 use product_os_server::backend::{ProductOSServer, ServerConfig};
 
 #[tokio::test]
-#[cfg(not(feature = "csrf"))]
+#[cfg(not(any(feature = "csrf", feature = "tower-csrf")))]
 async fn unsupported_csrf_is_rejected_before_binding() {
     let mut config = ServerConfig::new();
     config.security = Some(serde_json::json!({"enable": true, "csrf": true}));
@@ -23,8 +23,8 @@ async fn unsupported_csrf_is_rejected_before_binding() {
 }
 
 #[tokio::test]
-#[cfg(feature = "csrf")]
-async fn native_csrf_configuration_is_accepted() {
+#[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+async fn pathway_csrf_configuration_is_accepted() {
     let mut config = ServerConfig::new();
     config.security = Some(serde_json::json!({"enable": true, "csrf": true}));
     let server: ProductOSServer<(), TokioExecutor, _> = ProductOSServer::new_with_config(config);

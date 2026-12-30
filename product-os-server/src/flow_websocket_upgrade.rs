@@ -1,8 +1,8 @@
-//! Route native Flow TCP upgrades through middleware and bind the returned response.
+//! Route Pathway service TCP upgrades through middleware and bind the returned response.
 extern crate std as real_std;
 
 use hyper::{Request, Response, StatusCode};
-use product_os_flow::flow_impl::{router::WsHandlerCallback, ws::Http3Upgrade};
+use product_os_flow::{Http3Upgrade, WebSocket, WsHandlerCallback};
 use real_std::sync::{Arc, Mutex};
 
 #[derive(Clone)]
@@ -86,7 +86,7 @@ impl TcpUpgrade {
                 match websocket.await {
                     Ok(stream) => {
                         observation.established();
-                        handler(product_os_flow::flow_impl::ws::WebSocket::new(stream)).await;
+                        handler(WebSocket::new(stream)).await;
                         observation.returned();
                     }
                     Err(_) => observation.failed(),

@@ -184,7 +184,8 @@ impl HttpContext {
             .expect("method matches the static span schema");
             let span_context = span.context();
             let trace_id = span_context.as_ref().map(|c| c.trace_id());
-            let span_id = span_context.as_ref()
+            let span_id = span_context
+                .as_ref()
                 .and_then(|c| product_os_log_trace::SpanIdentifier::new(c.span_id().bytes()));
             (
                 real_std::sync::Arc::new(ServerSpan(real_std::sync::Mutex::new(Some(span)))),
@@ -230,7 +231,8 @@ impl HttpContext {
                 #[cfg(not(feature = "distributed-tracing"))]
                 span_id: None,
                 operation_id: None,
-            }.with_defaults(inherited),
+            }
+            .with_defaults(inherited),
             method,
             protocol: Some(match request.version() {
                 hyper::Version::HTTP_10 => "http_1_0",
@@ -328,7 +330,7 @@ pub fn observe_response<B: Body<Data = Bytes>>(
             )))
         });
         let mut observed = ObservedBody {
-            inner: Box::pin(body),
+            inner: Some(Box::pin(body)),
             log_trace,
             context,
             status,
@@ -340,7 +342,7 @@ pub fn observe_response<B: Body<Data = Bytes>>(
             permit: None,
             #[cfg(all())]
             deadline,
-            timed_out: false,
+            terminated: false,
         };
         if suppressed {
             observed.finish("body_not_expected");
@@ -352,7 +354,8 @@ pub fn observe_response<B: Body<Data = Bytes>>(
 }
 
 pub struct ObservedBody<B> {
-    inner: Pin<Box<B>>,
+    // Taking the pinned box drops the producer before releasing capacity.
+    inner: Option<Pin<Box<B>>>,
     log_trace: LogTrace,
     context: HttpContext,
     status: u16,
@@ -364,7 +367,8 @@ pub struct ObservedBody<B> {
     permit: Option<tokio::sync::OwnedSemaphorePermit>,
     #[cfg(all())]
     deadline: Option<Pin<Box<tokio::time::Sleep>>>,
-    timed_out: bool,
+    // A timeout, body error, panic, or completed stream cannot be polled again.
+    terminated: bool,
 }
 
 impl<B> ObservedBody<B> {
@@ -448,6 +452,10 @@ struct PollObservation<'a, B>(&'a mut ObservedBody<B>);
 impl<B> Drop for PollObservation<'_, B> {
     fn drop(&mut self) {
         if real_std::thread::panicking() {
+            self.0.terminated = true;
+            crate::server_core::unwind_observation::observe_safely(|| {
+                self.0.inner.take();
+            });
             crate::server_core::unwind_observation::observe_safely(|| {
                 self.0.finish("panic_unwind")
             });
@@ -467,14 +475,15 @@ where
         cx: &mut Context<'_>,
     ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
         let this = self.get_mut();
-        if this.timed_out {
+        if this.terminated {
             return Poll::Ready(None);
         }
         #[cfg(all())]
         if let Some(deadline) = &mut this.deadline {
             use core::future::Future;
             if deadline.as_mut().poll(cx).is_ready() {
-                this.timed_out = true;
+                this.terminated = true;
+                this.inner.take();
                 this.finish("body_timeout");
                 return Poll::Ready(Some(Err(real_std::io::Error::new(
                     real_std::io::ErrorKind::TimedOut,
@@ -486,7 +495,13 @@ where
         let result = {
             let guard = PollObservation(this);
             let body = &mut *guard.0;
-            body.context.in_span(|| body.inner.as_mut().poll_frame(cx))
+            body.context.in_span(|| {
+                body.inner
+                    .as_mut()
+                    .expect("active body")
+                    .as_mut()
+                    .poll_frame(cx)
+            })
         };
         match result {
             Poll::Ready(Some(Ok(frame))) => {
@@ -494,16 +509,22 @@ where
                 if let Some(data) = frame.data_ref() {
                     this.bytes = this.bytes.saturating_add(data.len() as u64);
                 }
-                if this.inner.is_end_stream() {
+                if this.inner.as_ref().expect("active body").is_end_stream() {
+                    this.terminated = true;
+                    this.inner.take();
                     this.finish("body_complete");
                 }
                 Poll::Ready(Some(Ok(frame)))
             }
             Poll::Ready(Some(Err(error))) => {
+                this.terminated = true;
+                this.inner.take();
                 this.finish("body_error");
                 Poll::Ready(Some(Err(error.into())))
             }
             Poll::Ready(None) => {
+                this.terminated = true;
+                this.inner.take();
                 this.finish("body_complete");
                 Poll::Ready(None)
             }
@@ -512,15 +533,18 @@ where
     }
 
     fn is_end_stream(&self) -> bool {
-        self.timed_out || self.inner.is_end_stream()
+        self.terminated || self.inner.as_ref().is_none_or(|body| body.is_end_stream())
     }
     fn size_hint(&self) -> SizeHint {
-        self.inner.size_hint()
+        self.inner
+            .as_ref()
+            .map_or_else(|| SizeHint::with_exact(0), |body| body.size_hint())
     }
 }
 
 impl<B> Drop for ObservedBody<B> {
     fn drop(&mut self) {
+        self.inner.take();
         if self.active {
             crate::server_core::unwind_observation::observe_safely(|| self.finish("body_dropped"));
         }
@@ -607,6 +631,190 @@ mod tests {
         ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
             core::panic!("private body panic")
         }
+    }
+
+    #[tokio::test]
+    async fn dropped_failed_or_timed_out_body_drops_producer_before_permit() {
+        use real_std::sync::atomic::{AtomicUsize, Ordering};
+        struct PendingBody {
+            semaphore: Arc<tokio::sync::Semaphore>,
+            dropped_while_held: Arc<AtomicUsize>,
+            fail: bool,
+        }
+        impl Body for PendingBody {
+            type Data = Bytes;
+            type Error = real_std::io::Error;
+            fn poll_frame(
+                self: Pin<&mut Self>,
+                _: &mut Context<'_>,
+            ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
+                if self.fail {
+                    Poll::Ready(Some(Err(real_std::io::Error::new(
+                        real_std::io::ErrorKind::Other,
+                        "body failure",
+                    ))))
+                } else {
+                    Poll::Pending
+                }
+            }
+        }
+        impl Drop for PendingBody {
+            fn drop(&mut self) {
+                if self.semaphore.try_acquire().is_err() {
+                    self.dropped_while_held.fetch_add(1, Ordering::SeqCst);
+                }
+            }
+        }
+
+        for outcome in ["drop", "error", "timeout"] {
+            let semaphore = Arc::new(tokio::sync::Semaphore::new(1));
+            let permit = semaphore.clone().acquire_owned().await.unwrap();
+            let observed = Arc::new(AtomicUsize::new(0));
+            let request = hyper::Request::new(());
+            let mut context = HttpContext::from_request(&request);
+            if outcome == "timeout" {
+                context.max_response_body_secs = Some(1);
+            }
+            let response = hyper::Response::new(PendingBody {
+                semaphore: semaphore.clone(),
+                dropped_while_held: observed.clone(),
+                fail: outcome == "error",
+            });
+            let mut body = observe_response(response, LogTrace::noop(), context)
+                .into_body()
+                .with_permit(Some(permit));
+            if outcome != "drop" {
+                let result =
+                    tokio::time::timeout(real_std::time::Duration::from_secs(3), body.frame())
+                        .await
+                        .unwrap()
+                        .expect("timeout must yield an error");
+                assert!(result.is_err());
+                assert_eq!(
+                    observed.load(Ordering::SeqCst),
+                    1,
+                    "failure drops producer immediately"
+                );
+                assert!(body.frame().await.is_none());
+            } else {
+                drop(body);
+            }
+            assert_eq!(
+                observed.load(Ordering::SeqCst),
+                1,
+                "producer must drop while capacity is held"
+            );
+            assert!(
+                semaphore.try_acquire().is_ok(),
+                "capacity must then be released"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn panicking_body_is_dropped_before_its_permit_is_released() {
+        use real_std::sync::atomic::{AtomicBool, Ordering};
+        struct PanicWithPermit {
+            semaphore: Arc<tokio::sync::Semaphore>,
+            dropped_while_held: Arc<AtomicBool>,
+        }
+        impl Body for PanicWithPermit {
+            type Data = Bytes;
+            type Error = core::convert::Infallible;
+            fn poll_frame(
+                self: Pin<&mut Self>,
+                _: &mut Context<'_>,
+            ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
+                core::panic!("body poll failed")
+            }
+        }
+        impl Drop for PanicWithPermit {
+            fn drop(&mut self) {
+                self.dropped_while_held
+                    .store(self.semaphore.try_acquire().is_err(), Ordering::SeqCst);
+            }
+        }
+        let semaphore = Arc::new(tokio::sync::Semaphore::new(1));
+        let permit = semaphore.clone().acquire_owned().await.unwrap();
+        let held = Arc::new(AtomicBool::new(false));
+        let request = hyper::Request::new(());
+        let response = hyper::Response::new(PanicWithPermit {
+            semaphore: semaphore.clone(),
+            dropped_while_held: held.clone(),
+        });
+        let mut body = Box::pin(
+            observe_response(
+                response,
+                LogTrace::noop(),
+                HttpContext::from_request(&request),
+            )
+            .into_body()
+            .with_permit(Some(permit)),
+        );
+        let waker = Waker::from(Arc::new(Noop));
+        let mut cx = Context::from_waker(&waker);
+        assert!(
+            real_std::panic::catch_unwind(real_std::panic::AssertUnwindSafe(|| {
+                let _ = body.as_mut().poll_frame(&mut cx);
+            }))
+            .is_err()
+        );
+        assert!(held.load(Ordering::SeqCst));
+        assert!(semaphore.try_acquire().is_ok());
+        assert!(body.as_mut().poll_frame(&mut cx).is_ready());
+    }
+
+    #[tokio::test]
+    async fn final_frame_drops_producer_before_releasing_capacity() {
+        use real_std::sync::atomic::{AtomicBool, Ordering};
+        struct LastFrame {
+            done: bool,
+            semaphore: Arc<tokio::sync::Semaphore>,
+            dropped_while_held: Arc<AtomicBool>,
+        }
+        impl Body for LastFrame {
+            type Data = Bytes;
+            type Error = core::convert::Infallible;
+            fn poll_frame(
+                mut self: Pin<&mut Self>,
+                _: &mut Context<'_>,
+            ) -> Poll<Option<Result<Frame<Bytes>, Self::Error>>> {
+                self.done = true;
+                Poll::Ready(Some(Ok(Frame::data(Bytes::from_static(b"last")))))
+            }
+            fn is_end_stream(&self) -> bool {
+                self.done
+            }
+        }
+        impl Drop for LastFrame {
+            fn drop(&mut self) {
+                self.dropped_while_held
+                    .store(self.semaphore.try_acquire().is_err(), Ordering::SeqCst);
+            }
+        }
+        let semaphore = Arc::new(tokio::sync::Semaphore::new(1));
+        let permit = semaphore.clone().acquire_owned().await.unwrap();
+        let held = Arc::new(AtomicBool::new(false));
+        let request = hyper::Request::new(());
+        let response = hyper::Response::new(LastFrame {
+            done: false,
+            semaphore: semaphore.clone(),
+            dropped_while_held: held.clone(),
+        });
+        let mut body = observe_response(
+            response,
+            LogTrace::noop(),
+            HttpContext::from_request(&request),
+        )
+        .into_body()
+        .with_permit(Some(permit));
+        assert_eq!(
+            body.frame().await.unwrap().unwrap().into_data().unwrap(),
+            Bytes::from_static(b"last")
+        );
+        assert!(held.load(Ordering::SeqCst));
+        assert!(semaphore.try_acquire().is_ok());
+        assert!(body.frame().await.is_none());
     }
 
     #[test]

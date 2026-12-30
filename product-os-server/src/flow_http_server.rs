@@ -1,7 +1,8 @@
-//! Native Flow HTTP serving through Hyper.
+//! Pathway service HTTP serving through Hyper.
 
 extern crate std as real_std;
 use core::error::Error;
+use real_std::format;
 use real_std::prelude::v1::*;
 
 use product_os_async_executor::{Executor, TokioExecutor};
@@ -11,8 +12,11 @@ use real_std::net::SocketAddr;
 
 /// Creates an HTTP server that serves a Flow router directly.
 ///
-/// The router implements `tower::Service<Request<Body>>` so it can be used
-/// as the inner service for hyper connections.
+/// Hyper requests are dispatched to the Flow router. With the `pathway`
+/// feature, each request receives a fresh Pathway context with a cancellation
+/// scope and executes through the Pathway service interface; otherwise the Tower
+/// interface is used. The scope ends when the service returns or is dropped,
+/// before any later response-body consumption.
 ///
 /// When `with_connect_info` is `true`, the peer `SocketAddr` is injected into
 /// the request's extensions so handlers can extract the client address.
@@ -57,6 +61,7 @@ where
     .await
 }
 
+/// Serve a Flow router on a newly bound HTTP listener with an optional response policy.
 pub async fn serve_flow_http_with_policy<S>(
     socket_address: SocketAddr,
     router: Router<S>,
@@ -80,6 +85,7 @@ where
     .await
 }
 
+/// Serve a Flow router and report listener readiness through the supplied channel.
 pub async fn serve_flow_http_with_policy_readiness<S>(
     socket_address: SocketAddr,
     router: Router<S>,
@@ -167,6 +173,7 @@ where
                     #[allow(unused_mut)]
                     let mut req = req;
                     req.extensions_mut().insert(product_os_flow::Protocol::Plain);
+                    #[allow(unused_mut)]
                     let mut router = router.clone();
                     let peer_addr = addr;
                     let request_log_trace = service_log_trace.clone();
@@ -220,7 +227,6 @@ where
                             None
                         };
 
-                        use product_os_flow::Service;
                         #[cfg(any())]
                         let req = req.map(|body| {
                             crate::server_core::request_body_observation::observe_body(
@@ -242,18 +248,26 @@ where
                         #[cfg(any())]
                         let body = product_os_flow::Body::new(body);
                         if with_connect_info {
-                            parts.extensions.insert(
-                                product_os_flow::flow_impl::extractors::context::ConnectInfo(
-                                    peer_addr,
-                                ),
-                            );
+                            parts
+                                .extensions
+                                .insert(product_os_flow::ConnectInfo(peer_addr));
                         }
                         let req = hyper::Request::from_parts(parts, body);
-                        crate::server_core::request_service_observation::observe_service(
-                            || router.call(req),
+                        #[cfg(feature = "pathway")]
+                        let scope = crate::pathway_request_scope::RequestScope::new();
+                        #[cfg(feature = "pathway")]
+                        let observed = crate::server_core::request_service_observation::observe_service(
+                            || product_os_router::pathway::Service::execute(&router, req, scope.context()),
                             request_log_trace.clone(),
                             response_context.clone(),
-                        )
+                        );
+                        #[cfg(not(feature = "pathway"))]
+                        let observed = crate::server_core::request_service_observation::observe_service(
+                            || crate::tower_dispatch::dispatch(router, req),
+                            request_log_trace.clone(),
+                            response_context.clone(),
+                        );
+                        observed
                         .await
                         .map(|response| {
                             #[allow(unused_mut)]

@@ -47,7 +47,7 @@ LLM inference, classical machine learning, deep learning training and custom mod
 
 ```toml
 [dependencies]
-product-os-models = "0.0.16"
+product-os-models = "0.0.18"
 ```
 
 ## Documentation
@@ -98,7 +98,7 @@ The crate provides the following model APIs.
 Enable `web` to publish or consume a runtime-neutral manifest without enabling native inference:
 
 ```toml
-product-os-models = { version = "0.0.16", default-features = false, features = ["web"] }
+product-os-models = { version = "0.0.18", default-features = false, features = ["web"] }
 ```
 
 ```rust
@@ -112,7 +112,7 @@ validate_manifest(&manifest)?;
 When this crate should use a particular browser runtime, pair `web` with that runtime's feature:
 
 ```toml
-product-os-models = { version = "0.0.16", default-features = false, features = ["web", "web-transformers-js"] }
+product-os-models = { version = "0.0.18", default-features = false, features = ["web", "web-transformers-js"] }
 ```
 
 Available runtime features are `web-webllm`, `web-transformers-js`, `web-onnxruntime-web`, and `web-wllama`. Each one includes `web`. Use `validate_manifest_for_enabled_runtimes` to reject manifest variants that this build has not enabled. The `web` feature by itself still supports runtime-neutral manifest validation. These Cargo features do not install browser packages. The web application must also include the JavaScript runtime it uses.
@@ -228,7 +228,7 @@ The experimental Burn backend supports inference through Candle. Enable it with 
 
 To enable:
 ```toml
-product-os-models = { version = "0.0.16", features = ["burn-backend"] }
+product-os-models = { version = "0.0.18", features = ["burn-backend"] }
 ```
 
 ### Default Ports

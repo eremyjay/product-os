@@ -23,7 +23,7 @@ HTTP body types and streaming adapters based on `http-body` and `http-body-util`
 
 ```toml
 [dependencies]
-product-os-http-body = "0.0.28"
+product-os-http-body = "0.0.29"
 ```
 
 ## Documentation
@@ -34,7 +34,7 @@ Full API documentation is available at [docs.rs/product-os-http-body](https://do
 
 ```toml
 [dependencies]
-product-os-http-body = { version = "0.0.28", default-features = false }
+product-os-http-body = { version = "0.0.29", default-features = false }
 ```
 
 This provides core body types (`Frame`, `Full`, `Empty`, `Collected`, etc.) without requiring the standard library.

@@ -50,27 +50,34 @@
 //! - `executor_tokio`: Tokio executor support
 //! - `tls`: HTTPS/TLS support via rustls
 //! - `dual_server`: Dual HTTP/HTTPS protocol support
-//! - `cors`: CORS middleware
+//! - `cors`: Configurable CORS wrapper for the Flow Pathway service
+//! - `tower-cors`: Tower-backed CORS integration
 //! - `ws`: WebSocket support
 //! - `sse`: Server-Sent Events support
-//! - `compression`: Response compression (gzip, deflate, brotli)
 //! - `cspolicy`: Content Security Policy headers
-//! - `csrf`: CSRF token support. Applications must verify submitted tokens.
+//! - `csrf`: Pathway CSRF request verification and token cookies
+//! - `tower-csrf`: Tower-backed CSRF request verification and token cookies
+//! - `compression`: Streaming response compression for the Flow Pathway service.
+//! - `tower-compression`: Tower-backed response compression.
+//! - `perf-portable`, `perf-native`: Pathway performance server backends.
+//! - `tower-perf-portable`, `tower-perf-native`: Tower performance server backends.
 //! - `controller`: Command and control distributed networking.
 //!   Enables command and feature HTTP endpoints on either backend.
-//! - `middleware`: Extended middleware support
+//! - `middleware`: Pathway HTTP middleware contracts
+//! - `tower-middleware`: Tower adapters for Pathway middleware contracts
 //! - `extract_headers`: Typed header extraction
 //!
-//! # Framework Selection
+//! # Service Selection
 //!
-//! Choose exactly one framework (they are mutually exclusive):
+//! Choose one framework. Flow also requires exactly one service profile:
 //!
-//! | Framework | Cargo flags | Notes |
-//! |-----------|-------------|-------|
-//! | Axum | `--no-default-features --features framework_axum,core,executor_tokio` | Explicit selection |
-//! | Flow (default) | Default features | No Axum dependency |
+//! | Service | Cargo flags | Notes |
+//! |---------|-------------|-------|
+//! | Flow with Pathway service (default) | Default features (`framework-flow,pathway-service`) | No Tower compatibility dependency |
+//! | Flow with Tower service | `--no-default-features --features framework-flow,tower-service,core,executor_tokio` | Tower-compatible Flow service |
+//! | Axum | `--no-default-features --features framework-axum,core,executor_tokio` | Separate framework selection |
 //!
-//! **Important:** Disable default features when selecting Axum explicitly. See FLOW-SEPARATION.md for feature forwarding.
+//! **Important:** Disable default features when selecting Tower service or Axum explicitly. See FLOW-SEPARATION.md for feature forwarding.
 //!
 //! # Safety and Security
 //!
@@ -89,15 +96,18 @@
 #![warn(clippy::expect_used)]
 #![warn(clippy::panic)]
 
+#[cfg(all(feature = "pathway", feature = "tower-compat"))]
+compile_error!("Pathway service APIs cannot be enabled with Tower compatibility; select pathway-service or a Tower-backed profile");
+
 extern crate alloc;
 extern crate no_std_compat as std;
-#[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+#[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
 pub use flow_http_server::{
     create_flow_http_service, create_flow_http_service_with_shutdown, serve_flow_http_with_policy,
     serve_flow_http_with_policy_readiness,
 };
 #[cfg(all(
-    feature = "framework_flow",
+    feature = "framework-flow",
     feature = "executor_tokio",
     feature = "tls"
 ))]
@@ -107,14 +117,27 @@ pub use flow_https_server::{
     serve_flow_https_on_listener,
 };
 
-#[cfg(all(feature = "framework_flow", feature = "executor_tokio", feature = "ws"))]
+#[cfg(all(feature = "framework-flow", feature = "executor_tokio", feature = "ws"))]
 mod flow_websocket_upgrade;
+#[cfg(all(
+    feature = "pathway",
+    feature = "framework-flow",
+    feature = "executor_tokio",
+    not(feature = "framework-axum")
+))]
+mod pathway_request_scope;
+// Transport internals are shared across backends and can be unused in builds
+// that expose middleware contracts without a server listener.
+#[cfg_attr(
+    not(all(feature = "executor_tokio", any(feature = "framework-axum", feature = "framework-flow"))),
+    allow(dead_code)
+)]
 mod server_core;
+#[cfg(feature = "tower-compat")]
+mod tower_dispatch;
 
 #[cfg(all(feature = "controller", feature = "executor_tokio"))]
 mod controller_shutdown;
-#[cfg(feature = "executor_tokio")]
-mod listener_accept;
 #[cfg(all(feature = "controller", feature = "executor_tokio"))]
 use controller_shutdown::observe_shutdown_signal;
 
@@ -133,51 +156,55 @@ pub use config::{
     ServerConfig, TlsMode,
 };
 
-#[cfg(all(feature = "tls", feature = "executor_tokio"))]
+#[cfg(all(
+    feature = "tls",
+    feature = "executor_tokio",
+    feature = "framework-axum"
+))]
 mod https_server;
 
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod response_advertisement;
 
 #[cfg(all(
     feature = "http3",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod http3_integration;
 #[cfg(all(
     feature = "http3",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod http3_server;
 #[cfg(all(
     feature = "http3",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod http3_transport;
 #[cfg(all(
     feature = "http3",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use http3_server::Http3InformationalResponses;
 #[cfg(all(
     feature = "http3",
     feature = "ws",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod http3_websocket;
 #[cfg(all(
     feature = "http3",
     feature = "ws",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use http3_websocket::Http3WebSocket;
 #[cfg(all(
     feature = "http3",
     feature = "ws",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use http3_websocket::Http3WebSocketUpgrade;
 
@@ -186,61 +213,70 @@ mod certificates;
 mod security_middleware;
 
 mod http_server;
-#[cfg(all(feature = "executor_tokio", feature = "framework_axum"))]
+#[cfg(all(feature = "executor_tokio", feature = "framework-axum"))]
 pub use http_server::create_http_tokio_service_with_shutdown;
 #[cfg(all(
     feature = "executor_tokio",
-    feature = "framework_axum",
+    feature = "framework-axum",
     feature = "tls"
 ))]
 pub use https_server::create_https_tokio_service_with_alpn_and_log_trace_with_shutdown;
 
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod connection_id;
 #[cfg(any(
     feature = "controller",
     all(
         feature = "executor_tokio",
-        any(feature = "framework_axum", feature = "framework_flow")
+        any(feature = "framework-axum", feature = "framework-flow")
     )
 ))]
 mod request_context;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use connection_id::ConnectionId;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod listener_task_observation;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(
+        feature = "framework-axum",
+        all(feature = "framework-flow", feature = "http3")
+    )
 ))]
 mod request_body_observation;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(
+        feature = "framework-axum",
+        all(feature = "framework-flow", feature = "http3")
+    )
 ))]
 mod request_service_observation;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(
+        feature = "framework-axum",
+        all(feature = "framework-flow", feature = "http3")
+    )
 ))]
 mod response_body_observation;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use listener_task_observation::ServerShutdown;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod tcp_io_registry;
 mod unwind_observation;
@@ -254,32 +290,31 @@ mod serverless;
 #[cfg(feature = "serverless-vercel")]
 pub use serverless::{rewrite_vercel_api_path, run_vercel, wait_until};
 
-#[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+#[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
 mod flow_http_server;
 
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 mod upgrade_observation;
 #[cfg(all(
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 pub use upgrade_observation::WebSocketUpgradeObserver;
 
 #[cfg(all(
-    feature = "framework_flow",
+    feature = "framework-flow",
     feature = "tls",
     feature = "executor_tokio"
 ))]
 mod flow_https_server;
 
-#[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
-fn into_flow_router<S>(router: product_os_router::ProductOSRouter<S>) -> product_os_flow::Router<S>
-where
-    S: Clone + Send + Sync + 'static,
-{
+#[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
+fn into_flow_router<S>(
+    router: product_os_router::ProductOSRouter<S>,
+) -> product_os_flow::Router<S> {
     let product_os_router::ProductOSRouter::Flow(router) = router;
     #[cfg(feature = "flow_compiled_routes")]
     router.prepare_routes();
@@ -292,18 +327,18 @@ mod csp;
 #[cfg(feature = "controller")]
 mod command_handler;
 
-#[cfg(all(feature = "dual_server", feature = "framework_axum"))]
+#[cfg(all(feature = "dual_server", feature = "framework-axum"))]
 mod dual_server;
-#[cfg(all(feature = "dual_server", feature = "framework_axum"))]
+#[cfg(all(feature = "dual_server", feature = "framework-axum"))]
 pub use dual_server::create_dual_tokio_service_with_shutdown;
 #[cfg(feature = "controller")]
 mod feature_handler;
 
 #[cfg(any(
-    all(feature = "framework_axum", feature = "core", feature = "controller"),
+    all(feature = "framework-axum", feature = "core", feature = "controller"),
     all(
         feature = "executor_tokio",
-        any(feature = "framework_axum", feature = "framework_flow")
+        any(feature = "framework-axum", feature = "framework-flow")
     )
 ))]
 mod server_executor;
@@ -325,9 +360,9 @@ use parking_lot::Mutex;
 
 macro_rules! native_use {
     ($($path:tt)*) => {
-        #[cfg(any(feature = "legacy-api", all(feature = "framework_flow", not(any()), not(feature = "framework_axum"))))]
+        #[cfg(any(feature = "legacy-api", all(feature = "framework-flow", not(any()), not(feature = "framework-axum"))))]
         pub use $($path)*;
-        #[cfg(not(any(feature = "legacy-api", all(feature = "framework_flow", not(any()), not(feature = "framework_axum")))))]
+        #[cfg(not(any(feature = "legacy-api", all(feature = "framework-flow", not(any()), not(feature = "framework-axum")))))]
         #[allow(unused_imports)]
         use $($path)*;
     };
@@ -337,23 +372,24 @@ macro_rules! native_use {
 /// Backend-independent HTTP, handler and extractor contracts.
 pub use product_os_router::shared;
 pub use product_os_router::shared::Uri;
+#[cfg(feature = "tower-compat")]
+pub use product_os_router::{service_fn, Layer, Service, ServiceBuilder, ServiceExt};
 pub use product_os_router::{
-    service_fn, BodyBytes, Bytes, HeaderMap, HeaderName, HeaderValue, Layer, Method,
-    ProductOSRouter, ProductOSRouterError, Request, RequestParts, Response, ResponseParts, Scheme,
-    Service, ServiceBuilder, ServiceExt, StatusCode,
+    BodyBytes, Bytes, HeaderMap, HeaderName, HeaderValue, Method, ProductOSRouter,
+    ProductOSRouterError, Request, RequestParts, Response, ResponseParts, Scheme, StatusCode,
 };
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 native_use!(product_os_router::backend::{Body, BoxError, ConnectInfo, Form, Handler, HttpBody,
     IntoResponse, Json, Path, Query, State});
 
-#[cfg(all(any(), not(feature = "framework_axum")))]
+#[cfg(all(any(), not(feature = "framework-axum")))]
 native_use!(product_os_router::backend::{Body, BoxError, ClientAddr, ConnectInfo, Form, Handler,
     HttpBody, IntoResponse, Json, Path, Query, State});
 
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
+    feature = "framework-flow",
+    not(feature = "framework-axum"),
     not(any())
 ))]
 pub use product_os_router::backend::{
@@ -375,36 +411,43 @@ native_use!(product_os_router::backend::Extension);
 
 #[cfg(any(
     feature = "controller",
-    all(feature = "extract_headers", not(feature = "framework_axum"))
+    all(feature = "extract_headers", not(feature = "framework-axum"))
 ))]
 native_use!(product_os_router::backend::Headers);
 #[cfg(any(
     feature = "controller",
-    all(feature = "extract_headers", not(feature = "framework_axum"))
+    all(feature = "extract_headers", not(feature = "framework-axum"))
 ))]
 native_use!(product_os_router::backend::Headers as TypedHeader);
 
 native_use!(product_os_router::backend::{from_fn, from_fn_with_state, Next, RequestId, TraceContext});
 
-#[cfg(feature = "middleware")]
+#[cfg(feature = "tower-middleware")]
 pub use product_os_router::middleware::*;
+
+#[cfg(all(feature = "middleware", not(feature = "tower-middleware")))]
+pub use product_os_router::{
+    BeforeResult, BeforeResultBoxBody, ProductOSMiddleware, ProductOSMiddlewareAsync,
+    ProductOSMiddlewareBoxBody, ProductOSMiddlewareBoxBodyAsync, ProductOSMiddlewareSync,
+    RequestData,
+};
 
 /// Native backend types for transport integrations.
 pub mod backend {
-    #[cfg(all(feature = "dual_server", feature = "framework_axum"))]
+    #[cfg(all(feature = "dual_server", feature = "framework-axum"))]
     pub use super::create_dual_tokio_service_with_shutdown;
-    #[cfg(all(feature = "executor_tokio", feature = "framework_axum"))]
+    #[cfg(all(feature = "executor_tokio", feature = "framework-axum"))]
     pub use super::create_http_tokio_service_with_shutdown;
     #[cfg(all(
         feature = "executor_tokio",
-        feature = "framework_axum",
+        feature = "framework-axum",
         feature = "tls"
     ))]
     pub use super::create_https_tokio_service_with_alpn_and_log_trace_with_shutdown;
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+    #[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
     pub use super::flow_http_server::create_flow_http_service_with_shutdown;
     #[cfg(all(
-        feature = "framework_flow",
+        feature = "framework-flow",
         feature = "executor_tokio",
         feature = "tls"
     ))]
@@ -424,7 +467,7 @@ pub mod backend {
     pub use super::{Http3WebSocket, Http3WebSocketUpgrade};
     #[cfg(any(
         feature = "controller",
-        all(feature = "extract_headers", not(feature = "framework_axum"))
+        all(feature = "extract_headers", not(feature = "framework-axum"))
     ))]
     pub use product_os_router::backend::Headers as TypedHeader;
     pub use product_os_router::backend::*;
@@ -442,17 +485,17 @@ use product_os_command_control::ProductOSController;
 #[cfg(feature = "controller")]
 use product_os_store::{ProductOSKeyValueStore, ProductOSRelationalStore};
 
-#[cfg(all(feature = "core", feature = "framework_axum", feature = "legacy-api"))]
+#[cfg(all(feature = "core", feature = "framework-axum", feature = "legacy-api"))]
 use axum::routing::Route;
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use product_os_router::backend::Router as AxumRouter;
 
-#[cfg(all(feature = "compression", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "tower-compression", feature = "framework-axum"))]
 use tower_http::compression::CompressionLayer;
 
-#[cfg(feature = "csrf")]
-pub use product_os_router::{CsrfConfig, CsrfError, CsrfKey, CsrfLayer, CsrfToken};
+#[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+pub use product_os_router::{CsrfConfig, CsrfError, CsrfKey, CsrfToken, CsrfWrapper};
 
 #[cfg(feature = "executor_tokio")]
 use product_os_async_executor::TokioExecutor;
@@ -470,7 +513,7 @@ pub(crate) const CONTROLLER_LOCK_TIMEOUT: core::time::Duration =
 // The CSRF layer supplies a token for application-level verification.
 // Reject configurations that cannot supply that token on this backend.
 fn security_error(security: &product_os_security::Security) -> Option<&'static str> {
-    if security.enable && security.csrf && !cfg!(feature = "csrf") {
+    if security.enable && security.csrf && !cfg!(any(feature = "csrf", feature = "tower-csrf")) {
         Some("CSRF token support is unavailable for this backend or Cargo feature set")
     } else {
         None
@@ -506,7 +549,7 @@ async fn await_listener_readiness(
 /// Note: `DecompressionLayer` was intentionally removed -- it decompresses *responses*
 /// (client-side concern) and was undoing the server's compression.  If server-side
 /// request-body decompression is ever needed, use `RequestDecompressionLayer` instead.
-#[cfg(all(feature = "compression", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "tower-compression", feature = "framework-axum"))]
 fn apply_compression<S: Clone + Send + Sync + 'static>(
     router: &mut ProductOSRouter<S>,
     compression_config: &crate::config::Compression,
@@ -529,32 +572,52 @@ fn apply_compression<S: Clone + Send + Sync + 'static>(
 }
 
 #[cfg(all(
-    feature = "compression",
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "tower-compression",
+    feature = "framework-flow",
+    feature = "tower-service",
+    not(feature = "framework-axum"),
 ))]
 fn apply_compression<S: Clone + Send + Sync + 'static>(
     router: &mut ProductOSRouter<S>,
     compression_config: &crate::config::Compression,
-    log_trace: &product_os_log_trace::LogTrace,
+    _log_trace: &product_os_log_trace::LogTrace,
 ) {
     if !compression_config.enable {
         return;
     }
-    if compression_config.deflate {
-        events::emit_configuration_warning(log_trace, "compression", "deflate_unsupported");
-    }
-    use product_os_router::backend::flow_impl::middleware::compression::{
-        CompressionConfig, CompressionLayer as FlowCompressionLayer,
-    };
-    let config = CompressionConfig {
+    use product_os_router::{TowerCompressionConfig, TowerCompressionLayer};
+    let config = TowerCompressionConfig {
         min_size: 256,
         gzip: compression_config.gzip,
         brotli: compression_config.brotli,
         zstd: false,
+        deflate: compression_config.deflate,
     };
-    router.add_backend_middleware(FlowCompressionLayer::new(config));
+    router.add_backend_middleware(TowerCompressionLayer::new(config));
+}
+
+#[cfg(all(
+    feature = "compression",
+    feature = "framework-flow",
+    feature = "pathway-service",
+    not(feature = "framework-axum"),
+))]
+fn apply_compression<S: Clone + Send + Sync + 'static>(
+    router: &mut ProductOSRouter<S>,
+    compression_config: &crate::config::Compression,
+    _log_trace: &product_os_log_trace::LogTrace,
+) {
+    if !compression_config.enable {
+        return;
+    }
+    let config = product_os_router::CompressionConfig {
+        min_size: 256,
+        gzip: compression_config.gzip,
+        brotli: compression_config.brotli,
+        zstd: false,
+        deflate: compression_config.deflate,
+    };
+    router.add_compression_wrapper(config);
 }
 
 /// Specifies which async executor implementation to use for the server.
@@ -646,7 +709,7 @@ where
 
     #[cfg(all(
         feature = "executor_tokio",
-        any(feature = "framework_axum", feature = "framework_flow")
+        any(feature = "framework-axum", feature = "framework-flow")
     ))]
     listener_shutdown: Option<ServerShutdown>,
 
@@ -663,7 +726,7 @@ where
     executor: Arc<E>,
     executor_underlying: PhantomData<X>,
 
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     compression_applied: bool,
 }
 
@@ -1236,7 +1299,7 @@ where
 
             #[cfg(all(
                 feature = "executor_tokio",
-                any(feature = "framework_axum", feature = "framework_flow")
+                any(feature = "framework-axum", feature = "framework-flow")
             ))]
             listener_shutdown: Some(ServerShutdown::new(std::time::Duration::from_secs(
                 config.http3.shutdown_grace_secs,
@@ -1254,7 +1317,7 @@ where
             executor,
             executor_underlying: PhantomData,
 
-            #[cfg(feature = "compression")]
+            #[cfg(any(feature = "compression", feature = "tower-compression"))]
             compression_applied: false,
         }
     }
@@ -1301,7 +1364,7 @@ where
 
             #[cfg(all(
                 feature = "executor_tokio",
-                any(feature = "framework_axum", feature = "framework_flow")
+                any(feature = "framework-axum", feature = "framework-flow")
             ))]
             listener_shutdown: Some(ServerShutdown::new(std::time::Duration::from_secs(
                 config.http3.shutdown_grace_secs,
@@ -1319,7 +1382,7 @@ where
             executor,
             executor_underlying: PhantomData,
 
-            #[cfg(feature = "compression")]
+            #[cfg(any(feature = "compression", feature = "tower-compression"))]
             compression_applied: false,
         }
     }
@@ -1341,7 +1404,7 @@ where
     /// tasks require their own shutdown handling.
     #[cfg(all(
         feature = "executor_tokio",
-        any(feature = "framework_axum", feature = "framework_flow")
+        any(feature = "framework-axum", feature = "framework-flow")
     ))]
     pub fn set_listener_shutdown(&mut self, shutdown: Option<ServerShutdown>) {
         self.listener_shutdown = shutdown;
@@ -1350,7 +1413,7 @@ where
     /// Return the shared shutdown control for listeners started by this server.
     #[cfg(all(
         feature = "executor_tokio",
-        any(feature = "framework_axum", feature = "framework_flow")
+        any(feature = "framework-axum", feature = "framework-flow")
     ))]
     pub fn shutdown_handle(&self) -> Option<ServerShutdown> {
         self.listener_shutdown.clone()
@@ -1379,8 +1442,8 @@ where
     }
 
     #[cfg(any(
-        feature = "framework_axum",
-        all(feature = "framework_flow", feature = "executor_tokio")
+        feature = "framework-axum",
+        all(feature = "framework-flow", feature = "executor_tokio")
     ))]
     fn validate_security(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         match self.security_error {
@@ -1415,7 +1478,7 @@ where
     /// # Arguments
     ///
     /// * `compression_config` - Optional compression configuration. If None, compression is disabled.
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     pub fn set_compression(&mut self, compression_config: Option<crate::config::Compression>) {
         if let Some(ref compress) = compression_config {
             apply_compression(&mut self.router, compress, &self.log_trace);
@@ -1427,7 +1490,7 @@ where
     ///
     /// This must be called after all routes are registered (but before serving)
     /// because Axum's `Router::layer()` only wraps routes that already exist.
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     fn ensure_compression(&mut self) {
         if self.compression_applied {
             return;
@@ -1637,11 +1700,12 @@ where
     }
 
     /// Add a portable Tower layer.
+    #[cfg(feature = "tower-compat")]
     pub fn add_middleware<L: product_os_router::shared::PortableLayer<S>>(&mut self, layer: L) {
         self.router.add_middleware(layer);
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     /// Register a handler for a route with the server's CORS policy.
     pub fn add_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
@@ -1651,7 +1715,7 @@ where
         self.router.add_cors_handler(path, method, handler);
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     /// Register handlers for several CORS-enabled methods on one path.
     pub fn add_cors_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
@@ -1659,6 +1723,12 @@ where
         T: 'static,
     {
         self.router.add_cors_handlers(path, handlers);
+    }
+
+    /// Add the configurable CORS wrapper to Flow's Pathway service.
+    #[cfg(feature = "cors")]
+    pub fn add_cors_wrapper(&mut self, config: product_os_router::CorsConfig) {
+        self.router.add_cors_wrapper(config);
     }
 
     #[cfg(feature = "sse")]
@@ -1895,6 +1965,7 @@ where
     }
 
     /// Register an infallible Tower service using portable HTTP types.
+    #[cfg(feature = "tower-compat")]
     pub fn add_shared_service<Z>(&mut self, path: &str, method: Method, service: Z)
     where
         Z: product_os_router::backend::Service<
@@ -1911,6 +1982,7 @@ where
     }
 
     /// Add a Tower layer using portable request and response types.
+    #[cfg(feature = "tower-compat")]
     pub fn add_shared_middleware<L: product_os_router::shared::PortableLayer<S>>(
         &mut self,
         layer: L,
@@ -1969,7 +2041,7 @@ where
     /// * `path` - The URL path
     /// * `method` - The HTTP method
     /// * `handler` - The async function handling the request
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     #[cfg(feature = "legacy-api")]
     pub fn add_backend_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
@@ -1990,11 +2062,11 @@ where
         self.router.add_backend_ws_handler(path, handler);
     }
 
-    /// Register a native Flow socket callback directly.
-    #[cfg(all(feature = "ws", feature = "framework_flow", not(any())))]
+    /// Register a Flow socket callback directly with the Pathway service.
+    #[cfg(all(feature = "ws", feature = "framework-flow", not(any())))]
     pub fn add_ws_callback<F, Fut>(&mut self, path: &str, handler: F)
     where
-        F: Fn(product_os_router::backend::flow_impl::ws::WebSocket) -> Fut
+        F: Fn(product_os_router::WebSocket) -> Fut
             + Send
             + Sync
             + Clone
@@ -2068,7 +2140,7 @@ where
     ///
     /// * `path` - The URL path
     /// * `handlers` - A map of HTTP methods to their handlers
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     #[cfg(feature = "legacy-api")]
     pub fn add_backend_cors_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
@@ -2093,16 +2165,16 @@ where
     /// // Enable permissive CORS on all routes
     /// server.add_cors_middleware();
     /// ```
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_middleware(&mut self) {
         self.router.add_cors_middleware();
     }
 
-    /// Adds middleware to the server (`framework_axum` variant).
+    /// Adds middleware to the server (`framework-axum` variant).
     ///
     /// The `Layer` must wrap `axum::routing::Route`, which is an Axum-specific type.
     /// For framework-agnostic middleware, prefer Tower layers via the router directly.
-    #[cfg(all(feature = "core", feature = "framework_axum"))]
+    #[cfg(all(feature = "core", feature = "framework-axum"))]
     #[cfg(feature = "legacy-api")]
     pub fn add_backend_middleware<L, ResBody>(&mut self, middleware: L)
     where
@@ -2117,12 +2189,12 @@ where
         self.router.add_backend_middleware(middleware);
     }
 
-    /// Adds a Tower layer to the native Flow router.
+    /// Adds a Tower layer to the Tower-backed Flow router.
     #[cfg(all(
         feature = "core",
-        feature = "framework_flow",
-        not(any()),
-        not(feature = "framework_axum")
+        feature = "framework-flow",
+        feature = "tower-service",
+        not(feature = "framework-axum")
     ))]
     #[cfg(feature = "legacy-api")]
     pub fn add_backend_middleware<L>(&mut self, middleware: L)
@@ -2168,7 +2240,7 @@ where
     }
 
     /// Creates and starts a dual protocol (HTTP/HTTPS) server.
-    #[cfg(all(feature = "dual_server", feature = "framework_axum"))]
+    #[cfg(all(feature = "dual_server", feature = "framework-axum"))]
     pub async fn create_dual_service_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2179,7 +2251,7 @@ where
         _force_secure: bool,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.validate_security()?;
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         #[cfg(feature = "tls")]
         {
@@ -2270,7 +2342,7 @@ where
     }
 
     /// Creates and starts an HTTPS server.
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     pub async fn create_https_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2295,7 +2367,7 @@ where
     ///
     /// Use `[b"http/1.1".to_vec()]` for browser `WebSocket` endpoints. Use the default
     /// [`Self::create_https_server`] for HTTP/2 and RFC 8441 extended-CONNECT support.
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     pub async fn create_https_server_with_alpn(
         &mut self,
         serve_on_main_thread: bool,
@@ -2306,7 +2378,7 @@ where
         alpn_protocols: Vec<Vec<u8>>,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.validate_security()?;
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         #[cfg(all(feature = "tls", feature = "executor_tokio"))]
         {
@@ -2408,7 +2480,7 @@ where
     }
 
     /// Start the redirect listener alongside the HTTPS listener.
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     async fn spawn_http_redirect(
         &self,
         address: product_os_net::SocketAddr,
@@ -2462,7 +2534,7 @@ where
     }
 
     /// Creates and starts an HTTP server.
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     pub async fn create_http_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2473,7 +2545,7 @@ where
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.validate_security()?;
         events::emit_http_listener_starting(&self.log_trace);
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         #[cfg(feature = "executor_tokio")]
         {
@@ -2562,7 +2634,7 @@ where
     }
 
     /// Serve TLS through Flow using the historical dual-server API.
-    #[cfg(all(feature = "dual_server", feature = "framework_flow"))]
+    #[cfg(all(feature = "dual_server", feature = "framework-flow"))]
     pub async fn create_dual_service_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2583,7 +2655,7 @@ where
     }
 
     /// Creates and starts an HTTPS server using the Flow router.
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+    #[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
     pub async fn create_https_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2604,7 +2676,7 @@ where
     }
 
     /// Create a Flow HTTPS listener with an explicit ALPN protocol list.
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+    #[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
     pub async fn create_https_server_with_alpn(
         &mut self,
         serve_on_main_thread: bool,
@@ -2615,7 +2687,7 @@ where
         alpn_protocols: Vec<Vec<u8>>,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.validate_security()?;
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         #[cfg(feature = "tls")]
         {
@@ -2711,7 +2783,7 @@ where
     }
 
     /// Creates and starts an HTTP server using the Flow router.
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio"))]
+    #[cfg(all(feature = "framework-flow", feature = "executor_tokio"))]
     pub async fn create_http_server(
         &mut self,
         serve_on_main_thread: bool,
@@ -2721,7 +2793,7 @@ where
         with_connect_info: bool,
     ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.validate_security()?;
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         let router = custom_router
             .map(|mut router| {
@@ -2972,7 +3044,7 @@ where
         })
     }
 
-    #[cfg(all(feature = "core", feature = "framework_axum"))]
+    #[cfg(all(feature = "core", feature = "framework-axum"))]
     async fn start_configured_https(
         &mut self,
         foreground: bool,
@@ -3032,7 +3104,7 @@ where
     ///
     /// When `serve_on_main_thread` is true and the controller feature is enabled,
     /// this method will block indefinitely after starting the controller.
-    #[cfg(all(feature = "core", feature = "framework_axum"))]
+    #[cfg(all(feature = "core", feature = "framework-axum"))]
     pub async fn start(
         &mut self,
         serve_on_main_thread: bool,
@@ -3051,7 +3123,7 @@ where
         }
         self.config.http3.validate()?;
         events::emit_server_starting(&self.log_trace);
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         let with_connect_info = self.config.network.connect_info;
         // ----- Start Server
@@ -3271,8 +3343,8 @@ where
     /// startup, and custom ports -- mirroring the Axum `start()` behaviour.
     #[cfg(all(
         feature = "core",
-        feature = "framework_flow",
-        not(feature = "framework_axum"),
+        feature = "framework-flow",
+        not(feature = "framework-axum"),
         feature = "executor_tokio"
     ))]
     pub async fn start(
@@ -3293,7 +3365,7 @@ where
         }
         self.config.http3.validate()?;
         events::emit_server_starting(&self.log_trace);
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
         #[cfg(feature = "flow_compiled_routes")]
         self.router.prepare_routes();
@@ -3597,7 +3669,7 @@ struct ForceSecureConfig {
 /// Redirects HTTP requests to their HTTPS equivalent using the configured host and port.
 ///
 /// Builds a full `https://host:port/path?query` URL and issues a 301 Permanent Redirect.
-#[cfg(all(feature = "core", feature = "framework_axum"))]
+#[cfg(all(feature = "core", feature = "framework-axum"))]
 async fn force_secure_handler(
     Extension(secure_cfg): Extension<ForceSecureConfig>,
     request: Request<Body>,
@@ -3633,8 +3705,8 @@ async fn force_secure_handler(
 /// suitable for the insecure HTTP listener.
 #[cfg(all(
     feature = "core",
-    feature = "framework_flow",
-    not(feature = "framework_axum")
+    feature = "framework-flow",
+    not(feature = "framework-axum")
 ))]
 fn build_flow_force_secure_router<S: Clone + Send + Sync + 'static>(
     secure_cfg: ForceSecureConfig,

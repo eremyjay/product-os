@@ -13,7 +13,7 @@ VPN connection and configuration management for tunneling application traffic.
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.13"
+product-os-vpn = "0.0.16"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -171,3 +171,8 @@ partial file.
 The provider retains the configuration directory separately from the selected
 file. Repeated connections keep a running owned child and stop if its state
 cannot be checked.
+
+Each new connection attempt carries a distinct operation ID. Attempt results
+include elapsed time from configuration selection through provider return.
+Child lifecycle events retain that ID through disconnect. A connected result
+does not independently verify network routing or DNS.

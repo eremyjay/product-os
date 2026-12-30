@@ -54,6 +54,10 @@ enum Internal {
     Incoming(Incoming),
 }
 
+fn network_error<E: ToString>(error: E) -> Error {
+    Error::Network(error.to_string())
+}
+
 /// A concrete implementation of an HTTP body.
 ///
 /// `BodyBytes` is an enum-backed type that can represent various kinds of HTTP bodies:
@@ -137,10 +141,7 @@ impl BodyBytes {
         B::Error: core::fmt::Display,
     {
         Self {
-            inner: Internal::BoxBody(
-                body.map_err(|error| Error::Network(error.to_string()))
-                    .boxed(),
-            ),
+            inner: Internal::BoxBody(body.map_err(network_error).boxed()),
         }
     }
 
@@ -187,61 +188,35 @@ impl BodyBytes {
         match self.inner {
             Internal::String(s) => Ok(Bytes::from(s.to_owned())),
             Internal::Empty(e) => {
-                let bytes = e
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = e.collect().await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             Internal::Full(f) => {
-                let bytes = f
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = f.collect().await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             Internal::Collected(c) => {
-                let bytes = c
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = c.collect().await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             #[cfg(feature = "stream")]
             Internal::BodyStream(b) => {
-                let bytes = BodyExt::collect(b)
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = BodyExt::collect(b).await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             #[cfg(feature = "stream")]
             Internal::Stream(b) => {
-                let bytes = BodyExt::collect(b)
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = BodyExt::collect(b).await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             #[cfg(feature = "box_body")]
             Internal::BoxBody(b) => {
-                let bytes = b
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = b.collect().await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
             #[cfg(feature = "incoming")]
             Internal::Incoming(i) => {
-                let bytes = i
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = i.collect().await.map_err(network_error)?.to_bytes();
                 Ok(bytes)
             }
         }
@@ -251,62 +226,44 @@ impl BodyBytes {
         match &mut self.inner {
             Internal::String(s) => Ok(Bytes::from(s.to_owned())),
             Internal::Empty(e) => {
-                let bytes = e
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = e.collect().await.map_err(network_error)?.to_bytes();
                 self.inner = Internal::Empty(Empty::new());
                 Ok(bytes)
             }
             Internal::Full(f) => {
-                let bytes = f
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = f.collect().await.map_err(network_error)?.to_bytes();
                 self.inner = Internal::Full(Full::new(bytes.to_owned()));
                 Ok(bytes)
             }
             Internal::Collected(c) => {
-                let bytes = c
-                    .collect()
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = c.collect().await.map_err(network_error)?.to_bytes();
                 self.inner = Internal::Collected(
                     Full::new(bytes.to_owned())
                         .collect()
                         .await
-                        .map_err(|e| Error::Network(e.to_string()))?,
+                        .map_err(network_error)?,
                 );
                 Ok(bytes)
             }
             #[cfg(feature = "stream")]
             Internal::BodyStream(b) => {
-                let bytes = BodyExt::collect(b)
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = BodyExt::collect(b).await.map_err(network_error)?.to_bytes();
                 self.inner = Internal::Collected(
                     Full::new(bytes.to_owned())
                         .collect()
                         .await
-                        .map_err(|e| Error::Network(e.to_string()))?,
+                        .map_err(network_error)?,
                 );
                 Ok(bytes)
             }
             #[cfg(feature = "stream")]
             Internal::Stream(b) => {
-                let bytes = BodyExt::collect(b)
-                    .await
-                    .map_err(|e| Error::Network(e.to_string()))?
-                    .to_bytes();
+                let bytes = BodyExt::collect(b).await.map_err(network_error)?.to_bytes();
                 self.inner = Internal::Collected(
                     Full::new(bytes.to_owned())
                         .collect()
                         .await
-                        .map_err(|e| Error::Network(e.to_string()))?,
+                        .map_err(network_error)?,
                 );
                 Ok(bytes)
             }

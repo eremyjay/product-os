@@ -110,7 +110,7 @@ mod context_diagnostic_tests {
         );
     }
 
-    #[cfg(all(feature = "executor_tokio", feature = "framework_axum"))]
+    #[cfg(all(feature = "executor_tokio", feature = "framework-axum"))]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn malformed_http_reports_the_connection_parse_failure() {

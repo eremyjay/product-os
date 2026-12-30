@@ -72,8 +72,8 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-store = { version = "0.0.49", features = ["redis_key_value_store", "sqlx_postgres_relational_store"] }
-product-os-configuration = "0.0.49"
+product-os-store = { version = "0.0.51", features = ["redis_key_value_store", "sqlx_postgres_relational_store"] }
+product-os-configuration = "0.0.50"
 ```
 
 Full API documentation is available at [docs.rs/product-os-store](https://docs.rs/product-os-store).
@@ -356,13 +356,13 @@ Only enable the features you need to minimize dependencies and compile time:
 ```toml
 # Minimal installation with only PostgreSQL
 [dependencies]
-product-os-store = { version = "0.0.49", default-features = false, features = ["sqlx_postgres_relational_store"] }
+product-os-store = { version = "0.0.51", default-features = false, features = ["sqlx_postgres_relational_store"] }
 ```
 
 ```toml
 # Full installation with all backends
 [dependencies]
-product-os-store = { version = "0.0.49", features = [
+product-os-store = { version = "0.0.51", features = [
     "redis_key_value_store",
     "redis_queue_store",
     "sqlx_postgres_relational_store",

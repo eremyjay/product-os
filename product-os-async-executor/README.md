@@ -26,7 +26,7 @@ Async executor and timer traits with selectable runtime implementations.
 
 ```toml
 [dependencies]
-product-os-async-executor = "0.0.23"
+product-os-async-executor = "0.0.24"
 ```
 
 ## Documentation
@@ -46,7 +46,7 @@ Add Product OS Async Executor to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-async-executor = { version = "0.0.23", features = ["exec_tokio"] }
+product-os-async-executor = { version = "0.0.24", features = ["exec_tokio"] }
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time"] }
 ```
 

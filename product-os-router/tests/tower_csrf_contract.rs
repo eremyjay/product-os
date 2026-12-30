@@ -1,9 +1,9 @@
-#![cfg(feature = "csrf")]
+#![cfg(feature = "tower-csrf")]
 
 use product_os_http_body::BodyExt;
 use product_os_router::{
     shared::{Body, HeaderMap, RequestBuilder, StatusCode},
-    CsrfConfig, CsrfLayer, CsrfToken, ProductOSRouter,
+    CsrfConfig, CsrfToken, CsrfWrapper, ProductOSRouter,
 };
 use tower::ServiceExt;
 
@@ -22,7 +22,7 @@ async fn submit(token: CsrfToken, headers: HeaderMap) -> StatusCode {
 #[tokio::test]
 async fn encrypted_cookie_round_trip_and_tampering() {
     let mut router = ProductOSRouter::new();
-    router.add_middleware(CsrfLayer::new(CsrfConfig::default()));
+    router.add_middleware(CsrfWrapper::new(CsrfConfig::default()));
     router.add_get("/form", issue);
     router.add_post("/submit", submit);
     let app = router.into_service();

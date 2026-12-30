@@ -155,6 +155,9 @@ pub struct ModelResponse {
     verbose_trace_stream: bool,
     #[cfg(feature = "llm-api")]
     response_stream: Option<BodyBytes>,
+    /// Buffered OpenRouter SSE bytes; None uses the existing transport framing.
+    #[cfg(feature = "llm-api")]
+    openrouter_sse_pending: Option<Vec<u8>>,
     #[cfg(feature = "llm-api")]
     first_chunk_logged: bool,
     #[cfg(feature = "llm-cli")]
@@ -167,9 +170,9 @@ pub struct ModelResponse {
     cli_done: bool,
     #[cfg(feature = "llm-cli")]
     cli_tool_lifecycle_pending: Vec<crate::llm::cli::CliToolLifecycleEvent>,
-    /// Authoritative USD from CLI `result.total_cost_usd` when reported.
-    #[cfg(feature = "llm-cli")]
-    cli_total_cost_usd: Option<f64>,
+    /// USD cost reported by the provider, when available.
+    #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+    provider_cost_usd: Option<f64>,
     /// Model id from CLI terminal `result` frame.
     #[cfg(feature = "llm-cli")]
     cli_model: Option<String>,
@@ -615,6 +618,8 @@ impl ModelResponse {
             #[cfg(feature = "llm-api")]
             response_stream: None,
             #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
+            #[cfg(feature = "llm-api")]
             first_chunk_logged: false,
             #[cfg(feature = "llm-cli")]
             cli_stream: None,
@@ -626,8 +631,8 @@ impl ModelResponse {
             cli_done: false,
             #[cfg(feature = "llm-cli")]
             cli_tool_lifecycle_pending: Vec::new(),
-            #[cfg(feature = "llm-cli")]
-            cli_total_cost_usd: None,
+            #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+            provider_cost_usd: None,
             #[cfg(feature = "llm-cli")]
             cli_model: None,
             conversation_context: None,
@@ -664,6 +669,8 @@ impl ModelResponse {
             #[cfg(feature = "llm-api")]
             response_stream: None,
             #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
+            #[cfg(feature = "llm-api")]
             first_chunk_logged: false,
             #[cfg(feature = "llm-cli")]
             cli_stream: None,
@@ -675,8 +682,8 @@ impl ModelResponse {
             cli_done: false,
             #[cfg(feature = "llm-cli")]
             cli_tool_lifecycle_pending: Vec::new(),
-            #[cfg(feature = "llm-cli")]
-            cli_total_cost_usd: None,
+            #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+            provider_cost_usd: None,
             #[cfg(feature = "llm-cli")]
             cli_model: None,
             conversation_context: None,
@@ -714,13 +721,15 @@ impl ModelResponse {
             #[cfg(feature = "llm-api")]
             response_stream: None,
             #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
+            #[cfg(feature = "llm-api")]
             first_chunk_logged: false,
             cli_stream: Some(stream),
             cli_parse_state: CliParseState::default(),
             cli_direct_tool_calls: Vec::new(),
             cli_done: false,
             cli_tool_lifecycle_pending: Vec::new(),
-            cli_total_cost_usd: None,
+            provider_cost_usd: None,
             cli_model: None,
             conversation_context: None,
             token_usage: None,
@@ -781,6 +790,8 @@ impl ModelResponse {
                 response_complete: false,
                 verbose_trace_stream,
                 response_stream: None,
+            #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
                 first_chunk_logged: false,
                 #[cfg(feature = "llm-cli")]
                 cli_stream: None,
@@ -792,8 +803,8 @@ impl ModelResponse {
                 cli_done: false,
                 #[cfg(feature = "llm-cli")]
                 cli_tool_lifecycle_pending: Vec::new(),
-                #[cfg(feature = "llm-cli")]
-                cli_total_cost_usd: None,
+                #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+                provider_cost_usd: None,
                 #[cfg(feature = "llm-cli")]
                 cli_model: None,
                 conversation_context: None,
@@ -817,6 +828,8 @@ impl ModelResponse {
                 response_complete: false,
                 verbose_trace_stream,
                 response_stream: Some(response),
+            #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
                 first_chunk_logged: false,
                 #[cfg(feature = "llm-cli")]
                 cli_stream: None,
@@ -828,8 +841,8 @@ impl ModelResponse {
                 cli_done: false,
                 #[cfg(feature = "llm-cli")]
                 cli_tool_lifecycle_pending: Vec::new(),
-                #[cfg(feature = "llm-cli")]
-                cli_total_cost_usd: None,
+                #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+                provider_cost_usd: None,
                 #[cfg(feature = "llm-cli")]
                 cli_model: None,
                 conversation_context: None,
@@ -855,6 +868,9 @@ impl ModelResponse {
 
     #[cfg(feature = "llm-api")]
     pub(crate) fn with_request_origin(mut self, provider: &'static str, operation: &'static str, started: std::time::Instant) -> Self {
+        if provider == "openrouter" {
+            self.openrouter_sse_pending = Some(Vec::new());
+        }
         self.stream_diagnostics.set_request_origin(provider, operation, started);
         self
     }
@@ -1011,10 +1027,10 @@ impl ModelResponse {
         self.cli_parse_state.session_id.as_deref()
     }
 
-    /// Upstream-reported USD from a CLI terminal `result` frame.
-    #[cfg(feature = "llm-cli")]
+    /// Upstream-reported USD from HTTP usage or a CLI terminal result.
+    #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
     pub fn reported_cost_usd(&self) -> Option<f64> {
-        self.cli_total_cost_usd
+        self.provider_cost_usd
     }
 
     /// Model id from a CLI terminal `result` frame.
@@ -1636,7 +1652,7 @@ impl ModelResponse {
                 self.token_usage = Some(usage);
             }
             if let Some(cost) = frame.total_cost_usd {
-                self.cli_total_cost_usd = Some(cost);
+                self.provider_cost_usd = Some(cost);
             }
             if let Some(model) = frame.model {
                 self.cli_model = Some(model);
@@ -1723,12 +1739,55 @@ impl ModelResponse {
         result
     }
 
+    /// Decode OpenRouter events across arbitrary HTTP body frame boundaries.
+    #[cfg(feature = "llm-api")]
+    async fn next_openrouter_frame(&mut self) -> Result<Option<Vec<u8>>, Error> {
+        loop {
+            let pending = self.openrouter_sse_pending.as_mut().expect("OpenRouter buffer");
+            let separator = [
+                pending.windows(2).position(|w| w == b"\n\n").map(|i| (i, 2)),
+                pending.windows(4).position(|w| w == b"\r\n\r\n").map(|i| (i, 4)),
+            ].into_iter().flatten().min_by_key(|(i, _)| *i);
+            if let Some((end, size)) = separator {
+                let event: Vec<u8> = pending.drain(..end + size).collect();
+                let mut data = Vec::new();
+                for line in event[..end].split(|b| *b == b'\n') {
+                    let line = line.strip_suffix(b"\r").unwrap_or(line);
+                    if let Some(value) = line.strip_prefix(b"data:") {
+                        let value = value.strip_prefix(b" ").unwrap_or(value);
+                        if !data.is_empty() { data.push(b'\n'); }
+                        data.extend_from_slice(value);
+                    }
+                }
+                if data.is_empty() { continue; } // Comments and keepalives.
+                return Ok(Some(data));
+            }
+            if pending.len() > 16 * 1024 * 1024 {
+                return Err(Error::msg("OpenRouter response event exceeds size limit"));
+            }
+            match self.next_frame().await? {
+                Some(bytes) => self.openrouter_sse_pending.as_mut().unwrap().extend_from_slice(&bytes),
+                None => {
+                    let pending = self.openrouter_sse_pending.as_mut().unwrap();
+                    if pending.is_empty() { return Ok(None); }
+                    // Nonstreaming responses are a single JSON body without SSE delimiters.
+                    return Ok(Some(std::mem::take(pending)));
+                }
+            }
+        }
+    }
+
     #[cfg(feature = "llm-api")]
     async fn next_token_http_sse_inner(&mut self) -> Result<(Option<String>, bool), Error> {
         if let Some(status) = self.http_status.filter(|status| *status >= 400) {
             return Err(self.http_status_failure(status).await);
         }
-        match self.next_frame().await {
+        let frame = if self.openrouter_sse_pending.is_some() {
+            self.next_openrouter_frame().await
+        } else {
+            self.next_frame().await
+        };
+        match frame {
             Err(_error) => {
                 self.mark_incomplete_stream();
                 Err(Error::msg("model provider response stream was interrupted"))
@@ -1760,7 +1819,7 @@ impl ModelResponse {
                         let text = text.trim();
 
                         // Check for [DONE] signal
-                        if text.contains("[DONE]") {
+                        if text.strip_prefix("data: ").unwrap_or(text).trim() == "[DONE]" {
                             self.response_complete = true;
                             self.stream_diagnostics.emit(
                                 &response_events::PROGRESS,
@@ -1849,7 +1908,7 @@ impl ModelResponse {
 
                                                     // Parse thinking if present (extended format)
                                                     if let Some(Value::String(thinking_text)) =
-                                                        delta.get("thinking")
+                                                        delta.get("thinking").or_else(|| delta.get("reasoning")).or_else(|| delta.get("reasoning_content"))
                                                     {
                                                         match self.thinking {
                                                             Some(ref mut thinking) => thinking
@@ -1895,6 +1954,16 @@ impl ModelResponse {
                                                     }
                                                 }
 
+                                                if let Some(reasoning) = choice.get("message")
+                                                    .and_then(|m| m.get("reasoning").or_else(|| m.get("reasoning_content")))
+                                                    .and_then(Value::as_str)
+                                                {
+                                                    if !reasoning.is_empty() {
+                                                        self.thinking.get_or_insert_with(String::new).push_str(reasoning);
+                                                        self.saw_thinking_content = true;
+                                                    }
+                                                }
+
                                                 // Check finish_reason
                                                 if let Some(finish_reason) =
                                                     choice.get("finish_reason")
@@ -1910,6 +1979,9 @@ impl ModelResponse {
                                         }
 
                                         if let Some(Value::Object(usage)) = map.get("usage") {
+                                            if let Some(cost) = usage.get("cost").and_then(|v| v.as_f64()) {
+                                                self.provider_cost_usd = Some(cost);
+                                            }
                                             let prompt_tokens = usage
                                                 .get("prompt_tokens")
                                                 .and_then(|v| v.as_u64())
@@ -1938,7 +2010,9 @@ impl ModelResponse {
                                                 None,
                                             );
                                         }
-                                        Ok((token, done))
+                                        // OpenRouter sends a separate usage chunk after the finish reason.
+                                        let wait_for_usage = self.openrouter_sse_pending.is_some() && map.get("usage").is_none();
+                                        Ok((token, done && !wait_for_usage))
                                     }
                                     _ => Ok((None, false)),
                                 }
@@ -2059,6 +2133,8 @@ mod tests {
             #[cfg(feature = "llm-api")]
             response_stream: None,
             #[cfg(feature = "llm-api")]
+            openrouter_sse_pending: None,
+            #[cfg(feature = "llm-api")]
             first_chunk_logged: false,
             conversation_context: None,
             token_usage: None,
@@ -2080,8 +2156,8 @@ mod tests {
             cli_done: false,
             #[cfg(feature = "llm-cli")]
             cli_tool_lifecycle_pending: Vec::new(),
-            #[cfg(feature = "llm-cli")]
-            cli_total_cost_usd: None,
+            #[cfg(any(feature = "llm-api", feature = "llm-cli"))]
+            provider_cost_usd: None,
             #[cfg(feature = "llm-cli")]
             cli_model: None,
         };

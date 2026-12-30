@@ -78,11 +78,11 @@ mod handler_tests {
     }
 }
 
-#[cfg(feature = "framework_flow")]
+#[cfg(feature = "framework-flow")]
 #[cfg(test)]
 mod flow_specific_tests {
     use super::*;
-    use product_os_router::flow_impl::extractors::*;
+    use product_os_flow::flow_impl::extractors::*;
 
     #[test]
     fn test_flow_extractors_available() {
@@ -99,7 +99,7 @@ mod flow_specific_tests {
     #[test]
     fn test_flow_performance_modules() {
         // Test that performance modules are available
-        use product_os_router::flow_impl::performance::*;
+        use product_os_flow::flow_impl::performance::*;
 
         let buf = buffer_pool::get_buffer(1024);
         assert!(buf.capacity() >= 1024);
@@ -112,7 +112,7 @@ mod flow_specific_tests {
 
     #[test]
     fn test_simd_operations() {
-        use product_os_router::flow_impl::performance::simd;
+        use product_os_flow::flow_impl::performance::simd;
 
         let data = b"hello/world";
         assert_eq!(simd::find_byte(data, b'/'), Some(5));
@@ -124,7 +124,7 @@ mod flow_specific_tests {
     }
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 #[cfg(test)]
 mod axum_specific_tests {
     use super::*;

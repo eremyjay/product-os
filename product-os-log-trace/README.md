@@ -49,7 +49,7 @@ all sensitive values. Structured fields must still be selected by the host.
 
 ```toml
 [dependencies]
-product-os-log-trace = "0.0.9"
+product-os-log-trace = "0.0.11"
 ```
 
 ## Documentation

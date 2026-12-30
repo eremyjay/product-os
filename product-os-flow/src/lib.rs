@@ -1,6 +1,11 @@
 //! Native Product OS Flow routing and serving.
 #![allow(unused_imports)]
 
+#[cfg(all(feature = "pathway", feature = "tower-compat"))]
+compile_error!(
+    "Flow Pathway APIs cannot be enabled with Tower compatibility; select one service profile"
+);
+
 extern crate std as _real_std;
 
 pub use product_os_http::{
@@ -11,16 +16,21 @@ pub use product_os_http::{
 };
 pub use product_os_http_body::{BodyBytes, Bytes};
 pub use product_os_request::Method;
+#[cfg(feature = "tower-compat")]
 pub use tower::{Layer, Service, ServiceBuilder, ServiceExt};
 
 pub type BoxError = Box<dyn std::error::Error + Send + Sync>;
 
-#[cfg(feature = "cors")]
+#[cfg(any(feature = "cors", feature = "tower-cors"))]
 mod cors;
-#[cfg(feature = "csrf")]
+#[cfg(feature = "cors")]
+pub use cors::{CorsConfig, CorsFuture, CorsService, CorsWrapper};
+#[cfg(feature = "csrf-core")]
 mod csrf;
-#[cfg(feature = "csrf")]
-pub use csrf::{CsrfConfig, CsrfError, CsrfLayer, CsrfToken, Key as CsrfKey};
+#[cfg(feature = "csrf-core")]
+pub use csrf::{
+    CsrfConfig, CsrfError, CsrfFuture, CsrfService, CsrfToken, CsrfWrapper, Key as CsrfKey,
+};
 #[cfg(feature = "distributed-tracing")]
 mod distributed_tracing;
 #[cfg(feature = "distributed-tracing")]
@@ -38,13 +48,19 @@ pub use flow_impl::extractors::form::StreamingForm as Form;
 pub use flow_impl::extractors::headers::Headers;
 pub use flow_impl::extractors::json::StreamingJson as Json;
 pub use flow_impl::extractors::state::FromRef;
+#[cfg(feature = "validation")]
+pub use flow_impl::extractors::validation::{Validated, ValidationRejection};
 pub use flow_impl::extractors::{Path, Query, RequestId, State, TraceContext};
 pub use flow_impl::method_router::*;
 pub use flow_impl::router::NextService;
+#[cfg(feature = "pathway")]
+pub use flow_impl::router::PathwayNext;
+#[cfg(feature = "ws")]
+pub use flow_impl::router::WsHandlerCallback;
 #[cfg(feature = "sse")]
 pub use flow_impl::sse::{Event, KeepAlive, Sse};
 #[cfg(feature = "ws")]
-pub use flow_impl::ws::{Message, WebSocket, WebSocketUpgrade};
+pub use flow_impl::ws::{Http3Upgrade, Message, WebSocket, WebSocketUpgrade};
 pub use flow_impl::*;
 
 /// Extract a value from request extensions.
@@ -84,6 +100,7 @@ impl<T: Clone + Send + Sync + 'static, S: Send + Sync> FromRequestParts<S>
 }
 
 /// Insert a value into every request's extensions.
+#[cfg(feature = "tower-compat")]
 pub fn extension_layer<T: Clone + Send + Sync + 'static>(
     value: T,
 ) -> tower::util::MapRequestLayer<impl Fn(Request<Body>) -> Request<Body> + Clone> {

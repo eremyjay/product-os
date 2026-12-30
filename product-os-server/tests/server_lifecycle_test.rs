@@ -8,7 +8,9 @@ use product_os_async_executor::TokioExecutor;
 #[cfg(feature = "security_certificates")]
 use product_os_server::backend::Certificate;
 use product_os_server::backend::ProductOSServer;
-use product_os_server::backend::{Network, ServerConfig, ServerShutdown};
+#[cfg(feature = "tls")]
+use product_os_server::backend::ServerShutdown;
+use product_os_server::backend::{Network, ServerConfig};
 
 /// Test server creation with minimal configuration
 #[tokio::test]
@@ -138,7 +140,7 @@ async fn test_base_url_correctness() {
     assert!(base_url.to_string().contains("localhost"));
 }
 
-#[cfg(feature = "compression")]
+#[cfg(any(feature = "compression", feature = "tower-compression"))]
 #[tokio::test]
 async fn test_compression_configuration() {
     use product_os_server::backend::Compression;

@@ -12,10 +12,11 @@ Product OS is a collection of independently usable Rust crates for HTTP services
 
 | If you want to… | Start with |
 | --- | --- |
-| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/), [Routing](product-os-router/), and [Flow](product-os-flow/) |
+| Serve HTTP APIs and real-time endpoints | [Server](product-os-server/), [Router](product-os-router/), and [Flow](product-os-flow/) |
 | Call external HTTP APIs | [Request](product-os-request/) |
 | Store application data | [Store](product-os-store/) and [Store Macros](product-os-store-macros/) |
 | Add identity and sign-in | [Authentication](product-os-authentication/) and [OAuth/OIDC](product-os-oauth-oidc/) |
+| Manage encryption keys and credentials | [Key Management](product-os-key-management/) and [Secret Store](product-os-secret-store/) |
 | Grant temporary access to protected ports | [Port Knock](product-os-port-knock/) |
 | Expose tools to AI clients | [MCP](product-os-mcp/) and [JSON-RPC](product-os-jsonrpc/) |
 | Run models or build ML workflows | [Models](product-os-models/) and [Compute](product-os-compute/) |
@@ -63,9 +64,11 @@ register routes and serve requests. The [Server README](product-os-server/README
 covers configuration and optional integrations.
 
 Use [Flow](product-os-flow/README.md) for native routing and standalone listeners.
-Use [Router](product-os-router/README.md) for shared route registration. Flow is
-the default. To serve with Axum, disable Server's default features and enable
-`framework_axum`, `core`, and `executor_tokio`. See the
+Use [Router](product-os-router/README.md) for shared route registration and
+[Pathway](product-os-pathway/README.md) for async service and middleware contracts. Server
+defaults to `framework-flow` with `pathway-service`. To serve with Axum, disable
+Server's default features and enable `framework-axum`, `core`, and
+`executor_tokio`. See the
 [Flow feature flags](product-os-flow/README.md#feature-flags) for optional route
 indexing and capture storage.
 
@@ -77,14 +80,15 @@ For example, enable JSON file configuration with the `config_file` feature:
 
 ```toml
 [dependencies]
-product-os-configuration = { version = "0.0.49", features = ["config_file"] }
+product-os-configuration = { version = "0.0.50", features = ["config_file"] }
 ```
 
 Some crates support `no_std` with default features disabled. Others require a standard library, native libraries, GPU tooling, or a specific operating system. Server and Router offer alternative framework selections. Choose one framework as described in their READMEs. Avoid enabling every feature indiscriminately.
 
 ## Crate catalog
 
-Each link opens the crate directory. Its README and manifest describe how to use it.
+Each link opens a crate directory in this repository. Its README and manifest
+describe how to use it.
 
 ### HTTP, APIs, and services
 
@@ -92,12 +96,15 @@ Each link opens the crate directory. Its README and manifest describe how to use
 | --- | --- |
 | [`product-os-capabilities`](product-os-capabilities/) | Modular server features and services. |
 | [`product-os-connector`](product-os-connector/) | Configuration-driven API connectors and data workflows. |
+| [`product-os-flow`](product-os-flow/) | Native HTTP routing, extractors, and middleware. |
 | [`product-os-http`](product-os-http/) | HTTP types adapted for standard and `no_std` environments. |
 | [`product-os-http-body`](product-os-http-body/) | HTTP body types and utilities for standard and `no_std` environments. |
 | [`product-os-jsonrpc`](product-os-jsonrpc/) | JSON-RPC 2.0 dispatch and stdio framing. |
 | [`product-os-mcp`](product-os-mcp/) | Model Context Protocol client and server composition, tools, resources, and prompts. |
 | [`product-os-openapi`](product-os-openapi/) | OpenAPI specification types with optional serialization support. |
 | [`product-os-request`](product-os-request/) | Async HTTP client with reusable request configuration and selectable backends. |
+| [`product-os-flow`](product-os-flow/) | Native HTTP routing and standalone listeners. |
+| [`product-os-pathway`](product-os-pathway/) | Protocol-independent async services, middleware and request contexts. |
 | [`product-os-router`](product-os-router/) | Routing helpers for HTTP, WebSockets, and server-sent events. |
 | [`product-os-server`](product-os-server/) | Configurable HTTP server with optional TLS, middleware, and service integrations. |
 | [`product-os-service-handler`](product-os-service-handler/) | FeathersJS-compatible HTTP service handlers and query conversion. |
@@ -118,10 +125,12 @@ Each link opens the crate directory. Its README and manifest describe how to use
 | Crate | Purpose |
 | --- | --- |
 | [`product-os-authentication`](product-os-authentication/) | User authentication, identity management, and associated APIs. |
+| [`product-os-key-management`](product-os-key-management/) | Workspace-only scoped envelope encryption with file-backed and pluggable key providers. |
 | [`product-os-oauth-oidc`](product-os-oauth-oidc/) | OAuth 2.0 and OpenID Connect flows and integrations. |
 | [`product-os-port-knock`](product-os-port-knock/) | Temporary, credential-based firewall access for TCP and UDP services. |
 | [`product-os-random`](product-os-random/) | Random value, text, and key generation utilities. |
 | [`product-os-security`](product-os-security/) | Feature-gated cryptographic helpers for hashing, encryption, tokens, and signatures. |
+| [`product-os-secret-store`](product-os-secret-store/) | Workspace-only named secret storage, provider integration, and credential lifecycle management. |
 
 ### Runtime, configuration, and observability
 
@@ -177,6 +186,45 @@ Each link opens the crate directory. Its README and manifest describe how to use
 
 Rust requirements vary by crate and feature. See the crate's `rust-version`
 and `[features]` entries in `Cargo.toml` for its supported configuration.
+
+## Local crate checks
+
+The crates are separate Cargo packages, so use the shared runner to test or lint
+all of them from the repository root:
+
+```bash
+./scripts/check-crates.sh test
+./scripts/check-crates.sh clippy
+```
+
+Both commands use the optimized release profile and default Cargo features. Pass
+crate directory names or Cargo package names to check only selected crates, for
+example `./scripts/check-crates.sh test product-os-urlencoding`.
+
+The runner also supports `geiger`, `miri`, `semgrep`, and `fuzz`:
+
+```bash
+./scripts/check-crates.sh geiger
+./scripts/check-crates.sh miri product-os-urlencoding product-os-escp-parser
+./scripts/check-crates.sh semgrep
+./scripts/check-crates.sh semgrep product-os-urlencoding
+./scripts/check-crates.sh fuzz
+```
+
+Install [cargo-geiger](https://github.com/geiger-rs/cargo-geiger) with
+`cargo install --locked cargo-geiger`. Miri and cargo-fuzz need nightly Rust;
+install them with `rustup toolchain install nightly`,
+`rustup +nightly component add miri`, and `cargo install --locked cargo-fuzz`.
+Install [Semgrep](https://semgrep.dev/docs/getting-started/) separately. Its
+runner command loads `p/rust`, `p/security-audit`, and `p/secrets` from the
+Semgrep Registry. The command exits nonzero when the scan reports findings.
+The local CLI uses available community rules. Semgrep's Pro rules and
+organization policies require Semgrep AppSec Platform; run `semgrep ci` with an
+authenticated account to use those configured policies.
+
+Fuzzing currently covers the ESC/P parser and URL encoding crate. Each target
+runs for 60 seconds by default; set `FUZZ_TIME_SECONDS` to change that limit,
+such as `FUZZ_TIME_SECONDS=300 ./scripts/check-crates.sh fuzz`.
 
 ## Documentation and releases
 

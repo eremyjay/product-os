@@ -34,7 +34,7 @@ Features are disabled by default. Enable only the APIs and backends your applica
 
 ```toml
 [dependencies]
-product-os-models-ffi = { version = "0.1.6", features = ["ffi", "inference_onnx"] }
+product-os-models-ffi = { version = "0.1.8", features = ["ffi", "inference_onnx"] }
 ```
 
 ## Build and bindings

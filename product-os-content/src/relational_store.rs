@@ -124,20 +124,33 @@ pub async fn setup_content_store_with_log_trace(
         }
     }
 
-    let instructions = vec![
-        ProductOSContentAsset::default().relational_alter(
-            Some(Action::DropConstraint("site_content_asset".to_string())),
-            None,
-        ),
-        ProductOSContentAsset::default().relational_alter(
-            Some(Action::AddConstraint(
-                "site_content_asset".to_string(),
-                ConstraintFunction::Unique(vec!["path".to_string(), "site".to_string()]),
-            )),
-            None,
-        ),
-    ];
-    match store.transaction(&instructions).await {
+    let result = if store.kind() == "sqlite" {
+        // SQLite cannot alter table constraints. Rebuild the equivalent unique
+        // index atomically so existing databases retain the same invariant.
+        store
+            .transaction_raw(&[
+                "DROP INDEX IF EXISTS site_content_asset".to_string(),
+                "CREATE UNIQUE INDEX site_content_asset ON ProductOSContentAssets (path, site)"
+                    .to_string(),
+            ])
+            .await
+    } else {
+        let instructions = vec![
+            ProductOSContentAsset::default().relational_alter(
+                Some(Action::DropConstraint("site_content_asset".to_string())),
+                None,
+            ),
+            ProductOSContentAsset::default().relational_alter(
+                Some(Action::AddConstraint(
+                    "site_content_asset".to_string(),
+                    ConstraintFunction::Unique(vec!["path".to_string(), "site".to_string()]),
+                )),
+                None,
+            ),
+        ];
+        store.transaction(&instructions).await
+    };
+    match result {
         Ok(_) => crate::events::emit_completed(&log_trace, "alter_asset_table", "accepted"),
         Err(e) => {
             crate::events::emit_store_failed(&log_trace, "alter_asset_table", &e);

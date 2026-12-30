@@ -20,21 +20,21 @@ For `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-monitoring = { version = "0.0.13", default-features = false }
+product-os-monitoring = { version = "0.0.15", default-features = false }
 ```
 
 ### With Logging Only
 
 ```toml
 [dependencies]
-product-os-monitoring = { version = "0.0.13", default-features = false, features = ["std", "logging"] }
+product-os-monitoring = { version = "0.0.15", default-features = false, features = ["std", "logging"] }
 ```
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-monitoring = "0.0.13"
+product-os-monitoring = "0.0.15"
 ```
 
 ## Documentation

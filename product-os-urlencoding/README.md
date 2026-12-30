@@ -18,7 +18,7 @@ RFC 3986 percent-encoding and decoding for `std` and `no_std` targets.
 
 ```toml
 [dependencies]
-product-os-urlencoding = "0.0.5"
+product-os-urlencoding = "0.0.6"
 ```
 
 ## Documentation
@@ -40,7 +40,7 @@ The crate is based on `urlencoding` and supports both `std` and `no_std` with `a
 
 ```toml
 [dependencies]
-product-os-urlencoding = { version = "0.0.5", default-features = false }
+product-os-urlencoding = { version = "0.0.6", default-features = false }
 ```
 
 ## Usage

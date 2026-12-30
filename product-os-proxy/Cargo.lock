@@ -112,9 +112,9 @@ dependencies = [
 
 [[package]]
 name = "anyhow"
-version = "1.0.102"
+version = "1.0.103"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f202df86484c868dbad7eaa557ef785d5c66295e41b460ef922eca0723b842c"
+checksum = "2a4385e2e34eb35d6b3efe798b9eb88096925d87726c0798709bf56d9ed84af3"
 
 [[package]]
 name = "argon2"
@@ -630,15 +630,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "75984efb6ed102a0d42db99afb6c1948f0380d1d91808d5529916e6c08b49d8d"
 
 [[package]]
-name = "concurrent-queue"
-version = "2.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ca0197aee26d1ae37445ee532fefce43251d24cc7c166799f4d46817f1d3973"
-dependencies = [
- "crossbeam-utils",
-]
-
-[[package]]
 name = "console"
 version = "0.15.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -772,9 +763,9 @@ dependencies = [
 
 [[package]]
 name = "crossbeam-epoch"
-version = "0.9.18"
+version = "0.9.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b82ac4a3c2ca9c3460964f020e1402edd5753411d7737aa39c3714ad1b5420e"
+checksum = "dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d"
 dependencies = [
  "crossbeam-utils",
 ]
@@ -996,11 +987,10 @@ dependencies = [
 
 [[package]]
 name = "event-listener"
-version = "5.4.1"
+version = "5.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e13b66accf52311f30a0db42147dadea9850cb48cd070028831ae5f5d4b856ab"
+checksum = "5a23add41df1562121a9393cb065eab5146a1242410f23a644851e90cfd669d2"
 dependencies = [
- "concurrent-queue",
  "parking",
  "pin-project-lite",
 ]
@@ -1078,9 +1068,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -1241,9 +1231,9 @@ dependencies = [
 
 [[package]]
 name = "h2"
-version = "0.4.13"
+version = "0.4.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f44da3a8150a6703ed5d34e164b875fd14c2cdab9af1252a9a1020bde2bdc54"
+checksum = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -1470,7 +1460,7 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "tower-service",
- "webpki-roots 1.0.6",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]
@@ -1882,9 +1872,9 @@ dependencies = [
 
 [[package]]
 name = "mio"
-version = "1.1.1"
+version = "1.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a69bcab0ad47271a0234d9422b131806bf3968021e5dc9328caf2d4cd58557fc"
+checksum = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
 dependencies = [
  "libc",
  "wasi",
@@ -2238,7 +2228,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-async-executor"
-version = "0.0.23"
+version = "0.0.24"
 dependencies = [
  "bytes",
  "chrono",
@@ -2247,7 +2237,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-authentication"
-version = "0.0.22"
+version = "0.0.23"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2256,7 +2246,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-capabilities"
-version = "0.0.45"
+version = "0.0.46"
 dependencies = [
  "async-trait",
  "matchit",
@@ -2269,7 +2259,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-command-control"
-version = "0.0.45"
+version = "0.0.46"
 dependencies = [
  "chrono",
  "cron",
@@ -2281,7 +2271,7 @@ dependencies = [
  "product-os-async-executor",
  "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-request",
  "product-os-router",
  "product-os-security",
@@ -2293,7 +2283,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "serde",
  "serde_json",
@@ -2301,7 +2291,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content"
-version = "0.0.21"
+version = "0.0.22"
 dependencies = [
  "product-os-capabilities",
  "product-os-command-control",
@@ -2310,7 +2300,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-flow"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2319,7 +2309,8 @@ dependencies = [
  "pin-project",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
+ "product-os-pathway",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -2334,14 +2325,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "axum-core",
  "bytes",
@@ -2361,13 +2352,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d8633eab74037585011c260984521ec7d0433494a7949627037ea92eef06e11"
-
-[[package]]
-name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -2377,14 +2362,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "no-std-net",
 ]
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.39"
+version = "0.0.40"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -2393,7 +2378,7 @@ dependencies = [
  "parking_lot",
  "product-os-capabilities",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-router",
  "product-os-security",
  "product-os-store",
@@ -2407,8 +2392,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-pathway"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "pin-project-lite",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-request",
+]
+
+[[package]]
 name = "product-os-proxy"
-version = "0.0.32"
+version = "0.0.33"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -2429,7 +2425,7 @@ dependencies = [
  "product-os-configuration",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-relay",
  "product-os-relay-client",
  "product-os-request",
@@ -2460,22 +2456,20 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.35"
+version = "0.0.36"
 dependencies = [
  "rand 0.8.8",
 ]
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "151afa46462acb947f6c72246fe2354635d9dc7e38e158d7f8829443bc71d98e"
+version = "0.0.14"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "futures-util",
  "hmac 0.12.1",
- "product-os-log-trace 0.0.9",
+ "product-os-log-trace",
  "product-os-vm",
  "serde",
  "serde_json",
@@ -2487,9 +2481,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay-client"
-version = "0.0.12"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd33d30c4826975844774f8b964d386ba5d09a38b50e2b973e0ea2ca0582ef0a"
+version = "0.0.14"
 dependencies = [
  "futures-util",
  "product-os-relay",
@@ -2499,12 +2491,12 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.26.2",
  "url",
- "webpki-roots 1.0.6",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.68"
+version = "0.0.69"
 dependencies = [
  "async-compression",
  "base64 0.22.1",
@@ -2518,7 +2510,7 @@ dependencies = [
  "percent-encoding",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-security",
  "publicsuffix",
  "rustls",
@@ -2534,7 +2526,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "async-trait",
  "axum",
@@ -2547,7 +2539,8 @@ dependencies = [
  "product-os-flow",
  "product-os-http",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
+ "product-os-pathway",
  "product-os-request",
  "rustc-hash",
  "serde",
@@ -2562,7 +2555,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -2586,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "axum",
  "hyper",
@@ -2594,11 +2587,13 @@ dependencies = [
  "no-std-compat",
  "product-os-async-executor",
  "product-os-authentication",
+ "product-os-capabilities",
+ "product-os-command-control",
  "product-os-configuration",
  "product-os-content",
  "product-os-flow",
  "product-os-http-body",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
  "product-os-router",
@@ -2608,29 +2603,30 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "tower",
 ]
 
 [[package]]
 name = "product-os-service-handler"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "cfg-if",
  "hex",
  "product-os-capabilities",
  "product-os-command-control",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-router",
 ]
 
 [[package]]
 name = "product-os-store"
-version = "0.0.50"
+version = "0.0.51"
 dependencies = [
  "bigdecimal",
  "chrono",
  "futures",
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-security",
  "regex",
  "serde",
@@ -2641,7 +2637,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store-macros"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2650,18 +2646,18 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "no-std-compat",
 ]
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.41"
+version = "0.0.42"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-net",
  "product-os-security",
  "serde",
@@ -2671,9 +2667,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e61d2a9f18f9fbba07747e32f5c79923cd47e3899e54d506e2ae300e0251e86"
+version = "0.0.10"
 dependencies = [
  "base64 0.22.1",
  "product-os-security",
@@ -2684,10 +2678,10 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.15"
+version = "0.0.16"
 dependencies = [
  "product-os-configuration",
- "product-os-log-trace 0.0.10",
+ "product-os-log-trace",
  "product-os-request",
  "product-os-security",
  "product-os-utilities",
@@ -2939,9 +2933,9 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.4"
+version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
 dependencies = [
  "bitflags",
  "errno",
@@ -3095,9 +3089,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.149"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -3249,12 +3243,12 @@ dependencies = [
 
 [[package]]
 name = "socket2"
-version = "0.6.2"
+version = "0.6.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "86f4aa3ad99f2088c990dfa82d367e19cb29268ed67c574d10d0a4bfe71f07e0"
+checksum = "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"
 dependencies = [
  "libc",
- "windows-sys 0.60.2",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3317,7 +3311,7 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
- "webpki-roots 1.0.6",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]
@@ -3642,9 +3636,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.49.0"
+version = "1.53.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72a2903cd7736441aac9df9d7688bd0ce48edccaadf181c3b90be801e81d3d86"
+checksum = "ce3335fa71841cda333a58d7615b03901380ecf09d59b3296d21f8bbac0dde4e"
 dependencies = [
  "bytes",
  "libc",
@@ -3659,13 +3653,13 @@ dependencies = [
 
 [[package]]
 name = "tokio-macros"
-version = "2.6.1"
+version = "2.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c55a2eff8b69ce66c84f85e1da1c233edc36ceb85a2058d11b0d6a3c7e7569c"
+checksum = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.117",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -3937,9 +3931,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -4155,14 +4149,14 @@ version = "0.26.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "521bc38abb08001b01866da9f51eb7c5d647a19260e00054a8c7fd5f9e57f7a9"
 dependencies = [
- "webpki-roots 1.0.6",
+ "webpki-roots 1.0.12",
 ]
 
 [[package]]
 name = "webpki-roots"
-version = "1.0.6"
+version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22cfaf3c063993ff62e73cb4311efde4db1efb31ab78a3e5c457939ad5cc0bed"
+checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
 ]
@@ -4724,40 +4718,28 @@ dependencies = [
 
 [[package]]
 name = "zstd"
-version = "0.13.3"
+version = "0.13.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e91ee311a569c327171651566e07972200e76fcfe2242a4fa446149a3881c08a"
+checksum = "b04655dc7bf4abd8ebe23dac6bef20fceea52a29ad19e37a4101b3951d7e8b45"
 dependencies = [
  "zstd-safe",
 ]
 
 [[package]]
 name = "zstd-safe"
-version = "7.2.4"
+version = "7.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f49c4d5f0abb602a93fb8736af2a4f4dd9512e36f7f570d66e65ff867ed3b9d"
+checksum = "df2575690b2a3eccad509fe7898cdde32a5afca06a06449ff4dcfb318c7b7281"
 dependencies = [
  "zstd-sys",
 ]
 
 [[package]]
 name = "zstd-sys"
-version = "2.0.16+zstd.1.5.7"
+version = "2.2.0+zstd.1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91e19ebc2adc8f83e43039e79776e3fda8ca919132d68a1fed6a5faca2683748"
+checksum = "c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160"
 dependencies = [
  "cc",
  "pkg-config",
 ]
-
-[[patch.unused]]
-name = "product-os-relay"
-version = "0.0.13"
-
-[[patch.unused]]
-name = "product-os-relay-client"
-version = "0.0.13"
-
-[[patch.unused]]
-name = "product-os-vm"
-version = "0.0.9"

@@ -38,6 +38,19 @@ pub(super) fn model_http_client(root: &str) -> ProductOSRequestClient {
     client
 }
 
+/// Keep authenticated OpenRouter requests on their configured HTTPS origin.
+pub(super) fn openrouter_http_client() -> ProductOSRequestClient {
+    let mut client = ProductOSRequestClient::new();
+    let mut requester = ProductOSRequester::new();
+    requester.set_redirect_policy(RedirectPolicy::None);
+    requester.set_connect_timeout(10_000);
+    requester.set_timeout(600_000);
+    requester.use_webpki_roots(true);
+    requester.set_tls_profile(product_os_request::TlsProfile::PublicCa);
+    requester.build::<BodyBytes, BodyBytes>(&mut client);
+    client
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

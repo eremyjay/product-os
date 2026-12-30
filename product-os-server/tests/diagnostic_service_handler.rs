@@ -3,7 +3,7 @@
 #![cfg(all(
     feature = "service_handler",
     feature = "sqlite_store",
-    any(feature = "framework_axum", feature = "framework_flow"),
+    any(feature = "framework-axum", feature = "framework-flow"),
     feature = "executor_tokio"
 ))]
 

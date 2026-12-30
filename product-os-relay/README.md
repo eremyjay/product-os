@@ -20,14 +20,14 @@ Add the crate to the host application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-relay = "0.0.11"
+product-os-relay = "0.0.14"
 ```
 
 Enable `gateway` only in the host that mounts the Axum WebSocket router. The default feature set
 contains the protocol and policy contracts without a listener.
 
 ```toml
-product-os-relay = { version = "0.0.11", features = ["gateway"] }
+product-os-relay = { version = "0.0.14", features = ["gateway"] }
 ```
 
 ## Feature flags
@@ -187,6 +187,11 @@ Streams use receiver-issued byte credits, ordered sequence numbers, bounded queu
 `product-os-proxy` exposes its relay integration behind the `relay` feature. Configure ordinary routes as `Direct`, `Vpn`, or `Tor`. Those behaviors are unchanged. A `RelayRequired(RelayRouteConfig)` contains the exact tenant/test-run, allowed egress labels, and declared required capabilities. It must be connected to `RelayOutbound`, which has separate request-level and byte-stream transports.
 
 HTTP(S) and WebSocket handshakes are sent through `RequestOutboundTransport` after middleware has run, preserving the transformed method, target, headers, and body. CONNECT and native TCP use `ByteStreamOutboundTransport` exclusively. A relay-required route does not have a direct, VPN, or Tor fallback: inability to assign a compatible relay client produces a typed error.
+
+## Runtime metrics
+
+Attach a `MetricTrace` with `RelayMetrics::default().with_metric_trace(metrics)`
+to export assignment latency observations alongside the existing counters.
 
 ## Evidence capture
 

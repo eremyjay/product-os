@@ -1,16 +1,16 @@
-//! End-to-end integration tests for `framework_axum`.
+//! End-to-end integration tests for the `framework-axum` feature.
 //!
 //! Run with:
-//!   cargo test --test framework_axum_e2e --features "framework_axum,core,executor_tokio,tls,ws,sse,cors,compression,extract_headers"
+//!   cargo test --release --test framework_axum_e2e --no-default-features --features "framework-axum,core,executor_tokio,tls,ws,sse,tower-cors,tower-compression,extract_headers"
 
 #![cfg(all(
-    feature = "framework_axum",
+    feature = "framework-axum",
     feature = "core",
     feature = "executor_tokio",
     feature = "ws",
     feature = "sse",
-    feature = "cors",
-    feature = "compression",
+    feature = "tower-cors",
+    feature = "tower-compression",
 ))]
 
 mod common;
@@ -21,7 +21,7 @@ use common::{
     run_ws_test_suite, start_http_server, start_https_server,
 };
 
-const FW: &str = "framework_axum";
+const FW: &str = "framework-axum";
 
 #[tokio::test]
 async fn http_basic() {

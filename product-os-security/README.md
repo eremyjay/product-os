@@ -25,7 +25,7 @@ Enable specific features based on your needs:
 
 ```toml
 [dependencies]
-product-os-security = { version = "0.0.74", features = ["hash", "jwt_auth_verify", "password_hash"] }
+product-os-security = { version = "0.0.75", features = ["hash", "jwt_auth_verify", "password_hash"] }
 ```
 
 Available features:
@@ -116,7 +116,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-security = "0.0.74"
+product-os-security = "0.0.75"
 ```
 
 Or use cargo:

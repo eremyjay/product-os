@@ -10,7 +10,7 @@ The Models FFI crate does not include ONNX Runtime binaries. Supply an archive b
 
 ## Prepare runtime archives
 
-Android releases are available as Maven AAR packages containing `libonnxruntime.so`; the download helper extracts the libraries for the supported ABIs. iOS static libraries are built from the ONNX Runtime source with Xcode.
+Android releases are available as Maven AAR packages containing `libonnxruntime.so`. The download helper extracts the libraries for the supported ABIs. iOS static libraries are built from the ONNX Runtime source with Xcode.
 
 Run these commands from the repository root or another directory:
 
@@ -19,7 +19,7 @@ bash product-os-models-ffi/scripts/ort/download-ort-android.sh
 bash product-os-models-ffi/scripts/ort/build-ort-ios.sh
 ```
 
-To build Android ONNX Runtime from source, use `build-ort-android.sh`; this requires the Android NDK and takes longer than downloading the AAR.
+To build Android ONNX Runtime from source, use `build-ort-android.sh`. This requires the Android NDK and takes longer than downloading the AAR.
 
 The helpers place generated archives under `product-os-models-ffi/vendor/onnxruntime/` by default:
 

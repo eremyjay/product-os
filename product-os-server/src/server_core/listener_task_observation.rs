@@ -59,12 +59,12 @@ impl ServerShutdown {
     }
 }
 
-/// Own native Flow WebSocket tasks after Hyper transfers the connection.
-#[cfg(all(feature = "ws", all(), not(any())))]
+/// Own Pathway service WebSocket tasks after Hyper transfers the connection.
+#[cfg(all(feature = "framework-flow", feature = "ws"))]
 #[derive(Clone, Default)]
 pub struct UpgradeTasks(Arc<Mutex<tokio::task::JoinSet<()>>>);
 
-#[cfg(all(feature = "ws", all(), not(any())))]
+#[cfg(all(feature = "framework-flow", feature = "ws"))]
 impl UpgradeTasks {
     pub fn spawn(&self, future: impl Future<Output = ()> + Send + 'static) {
         let mut tasks = self.0.lock().unwrap_or_else(|e| e.into_inner());

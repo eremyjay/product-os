@@ -27,8 +27,8 @@ Add Product OS Store Macros to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-store-macros = "0.0.13"
-product-os-store = { version = "0.0.49", features = ["relational_store"] }
+product-os-store-macros = "0.0.15"
+product-os-store = { version = "0.0.51", features = ["relational_store"] }
 
 # Required if you use DateTime fields
 chrono = "0.4"

@@ -22,7 +22,7 @@ Rust types for Swagger 2.0 and OpenAPI 3.x specifications.
 
 ```toml
 [dependencies]
-product-os-openapi = "0.0.8"
+product-os-openapi = "0.0.9"
 ```
 
 ## Documentation
@@ -190,7 +190,7 @@ This crate is `no_std` compatible. When using without the standard library, you 
 
 ```toml
 [dependencies]
-product-os-openapi = { version = "0.0.8", default-features = false, features = ["openapi"] }
+product-os-openapi = { version = "0.0.9", default-features = false, features = ["openapi"] }
 ```
 
 ## Related Crates

@@ -28,23 +28,24 @@
 
 use std::prelude::v1::*;
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use core::error::Error;
 use std::sync;
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use hyper::service::Service;
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use product_os_async_executor::{Executor, TokioExecutor};
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use product_os_log_trace::LogTrace;
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 use product_os_net::SocketAddr;
-#[cfg(feature = "framework_axum")]
-use product_os_router::backend::{Request, Router, Service as RouterService};
-use product_os_security::certificates::{
-    CertificateDer, Certificates, CertificatesFormat, PrivateKeyDer, PrivatePkcs8KeyDer,
-};
+#[cfg(feature = "framework-axum")]
+use product_os_router::backend::{Request, Router};
+use product_os_security::certificates::Certificates;
+#[cfg(test)]
+use product_os_security::certificates::{CertificateDer, CertificatesFormat};
+#[cfg(test)]
 use rustls::pki_types::pem::PemObject;
 use rustls::ServerConfig;
 
@@ -60,7 +61,7 @@ use rustls::ServerConfig;
 /// # Errors
 ///
 /// Returns an error if TLS configuration fails or the TCP listener cannot bind.
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 #[allow(dead_code)] // Used by the default ProductOSServer HTTPS configuration.
 pub async fn create_https_tokio_service(
     socket_address: SocketAddr,
@@ -82,7 +83,7 @@ pub async fn create_https_tokio_service(
 ///
 /// Browser WebSocket endpoints should normally offer only `http/1.1`: browser WebSocket clients
 /// use an HTTP/1.1 `GET` upgrade, while Axum's HTTP/2 WebSocket support expects extended CONNECT.
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub async fn create_https_tokio_service_with_alpn(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -102,7 +103,7 @@ pub async fn create_https_tokio_service_with_alpn(
 }
 
 /// Creates a Tokio HTTPS service with an explicit event hook.
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub async fn create_https_tokio_service_with_alpn_and_log_trace(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -123,7 +124,7 @@ pub async fn create_https_tokio_service_with_alpn_and_log_trace(
     .await
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 /// Serve with an optional owned connection-drain control.
 pub async fn create_https_tokio_service_with_alpn_and_log_trace_with_shutdown(
     socket_address: SocketAddr,
@@ -148,7 +149,7 @@ pub async fn create_https_tokio_service_with_alpn_and_log_trace_with_shutdown(
     .await
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub(crate) async fn create_https_with_mode(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -175,7 +176,7 @@ pub(crate) async fn create_https_with_mode(
     .await
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub(crate) async fn create_https_with_mode_readiness(
     socket_address: SocketAddr,
     certs: Option<Certificates>,
@@ -236,7 +237,7 @@ pub(crate) async fn create_https_with_mode_readiness(
 }
 
 /// Serve an already-bound HTTPS listener with a prepared TLS configuration.
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub(crate) async fn serve_https_on_listener(
     listener: tokio::net::TcpListener,
     socket_address: SocketAddr,
@@ -378,7 +379,12 @@ pub(crate) async fn serve_https_on_listener(
                                 .transpose();
                             let response = (allowed && !too_large && permit.is_ok()).then(|| {
                                 crate::request_service_observation::observe_service(
-                                    || tower_service.clone().call(request),
+                                    || {
+                                        crate::tower_dispatch::dispatch(
+                                            tower_service.clone(),
+                                            request,
+                                        )
+                                    },
                                     trace.clone(),
                                     context.clone(),
                                 )
@@ -554,7 +560,12 @@ pub(crate) async fn serve_https_on_listener(
                                 .transpose();
                             let response = (allowed && !too_large && permit.is_ok()).then(|| {
                                 crate::request_service_observation::observe_service(
-                                    || tower_service.clone().call(request),
+                                    || {
+                                        crate::tower_dispatch::dispatch(
+                                            tower_service.clone(),
+                                            request,
+                                        )
+                                    },
                                     trace.clone(),
                                     context.clone(),
                                 )
@@ -651,11 +662,9 @@ pub(crate) async fn serve_https_on_listener(
 /// # Errors
 ///
 /// Returns an error if the certificate or key is invalid.
-#[allow(dead_code)] // Used by Flow and dual-server configurations that are feature-exclusive.
-pub use crate::server_core::tls::{
-    create_rustls_config, create_rustls_config_with_alpn, create_rustls_config_with_mode,
-    load_certificates,
-};
+use crate::server_core::tls::create_rustls_config_with_mode;
+#[cfg(test)]
+use crate::server_core::tls::{create_rustls_config, load_certificates};
 
 #[cfg(test)]
 mod certificate_chain_tests {

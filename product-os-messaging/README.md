@@ -19,7 +19,7 @@ The crate has no feature flags. The SMTP provider is available by default.
 
 ```toml
 [dependencies]
-product-os-messaging = "0.1.4"
+product-os-messaging = "0.1.6"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

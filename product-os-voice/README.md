@@ -36,7 +36,7 @@ Product OS Voice provides a shared Rust API for speech synthesis with host-provi
 
 ```toml
 [dependencies]
-product-os-voice = { version = "0.1.6", features = ["piper"] }
+product-os-voice = { version = "0.1.8", features = ["piper"] }
 ```
 
 ## Piper setup
@@ -72,3 +72,7 @@ Full API documentation is available on [docs.rs](https://docs.rs/product-os-voic
 ## License
 
 Licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Voice observability
+
+Enable `observability` and use `create_engine_with_log_trace` or `ObservedVoiceEngine` to observe setup, synthesis and voice listing. Events contain bounded engine and outcome categories, timing and output byte counts. Text and audio are excluded. Backend setup tools may still write their own progress to stderr.

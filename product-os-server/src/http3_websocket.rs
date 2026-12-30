@@ -193,7 +193,7 @@ impl Http3WebSocketUpgrade {
     }
 }
 
-#[cfg(all(feature = "framework_flow", not(any())))]
+#[cfg(all(feature = "framework-flow", not(any())))]
 impl<S: Send + Sync> product_os_router::backend::FromRequestParts<S> for Http3WebSocketUpgrade {
     type Rejection = StatusCode;
 
@@ -212,7 +212,7 @@ impl<S: Send + Sync> product_os_router::backend::FromRequestParts<S> for Http3We
     }
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(any(feature = "framework-axum", any()))]
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for Http3WebSocketUpgrade {
     type Rejection = StatusCode;
 

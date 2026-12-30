@@ -20,7 +20,7 @@ Configuration traits, validation errors, and JSON file loading for Product OS cr
 
 ```toml
 [dependencies]
-product-os-configuration = "0.0.49"
+product-os-configuration = "0.0.50"
 ```
 
 ## Documentation
@@ -41,14 +41,14 @@ Add Product OS Configuration to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-configuration = { version = "0.0.49", features = ["config_file"] }
+product-os-configuration = { version = "0.0.50", features = ["config_file"] }
 ```
 
 For `no_std` environments:
 
 ```toml
 [dependencies]
-product-os-configuration = { version = "0.0.49", default-features = false }
+product-os-configuration = { version = "0.0.50", default-features = false }
 ```
 
 ## Quick start

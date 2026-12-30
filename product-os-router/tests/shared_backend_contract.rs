@@ -1,4 +1,6 @@
 //! The same application source is exercised with each Cargo backend.
+#![cfg(feature = "tower-compat")]
+
 use product_os_http_body::BodyExt;
 use product_os_router::shared::{
     Body, FromRef, FromRequestParts, HeaderMap, HeaderValue, Json, MapRequestLayer, MethodRouter,

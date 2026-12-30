@@ -1,0 +1,74 @@
+name: Pathway contracts
+
+on:
+  push:
+    paths:
+      - "product-os-pathway/**"
+      - ".github/workflows/pathway-contract.yml"
+  pull_request:
+    paths:
+      - "product-os-pathway/**"
+      - ".github/workflows/pathway-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        features: [default, minimal, tokio, compat, body, body-compat, full]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: product-os-pathway
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install minimum supported Rust
+        run: rustup toolchain install 1.88.0 --profile minimal
+      - name: Test release feature configuration
+        env:
+          PATHWAY_FEATURE_SET: ${{ matrix.features }}
+        run: |
+          case "$PATHWAY_FEATURE_SET" in
+            default) args=() ;;
+            minimal) args=(--no-default-features) ;;
+            tokio) args=(--no-default-features --features tokio-runtime) ;;
+            compat) args=(--no-default-features --features tower-compat) ;;
+            body) args=(--no-default-features --features http-body) ;;
+            body-compat) args=(--no-default-features --features http-body,tower-compat) ;;
+            full) args=(--all-features) ;;
+            *) exit 1 ;;
+          esac
+          cargo +1.88.0 test --release --locked "${args[@]}"
+      - name: Verify body feature has no normal Tower dependencies
+        if: matrix.features == 'body'
+        run: |
+          tree=$(cargo +1.88.0 tree --locked --no-default-features --features http-body -e normal --prefix none)
+          printf '%s\n' "$tree"
+          if grep -Eq '^tower(-http|-service|-layer)? v' <<< "$tree"; then
+            echo 'Unexpected Tower package in native body feature graph' >&2
+            exit 1
+          fi
+
+  quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: product-os-pathway
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust and quality tools
+        run: rustup toolchain install 1.88.0 --profile minimal --component clippy --component rustfmt
+      - name: Check formatting
+        run: cargo +1.88.0 fmt --check
+      - name: Run Clippy
+        run: cargo +1.88.0 clippy --release --locked --all-targets --all-features -- -D warnings
+      - name: Build documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo +1.88.0 doc --release --locked --no-deps --all-features

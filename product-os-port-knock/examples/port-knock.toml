@@ -1,0 +1,41 @@
+[daemon]
+control_bind = "0.0.0.0:40500"
+state_dir = "/var/lib/product-os-port-knock"
+max_message_age_seconds = 30
+max_clock_skew_seconds = 5
+replay_capacity = 100000
+lease_default_seconds = 300
+max_packet_bytes = 1024
+source_rate_limit_per_minute = 120
+
+[[services]]
+id = "ssh"
+transport = "tcp"
+port = 22
+max_lease_seconds = 900
+
+[[services]]
+id = "wireguard"
+transport = "udp"
+port = 51820
+max_lease_seconds = 900
+
+[[credentials]]
+id = "laptop"
+enabled = true
+method = "hmac_spa_v1"
+secret_file = "/etc/product-os-port-knock/keys/laptop.key"
+services = ["ssh", "wireguard"]
+source_cidrs = []
+max_lease_seconds = 600
+rate_limit_per_minute = 30
+
+[[credentials]]
+id = "ops"
+enabled = true
+method = "hmac_spa_v1"
+secret_file = "/etc/product-os-port-knock/keys/ops.key"
+services = ["ssh"]
+source_cidrs = ["203.0.113.0/24"]
+max_lease_seconds = 300
+rate_limit_per_minute = 20

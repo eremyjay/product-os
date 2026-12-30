@@ -114,7 +114,12 @@ pub(crate) async fn allow_attempt(
             ));
         }
 
-        let expired = current.window_expires_at <= now;
+        // A shorter configured window also applies to counters created under
+        // an earlier policy, without discarding the current attempt.
+        let effective_expires_at = current
+            .window_expires_at
+            .min(current.window_started_at.saturating_add(window_seconds));
+        let expired = effective_expires_at <= now;
         if !expired && current.count >= i64::from(limit) {
             return Ok(false);
         }

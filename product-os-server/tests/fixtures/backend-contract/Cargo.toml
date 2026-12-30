@@ -8,8 +8,32 @@ publish = false
 
 [features]
 default = []
-flow = ["product-os-router/framework_flow", "product-os-server/framework_flow"]
-axum = ["product-os-router/framework_axum", "product-os-server/framework_axum"]
+tower = [
+    "product-os-router/framework-flow",
+    "product-os-router/tower-service",
+    "product-os-server/framework-flow",
+    "product-os-server/tower-service",
+    "product-os-router/tower-csrf",
+    "product-os-router/tower-cors",
+    "product-os-router/tower-compression",
+    "product-os-router/tower-middleware",
+    "product-os-server/tower-csrf",
+    "product-os-server/tower-cors",
+    "product-os-server/tower-compression",
+    "product-os-server/tower-middleware",
+]
+axum = [
+    "product-os-router/framework-axum",
+    "product-os-server/framework-axum",
+    "product-os-router/tower-csrf",
+    "product-os-router/tower-cors",
+    "product-os-router/tower-compression",
+    "product-os-router/tower-middleware",
+    "product-os-server/tower-csrf",
+    "product-os-server/tower-cors",
+    "product-os-server/tower-compression",
+    "product-os-server/tower-middleware",
+]
 legacy-api = ["product-os-router/legacy-api", "product-os-server/legacy-api"]
 probe-legacy-exports = []
 prometheus = ["product-os-router/prometheus", "product-os-server/prometheus"]
@@ -21,9 +45,9 @@ portable_extractors = [
 ]
 
 [dependencies]
-product-os-router = { path = "../../../../product-os-router", default-features = false, features = ["backend-adapter", "ws", "sse", "csrf", "cors", "compression", "middleware", "form"] }
-product-os-server = { path = "../../..", default-features = false, features = ["core", "executor_tokio", "ws", "sse", "csrf", "cors", "compression", "middleware"] }
-product-os-async-executor = { path = "../../../../product-os-async-executor", default-features = false, features = ["exec_tokio"] }
+product-os-router = { path = "../../../../product-os-router", default-features = false, features = ["backend-adapter", "ws", "sse", "form"] }
+product-os-server = { path = "../../..", default-features = false, features = ["core", "executor_tokio", "ws", "sse"] }
+product-os-async-executor = { version = "0.0.23", default-features = false, features = ["exec_tokio"] }
 product-os-http-body = { path = "../../../../product-os-http-body", default-features = false, features = ["std", "stream", "box_body"] }
 futures-util = "0.3"
 serde = { version = "1", features = ["derive"] }
@@ -37,7 +61,6 @@ validator = "0.20"
 [patch.crates-io]
 product-os-flow = { path = "../../../../product-os-flow" }
 product-os-router = { path = "../../../../product-os-router" }
-product-os-async-executor = { path = "../../../../product-os-async-executor" }
 product-os-authentication = { path = "../../../../product-os-authentication" }
 product-os-capabilities = { path = "../../../../product-os-capabilities" }
 product-os-command-control = { path = "../../../../product-os-command-control" }

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-escp-parser"
-version = "0.0.2"
+version = "0.0.4"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -31,8 +31,6 @@ resolver = "2"
 [dependencies]
 # Core dependencies
 downcast-rs = { version = "1.2", default-features = false, optional = false }
-
-[patch.crates-io]
 
 [features]
 default = []

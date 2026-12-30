@@ -1,0 +1,26 @@
+[Unit]
+Description=Product OS temporary port access daemon
+After=network-online.target nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=product-os-port-knock
+Group=product-os-port-knock
+StateDirectory=product-os-port-knock
+StateDirectoryMode=0700
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+ExecStart=/usr/local/bin/pos-port-knock serve --config /etc/product-os-port-knock/config.toml
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/etc/product-os-port-knock
+ReadWritePaths=/var/lib/product-os-port-knock
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

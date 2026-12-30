@@ -15,8 +15,10 @@
 //! | Feature | Default | Description |
 //! |---------|---------|-------------|
 //! | `std_base` | Yes | Std support; enables the `Feature` trait and feature registry |
-//! | `framework_axum` | Yes | Axum HTTP framework (forwarded to `product-os-router`) |
-//! | `framework_flow` | No | Flow HTTP framework (forwarded to `product-os-router`) |
+//! | `framework_axum` | No | Axum HTTP framework (forwarded to `product-os-router`) |
+//! | `framework_flow` | Yes | Flow HTTP framework (forwarded to `product-os-router`) |
+//! | `pathway-service` | Yes | Pathway service execution for Flow |
+//! | `tower-service` | No | Tower service execution for Flow |
 //! | `feature_service` | No | Combined `FeatureService` trait |
 //!
 //! ## Example
@@ -65,9 +67,9 @@ use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "std_base")]
 mod features;
-mod services;
 #[cfg(feature = "observability")]
 mod observability;
+mod services;
 
 #[cfg(feature = "std_base")]
 pub use features::Features;

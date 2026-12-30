@@ -3,14 +3,21 @@ pub use crate::server_core::response_body_observation::*;
 #[cfg(test)]
 mod tests {
     extern crate std as real_std;
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     use core::pin::Pin;
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     use core::task::{Context, Poll};
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     use hyper::body::{Body, Bytes};
     use product_os_log_trace::{Event, EventContext, FieldValue, LogTrace};
 
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     use super::*;
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     use http_body_util::BodyExt as _;
-    use product_os_log_trace::{EmitError, EventHook, Identifier};
+    #[cfg(feature = "framework-axum")]
+    use product_os_log_trace::Identifier;
+    use product_os_log_trace::{EmitError, EventHook};
     use real_std::sync::{Arc, Mutex};
     use std::prelude::v1::*;
 
@@ -58,7 +65,7 @@ mod tests {
         }
     }
 
-    #[cfg(all(feature = "compression", feature = "distributed-tracing"))]
+    #[cfg(all(feature = "tower-compression", feature = "distributed-tracing"))]
     async fn exercise_compressed_streamed_upload<S, B>(service: S)
     where
         S: tower::Service<
@@ -130,17 +137,15 @@ mod tests {
     }
 
     #[cfg(all(
-        feature = "framework_flow",
-        feature = "compression",
+        feature = "framework-flow",
+        feature = "tower-compression",
         feature = "distributed-tracing"
     ))]
     #[tokio::test]
     async fn compressed_slow_reader_disconnect_is_observed_and_cancels_source() {
         use futures::Stream;
-        use product_os_router::backend::flow_impl::{
-            core::body::Body as FlowBody,
-            middleware::compression::{CompressionConfig, CompressionLayer},
-        };
+        use product_os_router::{TowerCompressionConfig, TowerCompressionLayer};
+        use product_os_router::Body as FlowBody;
         use real_std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
         use tower::{Layer, ServiceExt};
 
@@ -187,7 +192,7 @@ mod tests {
                 )))
             }
         });
-        let service = CompressionLayer::new(CompressionConfig::default()).layer(service);
+        let service = TowerCompressionLayer::new(TowerCompressionConfig::default()).layer(service);
         let request = hyper::Request::builder()
             .header("accept-encoding", "gzip")
             .body(FlowBody::empty())
@@ -230,15 +235,13 @@ mod tests {
     }
 
     #[cfg(all(
-        feature = "framework_flow",
-        feature = "compression",
+        feature = "framework-flow",
+        feature = "tower-compression",
         feature = "distributed-tracing"
     ))]
     #[tokio::test]
     async fn flow_compression_traces_large_download_and_streamed_upload() {
-        use product_os_router::backend::flow_impl::middleware::compression::{
-            CompressionConfig, CompressionLayer,
-        };
+        use product_os_router::{TowerCompressionConfig, TowerCompressionLayer};
         use product_os_router::shared;
         use tower::Layer;
 
@@ -253,19 +256,20 @@ mod tests {
                     .unwrap(),
             )
         });
-        let service = CompressionLayer::new(CompressionConfig {
+        let service = TowerCompressionLayer::new(TowerCompressionConfig {
             min_size: 0,
             gzip: true,
             brotli: false,
             zstd: false,
+            deflate: false,
         })
         .layer(service);
         exercise_compressed_streamed_upload(service).await;
     }
 
     #[cfg(all(
-        feature = "framework_axum",
-        feature = "compression",
+        feature = "framework-axum",
+        feature = "tower-compression",
         feature = "distributed-tracing"
     ))]
     #[tokio::test]
@@ -294,8 +298,8 @@ mod tests {
     }
 
     #[cfg(all(
-        feature = "framework_axum",
-        feature = "compression",
+        feature = "framework-axum",
+        feature = "tower-compression",
         feature = "distributed-tracing"
     ))]
     #[tokio::test]
@@ -398,7 +402,7 @@ mod tests {
         }));
     }
 
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn http_server_emits_body_observation_for_a_real_response() {

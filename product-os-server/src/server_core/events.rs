@@ -783,6 +783,7 @@ pub fn emit_default_executor_requested(log_trace: &LogTrace) {
     );
 }
 
+/// Emit a structured server lifecycle event with its bounded context fields.
 pub fn emit_lifecycle(
     log_trace: &LogTrace,
     descriptor: &'static EventDescriptor,
@@ -1227,6 +1228,7 @@ pub fn emit_http3_bound(trace: &LogTrace, port: u16) {
 }
 
 #[cfg(all(all(), any(all(), all())))]
+/// Emit a listener-bound event after the local socket has entered the listening state.
 pub fn emit_bound_listener(
     log_trace: &LogTrace,
     transport: &'static str,
@@ -1481,11 +1483,12 @@ mod failure_detail_tests {
     }
 }
 
-
 #[cfg(test)]
 mod observability_policy_contract {
     use super::*;
-    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
 
     #[test]
     fn shared_policy_covers_compiled_descriptors() {

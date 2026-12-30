@@ -61,7 +61,12 @@ mod route_template_tests {
     fn accepts_registered_patterns_and_rejects_query_or_fragment() {
         assert!(RouteTemplate::new("/users/{id}").is_some());
         assert!(RouteTemplate::new("/files/{*path}").is_some());
-        for value in ["/users/1?token=x", "/users/1#fragment", "/users/%2F", "users/{id}"] {
+        for value in [
+            "/users/1?token=x",
+            "/users/1#fragment",
+            "/users/%2F",
+            "users/{id}",
+        ] {
             assert!(RouteTemplate::new(value).is_none());
         }
         assert!(RouteTemplate::new(&format!("/{}", "x".repeat(256))).is_none());

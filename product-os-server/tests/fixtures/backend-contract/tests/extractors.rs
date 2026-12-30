@@ -1,6 +1,6 @@
 use product_os_http_body::BodyExt;
 use product_os_router::backend::{
-    CsrfConfig, CsrfLayer, CsrfToken, Form, FromRef, HeaderMap, Json, MethodRouter, Path,
+    CsrfConfig, CsrfWrapper, CsrfToken, Form, FromRef, HeaderMap, Json, MethodRouter, Path,
     ProductOSRouter, Query, Redirect, Request, State, StatusCode,
 };
 use serde::{Deserialize, Serialize};
@@ -132,7 +132,7 @@ async fn csrf_requires_valid_cookie_and_submitted_token() {
     let mut router = ProductOSRouter::new();
     router.add_backend_get("/issue", issue);
     router.add_backend_post("/verify", verify);
-    router.add_backend_middleware(CsrfLayer::new(CsrfConfig::default()));
+    router.add_backend_middleware(CsrfWrapper::new(CsrfConfig::default()));
     let app = router.into_service();
     let response = app
         .clone()

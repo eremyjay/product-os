@@ -12,7 +12,7 @@ pub(crate) struct SecurityPolicy(Arc<RwLock<Policy>>);
 struct Policy {
     headers: HeaderMap,
     invalid: bool,
-    #[cfg(feature = "csrf")]
+    #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
     csrf: Option<product_os_router::backend::CsrfConfig>,
 }
 
@@ -61,7 +61,7 @@ impl SecurityPolicy {
             }
             add("x-content-type-options", "nosniff");
             add("x-powered-by", host);
-            #[cfg(feature = "csrf")]
+            #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
             if _security.csrf {
                 next.csrf = Some(policy.csrf.clone().unwrap_or_default().with_secure(secure));
             }
@@ -74,7 +74,7 @@ impl SecurityPolicy {
         router: &mut ProductOSRouter<S>,
     ) {
         let policy = self.clone();
-        router.add_backend_middleware(from_fn(move |mut request: Request<Body>, next: Next| {
+        let wrapper = from_fn(move |mut request: Request<Body>, next: Next| {
             let policy = policy.clone();
             async move {
                 let snapshot = {
@@ -90,33 +90,73 @@ impl SecurityPolicy {
                             .body(Body::empty())
                             .unwrap();
                     }
-                    #[cfg(feature = "csrf")]
+                    #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
                     {
                         (snapshot.headers.clone(), snapshot.csrf.clone())
                     }
-                    #[cfg(not(feature = "csrf"))]
+                    #[cfg(not(any(feature = "csrf", feature = "tower-csrf")))]
                     {
                         snapshot.headers.clone()
                     }
                 };
-                #[cfg(feature = "csrf")]
+                #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
                 let (headers, csrf) = snapshot;
-                #[cfg(not(feature = "csrf"))]
+                #[cfg(not(any(feature = "csrf", feature = "tower-csrf")))]
                 let headers = snapshot;
-                #[cfg(feature = "csrf")]
-                if let Some(csrf) = csrf {
+                #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+                let csrf_valid = csrf.as_ref().is_none_or(|csrf| {
+                    let valid = csrf.request_is_valid(&request);
                     csrf.prepare_request(&mut request);
-                }
-                #[cfg(not(feature = "csrf"))]
+                    valid
+                });
+                #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+                let csrf_token = request
+                    .extensions()
+                    .get::<product_os_router::CsrfToken>()
+                    .cloned();
+                #[cfg(not(any(feature = "csrf", feature = "tower-csrf")))]
                 let _ = &mut request;
+                #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+                let mut response = if csrf_valid {
+                    next.run(request).await
+                } else {
+                    Response::builder()
+                        .status(StatusCode::FORBIDDEN)
+                        .body(Body::empty())
+                        .unwrap()
+                };
+                #[cfg(not(any(feature = "csrf", feature = "tower-csrf")))]
                 let mut response = next.run(request).await;
                 for (name, value) in headers.iter() {
                     if !response.headers().contains_key(name) {
                         response.headers_mut().insert(name.clone(), value.clone());
                     }
                 }
+                #[cfg(any(feature = "csrf", feature = "tower-csrf"))]
+                if let Some(token) = csrf_token {
+                    let already_set =
+                        response
+                            .headers()
+                            .get_all("set-cookie")
+                            .iter()
+                            .any(|value| {
+                                value
+                                    .to_str()
+                                    .ok()
+                                    .is_some_and(|value| value.starts_with("Csrf_Token="))
+                            });
+                    if !already_set {
+                        token.append_cookie(response.headers_mut());
+                    }
+                }
                 response
             }
-        }));
+        });
+        #[cfg(feature = "tower-compat")]
+        router.add_backend_middleware(wrapper);
+        #[cfg(not(feature = "tower-compat"))]
+        router.add_pathway_wrapper(wrapper, |_: &Request<Body>| {
+            product_os_router::pathway::RequestContext::new()
+        });
     }
 }

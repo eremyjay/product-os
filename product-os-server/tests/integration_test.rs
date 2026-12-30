@@ -209,7 +209,7 @@ async fn test_extension_middleware() {
         .add_backend_get("/with-db", handler_with_extension);
 }
 
-#[cfg(feature = "compression")]
+#[cfg(any(feature = "compression", feature = "tower-compression"))]
 #[tokio::test]
 async fn test_compression_integration() {
     use product_os_server::backend::Compression;

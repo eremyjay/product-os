@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "async-trait"
+version = "0.1.92"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -632,30 +643,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "product-os-flow"
+version = "0.0.9"
+dependencies = [
+ "async-trait",
+ "futures-util",
+ "memchr",
+ "pin-project",
+ "product-os-http",
+ "product-os-http-body",
+ "product-os-log-trace",
+ "product-os-request",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_urlencoded",
+ "smallvec",
+ "tower",
+ "tower-layer",
+ "tower-service",
+]
+
+[[package]]
 name = "product-os-http"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "axum-core",
  "bytes",
  "futures",
+ "futures-core",
  "futures-util",
  "http-body",
  "http-body-util",
+ "hyper",
  "pin-project-lite",
  "product-os-http",
+ "sync_wrapper",
  "thiserror",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -665,7 +703,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-relay"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "axum",
  "base64",
@@ -689,7 +727,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-request"
-version = "0.0.68"
+version = "0.0.69"
 dependencies = [
  "product-os-http",
  "product-os-http-body",
@@ -699,12 +737,13 @@ dependencies = [
 
 [[package]]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.5"
 dependencies = [
  "axum",
  "futures-util",
  "no-std-compat",
  "pin-project",
+ "product-os-flow",
  "product-os-http",
  "product-os-http-body",
  "product-os-log-trace",
@@ -719,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "aws-lc-rs",
  "no-std-compat",
@@ -729,7 +768,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vm"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "base64",
  "product-os-security",
@@ -787,6 +826,12 @@ checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
 dependencies = [
  "getrandom 0.3.4",
 ]
+
+[[package]]
+name = "rustc-hash"
+version = "2.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustversion"
@@ -976,6 +1021,9 @@ name = "sync_wrapper"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
+dependencies = [
+ "futures-core",
+]
 
 [[package]]
 name = "thiserror"
@@ -1352,11 +1400,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[patch.unused]]
-name = "product-os-flow"
-version = "0.0.7"
-
-[[patch.unused]]
-name = "product-os-server"
-version = "0.1.4"

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-security"
-version = "0.0.73"
+version = "0.0.75"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -59,7 +59,7 @@ no-std-compat = { version = "0.4.1", features = ["alloc"], optional = false }
 blake2 = { version = "0.10.6", features = [], default-features = false, optional = true }
 argon2 = { version = "0.5.3", features = [], default-features = false, optional = true }
 
-orion = { version = "0.17.6", features = [], default-features = false, optional = true }
+orion = { version = "0.18.2", features = [], default-features = false, optional = true }
 aws-lc-rs = { version = "1.18", default-features = false, features = ["aws-lc-sys", "alloc"], optional = true }
 
 hkdf = { version = "0.12.4", features = [], default-features = false, optional = true }
@@ -84,16 +84,10 @@ time = { version = "0.3.47", default-features = false, features = ["std"], optio
 x509-parser = { version = "0.16.0", optional = true }
 
 
-product-os-random = { version = "0.0.34", features = [], default-features = false, optional = true }
+product-os-random = { version = "0.0.36", features = [], default-features = false, optional = true, path = "../product-os-random" }
 libc = { version = "0.2", default-features = false, optional = true }
-product-os-async-executor = { version = "0.0.22", features = [], default-features = false, optional = true }
-product-os-urlencoding = { version = "0.0.4", features = [], default-features = false, optional = true }
-
-
-[patch.crates-io]
-product-os-random = { path = "../product-os-random" }
-product-os-async-executor = { path = "../product-os-async-executor" }
-product-os-urlencoding = { path = "../product-os-urlencoding" }
+product-os-async-executor = { version = "0.0.24", features = [], default-features = false, optional = true, path = "../product-os-async-executor" }
+product-os-urlencoding = { version = "0.0.6", features = [], default-features = false, optional = true, path = "../product-os-urlencoding" }
 
 
 [features]

@@ -64,7 +64,7 @@ impl IntoResponse for ValidationRejection {
     }
 }
 
-#[cfg(all(feature = "validation", not(any())))]
+#[cfg(feature = "validation")]
 impl<T, S> FromRequest<S> for Validated<T>
 where
     T: DeserializeOwned + Validate,
@@ -87,25 +87,3 @@ where
         Ok(Validated(value))
     }
 }
-
-#[cfg(all(not(feature = "validation"), not(any())))]
-impl<T, S> FromRequest<S> for Validated<T>
-where
-    T: DeserializeOwned,
-    S: Send + Sync,
-{
-    type Rejection = ValidationRejection;
-
-    async fn from_request(
-        req: product_os_http::Request<Body>,
-        state: &S,
-    ) -> Result<Self, Self::Rejection> {
-        let StreamingJson(value) = StreamingJson::<T>::from_request(req, state)
-            .await
-            .map_err(ValidationRejection::JsonRejection)?;
-
-        Ok(Validated(value))
-    }
-}
-
-// ---- Axum compat rejection and impls ----

@@ -1,51 +1,57 @@
 use product_os_flow::flow_impl::observability::health::{
     HealthCheck, HealthCheckRegistry, HealthChecker, HealthStatus, LivenessCheck, ReadinessCheck,
 };
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-
-#[tokio::test]
-async fn test_liveness_always_healthy() {
-    let check = LivenessCheck;
-    let result = check.check().await;
-    assert_eq!(result.status, HealthStatus::Healthy);
-    assert_eq!(result.name, "liveness");
+use std::sync::atomic::Ordering;
+#[test]
+fn test_liveness_always_healthy() {
+    futures::executor::block_on(async {
+        let check = LivenessCheck;
+        let result = check.check().await;
+        assert_eq!(result.status, HealthStatus::Healthy);
+        assert_eq!(result.name, "liveness");
+    });
 }
 
-#[tokio::test]
-async fn test_readiness_configurable() {
-    let (check, flag) = ReadinessCheck::new();
+#[test]
+fn test_readiness_configurable() {
+    futures::executor::block_on(async {
+        let (check, flag) = ReadinessCheck::new();
 
-    let result = check.check().await;
-    assert_eq!(result.status, HealthStatus::Healthy);
+        let result = check.check().await;
+        assert_eq!(result.status, HealthStatus::Healthy);
 
-    flag.store(false, Ordering::Relaxed);
-    let result = check.check().await;
-    assert_eq!(result.status, HealthStatus::Unhealthy);
+        flag.store(false, Ordering::Relaxed);
+        let result = check.check().await;
+        assert_eq!(result.status, HealthStatus::Unhealthy);
+    });
 }
 
-#[tokio::test]
-async fn test_health_registry_aggregation_healthy() {
-    let mut registry = HealthCheckRegistry::new();
-    registry.register(Box::new(LivenessCheck));
-    registry.register(Box::new(ReadinessCheck::default()));
+#[test]
+fn test_health_registry_aggregation_healthy() {
+    futures::executor::block_on(async {
+        let mut registry = HealthCheckRegistry::new();
+        registry.register(Box::new(LivenessCheck));
+        registry.register(Box::new(ReadinessCheck::default()));
 
-    let report = registry.aggregate_health().await;
-    assert_eq!(report.overall_status, HealthStatus::Healthy);
-    assert_eq!(report.checks.len(), 2);
+        let report = registry.aggregate_health().await;
+        assert_eq!(report.overall_status, HealthStatus::Healthy);
+        assert_eq!(report.checks.len(), 2);
+    });
 }
 
-#[tokio::test]
-async fn test_health_registry_aggregation_unhealthy() {
-    let mut registry = HealthCheckRegistry::new();
-    registry.register(Box::new(LivenessCheck));
+#[test]
+fn test_health_registry_aggregation_unhealthy() {
+    futures::executor::block_on(async {
+        let mut registry = HealthCheckRegistry::new();
+        registry.register(Box::new(LivenessCheck));
 
-    let (readiness, flag) = ReadinessCheck::new();
-    flag.store(false, Ordering::Relaxed);
-    registry.register(Box::new(readiness));
+        let (readiness, flag) = ReadinessCheck::new();
+        flag.store(false, Ordering::Relaxed);
+        registry.register(Box::new(readiness));
 
-    let report = registry.aggregate_health().await;
-    assert_eq!(report.overall_status, HealthStatus::Unhealthy);
+        let report = registry.aggregate_health().await;
+        assert_eq!(report.overall_status, HealthStatus::Unhealthy);
+    });
 }
 
 struct DegradedCheck;
@@ -68,12 +74,14 @@ impl HealthChecker for DegradedCheck {
     }
 }
 
-#[tokio::test]
-async fn test_health_registry_degraded_status() {
-    let mut registry = HealthCheckRegistry::new();
-    registry.register(Box::new(LivenessCheck));
-    registry.register(Box::new(DegradedCheck));
+#[test]
+fn test_health_registry_degraded_status() {
+    futures::executor::block_on(async {
+        let mut registry = HealthCheckRegistry::new();
+        registry.register(Box::new(LivenessCheck));
+        registry.register(Box::new(DegradedCheck));
 
-    let report = registry.aggregate_health().await;
-    assert_eq!(report.overall_status, HealthStatus::Degraded);
+        let report = registry.aggregate_health().await;
+        assert_eq!(report.overall_status, HealthStatus::Degraded);
+    });
 }

@@ -97,16 +97,18 @@ fn main() {
             },
         );
         let shutdown = ServerShutdown::new(Duration::from_secs(5));
-        #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+        #[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
         let server = tokio::spawn(product_os_server::create_flow_https_service_with_shutdown(
             address,
             Some(certs),
-            match router { ProductOSRouter::Flow(router) => router },
+            match router {
+                ProductOSRouter::Flow(router) => router,
+            },
             false,
             LogTrace::noop(),
             Some(shutdown.clone()),
         ));
-        #[cfg(feature = "framework_axum")]
+        #[cfg(feature = "framework-axum")]
         let server = tokio::spawn(
             product_os_server::create_https_tokio_service_with_alpn_and_log_trace_with_shutdown(
                 address,

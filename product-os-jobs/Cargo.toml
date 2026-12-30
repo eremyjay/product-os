@@ -1,6 +1,6 @@
 [package]
 name = "product-os-jobs"
-version = "0.0.3"
+version = "0.0.4"
 edition = "2021"
 rust-version = "1.94"
 description = "Reusable scheduling and durable job orchestration primitives for Product OS"
@@ -16,7 +16,7 @@ publish = ["crates-io"]
 include = ["Cargo.toml", "README.md", "LICENSE", "src/**", "tests/**", "perf/**"]
 
 [dependencies]
-product-os-log-trace = { version = "0.0.10", default-features = false, features = ["alloc"] }
+product-os-log-trace = { version = "0.0.11", default-features = false, features = ["alloc"], path = "../product-os-log-trace" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 chrono = { version = "0.4", features = ["clock", "serde"] }
@@ -25,8 +25,8 @@ thiserror = "1.0"
 uuid = { version = "1", features = ["v4", "serde"] }
 tracing = "0.1"
 tokio = { version = "1", features = ["rt", "sync"], optional = true }
-product-os-daemon = { version = "0.0.9", optional = true }
-product-os-store = { version = "0.0.50", default-features = false, features = ["relational_store"], optional = true }
+product-os-daemon = { version = "0.0.10", optional = true, path = "../product-os-daemon" }
+product-os-store = { version = "0.0.51", default-features = false, features = ["relational_store"], optional = true, path = "../product-os-store" }
 
 [features]
 distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-daemon?/distributed-tracing"]
@@ -36,7 +36,7 @@ relational-store = ["dep:product-os-store", "dep:tokio", "tokio/rt", "tokio/net"
 relational-sqlite-tests = ["relational-store", "product-os-store/sqlite_relational_store"]
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
+product-os-log-trace = { version = "0.0.11", default-features = false, features = ["tracing"], path = "../product-os-log-trace" }
 tempfile = "3"
 
 [workspace]
@@ -57,10 +57,3 @@ codegen-units = 1
 lto = "thin"
 panic = "abort"
 incremental = false
-
-[patch.crates-io]
-product-os-configuration = { path = "../product-os-configuration" }
-product-os-daemon = { path = "../product-os-daemon" }
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-security = { path = "../product-os-security" }
-product-os-store = { path = "../product-os-store" }

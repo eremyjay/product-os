@@ -1,17 +1,13 @@
-//! Tower middleware using the same extractor and Next pattern as the router facade.
+//! Function wrapper using the same extractor and Next pattern as the router facade.
 use super::core::{
     body::{Body, Response},
     FromRequestParts, IntoResponse,
 };
 use crate::Request;
-use std::{
-    boxed::Box,
-    future::Future,
-    marker::PhantomData,
-    pin::Pin,
-    sync::Arc,
-    task::{Context, Poll},
-};
+#[cfg(feature = "tower-compat")]
+use std::task::{Context, Poll};
+use std::{boxed::Box, future::Future, marker::PhantomData, pin::Pin, sync::Arc};
+#[cfg(feature = "tower-compat")]
 use tower::{Layer, Service, ServiceExt};
 
 type NextFn =
@@ -111,9 +107,23 @@ pub fn from_fn_with_state<F, T, S>(state: S, function: F) -> FromFnLayer<F, T, S
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<F: Clone, T, S: Clone, I> Layer<I> for FromFnLayer<F, T, S> {
     type Service = FromFnService<F, T, S, I>;
     fn layer(&self, inner: I) -> Self::Service {
+        FromFnService {
+            function: self.function.clone(),
+            state: self.state.clone(),
+            inner,
+            marker: PhantomData,
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<F: Clone, T, S: Clone, I> product_os_pathway::ServiceWrapper<I> for FromFnLayer<F, T, S> {
+    type Service = FromFnService<F, T, S, I>;
+    fn wrap(&self, inner: I) -> Self::Service {
         FromFnService {
             function: self.function.clone(),
             state: self.state.clone(),
@@ -141,6 +151,7 @@ impl<F: Clone, T, S: Clone, I: Clone> Clone for FromFnService<F, T, S, I> {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<F, T, S, I> Service<Request<Body>> for FromFnService<F, T, S, I>
 where
     F: MiddlewareFn<T, S>,
@@ -164,6 +175,54 @@ where
             let inner = inner.clone();
             Box::pin(async move {
                 match inner.oneshot(request).await {
+                    Ok(response) => response,
+                    Err(error) => match error {},
+                }
+            })
+        }));
+        let function = self.function.clone();
+        let state = self.state.clone();
+        Box::pin(async move { Ok(function.run(request, state, next).await) })
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<F, T, S, I> product_os_pathway::Service<Request<Body>> for FromFnService<F, T, S, I>
+where
+    F: MiddlewareFn<T, S>,
+    S: Clone + Send + Sync + 'static,
+    I: product_os_pathway::Service<
+            Request<Body>,
+            Response = Response,
+            Error = core::convert::Infallible,
+        > + Clone
+        + Send
+        + Sync
+        + 'static,
+    for<'a> I::Future<'a>: Send,
+{
+    type Response = Response;
+    type Error = core::convert::Infallible;
+    type Future<'a>
+        = product_os_pathway::SendBoxFuture<'a, Result<Response, Self::Error>>
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+    fn execute<'a>(
+        &'a self,
+        request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        let inner = self.inner.clone();
+        let context = context.clone();
+        let next = Next(Arc::new(move |request| {
+            let inner = inner.clone();
+            let context = context.clone();
+            Box::pin(async move {
+                match product_os_pathway::Service::execute(&inner, request, &context).await {
                     Ok(response) => response,
                     Err(error) => match error {},
                 }

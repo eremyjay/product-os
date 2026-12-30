@@ -264,7 +264,10 @@ pub struct MailboxService {
 impl MailboxService {
     /// Open storage with a consumer-owned repository observation hook.
     #[cfg(feature = "observability")]
-    pub fn open_with_log_trace(config: MailboxConfig, trace: product_os_log_trace::LogTrace) -> Result<Self, MailboxError> {
+    pub fn open_with_log_trace(
+        config: MailboxConfig,
+        trace: product_os_log_trace::LogTrace,
+    ) -> Result<Self, MailboxError> {
         let mut service = Self::open(config)?;
         std::sync::Arc::get_mut(&mut service.repository)
             .expect("new repository has a single owner")

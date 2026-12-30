@@ -884,12 +884,29 @@ fn html_purify(content: String, options: Option<Value>) -> String {
         }
     }
 
-    ammonia::Builder::default()
+    let sanitized = ammonia::Builder::default()
         .add_tags(tags.as_slice())
         .add_generic_attributes(HashSet::from(["target"]))
         .url_schemes(HashSet::from([
             "https", "mailto", "tel", "callto", "cid", "xmpp", "data",
         ]))
         .clean(content.as_str())
-        .to_string()
+        .to_string();
+    sanitized
+}
+
+#[cfg(test)]
+mod sanitizer_tests {
+    use super::html_purify;
+
+    #[test]
+    fn sanitizer_keeps_safe_markup_and_removes_active_content() {
+        let output = html_purify(
+            "<p>Hello <strong>world</strong><script>alert(1)</script><a href=\"javascript:alert(1)\">link</a></p>".into(),
+            None,
+        );
+        assert!(output.contains("<strong>world</strong>"));
+        assert!(!output.contains("<script"));
+        assert!(!output.contains("javascript:"));
+    }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-usb-mitm"
-version = "0.0.2"
+version = "0.0.5"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -34,6 +34,7 @@ tracing = { version = "0.1.29", features = [], default-features = false, optiona
 tokio = { version = "1.34.0", features = ["sync", "time", "macros", "rt-multi-thread"], default-features = true, optional = false }
 bytes = { version = "1.5.0", features = [], default-features = false, optional = false }
 
+[target.'cfg(target_os = "linux")'.dependencies]
 usb-gadget = { version = "0.6.0", features = ["tokio"], default-features = true, optional = false }
 
 [features]

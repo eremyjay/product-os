@@ -1,6 +1,6 @@
 [package]
 name = "product-os-png-encoder"
-version = "0.0.3"
+version = "0.0.5"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85" # rust-version - The minimal supported Rust version. min 1.85
@@ -32,8 +32,6 @@ resolver = "2"
 no-std-compat = { version = "0.4.1", features = ["alloc"] }
 # flate2 requires std for ZlibEncoder/ZlibDecoder
 flate2 = { version = "1.1", optional = true }
-
-[patch.crates-io]
 
 [features]
 default = ["std"]

@@ -15,6 +15,10 @@ User authentication, identity storage, and HTTP integrations.
 |---------|---------|-------------|
 | `core_authentication` | yes | User model, password/email auth, config, store |
 | `capabilities_integration` | no | HTTP Feature handlers via `product-os-router` |
+| `framework_flow` | yes | Selects the Flow framework |
+| `framework_axum` | no | Selects the Axum framework |
+| `pathway-service` | yes | Flow service execution through Pathway |
+| `tower-service` | no | Flow service execution through Tower |
 | `authentication_layer` | no | Command-control integration layer |
 | `platform` | no | `core_authentication` + capabilities + auth layer |
 | `issue_token` | no | Token issuance integration |
@@ -24,7 +28,12 @@ User authentication, identity storage, and HTTP integrations.
 | `postgres_relational_store` | no | PostgreSQL row decode for auth store |
 | `sqlite_relational_store` | no | SQLite row decode for auth store |
 
-**`default` features:** `core_authentication`
+**`default` features:** `core_authentication`, `framework_flow`, `pathway-service`
+
+Framework and Flow service selection are separate. The default uses Flow with
+Pathway service execution. To use the Tower-backed Flow service, disable
+defaults and select `framework_flow,tower-service`; select `framework_axum` for
+Axum. The framework choices are mutually exclusive.
 
 ## Passkey support and migration
 
@@ -45,6 +54,12 @@ Classical OIDC and SAML federation modules have been removed. Configure `Passkey
 with an HTTPS origin, RP ID, and exact email allowlist. Create a single-use bootstrap
 grant from a trusted local administration path, then register the passkey at
 `/auth/login`.
+
+For a service available at unrelated hostnames, keep the primary host in
+`PasskeyConfig` and pass additional `PasskeyRelyingParty` values to
+`PasskeyAuth::open_with_relying_parties`. Each RP ID accepts only its listed
+HTTPS origins. WebAuthn credentials remain scoped to their RP IDs, so a user
+registers a credential separately at each hostname.
 
 Protect the SQLite credential database with local filesystem controls. Version-1 classical
 credential records and their sessions are invalidated when the passkey schema upgrades to
@@ -75,7 +90,7 @@ counters.
 
 ```toml
 [dependencies]
-product-os-authentication = "0.0.19"
+product-os-authentication = "0.0.23"
 ```
 
 ## Documentation

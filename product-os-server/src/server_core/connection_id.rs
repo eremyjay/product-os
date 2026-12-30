@@ -21,6 +21,7 @@ static NEXT_CONNECTION: AtomicU64 = AtomicU64::new(1);
 pub struct ConnectionId(Identifier);
 
 impl ConnectionId {
+    /// Allocate the next process-local connection identifier, if available.
     pub fn next() -> Option<Self> {
         let sequence = NEXT_CONNECTION
             .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {

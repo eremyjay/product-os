@@ -663,31 +663,92 @@ impl ProductOSContentPlatform {
         }
         regex_search_path.push_str("/?");
 
-        let authentication_need = match self
-            .content_store
-            .get_one::<ProductOSContentAsset>(&ProductOSContentAsset::relational_query_advanced(
-                product_os_store::Fields::AllInTables(vec!["ProductOSContentAssets".to_string()]),
-                Some(product_os_store::Join::InnerJoin(
-                    product_os_store::Table::Table("ProductOSContentSites".to_string()),
-                    "ProductOSContentAssets.site".to_string(),
-                    "ProductOSContentSites.identifier".to_string(),
-                )),
-                Some(product_os_store::Expression::And(
-                    Box::new(product_os_store::Expression::SimilarTo(
-                        "path".to_string(),
-                        regex_search_path,
-                    )),
-                    Box::new(product_os_store::Expression::EqualTo(
-                        "ProductOSContentSites.domain".to_string(),
-                        domain.to_string(),
-                    )),
-                )),
-                None,
-                None,
-                None,
-            ))
-            .await
-        {
+        let lookup = if self.content_store.kind() == "sqlite" {
+            use product_os_store::{DbValue, FromStoreRow, Statement};
+            // Each recursive step compares one stored route segment with one
+            // request segment; values are bound, never interpolated into SQL.
+            let statement = Statement::new(
+                r#"WITH RECURSIVE candidates(id, pattern_left, request_left) AS (
+                    SELECT a.identifier,
+                        CASE WHEN length(a.path) > 1 AND substr(a.path, -1) = '/'
+                            THEN substr(a.path, 2, length(a.path) - 2)
+                            ELSE substr(a.path, 2) END,
+                        ?1
+                    FROM ProductOSContentAssets AS a
+                    JOIN ProductOSContentSites AS s ON a.site = s.identifier
+                    WHERE s.domain = ?2 AND (a.path = '' OR substr(a.path, 1, 1) = '/')
+                        AND instr(a.path, '//') = 0
+                    UNION ALL
+                    SELECT id,
+                        CASE WHEN instr(pattern_left, '/') = 0 THEN ''
+                            ELSE substr(pattern_left, instr(pattern_left, '/') + 1) END,
+                        CASE WHEN instr(request_left, '/') = 0 THEN ''
+                            ELSE substr(request_left, instr(request_left, '/') + 1) END
+                    FROM candidates
+                    WHERE pattern_left <> '' AND request_left <> '' AND (
+                        substr(pattern_left, 1, instr(pattern_left || '/', '/') - 1)
+                            = substr(request_left, 1, instr(request_left || '/', '/') - 1)
+                        OR (
+                            substr(pattern_left, 1, 1) = ':'
+                            AND length(substr(pattern_left, 1, instr(pattern_left || '/', '/') - 1)) > 1
+                            AND substr(pattern_left, 2, instr(pattern_left || '/', '/') - 2)
+                                NOT GLOB '*[^a-zA-Z0-9_-]*'
+                        )
+                    )
+                )
+                SELECT a.* FROM candidates AS c
+                JOIN ProductOSContentAssets AS a ON a.identifier = c.id
+                WHERE c.pattern_left = '' AND c.request_left = '' LIMIT 1"#,
+                [
+                    DbValue::Text(
+                        path_parts
+                            .iter()
+                            .copied()
+                            .filter(|part| !part.is_empty())
+                            .collect::<Vec<_>>()
+                            .join("/"),
+                    ),
+                    DbValue::Text(domain.clone()),
+                ],
+            );
+            self.content_store
+                .query_statement(&statement)
+                .await
+                .and_then(|rows| {
+                    rows.first()
+                        .map(ProductOSContentAsset::from_store_row)
+                        .transpose()
+                })
+        } else {
+            self.content_store
+                .get_one::<ProductOSContentAsset>(
+                    &ProductOSContentAsset::relational_query_advanced(
+                        product_os_store::Fields::AllInTables(vec![
+                            "ProductOSContentAssets".to_string(),
+                        ]),
+                        Some(product_os_store::Join::InnerJoin(
+                            product_os_store::Table::Table("ProductOSContentSites".to_string()),
+                            "ProductOSContentAssets.site".to_string(),
+                            "ProductOSContentSites.identifier".to_string(),
+                        )),
+                        Some(product_os_store::Expression::And(
+                            Box::new(product_os_store::Expression::SimilarTo(
+                                "path".to_string(),
+                                regex_search_path,
+                            )),
+                            Box::new(product_os_store::Expression::EqualTo(
+                                "ProductOSContentSites.domain".to_string(),
+                                domain.to_string(),
+                            )),
+                        )),
+                        None,
+                        None,
+                        None,
+                    ),
+                )
+                .await
+        };
+        let authentication_need = match lookup {
             Ok(res) => match res {
                 Some(asset) => match asset.auth_app_id.to_owned() {
                     None => Ok((asset, None)),

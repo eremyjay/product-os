@@ -1,6 +1,6 @@
 [package]
 name = "product-os-capabilities"
-version = "0.0.45"
+version = "0.0.46"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # framework_flow and framework_axum both use product-os-router.
@@ -29,7 +29,7 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-log-trace = { version = "0.0.10", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.11", default-features = false, optional = true, path = "../product-os-log-trace" }
 # Core dependencies
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
@@ -44,25 +44,15 @@ matchit = { version = "=0.8.4", features = [], default-features = false, optiona
 
 # Product OS dependencies - features configured in [patch.crates-io] section are ignored
 # Configure features here in [dependencies] section instead
-product-os-router = { version = "0.1.3", features = ["core"], default-features = false, optional = false }
-
-[patch.crates-io]
-product-os-capabilities = { path = "." }
-product-os-flow = { path = "../product-os-flow" }
-product-os-router = { path = "../product-os-router" }
-product-os-server = { path = "../product-os-server" }
-product-os-http = { path = "../product-os-http" }
-product-os-http-body = { path = "../product-os-http-body" }
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-request = { path = "../product-os-request" }
+product-os-router = { version = "0.1.5", features = ["core"], default-features = false, optional = false, path = "../product-os-router" }
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.11", features = ["tracing"], path = "../product-os-log-trace" }
 tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
 
 [features]
 observability = ["std_base", "dep:product-os-log-trace", "product-os-log-trace/std"]
-default = ["std_base", "framework_flow"]
+default = ["std_base", "framework_flow", "pathway-service"]
 
 # Everything except framework choice.
 std_base = ["no-std-compat/std", "product-os-router/std"]
@@ -70,8 +60,10 @@ std_base = ["no-std-compat/std", "product-os-router/std"]
 feature_service = []
 
 # Framework forwarding: consumers choose which framework the router uses.
-framework_axum = ["product-os-router/framework_axum"]
-framework_flow = ["product-os-router/framework_flow"]
+framework_axum = ["product-os-router/framework-axum"]
+framework_flow = ["product-os-router/framework-flow"]
+pathway-service = ["product-os-router/pathway-service"]
+tower-service = ["product-os-router/tower-service"]
 
 [workspace]
 

@@ -24,7 +24,7 @@ fn main() {
                 .run(address, router)
                 .unwrap();
             #[cfg(not(feature = "perf-native"))]
-            panic!("uring mode requires flow_perf_native");
+            panic!("uring mode requires perf-native");
         } else if mode == "portable" {
             PortableServer::with_workers(2)
                 .run(address, router)

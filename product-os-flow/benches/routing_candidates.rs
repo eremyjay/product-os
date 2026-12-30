@@ -1,30 +1,7 @@
 //! Compare the existing tree with a static index and preformatted Allow values.
 use product_os_flow::{flow_impl::core::RadixTree, Method};
 use rustc_hash::FxHashMap;
-use std::{
-    alloc::{GlobalAlloc, Layout, System},
-    hint::black_box,
-    sync::atomic::{AtomicUsize, Ordering::Relaxed},
-    time::Instant,
-};
-
-struct MeasuredAllocator;
-static LIVE: AtomicUsize = AtomicUsize::new(0);
-unsafe impl GlobalAlloc for MeasuredAllocator {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let ptr = unsafe { System.alloc(layout) };
-        if !ptr.is_null() {
-            LIVE.fetch_add(layout.size(), Relaxed);
-        }
-        ptr
-    }
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
-        unsafe { System.dealloc(ptr, layout) };
-        LIVE.fetch_sub(layout.size(), Relaxed);
-    }
-}
-#[global_allocator]
-static ALLOCATOR: MeasuredAllocator = MeasuredAllocator;
+use std::{hint::black_box, time::Instant};
 
 fn measure(label: &str, count: usize, mut f: impl FnMut(usize)) {
     let start = Instant::now();
@@ -43,18 +20,15 @@ fn main() {
         let paths: Vec<_> = (0..size)
             .map(|i| format!("/api/v1/group/{i}/details"))
             .collect();
-        let initial_tree = LIVE.load(Relaxed);
         let mut tree = RadixTree::new();
         let start = Instant::now();
         for (i, path) in paths.iter().enumerate() {
             tree.insert(path, i);
         }
         eprintln!(
-            "router size={size} registration_ns={} heap_bytes={}",
-            start.elapsed().as_nanos(),
-            LIVE.load(Relaxed) - initial_tree
+            "router size={size} registration_ns={}",
+            start.elapsed().as_nanos()
         );
-        let initial = LIVE.load(Relaxed);
         let start = Instant::now();
         let index: FxHashMap<&str, usize> = paths
             .iter()
@@ -62,9 +36,8 @@ fn main() {
             .map(|(i, p)| (p.as_str(), i))
             .collect();
         eprintln!(
-            "index size={size} registration_ns={} extra_heap_bytes={}",
-            start.elapsed().as_nanos(),
-            LIVE.load(Relaxed) - initial
+            "index size={size} registration_ns={}",
+            start.elapsed().as_nanos()
         );
         measure(&format!("router_repeated_{size}"), 500_000, |_| {
             black_box(tree.lookup_with_method_shared(black_box(&paths[size / 2]), &Method::GET));

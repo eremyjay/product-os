@@ -14,20 +14,24 @@ Traits and registries for server features and background services.
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `std_base` | Yes | Standard library support via `no-std-compat/std` and `product-os-router/std`. Required for the `Feature` trait and feature registry. |
-| `framework_axum` | Yes | Use Axum as the underlying HTTP framework (forwarded to `product-os-router`). |
-| `framework_flow` | No | Use Flow as the underlying HTTP framework (forwarded to `product-os-router`). |
+| `framework_axum` | No | Select the Axum framework (forwarded to `product-os-router`). |
+| `framework_flow` | Yes | Select the Flow framework (forwarded to `product-os-router`). |
+| `pathway-service` | Yes | Select Pathway service execution for Flow. |
+| `tower-service` | No | Select Tower service execution for Flow. |
 | `feature_service` | No | Enables the `FeatureService` combined trait for components that are both features and services. |
 
-The `default` feature set is `["std_base", "framework_axum"]`.
+The `default` feature set is `["std_base", "framework_flow", "pathway-service"]`.
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-capabilities = "0.0.43"
+product-os-capabilities = "0.0.46"
 ```
 
-The default features select the Axum framework. To use Flow with standard-library support, disable defaults and enable `std_base` and `framework_flow`.
+The default features select Flow with Pathway service execution. To use the
+Tower-backed Flow service, disable defaults and enable `std_base`,
+`framework_flow`, and `tower-service`. Select `framework_axum` for Axum.
 
 ## Features
 

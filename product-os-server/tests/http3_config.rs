@@ -38,7 +38,7 @@ fn invalid_limits_are_rejected() {
     feature = "core",
     feature = "executor_tokio",
     not(feature = "http3"),
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 #[tokio::test]
 async fn enabling_uncompiled_http3_fails_before_binding() {

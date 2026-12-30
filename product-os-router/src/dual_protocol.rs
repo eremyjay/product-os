@@ -4,7 +4,9 @@
 
 use std::prelude::v1::*;
 
-use std::fmt::{self, Debug, Formatter};
+use std::fmt::Debug;
+#[cfg(feature = "tower-compat")]
+use std::fmt::{self, Formatter};
 use std::future::Future;
 use std::pin::Pin;
 use std::task::{Context, Poll};
@@ -15,13 +17,15 @@ use product_os_http::uri::{Authority, Scheme};
 use product_os_http::{HeaderValue, Request, Response, StatusCode, Uri};
 use product_os_http_body::Bytes;
 use product_os_http_body::{Either, Empty};
+#[cfg(feature = "tower-compat")]
 use tower_layer::Layer;
-use tower_service::Service as TowerService;
+#[cfg(feature = "tower-compat")]
+use tower_service_crate::Service as TowerService;
 
 /// Protocol indicator for HTTP/HTTPS connections
 ///
 /// Used to identify whether a connection is encrypted (TLS) or plain (HTTP).
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Protocol {
     /// This connection is encrypted with TLS.
@@ -30,7 +34,7 @@ pub enum Protocol {
     Plain,
 }
 
-#[cfg(feature = "framework_flow")]
+#[cfg(feature = "framework-flow")]
 pub use product_os_flow::Protocol;
 
 /// Layer for upgrading HTTP connections to HTTPS
@@ -50,10 +54,19 @@ pub use product_os_flow::Protocol;
 #[derive(Clone, Copy, Debug)]
 pub struct UpgradeHttpLayer;
 
+#[cfg(feature = "tower-compat")]
 impl<Service> Layer<Service> for UpgradeHttpLayer {
     type Service = UpgradeHttp<Service>;
 
     fn layer(&self, inner: Service) -> Self::Service {
+        UpgradeHttp::new(inner)
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for UpgradeHttpLayer {
+    type Service = UpgradeHttp<S>;
+    fn wrap(&self, inner: S) -> Self::Service {
         UpgradeHttp::new(inner)
     }
 }
@@ -95,6 +108,7 @@ impl<Service> UpgradeHttp<Service> {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<Service, RequestBody, ResponseBody> TowerService<Request<RequestBody>> for UpgradeHttp<Service>
 where
     Service: TowerService<Request<RequestBody>, Response = Response<ResponseBody>>,
@@ -108,83 +122,22 @@ where
     }
 
     fn call(&mut self, req: Request<RequestBody>) -> Self::Future {
-        let protocol = req.extensions().get::<Protocol>().copied();
-
-        match protocol {
-            None => {
-                // Protocol extension was not set; return a 500 Internal Server Error
-                // instead of panicking. This can happen if the layer is used without
-                // `DualProtocolService` setting the extension.
-                let response = Response::builder()
-                    .status(StatusCode::INTERNAL_SERVER_ERROR)
-                    .body(Empty::new())
-                    .expect("building empty 500 response");
-                UpgradeHttpFuture::new_upgrade(response)
-            }
-            Some(Protocol::Tls) => UpgradeHttpFuture::new_service(self.service.call(req)),
-            Some(Protocol::Plain) => {
-                let response = Response::builder();
-
-                let response = if let Some((authority, scheme)) =
-                    extract_authority(&req).and_then(|authority| {
-                        let uri = req.uri();
-
-                        // Depending on the scheme we need a different scheme to redirect to.
-
-                        // WebSocket handshakes often don't send a scheme, so we check the "Upgrade"
-                        // header as well.
-                        if uri.scheme_str() == Some("ws")
-                            || req.headers().get(UPGRADE)
-                                == Some(&HeaderValue::from_static("websocket"))
-                        {
-                            Some((
-                                authority,
-                                Scheme::try_from("wss").expect("ASCII string is valid"),
-                            ))
-                        }
-                        // HTTP requests often don't send a scheme.
-                        else if uri.scheme() == Some(&Scheme::HTTP) || uri.scheme_str().is_none()
-                        {
-                            Some((authority, Scheme::HTTPS))
-                        }
-                        // Unknown scheme, abort.
-                        else {
-                            None
-                        }
-                    }) {
-                    // Build URI to redirect to.
-                    let mut uri = Uri::builder().scheme(scheme).authority(authority);
-
-                    if let Some(path_and_query) = req.uri().path_and_query() {
-                        uri = uri.path_and_query(path_and_query.clone());
-                    }
-
-                    let uri = uri.build().expect("invalid path and query");
-
-                    response
-                        .status(StatusCode::MOVED_PERMANENTLY)
-                        .header(LOCATION, uri.to_string())
-                } else {
-                    // If we can't extract the host or have an unknown scheme, tell the client there
-                    // is something wrong with their request.
-                    response.status(StatusCode::BAD_REQUEST)
-                }
-                .body(Empty::new())
-                .expect("invalid header or body");
-
-                UpgradeHttpFuture::new_upgrade(response)
-            }
+        match redirect_response(&req) {
+            Some(response) => UpgradeHttpFuture::new_upgrade(response),
+            None => UpgradeHttpFuture::new_service(self.service.call(req)),
         }
     }
 }
 
 /// [`Future`](TowerService::Future) type for [`UpgradeHttp`].
+#[cfg(feature = "tower-compat")]
 #[pin_project]
 pub struct UpgradeHttpFuture<Service, Request>(#[pin] FutureServe<Service, Request>)
 where
     Service: TowerService<Request>;
 
 /// Holds [`Future`] to serve for [`UpgradeHttpFuture`].
+#[cfg(feature = "tower-compat")]
 #[derive(Debug)]
 #[pin_project(project = UpgradeHttpFutureProj)]
 enum FutureServe<Service, Request>
@@ -200,6 +153,7 @@ where
 }
 
 // Rust can't figure out the correct bounds.
+#[cfg(feature = "tower-compat")]
 impl<Service, Request> Debug for UpgradeHttpFuture<Service, Request>
 where
     Service: TowerService<Request>,
@@ -213,6 +167,7 @@ where
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<Service, Request> UpgradeHttpFuture<Service, Request>
 where
     Service: TowerService<Request>,
@@ -230,6 +185,7 @@ where
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<Service, Request, ResponseBody> Future for UpgradeHttpFuture<Service, Request>
 where
     Service: TowerService<Request, Response = Response<ResponseBody>>,
@@ -245,6 +201,118 @@ where
                 .take()
                 .expect("polled again after `Poll::Ready`")
                 .map(Either::Right))),
+        }
+    }
+}
+
+/// Native future for protocol redirects and TLS pass-through.
+#[cfg(feature = "pathway")]
+#[pin_project(project = PathwayUpgradeFutureProj)]
+pub enum PathwayUpgradeFuture<F> {
+    /// Inner service response for a TLS request.
+    Service {
+        #[pin]
+        future: F,
+    },
+    /// Redirect or protocol error returned without calling the inner service.
+    Upgrade {
+        response: Option<Response<Empty<Bytes>>>,
+    },
+}
+
+#[cfg(feature = "pathway")]
+impl<F, B, E> Future for PathwayUpgradeFuture<F>
+where
+    F: Future<Output = Result<Response<B>, E>>,
+{
+    type Output = Result<Response<Either<B, Empty<Bytes>>>, E>;
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        match self.project() {
+            PathwayUpgradeFutureProj::Service { future } => future
+                .poll(cx)
+                .map_ok(|response| response.map(Either::Left)),
+            PathwayUpgradeFutureProj::Upgrade { response } => Poll::Ready(Ok(response
+                .take()
+                .expect("polled again after completion")
+                .map(Either::Right))),
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S, RequestBody, ResponseBody> product_os_pathway::Service<Request<RequestBody>>
+    for UpgradeHttp<S>
+where
+    S: product_os_pathway::Service<Request<RequestBody>, Response = Response<ResponseBody>>,
+{
+    type Response = Response<Either<ResponseBody, Empty<Bytes>>>;
+    type Error = S::Error;
+    type Future<'a>
+        = PathwayUpgradeFuture<S::Future<'a>>
+    where
+        Self: 'a,
+        Request<RequestBody>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request<RequestBody>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<RequestBody>: 'a,
+    {
+        match redirect_response(&request) {
+            Some(response) => PathwayUpgradeFuture::Upgrade {
+                response: Some(response),
+            },
+            None => PathwayUpgradeFuture::Service {
+                future: self.service.execute(request, context),
+            },
+        }
+    }
+}
+
+/// Construct a redirect or protocol error, or return `None` for TLS pass-through.
+fn redirect_response<B>(req: &Request<B>) -> Option<Response<Empty<Bytes>>> {
+    match req.extensions().get::<Protocol>().copied() {
+        None => Some(
+            Response::builder()
+                .status(StatusCode::INTERNAL_SERVER_ERROR)
+                .body(Empty::new())
+                .expect("building empty 500 response"),
+        ),
+        Some(Protocol::Tls) => None,
+        Some(Protocol::Plain) => {
+            let response = Response::builder();
+            let response = if let Some((authority, scheme)) =
+                extract_authority(req).and_then(|authority| {
+                    let uri = req.uri();
+                    if uri.scheme_str() == Some("ws")
+                        || req.headers().get(UPGRADE)
+                            == Some(&HeaderValue::from_static("websocket"))
+                    {
+                        Some((
+                            authority,
+                            Scheme::try_from("wss").expect("ASCII string is valid"),
+                        ))
+                    } else if uri.scheme() == Some(&Scheme::HTTP) || uri.scheme_str().is_none() {
+                        Some((authority, Scheme::HTTPS))
+                    } else {
+                        None
+                    }
+                }) {
+                let mut uri = Uri::builder().scheme(scheme).authority(authority);
+                if let Some(path_and_query) = req.uri().path_and_query() {
+                    uri = uri.path_and_query(path_and_query.clone());
+                }
+                response.status(StatusCode::MOVED_PERMANENTLY).header(
+                    LOCATION,
+                    uri.build().expect("invalid path and query").to_string(),
+                )
+            } else {
+                response.status(StatusCode::BAD_REQUEST)
+            };
+            Some(response.body(Empty::new()).expect("invalid header or body"))
         }
     }
 }

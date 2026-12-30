@@ -569,6 +569,19 @@ pub fn register_oidc_routes(
         join(base_path, "introspect.json").as_str(),
         MethodRouter::new().post(introspect_json).with_state(server),
     );
+    #[cfg(all(
+        feature = "pathway-service",
+        feature = "framework_flow",
+        not(feature = "framework_axum")
+    ))]
+    router.add_pathway_wrapper(limiter, |_| {
+        product_os_router::pathway::RequestContext::new()
+    });
+    #[cfg(not(all(
+        feature = "pathway-service",
+        feature = "framework_flow",
+        not(feature = "framework_axum")
+    )))]
     router.add_shared_middleware(limiter);
 }
 

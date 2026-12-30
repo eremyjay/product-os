@@ -1,6 +1,6 @@
 [package]
 name = "product-os-relay-transport"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.88"
 description = "Authenticated QUIC streams and datagrams for Product OS Relay."
@@ -20,11 +20,11 @@ unsafe_code = "forbid"
 all = "deny"
 
 [dependencies]
-product-os-log-trace = { version = "0.0.6", default-features = false, optional = true }
+product-os-log-trace = { version = "0.0.11", default-features = false, optional = true, path = "../product-os-log-trace" }
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 bytes = "1"
-product-os-relay = { version = "0.0.9" }
-product-os-security = { version = "0.0.73", default-features = false, features = ["quantum_tls", "public_private_sign_verify", "quantum_jwt"] }
+product-os-relay = { version = "0.0.14", path = "../product-os-relay" }
+product-os-security = { version = "0.0.75", default-features = false, features = ["quantum_tls", "public_private_sign_verify", "quantum_jwt"], path = "../product-os-security" }
 quinn = { version = "0.11.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 turn-client-proto = "0.7.2"
 rustls-pki-types = "1"

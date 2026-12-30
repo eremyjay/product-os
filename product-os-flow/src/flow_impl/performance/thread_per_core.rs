@@ -235,7 +235,7 @@ impl ThreadPerCoreServer {
         );
         Err(
             "Thread-per-core with SO_REUSEPORT is only available on Linux. \
-             Use flow_perf_portable for cross-platform support."
+             Use perf-portable for cross-platform support."
                 .into(),
         )
     }
@@ -267,21 +267,19 @@ where
     S: Clone + Send + Sync + 'static,
     I: hyper::rt::Read + hyper::rt::Write + Unpin + Send + 'static,
 {
-    use tower::Service;
-
     let mut observation =
         super::connection_observation::ConnectionObservation::new(log_trace, "thread_per_core");
 
     let hyper_svc =
         hyper::service::service_fn(move |req: hyper::Request<hyper::body::Incoming>| {
-            let mut router = router.clone();
+            let router = router.clone();
             async move {
                 let (parts, body) = req.into_parts();
                 #[cfg(any())]
                 let body = crate::flow_impl::core::body::Body::new(body);
                 let body = crate::flow_impl::core::body::Body::from(body);
                 let req = hyper::Request::from_parts(parts, body);
-                router.call(req).await
+                super::dispatch(router, req).await
             }
         });
 

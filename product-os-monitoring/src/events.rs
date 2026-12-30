@@ -34,7 +34,7 @@ pub const SAMPLE: EventDescriptor = EventDescriptor::new(
     "Emitted by explicit hook-aware sampling APIs after a successful measurement.",
     SAMPLE_FIELDS,
 )
-    .with_outcome(::product_os_log_trace::EventOutcome::Observed);
+.with_outcome(::product_os_log_trace::EventOutcome::Observed);
 
 /// Resource sample could not be captured.
 pub const SAMPLE_FAILED: EventDescriptor = EventDescriptor::new(
@@ -43,7 +43,7 @@ pub const SAMPLE_FAILED: EventDescriptor = EventDescriptor::new(
     "Emitted by explicit hook-aware sampling APIs when the operating system read fails.",
     FAILURE_FIELDS,
 )
-    .with_outcome(::product_os_log_trace::EventOutcome::Failed);
+.with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
 /// Emits one numeric resource sample.
 pub fn emit_sample(log_trace: &LogTrace, resource: &'static str, metric: &'static str, value: u64) {
@@ -120,15 +120,47 @@ pub(crate) fn record_metric(
 ) {
     use product_os_log_trace::metrics::{Metric, MetricDescriptor, MetricKind, MetricValue};
     use product_os_log_trace::{Measurement, MeasurementUnit};
-    const fn gauge(name: &'static str, unit: MeasurementUnit, description: &'static str) -> MetricDescriptor {
-        MetricDescriptor { name, unit, kind: MetricKind::Gauge, description, fields: &[] }
+    const fn gauge(
+        name: &'static str,
+        unit: MeasurementUnit,
+        description: &'static str,
+    ) -> MetricDescriptor {
+        MetricDescriptor {
+            name,
+            unit,
+            kind: MetricKind::Gauge,
+            description,
+            fields: &[],
+        }
     }
-    static MEMORY: MetricDescriptor = gauge("system.memory.used", MeasurementUnit::Bytes, "Used system memory");
-    static MEMORY_PERCENT: MetricDescriptor = gauge("system.memory.used_percent", MeasurementUnit::Percent, "Used system memory percentage");
-    static RSS: MetricDescriptor = gauge("process.memory.rss", MeasurementUnit::Bytes, "Resident process memory");
-    static RSS_PERCENT: MetricDescriptor = gauge("process.memory.rss_percent", MeasurementUnit::Percent, "Resident memory as a percentage of system memory");
-    static CPU: MetricDescriptor = gauge("process.cpu.percent", MeasurementUnit::Percent, "Average CPU usage since process start");
-    let Some(trace) = trace else { return; };
+    static MEMORY: MetricDescriptor = gauge(
+        "system.memory.used",
+        MeasurementUnit::Bytes,
+        "Used system memory",
+    );
+    static MEMORY_PERCENT: MetricDescriptor = gauge(
+        "system.memory.used_percent",
+        MeasurementUnit::Percent,
+        "Used system memory percentage",
+    );
+    static RSS: MetricDescriptor = gauge(
+        "process.memory.rss",
+        MeasurementUnit::Bytes,
+        "Resident process memory",
+    );
+    static RSS_PERCENT: MetricDescriptor = gauge(
+        "process.memory.rss_percent",
+        MeasurementUnit::Percent,
+        "Resident memory as a percentage of system memory",
+    );
+    static CPU: MetricDescriptor = gauge(
+        "process.cpu.percent",
+        MeasurementUnit::Percent,
+        "Average CPU usage since process start",
+    );
+    let Some(trace) = trace else {
+        return;
+    };
     let descriptor = match name {
         "system.memory.used" => &MEMORY,
         "system.memory.used_percent" => &MEMORY_PERCENT,
@@ -138,27 +170,42 @@ pub(crate) fn record_metric(
         _ => return,
     };
     if let Some(value) = Measurement::new(value, descriptor.unit) {
-        let _ = trace.record(&Metric { descriptor, value: MetricValue::Gauge(value), fields: &[] });
+        let _ = trace.record(&Metric {
+            descriptor,
+            value: MetricValue::Gauge(value),
+            fields: &[],
+        });
     }
 }
 
-pub(crate) fn record_cpu_time(trace: Option<&product_os_log_trace::metrics::MetricTrace>, nanos: u64) {
+pub(crate) fn record_cpu_time(
+    trace: Option<&product_os_log_trace::metrics::MetricTrace>,
+    nanos: u64,
+) {
     use product_os_log_trace::metrics::{Metric, MetricDescriptor, MetricKind, MetricValue};
     use product_os_log_trace::MeasurementUnit;
     static CPU_TIME: MetricDescriptor = MetricDescriptor {
-        name: "process.cpu.time", unit: MeasurementUnit::Custom("ns"), kind: MetricKind::CumulativeCounter,
-        description: "Total user and system CPU time in nanoseconds", fields: &[],
+        name: "process.cpu.time",
+        unit: MeasurementUnit::Custom("ns"),
+        kind: MetricKind::CumulativeCounter,
+        description: "Total user and system CPU time in nanoseconds",
+        fields: &[],
     };
     if let Some(trace) = trace {
-        let _ = trace.record(&Metric { descriptor: &CPU_TIME, value: MetricValue::CumulativeCounter(nanos), fields: &[] });
+        let _ = trace.record(&Metric {
+            descriptor: &CPU_TIME,
+            value: MetricValue::CumulativeCounter(nanos),
+            fields: &[],
+        });
     }
 }
-
 
 #[cfg(test)]
 mod observability_policy_contract {
     use super::*;
-    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
 
     #[test]
     fn shared_policy_covers_compiled_descriptors() {

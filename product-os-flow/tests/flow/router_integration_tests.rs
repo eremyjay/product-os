@@ -43,177 +43,197 @@ async fn cors_handler(_req: Request<Body>) -> &'static str {
     "created"
 }
 
-#[tokio::test]
-async fn test_basic_get_handler() {
-    let mut router = Router::new();
-    router.add_get("/hello", hello_handler);
+#[test]
+fn test_basic_get_handler() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/hello", hello_handler);
 
-    let req = Request::builder()
-        .uri("/hello")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/hello")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_method_routing_get_vs_post() {
-    let mut router = Router::new();
-    router.add_get("/resource", get_handler);
-    router.add_post("/resource", post_handler);
+#[test]
+fn test_method_routing_get_vs_post() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/resource", get_handler);
+        router.add_post("/resource", post_handler);
 
-    let get_req = Request::builder()
-        .uri("/resource")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
-    let resp = router.clone().oneshot(get_req).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::OK);
+        let get_req = Request::builder()
+            .uri("/resource")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
+        let resp = router.clone().oneshot(get_req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
 
-    let post_req = Request::builder()
-        .uri("/resource")
-        .method("POST")
-        .body(Body::empty())
-        .unwrap();
-    let resp = router.oneshot(post_req).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::OK);
+        let post_req = Request::builder()
+            .uri("/resource")
+            .method("POST")
+            .body(Body::empty())
+            .unwrap();
+        let resp = router.oneshot(post_req).await.unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_404_for_unmatched_route() {
-    let mut router = Router::new();
-    router.add_get("/exists", found_handler);
+#[test]
+fn test_404_for_unmatched_route() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/exists", found_handler);
 
-    let req = Request::builder()
-        .uri("/does-not-exist")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/does-not-exist")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    });
 }
 
-#[tokio::test]
-async fn test_fallback_handler() {
-    let mut router = Router::new();
-    router.add_get("/exists", found_handler);
-    router.set_fallback_handler(fallback_handler);
+#[test]
+fn test_fallback_handler() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/exists", found_handler);
+        router.set_fallback_handler(fallback_handler);
 
-    let req = Request::builder()
-        .uri("/nope")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/nope")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_default_headers_applied() {
-    let mut router = Router::new();
-    router.add_default_header("x-custom", "flow-framework");
-    router.add_get("/check", ok_handler);
+#[test]
+fn test_default_headers_applied() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_default_header("x-custom", "flow-framework");
+        router.add_get("/check", ok_handler);
 
-    let req = Request::builder()
-        .uri("/check")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/check")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(
-        response
-            .headers()
-            .get("x-custom")
-            .unwrap()
-            .to_str()
-            .unwrap(),
-        "flow-framework"
-    );
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(
+            response
+                .headers()
+                .get("x-custom")
+                .unwrap()
+                .to_str()
+                .unwrap(),
+            "flow-framework"
+        );
+    });
 }
 
-#[tokio::test]
-async fn test_clone_preserves_routes() {
-    let mut router = Router::new();
-    router.add_get("/test", cloned_handler);
+#[test]
+fn test_clone_preserves_routes() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/test", cloned_handler);
 
-    let cloned = router.clone();
+        let cloned = router.clone();
 
-    let req = Request::builder()
-        .uri("/test")
-        .method("GET")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/test")
+            .method("GET")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = cloned.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+        let response = cloned.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_add_handler_with_method() {
-    let mut router = Router::new();
-    router.add_handler("/items", Method::PUT, put_handler);
+#[test]
+fn test_add_handler_with_method() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_handler("/items", Method::PUT, put_handler);
 
-    let req = Request::builder()
-        .uri("/items")
-        .method("PUT")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/items")
+            .method("PUT")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::OK);
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+    });
 }
 
-#[tokio::test]
-async fn test_method_not_found_returns_405() {
-    let mut router = Router::new();
-    router.add_get("/only-get", get_only_handler);
+#[test]
+fn test_method_not_found_returns_405() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_get("/only-get", get_only_handler);
 
-    let req = Request::builder()
-        .uri("/only-get")
-        .method("DELETE")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/only-get")
+            .method("DELETE")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
-    assert_eq!(response.headers()["allow"], "GET, HEAD");
+        let response = router.oneshot(req).await.unwrap();
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(response.headers()["allow"], "GET, HEAD");
+    });
 }
 
-#[tokio::test]
-async fn test_param_to_field_conversion() {
-    assert_eq!(Router::<()>::param_to_field("/users/:id"), "/users/{id}");
-    assert_eq!(
-        Router::<()>::param_to_field("/files/*path"),
-        "/files/{*path}"
-    );
-    assert_eq!(
-        Router::<()>::param_to_field("/api/:version/users/:id"),
-        "/api/{version}/users/{id}"
-    );
+#[test]
+fn test_param_to_field_conversion() {
+    futures::executor::block_on(async {
+        assert_eq!(Router::<()>::param_to_field("/users/:id"), "/users/{id}");
+        assert_eq!(
+            Router::<()>::param_to_field("/files/*path"),
+            "/files/{*path}"
+        );
+        assert_eq!(
+            Router::<()>::param_to_field("/api/:version/users/:id"),
+            "/api/{version}/users/{id}"
+        );
+    });
 }
 
-#[tokio::test]
 #[cfg(feature = "cors")]
-async fn test_cors_handler_adds_options() {
-    let mut router = Router::new();
-    router.add_cors_handler("/api/data", Method::POST, cors_handler);
+#[test]
+fn test_cors_handler_adds_options() {
+    futures::executor::block_on(async {
+        let mut router = Router::new();
+        router.add_cors_handler("/api/data", Method::POST, cors_handler);
 
-    let req = Request::builder()
-        .uri("/api/data")
-        .method("OPTIONS")
-        .header("origin", "https://example.com")
-        .header("access-control-request-method", "POST")
-        .body(Body::empty())
-        .unwrap();
+        let req = Request::builder()
+            .uri("/api/data")
+            .method("OPTIONS")
+            .header("origin", "https://example.com")
+            .header("access-control-request-method", "POST")
+            .body(Body::empty())
+            .unwrap();
 
-    let response = router.oneshot(req).await.unwrap();
-    assert!(response.status().is_success());
-    assert!(response
-        .headers()
-        .contains_key("access-control-allow-origin"));
+        let response = router.oneshot(req).await.unwrap();
+        assert!(response.status().is_success());
+        assert!(response
+            .headers()
+            .contains_key("access-control-allow-origin"));
+    });
 }

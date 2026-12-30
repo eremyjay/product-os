@@ -170,9 +170,7 @@ struct QueueCounters {
 }
 
 fn increment(counter: &AtomicUsize) {
-    let _ = counter.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |v| {
-        Some(v.saturating_add(1))
-    });
+    crate::dispatch::increment_saturating(counter);
 }
 
 enum Message {

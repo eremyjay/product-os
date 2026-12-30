@@ -2,7 +2,11 @@
 //!
 //! Run with: `cargo run --release --example basic_server`
 
-use product_os_router::{shared::Json, ProductOSRouter};
+use product_os_router::{
+    pathway::{RequestContext, Service},
+    shared::{Body, Json, Request},
+    ProductOSRouter,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize)]
@@ -34,8 +38,13 @@ async fn main() {
     router.add_get("/json", json_response);
     router.add_post("/echo", echo);
 
-    // Finalize the router as a Tower service.
-    let _app = router.into_service();
+    let mut request = Request::new(Body::empty());
+    *request.uri_mut() = "/".parse().unwrap();
+    let response = router
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
+    assert!(response.status().is_success());
 
     println!("Router created with routes:");
     println!("  GET  /");

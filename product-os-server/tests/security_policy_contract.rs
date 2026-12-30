@@ -1,9 +1,9 @@
-#![cfg(all(feature = "core", feature = "executor_tokio"))]
+#![cfg(all(feature = "core", feature = "executor_tokio", feature = "tower-compat"))]
 
 use product_os_async_executor::TokioExecutor;
 use product_os_router::shared::{Body, Request, RequestBuilder, ResponseBuilder};
 use product_os_router::{ProductOSRouter, ServiceExt, StatusCode};
-#[cfg(feature = "csrf")]
+#[cfg(feature = "tower-csrf")]
 use product_os_server::CsrfToken;
 use product_os_server::{ProductOSServer, ServerConfig};
 
@@ -129,7 +129,7 @@ async fn security_headers_cover_error_and_upgrade_responses_without_leaking_hsts
     );
 }
 
-#[cfg(feature = "csrf")]
+#[cfg(feature = "tower-csrf")]
 #[tokio::test]
 async fn configured_csrf_is_available_on_late_routes() {
     async fn form(token: CsrfToken) -> (CsrfToken, String) {

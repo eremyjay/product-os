@@ -11,21 +11,34 @@ Product OS Server is a configurable Rust server library built on Hyper with Flow
 
 ## Feature flags
 
-The default features enable Flow, core server functionality, and Tokio. To select Axum, disable defaults and enable `framework_axum,core,executor_tokio`. See the [backend migration guide](../product-os-router/BACKENDS.md).
+The default features select `framework-flow` with `pathway-service`, core
+server functionality, and Tokio. To select Axum, disable defaults and enable
+`framework-axum,core,executor_tokio`. See the
+[backend migration guide](../product-os-router/BACKENDS.md).
 
 | Feature | Purpose |
 |---|---|
 | `core` | Core HTTP server support |
 | `std` | Standard library compatibility support |
-| `framework_axum` | Axum router and framework integration |
-| `framework_flow` | Product OS Flow framework integration |
-| `flow_axum_compat` | Flow router with Axum-compatible handlers |
+| `framework-flow` | Flow framework selection; this is the default framework |
+| `framework-axum` | Axum framework selection |
+| `pathway-service` | Flow service execution through Pathway; this is the default service |
+| `tower-service` | Flow service execution through Tower |
+| `pathway-service-tls-nodelay` | Enable TCP_NODELAY on Pathway service TLS connections |
+| `pathway` | Native Pathway dispatch for Flow HTTP, HTTPS, HTTP/3, and serverless |
+| `pathway-http-body` | Enable Pathway's response-body concurrency scope for Flow wrappers |
+| `cors`, `csrf`, `compression` | Pathway HTTP wrappers for the Flow service |
+| `middleware` | Re-export Pathway's HTTP middleware contracts from Server |
+| `tower-cors`, `tower-csrf`, `tower-compression` | Tower-backed HTTP integrations |
+| `tower-middleware` | Pathway contracts with Tower middleware adapters; enabled by `tower-service` and `framework-axum` |
+| `perf-portable`, `perf-native` | Pathway performance server backends |
+| `tower-perf-portable`, `tower-perf-native` | Tower performance server backends |
 | `executor_tokio` | Tokio executor support |
 | `tls`, `dual_server` | HTTPS and the optional legacy dual TLS listener |
 | `ws`, `sse` | WebSocket and Server-Sent Events support |
-| `cors`, `cspolicy`, `csrf` | Cross-origin and web security features |
+| `cspolicy` | Content security policy support |
 | `prometheus` | Opt-in backend-neutral router metrics and scrape handler |
-| `compression`, `middleware`, `extract_headers` | Response middleware and typed header helpers |
+| `extract_headers` | Typed request header helpers |
 | `controller` | Command-control, capabilities, and Store integration |
 | `controller_framework_axum` | Controller integration using the Axum framework |
 | `controller_framework_flow` | Controller integration using Flow |
@@ -35,7 +48,60 @@ The default features enable Flow, core server functionality, and Tokio. To selec
 | `oidc`, `authentication`, `content`, `service_handler` | Higher-level Product OS integrations |
 | `serverless-vercel` | Listenerless adapter for Vercel Functions on either backend |
 
+For a Pathway service profile, enable `middleware` to use the shared Pathway
+middleware contracts. `tower-service` and `framework-axum` activate
+`tower-middleware` automatically, adding Tower adapters for those contracts.
+
 Store backend flags enable the matching Store backend. Command-control backend forwarding applies when `controller` is also enabled. Select one framework for each application.
+
+With the default `pathway-service`, `core`, and `executor_tokio` features, Flow
+HTTP, HTTPS, HTTP/3, and serverless dispatch invoke the router through its Pathway service
+interface (HTTP/3 also requires `http3`; serverless requires `serverless-vercel`). Each request receives a fresh context without a deadline and with a
+cooperative cancellation token. The token is cancelled when the request service
+returns a response or its future is dropped, including forced shutdown. Graceful
+drain lets active requests finish. The scope ends before response-body streaming;
+remote work and response-body consumption need their own controls. A client
+disconnect cancels the token when the transport drops the request future. Other transport
+paths and compatibility APIs may still use Tower.
+
+The default Pathway service profile does not enable Tower compatibility. For
+the Tower-backed Flow service, disable defaults and select
+`framework-flow`, `tower-service`, `core`, and `executor_tokio`. Add `tls` for HTTPS.
+The documented Pathway HTTP, HTTPS, HTTP/3, and controller integration profiles
+contain no Tower packages. Tower middleware and serverless integrations belong
+to the Tower or Axum profiles. For Pathway service HTTPS connections,
+`pathway-service-tls-nodelay` enables TCP_NODELAY. For Tower service HTTPS
+connections, use `tower-service-tls-nodelay`.
+The plain `cors`, `csrf`, `compression`, and `perf-*` features select Pathway
+wrappers or performance servers with the Flow service. Their Tower integrations
+use the `tower-` prefix. These Tower features cannot be combined with the
+default `pathway-service`. `legacy-api` also selects Tower compatibility.
+
+The `cors` wrapper accepts a `CorsConfig` through
+`server.get_router().add_cors_wrapper(config)`. It supports configured origins,
+methods, headers, credentials, exposed headers, and preflight max age. The
+`csrf` feature enables request verification and encrypted token cookies;
+unsafe requests without a valid `x-csrf-token` are rejected with 403. Use
+shared `CsrfConfig::from_keys` keys across replicas and secure cookies for
+HTTPS. `compression` enables streaming negotiated response compression for
+gzip, deflate, and Brotli through `ServerConfig`; direct Flow wrappers also
+support zstd.
+`pathway-http-body` enables body-scoped admission through Flow wrappers; it
+does not install a limit automatically. Applications supply a limit, convert
+the wrapped body to Flow's body type, and choose an overload response. The
+[listener test](tests/pathway_body_concurrency_listener.rs) demonstrates this
+composition and capacity recovery after disconnect or response-body timeout.
+Flow runs the first registered wrapper outermost. To retain a permit for the
+compressed response body, register the body-scoped wrapper before compression.
+Compression supplied in `ServerConfig` is installed when the server starts;
+`set_compression` installs it immediately, so its call order matters. If the
+body-scoped wrapper is inside compression, it covers the uncompressed producer
+and can release before the compressed body has finished.
+
+With the Flow backend and `cors`, call
+`server.get_router().add_cors_wrapper(config)` to register the configured CORS
+policy. Preflight requests are answered directly with 204 when allowed and 403
+when denied.
 
 For secure startup, `allow_insecure = true` and `insecure_use_different_port = true`
 starts cleartext HTTP on `insecure_port` (or redirects it when `insecure_force_secure` is
@@ -45,7 +111,7 @@ follow these modes.
 
 The server returns an error before binding if the selected dual listener is unavailable.
 
-The default Flow and explicit Axum server feature sets require Rust 1.88. Integration features that activate `product-os-store` require Rust 1.94, matching Store 0.0.48 and SQLx 0.9. See the backend migration guide for the feature-level MSRV table.
+The default Pathway service and explicit Axum server feature sets require Rust 1.88. Integration features that activate `product-os-store` require Rust 1.94, matching Store 0.0.48 and SQLx 0.9. See the backend migration guide for the feature-level MSRV table.
 
 The optional `prometheus` feature is shared by Flow and Axum. Apply
 `product_os_server::shared::observability::MetricsLayer` to the shared Tower
@@ -61,8 +127,8 @@ handlers.
 
 ```toml
 [dependencies]
-product-os-server = { version = "0.1.1" }
-product-os-async-executor = "0.0.23"
+product-os-server = { version = "0.1.6" }
+product-os-async-executor = "0.0.24"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 ```
 
@@ -264,7 +330,7 @@ closure.
 
 Enable `ws` alongside `http3`. Axum and Flow/Axum compatibility handlers can register a CONNECT route with the `Http3WebSocketUpgrade` extractor and call `on_upgrade`. Existing TCP WebSocket handlers can remain registered for GET. Pure Flow's `add_ws_handler` supports the HTTP/3 bridge directly. Check application authorization and Origin policy before accepting upgrades.
 
-Native Flow TCP and HTTP/3 upgrades pass through router middleware. Return the upgrade response from the handler to accept it. Replacing the response prevents the callback from starting.
+Pathway service TCP and HTTP/3 upgrades pass through router middleware. Return the upgrade response from the handler to accept it. Replacing the response prevents the callback from starting.
 
 HTTP/3 `ConnectInfo` records the peer address when the request is dispatched. QUIC can migrate afterward, so the address is a snapshot. Use authenticated application credentials for authorization.
 

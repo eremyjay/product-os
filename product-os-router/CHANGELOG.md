@@ -13,9 +13,12 @@ application API and selects Flow by default.
   code that needs native Axum extractors or router conversion must opt into
   `legacy-api` or `backend-adapter`; these features intentionally bring Axum
   into the dependency graph.
-- Axum applications must disable defaults and select `framework_axum`.
+- Axum applications must disable defaults and select `framework-axum`.
   Select the same framework feature on every Product OS router, server, and
   integration dependency in the resolved Cargo graph.
+- Flow defaults to `framework-flow` with `pathway-service`. Select
+  `framework-flow,tower-service` for Tower-backed Flow execution. The former
+  `framework_flow` and `native-flow` Router feature aliases were removed.
 - Request bodies are one-shot. Replace `BodyBytes::clone()` with
   `BodyBytes::try_clone()` and handle `None` when a body is streaming or
   otherwise opaque.

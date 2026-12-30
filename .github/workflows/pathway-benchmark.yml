@@ -1,0 +1,61 @@
+name: Pathway benchmark
+
+on:
+  push:
+    paths:
+      - "product-os-pathway/**"
+      - ".github/workflows/pathway-benchmark.yml"
+  pull_request:
+    paths:
+      - "product-os-pathway/**"
+      - ".github/workflows/pathway-benchmark.yml"
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/pathway-benchmark
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Rust
+        run: |
+          rustup toolchain install 1.94.1 --profile minimal
+          rustup override set 1.94.1
+      - name: Check reporter
+        run: python3 -m unittest discover -s product-os-pathway/scripts -p 'test_bench_report.py'
+      - name: Retrieve prior scheduled report
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow pathway-benchmark.yml --event schedule --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          if [ -n "$previous" ]; then
+            gh run download "$previous" --name pathway-stack-report --dir baseline || true
+          fi
+      - name: Run benchmark
+        shell: bash
+        run: |
+          args=(--runs 1 --iterations 10000)
+          if [ "${{ github.event_name }}" = schedule ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            args=(--runs 7 --iterations 250000)
+          fi
+          if [ -f baseline/results.json ]; then
+            args+=(--baseline baseline/results.json)
+          fi
+          python3 product-os-pathway/scripts/bench_report.py "${args[@]}" --output benchmark-report
+          cat benchmark-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload raw samples and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pathway-stack-report
+          path: benchmark-report/
+          if-no-files-found: warn
+          retention-days: 30

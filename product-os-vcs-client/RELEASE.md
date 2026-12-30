@@ -5,7 +5,8 @@
 From the public repository root, run
 
 ```sh
-python3 product-os-vcs-client/scripts/package-release.py --output /path/to/output
+python3 product-os-vcs-client/scripts/package-release.py \
+  --patchwork-root /path/to/patchwork --output /path/to/output
 ```
 
 Use `--offline` with a populated Cargo cache and `--target-dir` to reuse a
@@ -25,7 +26,7 @@ binaries. This process does not publish packages or establish legal clearance.
 
 ## Publish Rust crates
 
-The client and MCP manifests use versioned path dependencies on the public
+The client and MCP manifests use versioned dependencies on the published
 Patchwork crate. Publish `product-os-patchwork` first, then
 `product-os-vcs-client`, then `product-os-patchwork-mcp`. Confirm each
 version is available in the registry before validating the next package.

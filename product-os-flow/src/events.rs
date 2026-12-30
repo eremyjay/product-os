@@ -5,7 +5,10 @@ use product_os_log_trace::{
 };
 
 const REQUEST_FIELDS: &[FieldDescriptor] = &[
-    FieldDescriptor::route_template("route_template", "Pattern registered with the router when matched."),
+    FieldDescriptor::route_template(
+        "route_template",
+        "Pattern registered with the router when matched.",
+    ),
     FieldDescriptor::code("method", "Allowlisted HTTP method category.").required(),
     FieldDescriptor::status_code("status", "Returned HTTP response status.").required(),
     FieldDescriptor::duration_ms(
@@ -23,7 +26,10 @@ const REQUEST_FIELDS: &[FieldDescriptor] = &[
     .required(),
 ];
 const REQUEST_INTERRUPTED_FIELDS: &[FieldDescriptor] = &[
-    FieldDescriptor::route_template("route_template", "Pattern registered with the router when matched."),
+    FieldDescriptor::route_template(
+        "route_template",
+        "Pattern registered with the router when matched.",
+    ),
     FieldDescriptor::code("method", "Allowlisted HTTP method category.").required(),
     FieldDescriptor::duration_ms("duration_ms", "Elapsed time since service call.").required(),
     FieldDescriptor::code("stage", "Last observed service or future boundary.").required(),
@@ -147,7 +153,10 @@ pub(crate) fn emit_request_completed_with_route(
         EventField::new("explanation", explanation(detail)),
     ];
     if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
-        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+        fields.push(EventField::new(
+            "route_template",
+            FieldValue::RouteTemplate(route),
+        ));
     }
     let _ = trace.emit(&Event::new(descriptor, &fields));
 }
@@ -183,7 +192,10 @@ pub(crate) fn emit_request_interrupted(
         ),
     ];
     if let Some(route) = route.and_then(product_os_log_trace::RouteTemplate::new) {
-        fields.push(EventField::new("route_template", FieldValue::RouteTemplate(route)));
+        fields.push(EventField::new(
+            "route_template",
+            FieldValue::RouteTemplate(route),
+        ));
     }
     let descriptor = if panicked {
         &REQUEST_PANICKED
@@ -287,7 +299,10 @@ pub fn emit_server_io_failed(
     emit_server_failed(trace, backend, stage, reason);
 }
 
-#[cfg(any(feature = "perf-native", feature = "perf-portable"))]
+#[cfg(any(
+    any(feature = "tower-perf-native", feature = "perf-native"),
+    any(feature = "tower-perf-portable", feature = "perf-portable")
+))]
 pub(crate) fn emit_runtime_failed(
     trace: &LogTrace,
     backend: &'static str,
@@ -367,11 +382,12 @@ pub const CONNECTION_PANICKED: EventDescriptor = EventDescriptor::new(
     "During panic unwinding; payloads are excluded and aborts/process termination are not observable.", CONNECTION_FIELDS)
     .with_outcome(::product_os_log_trace::EventOutcome::Failed);
 
-
 #[cfg(test)]
 mod observability_policy_contract {
     use super::*;
-    use product_os_log_trace::tracing::{product_os_server_default_policy, validate_policy_coverage};
+    use product_os_log_trace::tracing::{
+        product_os_server_default_policy, validate_policy_coverage,
+    };
 
     #[test]
     fn shared_policy_covers_compiled_descriptors() {

@@ -17,6 +17,10 @@ sorting, field selection, and query conversion.
 |---|---|
 | `default` | Enables `service_handler` and the Tokio, Router, Store, Command Control, Capabilities, Configuration, Security, and query support used by the service handler. |
 | `service_handler` | Enables the public CRUD handler API and its required dependencies. It is enabled by default. |
+| `framework_flow` | Selects the Flow framework. |
+| `framework_axum` | Selects the Axum framework. |
+| `pathway-service` | Uses Pathway service execution with Flow. |
+| `tower-service` | Uses Tower service execution with Flow. |
 | `postgres_store` | Enables `service_handler` and the PostgreSQL backend through Product OS Store. |
 | `sqlite_store` | Enables `service_handler` and the SQLite backend through Product OS Store. |
 
@@ -26,7 +30,7 @@ The default feature set does not select a database driver. Configure the Product
 
 ```toml
 [dependencies]
-product-os-service-handler = { version = "0.0.25", features = ["postgres_store"] }
+product-os-service-handler = { version = "0.0.29", features = ["postgres_store"] }
 ```
 
 Use `features = ["sqlite_store"]` for SQLite. Keep the crate version aligned with the Product OS dependency set used by your application.

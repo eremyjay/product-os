@@ -31,6 +31,35 @@ pub trait FromRequest<S>: Sized {
     ) -> impl Future<Output = Result<Self, Self::Rejection>> + Send;
 }
 
+/// Capture an extractor's rejection so a handler can choose its own response.
+impl<S, T> FromRequestParts<S> for Result<T, T::Rejection>
+where
+    S: Send + Sync,
+    T: FromRequestParts<S>,
+{
+    type Rejection = core::convert::Infallible;
+
+    async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
+        Ok(T::from_request_parts(parts, state).await)
+    }
+}
+
+/// Capture a body extractor's rejection without automatically rejecting the request.
+impl<S, T> FromRequest<S> for Result<T, T::Rejection>
+where
+    S: Send + Sync,
+    T: FromRequest<S>,
+{
+    type Rejection = core::convert::Infallible;
+
+    async fn from_request(
+        req: product_os_http::Request<Body>,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
+        Ok(T::from_request(req, state).await)
+    }
+}
+
 impl<S: Send + Sync> FromRequest<S> for product_os_http::Request<Body> {
     type Rejection = core::convert::Infallible;
 

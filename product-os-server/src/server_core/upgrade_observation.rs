@@ -1,4 +1,4 @@
-//! Observe native Flow WebSocket handshakes and handler lifetimes.
+//! Observe Pathway service WebSocket handshakes and handler lifetimes.
 extern crate std as real_std;
 #[allow(unused_imports)]
 use self::real_std::{
@@ -83,7 +83,7 @@ impl UpgradeObservation {
     #[cfg(any(
         test,
         all(feature = "http3", feature = "ws"),
-        all(all(), all(), feature = "ws", not(any()))
+        all(feature = "framework-flow", feature = "ws")
     ))]
     pub fn new(trace: LogTrace, context: HttpContext, transport: &'static str) -> Self {
         Self {
@@ -99,7 +99,7 @@ impl UpgradeObservation {
     #[cfg(any(
         test,
         all(feature = "http3", feature = "ws"),
-        all(all(), all(), feature = "ws", not(any()))
+        all(feature = "framework-flow", feature = "ws")
     ))]
     pub fn handshake_pending(&mut self) {
         self.stage = "handshake";

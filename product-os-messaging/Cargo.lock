@@ -895,14 +895,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-http"
-version = "0.0.13"
+version = "0.0.14"
 dependencies = [
  "http",
 ]
 
 [[package]]
 name = "product-os-http-body"
-version = "0.0.28"
+version = "0.0.29"
 dependencies = [
  "bytes",
  "futures",
@@ -921,7 +921,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "serde_json",
  "tracing",
@@ -929,7 +929,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-messaging"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "async-trait",
  "axum",
@@ -946,7 +946,6 @@ dependencies = [
  "product-os-security",
  "rusqlite",
  "rustls",
- "rustls-pemfile",
  "serde",
  "serde_json",
  "tokio",
@@ -959,14 +958,14 @@ dependencies = [
 
 [[package]]
 name = "product-os-random"
-version = "0.0.35"
+version = "0.0.36"
 dependencies = [
  "rand",
 ]
 
 [[package]]
 name = "product-os-request"
-version = "0.0.68"
+version = "0.0.69"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -993,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "aws-lc-rs",
  "blake2",
@@ -1007,7 +1006,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-urlencoding"
-version = "0.0.5"
+version = "0.0.6"
 dependencies = [
  "no-std-compat",
 ]
@@ -1111,15 +1110,6 @@ dependencies = [
  "rustls-pki-types",
  "schannel",
  "security-framework",
-]
-
-[[package]]
-name = "rustls-pemfile"
-version = "2.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dce314e5fee3f39953d46bb63bb8a46d40c2f8fb7cc5a3b6cab2bde9721d6e50"
-dependencies = [
- "rustls-pki-types",
 ]
 
 [[package]]

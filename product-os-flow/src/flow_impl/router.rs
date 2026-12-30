@@ -4,6 +4,7 @@
 //! full routing API including middleware pipeline, fallback handlers, default
 //! headers, and CORS support.
 
+#[cfg(feature = "tower-compat")]
 use futures_util::lock::Mutex;
 use std::collections::BTreeMap;
 use std::convert::Infallible;
@@ -13,10 +14,11 @@ use std::prelude::v1::*;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 use tower::Layer as _;
+#[cfg(feature = "tower-compat")]
 use tower::Service;
-#[cfg(any(any(), feature = "cors"))]
+#[cfg(any(any(), feature = "tower-cors"))]
 use tower::ServiceExt;
 
 use super::core::body::{Body, Response};
@@ -206,11 +208,172 @@ struct Continuation<S> {
     state: S,
 }
 
+#[cfg(feature = "pathway")]
+#[derive(Clone)]
+pub(super) struct PathwayContext(pub(super) product_os_pathway::RequestContext);
+
+/// Native Pathway continuation for Flow wrappers.
+///
+/// The request must be the one supplied by Flow to the middleware. Calling the
+/// continuation forwards the supplied context to downstream Pathway wrappers
+/// and services. Replacing the request without preserving its extensions loses
+/// Flow's continuation and returns an internal-server-error response.
+#[cfg(feature = "pathway")]
+pub struct PathwayNext<S>(std::marker::PhantomData<fn() -> S>);
+
+#[cfg(feature = "pathway")]
+impl<S> Clone for PathwayNext<S> {
+    fn clone(&self) -> Self {
+        Self(std::marker::PhantomData)
+    }
+}
+
+/// Deferred execution of a native wrapper continuation.
+#[cfg(feature = "pathway")]
+#[pin_project::pin_project]
+pub struct PathwayNextFuture<S> {
+    request: Option<Request<Body>>,
+    continuation: Option<Continuation<S>>,
+    future: Option<Pin<Box<dyn Future<Output = Response> + Send>>>,
+    finished: bool,
+}
+
+#[cfg(all(test, feature = "pathway"))]
+mod pathway_next_future_tests {
+    use super::*;
+    use product_os_pathway::{RequestContext, Service};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[test]
+    fn continuation_starts_on_poll_and_pending_work_drops_on_cancel() {
+        struct Guard(Arc<AtomicUsize>);
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                self.0.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        let starts = Arc::new(AtomicUsize::new(0));
+        let drops = Arc::new(AtomicUsize::new(0));
+        let next: HandlerFn<()> = {
+            let starts = starts.clone();
+            let drops = drops.clone();
+            Arc::new(move |_, ()| {
+                starts.fetch_add(1, Ordering::SeqCst);
+                let guard = Guard(drops.clone());
+                Box::pin(async move {
+                    let _guard = guard;
+                    std::future::pending::<Response>().await
+                })
+            })
+        };
+        let request = || {
+            let mut request = Request::new(Body::empty());
+            request.extensions_mut().insert(Continuation {
+                next: next.clone(),
+                state: (),
+            });
+            request
+        };
+        let service = PathwayNext::<()>(std::marker::PhantomData);
+        let context = RequestContext::new();
+        drop(service.execute(request(), &context));
+        assert_eq!(starts.load(Ordering::SeqCst), 0);
+        let mut future = Box::pin(service.execute(request(), &context));
+        let mut cx = Context::from_waker(std::task::Waker::noop());
+        assert!(future.as_mut().poll(&mut cx).is_pending());
+        assert_eq!(starts.load(Ordering::SeqCst), 1);
+        drop(future);
+        assert_eq!(drops.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn missing_continuation_returns_internal_error() {
+        let service = PathwayNext::<()>(std::marker::PhantomData);
+        let context = RequestContext::new();
+        let mut future = Box::pin(service.execute(Request::new(Body::empty()), &context));
+        let mut cx = Context::from_waker(std::task::Waker::noop());
+        match future.as_mut().poll(&mut cx) {
+            Poll::Ready(Ok(response)) => {
+                assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR)
+            }
+            _ => panic!("missing continuation should fail immediately"),
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> Future for PathwayNextFuture<S> {
+    type Output = Result<Response, Infallible>;
+
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        let this = self.project();
+        assert!(!*this.finished, "continuation polled after completion");
+        if this.future.is_none() {
+            match (this.continuation.take(), this.request.take()) {
+                (Some(continuation), Some(request)) => {
+                    *this.future = Some((continuation.next)(request, continuation.state));
+                }
+                _ => {
+                    *this.finished = true;
+                    return Poll::Ready(Ok(product_os_http::Response::builder()
+                        .status(StatusCode::INTERNAL_SERVER_ERROR)
+                        .body(Body::empty())
+                        .unwrap()));
+                }
+            }
+        }
+        match this
+            .future
+            .as_mut()
+            .expect("continuation initialized")
+            .as_mut()
+            .poll(cx)
+        {
+            Poll::Pending => Poll::Pending,
+            Poll::Ready(response) => {
+                this.future.take();
+                *this.finished = true;
+                Poll::Ready(Ok(response))
+            }
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S: Clone + Send + Sync + 'static> product_os_pathway::Service<Request<Body>>
+    for PathwayNext<S>
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a> = PathwayNextFuture<S>;
+
+    fn execute<'a>(
+        &'a self,
+        mut request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        let continuation = request.extensions_mut().remove::<Continuation<S>>();
+        request
+            .extensions_mut()
+            .insert(PathwayContext(context.clone()));
+        PathwayNextFuture {
+            request: Some(request),
+            continuation,
+            future: None,
+            finished: false,
+        }
+    }
+}
+
 #[derive(Clone)]
 struct DispatchHandler<S>(HandlerFn<S>);
 
 // Poll readiness and call under the same lock. The lock is released before
 // awaiting the response, so independent requests can remain in flight.
+#[cfg(feature = "tower-compat")]
 async fn call_ready<Z>(service: Arc<Mutex<Z>>, request: Request<Body>) -> Response
 where
     Z: Service<Request<Body>, Response = Response, Error = Infallible> + Send,
@@ -250,6 +413,7 @@ impl<S: Clone + Send + Sync + 'static> Clone for NextService<S> {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S: Clone + Send + Sync + 'static> tower::Service<Request<Body>> for NextService<S> {
     type Response = Response;
     type Error = Infallible;
@@ -263,6 +427,35 @@ impl<S: Clone + Send + Sync + 'static> tower::Service<Request<Body>> for NextSer
         let next = self.next.clone();
         let state = self.state.clone();
         Box::pin(async move { Ok(next(req, state).await) })
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S: Clone + Send + Sync + 'static> product_os_pathway::Service<Request<Body>>
+    for NextService<S>
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a>
+        = product_os_pathway::SendBoxFuture<'a, Result<Response, Infallible>>
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        mut request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        request
+            .extensions_mut()
+            .insert(PathwayContext(context.clone()));
+        let next = self.next.clone();
+        let state = self.state.clone();
+        Box::pin(async move { Ok(next(request, state).await) })
     }
 }
 
@@ -352,9 +545,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         self.inner.tree.prepare();
     }
 
-    pub fn get_router(
-        &self,
-    ) -> impl Service<Request<Body>, Response = Response, Error = Infallible> + Clone {
+    pub fn get_router(&self) -> Self {
         self.clone()
     }
 
@@ -482,7 +673,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         );
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     fn wrap_cors(handler: HandlerFn<S>) -> HandlerFn<S> {
         let cors = crate::cors::permissive_layer();
         Arc::new(move |request, state| {
@@ -502,12 +693,12 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         })
     }
 
-    #[cfg(not(feature = "cors"))]
+    #[cfg(not(feature = "tower-cors"))]
     fn wrap_cors(handler: HandlerFn<S>) -> HandlerFn<S> {
         handler
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_middleware(&mut self) {
         self.add_middleware(crate::cors::permissive_layer());
     }
@@ -516,6 +707,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
     // Services and middleware
     // ========================================================================
 
+    #[cfg(feature = "tower-compat")]
     pub fn add_service<Z>(&mut self, path: &str, service: Z)
     where
         Z: tower::Service<Request<Body>, Response = Response, Error = Infallible>
@@ -538,6 +730,122 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         );
     }
 
+    /// Register a Pathway service directly as a route.
+    ///
+    /// The service inherits an upstream Pathway wrapper context, or the
+    /// factory creates one when none exists. Context deadlines and cancellation
+    /// are descriptive unless the service enforces them. Flow
+    /// shares the service across calls and drops the execution future when a
+    /// request is cancelled. This registration does not require Tower
+    /// readiness; Flow's other routing and middleware paths may still use Tower.
+    #[cfg(feature = "pathway")]
+    pub fn add_pathway_service<Z, F>(&mut self, path: &str, service: Z, context_factory: F)
+    where
+        Z: product_os_pathway::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Send
+            + Sync
+            + 'static,
+        for<'a> Z::Future<'a>: Send,
+        F: Fn(&Request<Body>) -> product_os_pathway::RequestContext + Send + Sync + 'static,
+    {
+        self.add_pathway_service_for_method(path, Method::ANY, service, context_factory);
+    }
+
+    /// Register a Pathway service for one method, or [`Method::ANY`] as a wildcard.
+    ///
+    /// Context inheritance and service ownership match [`Self::add_pathway_service`].
+    /// Multiple methods may be registered on the same route; unmatched methods
+    /// follow the router's normal method-not-allowed behavior.
+    #[cfg(feature = "pathway")]
+    pub fn add_pathway_service_for_method<Z, F>(
+        &mut self,
+        path: &str,
+        method: Method,
+        service: Z,
+        context_factory: F,
+    ) where
+        Z: product_os_pathway::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Send
+            + Sync
+            + 'static,
+        for<'a> Z::Future<'a>: Send,
+        F: Fn(&Request<Body>) -> product_os_pathway::RequestContext + Send + Sync + 'static,
+    {
+        let path = Self::param_to_field(path);
+        let service = Arc::new(service);
+        let factory = Arc::new(context_factory);
+        let handler_fn: HandlerFn<S> = Arc::new(move |request, _state| {
+            let service = service.clone();
+            let context = request
+                .extensions()
+                .get::<PathwayContext>()
+                .map(|context| context.0.clone())
+                .unwrap_or_else(|| factory(&request));
+            Box::pin(async move {
+                match product_os_pathway::Service::execute(service.as_ref(), request, &context)
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(never) => match never {},
+                }
+            })
+        });
+        Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree).insert_with_method(
+            &path,
+            method,
+            with_registered_route(&path, handler_fn),
+        );
+    }
+
+    /// Register a native Pathway wrapper in Flow's middleware pipeline.
+    ///
+    /// Registration order is outermost first. The first Pathway wrapper on a
+    /// request creates a context with its factory; later Pathway wrappers and
+    /// registered Pathway services inherit that context. Calling [`PathwayNext`]
+    /// with a child context forwards that child. The factory is not consulted
+    /// when a context was already supplied by an earlier Pathway wrapper.
+    /// Context deadlines and cancellation require explicit enforcement by the
+    /// configured wrappers. The wrapper and service are shared between requests;
+    /// no Tower readiness reservation is made at this native boundary.
+    #[cfg(feature = "pathway")]
+    pub fn add_pathway_wrapper<W, F>(&mut self, wrapper: W, context_factory: F)
+    where
+        W: product_os_pathway::ServiceWrapper<PathwayNext<S>>,
+        W::Service: product_os_pathway::Service<Request<Body>, Response = Response, Error = Infallible>
+            + Send
+            + Sync
+            + 'static,
+        for<'a> <W::Service as product_os_pathway::Service<Request<Body>>>::Future<'a>: Send,
+        F: Fn(&Request<Body>) -> product_os_pathway::RequestContext + Send + Sync + 'static,
+    {
+        let service = Arc::new(wrapper.wrap(PathwayNext(std::marker::PhantomData)));
+        let factory = Arc::new(context_factory);
+        let middleware: MiddlewareFn<S> = Arc::new(move |mut request, state, next| {
+            let context = request
+                .extensions()
+                .get::<PathwayContext>()
+                .map(|context| context.0.clone())
+                .unwrap_or_else(|| factory(&request));
+            request
+                .extensions_mut()
+                .insert(PathwayContext(context.clone()));
+            request
+                .extensions_mut()
+                .insert(Continuation { next, state });
+            let service = service.clone();
+            Box::pin(async move {
+                match product_os_pathway::Service::execute(service.as_ref(), request, &context)
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(never) => match never {},
+                }
+            })
+        });
+        self.push_middleware(middleware);
+    }
+
+    #[cfg(feature = "tower-compat")]
     pub fn add_middleware<L>(&mut self, layer: L)
     where
         L: tower::Layer<NextService<S>> + Clone + Send + Sync + 'static,
@@ -579,15 +887,9 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
             let val = value.clone();
             Box::pin(async move {
                 req.extensions_mut().insert(val);
-                let next_svc = NextService {
-                    next: next.clone(),
-                    state,
-                };
-                let mut svc = tower::ServiceBuilder::new().service(next_svc);
-                match Service::call(&mut svc, req).await {
-                    Ok(resp) => resp,
-                    Err(e) => match e {},
-                }
+                // Preserve the state clone performed by NextService while
+                // avoiding its extra boxed future for this built-in layer.
+                next(req, state.clone()).await
             }) as Pin<Box<dyn Future<Output = Response> + Send>>
         });
         self.push_middleware(mw);
@@ -606,8 +908,11 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
     pub fn add_route(&mut self, path: &str, method_router: super::method_router::MethodRouter<S>) {
         let path = Self::param_to_field(path);
         for (method, endpoint) in method_router.endpoints {
-            Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree)
-                .insert_with_method(&path, method, with_registered_route(&path, endpoint));
+            Arc::make_mut(&mut Arc::make_mut(&mut self.inner).tree).insert_with_method(
+                &path,
+                method,
+                with_registered_route(&path, endpoint),
+            );
         }
     }
 
@@ -748,6 +1053,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
     // Stateless variants
     // ========================================================================
 
+    #[cfg(feature = "tower-compat")]
     pub fn add_service_no_state<Z>(&mut self, path: &str, service: Z)
     where
         Z: tower::Service<Request<Body>, Response = Response, Error = Infallible>
@@ -760,6 +1066,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         self.add_service(path, service);
     }
 
+    #[cfg(feature = "tower-compat")]
     pub fn add_middleware_no_state<L>(&mut self, middleware: L)
     where
         L: tower::Layer<NextService<S>> + Clone + Send + Sync + 'static,
@@ -785,7 +1092,7 @@ impl<S: Clone + Send + Sync + 'static> Router<S> {
         self.add_route(path, method_router);
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_middleware_no_state(&mut self) {
         self.add_cors_middleware();
     }
@@ -975,6 +1282,7 @@ impl Future for RouterFuture {
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S> Service<Request<Body>> for Router<S>
 where
     S: Clone + Send + Sync + 'static,
@@ -987,7 +1295,38 @@ where
         Poll::Ready(Ok(()))
     }
 
-    fn call(&mut self, mut req: Request<Body>) -> Self::Future {
+    fn call(&mut self, req: Request<Body>) -> Self::Future {
+        self.dispatch(req)
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S: Clone + Send + Sync + 'static> product_os_pathway::Service<Request<Body>> for Router<S> {
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a>
+        = RouterFuture
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        mut request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        request
+            .extensions_mut()
+            .insert(PathwayContext(context.clone()));
+        self.dispatch(request)
+    }
+}
+
+impl<S: Clone + Send + Sync + 'static> Router<S> {
+    fn dispatch(&self, mut req: Request<Body>) -> RouterFuture {
         #[cfg(feature = "distributed-tracing")]
         let span = if req.extensions().get::<crate::IngressSpanOwned>().is_some() {
             None
@@ -1000,7 +1339,7 @@ where
             span
         };
         let head = req.method() == product_os_http::Method::HEAD;
-        let dispatch = || -> Self::Future {
+        let dispatch = || -> RouterFuture {
             let method = Method::from_http_method(req.method());
             let middleware_pipeline = self.inner.middleware_pipeline.clone();
 

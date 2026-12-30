@@ -3,16 +3,17 @@
 
 use product_os_router::{Body, IntoResponse, Json, ProductOSRouter, Request, StatusCode};
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "framework-axum")]
 use std::collections::HashMap;
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 fn into_service<S: Clone + Send + Sync + 'static>(
     router: ProductOSRouter<S>,
 ) -> product_os_router::Router {
     router.into_axum_router()
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
 fn into_service<S: Clone + Send + Sync + 'static>(
     router: ProductOSRouter<S>,
 ) -> ProductOSRouter<S> {
@@ -70,7 +71,7 @@ async fn test_post_with_json() {
     assert_eq!(response.status(), StatusCode::OK);
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 #[tokio::test]
 async fn test_path_parameters() {
     use product_os_router::Path;
@@ -92,7 +93,7 @@ async fn test_path_parameters() {
     assert_eq!(response.status(), StatusCode::OK);
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 #[tokio::test]
 async fn test_query_parameters() {
     use product_os_router::Query;
@@ -392,7 +393,7 @@ async fn test_error_handling() {
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
 }
 
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 #[tokio::test]
 async fn test_cors_handler() {
     async fn handler() -> &'static str {

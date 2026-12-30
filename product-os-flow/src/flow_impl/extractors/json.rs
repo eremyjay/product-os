@@ -36,8 +36,7 @@ fn content_type_is_json(headers: &product_os_http::header::HeaderMap) -> bool {
 
 /// JSON extractor with SIMD-accelerated parsing
 ///
-/// Uses `simd-json` when the feature is enabled for ~2x faster JSON
-/// deserialization. Falls back to `serde_json` otherwise.
+/// Uses `simd-json` when the feature is enabled to deserialize JSON. Performance depends on the payload. Falls back to `serde_json` otherwise.
 ///
 /// # Body Size Limit
 ///
@@ -117,7 +116,7 @@ impl IntoResponse for StreamingJsonRejection {
     }
 }
 
-#[cfg(all(feature = "simd-json", not(any())))]
+#[cfg(feature = "simd-json")]
 impl<T, S> FromRequest<S> for StreamingJson<T>
 where
     T: DeserializeOwned,
@@ -157,7 +156,7 @@ where
     }
 }
 
-#[cfg(all(not(feature = "simd-json"), not(any())))]
+#[cfg(not(feature = "simd-json"))]
 impl<T, S> FromRequest<S> for StreamingJson<T>
 where
     T: DeserializeOwned,

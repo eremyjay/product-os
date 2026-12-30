@@ -1,6 +1,6 @@
 [package]
 name = "product-os-flow"
-version = "0.0.7"
+version = "0.0.9"
 edition = "2021"
 rust-version = "1.88"
 description = "Native Product OS Flow HTTP routing and serving"
@@ -9,14 +9,15 @@ readme = "README.md"
 repository = "https://github.com/eremyjay/product-os"
 
 [dependencies]
-product-os-http = { version = "0.0.13", features = ["std"], default-features = false }
-product-os-http-body = { version = "0.0.28", features = ["std", "incoming", "box_body"], default-features = false }
-product-os-request = { version = "0.0.68", features = ["method_std", "response_std"], default-features = false }
-product-os-log-trace = { version = "0.0.10", default-features = false }
-product-os-io-uring = { version = "0.0.11", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
-tower = { version = "0.5.2", features = ["util", "make"], default-features = false }
-tower-service = "0.3.3"
-tower-layer = "0.3.3"
+product-os-pathway = { version = "0.0.1", path = "../product-os-pathway", optional = true }
+product-os-http = { version = "0.0.14", features = ["std"], default-features = false, path = "../product-os-http" }
+product-os-http-body = { version = "0.0.29", features = ["std", "incoming", "box_body"], default-features = false, path = "../product-os-http-body" }
+product-os-request = { version = "0.0.69", features = ["method_std", "response_std"], default-features = false, path = "../product-os-request" }
+product-os-log-trace = { version = "0.0.11", default-features = false, path = "../product-os-log-trace" }
+product-os-io-uring = { version = "0.0.12", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true, path = "../product-os-io-uring" }
+tower = { version = "0.5.2", features = ["util", "make"], default-features = false, optional = true }
+tower-service = { version = "0.3.3", optional = true }
+tower-layer = { version = "0.3.3", optional = true }
 futures-util = { version = "0.3.31", features = ["std"] }
 pin-project = "1.1.8"
 serde = { version = "1.0", features = ["derive"] }
@@ -28,6 +29,8 @@ memchr = "2.7"
 simd-json = { version = "0.13", optional = true }
 async-trait = "0.1.85"
 tower-http = { version = "0.6.2", default-features = false, optional = true }
+async-compression = { version = "0.4", features = ["tokio", "gzip", "deflate", "brotli", "zstd"], default-features = false, optional = true }
+tokio-util = { version = "0.7.15", features = ["io"], default-features = false, optional = true }
 validator = { version = "0.20", optional = true }
 prometheus = { version = "0.14", optional = true }
 headers = { version = "0.4", optional = true }
@@ -49,28 +52,37 @@ core_affinity = { version = "0.8", optional = true }
 num_cpus = { version = "1.16", optional = true }
 
 [features]
-default = ["std", "simd-json"]
+default = ["std", "simd-json", "pathway"]
+pathway = ["dep:product-os-pathway"]
+pathway-http-body = ["pathway", "product-os-pathway/http-body"]
+tower-compat = ["dep:tower", "dep:tower-service", "dep:tower-layer"]
 std = []
 ws = ["dep:tokio-tungstenite", "dep:hyper-tungstenite", "dep:futures-core", "dep:futures-sink", "dep:tokio"]
 sse = ["dep:futures-core", "product-os-http-body/stream", "dep:tokio"]
-cors = ["dep:tower-http", "tower-http/cors"]
-csrf = ["dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64"]
+cors = ["pathway"]
+tower-cors = ["tower-compat", "dep:tower-http", "tower-http/cors"]
+csrf-core = ["dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64"]
+csrf = ["pathway", "csrf-core"]
+tower-csrf = ["tower-compat", "csrf-core"]
 extract_headers = ["dep:headers"]
 form = []
 multipart = ["dep:multer", "product-os-http-body/stream"]
 validation = ["dep:validator"]
-compression = ["dep:tower-http", "tower-http/compression-full", "product-os-http-body/box_body"]
+compression = ["pathway", "dep:async-compression", "dep:tokio-util", "dep:tokio", "product-os-http-body/stream"]
+tower-compression = ["tower-compat", "dep:tower-http", "tower-http/compression-full", "product-os-http-body/box_body"]
 prometheus = ["dep:prometheus"]
 distributed-tracing = ["product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
 static-index = []
 compiled-routes = []
 borrowed-captures = []
 health-concurrent = ["dep:tokio"]
-perf-portable = ["dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "dep:socket2", "dep:core_affinity", "dep:product-os-io-uring"]
+perf-portable = ["pathway", "dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "dep:socket2", "dep:core_affinity", "dep:product-os-io-uring"]
 perf-native = ["perf-portable"]
+tower-perf-portable = ["tower-compat", "dep:num_cpus", "dep:hyper", "dep:hyper-util", "dep:tokio", "dep:socket2", "dep:core_affinity", "dep:product-os-io-uring"]
+tower-perf-native = ["tower-perf-portable"]
 
 [dev-dependencies]
-product-os-log-trace = { version = "0.0.10", default-features = false, features = ["tracing"] }
+product-os-log-trace = { version = "0.0.11", default-features = false, features = ["tracing"], path = "../product-os-log-trace" }
 tokio = { version = "1.43", features = ["full"] }
 futures = "0.3"
 flate2 = "1.0"
@@ -81,14 +93,6 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["r
 tracing-opentelemetry = { version = "0.33", default-features = false }
 opentelemetry = { version = "0.32", default-features = false, features = ["trace"] }
 opentelemetry_sdk = { version = "0.32.1", default-features = false, features = ["trace"] }
-
-[patch.crates-io]
-product-os-random = { path = "../product-os-random" }
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-request = { path = "../product-os-request" }
-product-os-http = { path = "../product-os-http" }
-product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { path = "../product-os-io-uring" }
 
 [workspace]
 

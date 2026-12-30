@@ -47,15 +47,15 @@ The runner receives these arguments and must write a 16-bit PCM WAV to `--output
 
 Optional arguments are `--voice`, `--language`, and `--sample-rate`. Stable model ids are:
 
-- `qwen3-tts-0.6b` — use Qwen's `Qwen3TTSModel.generate_custom_voice()` with a selected speaker.
-- `chatterbox-multilingual-v3-0.5b` — use `ChatterboxMultilingualTTS.from_pretrained(..., t3_model="v3")` and `generate()`.
-- `vibevoice-realtime-0.5b` — use Microsoft's `realtime_model_inference_from_file.py` or its streaming runtime with a preset speaker.
-- `fun-cosyvoice3-0.5b` — desktop adapters may use a separately installed local
+- `qwen3-tts-0.6b`. Use Qwen's `Qwen3TTSModel.generate_custom_voice()` with a selected speaker.
+- `chatterbox-multilingual-v3-0.5b`. Use `ChatterboxMultilingualTTS.from_pretrained(..., t3_model="v3")` and `generate()`.
+- `vibevoice-realtime-0.5b`. Use Microsoft's `realtime_model_inference_from_file.py` or its streaming runtime with a preset speaker.
+- `fun-cosyvoice3-0.5b`. Desktop adapters may use a separately installed local
   runner. Mobile builds must use the audited `cosyvoice_embedded` static core;
   a network or gRPC deployment is not eligible for an offline mobile host.
 
 The caller owns model acquisition, pinning, licence acceptance, and reference-audio consent. Voice
-passes text and reference-audio paths to the configured runner locally; network behavior is
+passes text and reference-audio paths to the configured runner locally. Network behavior is
 controlled by that runner and its host.
 
 Run a configured adapter with the included example:

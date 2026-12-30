@@ -1,4 +1,5 @@
 //! Unit tests for UpgradeHttpLayer and Protocol
+#![cfg(feature = "tower-compat")]
 
 use product_os_router::{Protocol, UpgradeHttpLayer};
 

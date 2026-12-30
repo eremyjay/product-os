@@ -1,6 +1,6 @@
 # Voice examples and build scripts
 
-The scripts in this directory prepare local example dependencies and audit native archives. Run them from the crate root or by using their path from another directory.
+These scripts prepare dependencies for voice examples and inspect native archives.
 
 ## Try Piper
 
@@ -50,14 +50,3 @@ MODELS_TTS_BACKEND=kokoro MODELS_TTS_PATH=./kokoro-assets \
 ```
 
 Edge TTS requires the `edge-tts` command and network access. AWS Polly requires AWS credentials and network access. For Product OS Models TTS options, see [README_models_tts.md](README_models_tts.md).
-
-## Mobile archive audits
-
-Run these checks on application-provided native archives before packaging them:
-
-```bash
-bash scripts/audit-mobile-static-archive.sh path/to/libvoice_runner.a "Runner name"
-bash scripts/audit-mobile-linked-binary.sh path/to/product_os_voiceFFI "Voice library"
-```
-
-The static archive check rejects process execution, dynamic loading, and listener sockets. The linked-binary check reviews the final executable after the platform linker removes unused code. Audit each native runner archive separately. See [docs/MOBILE.md](../docs/MOBILE.md) for mobile build and linking guidance.

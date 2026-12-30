@@ -9,6 +9,7 @@ use std::task::{Context, Poll};
 
 use super::body::{Body, Response};
 use crate::Request;
+#[cfg(feature = "tower-compat")]
 use tower::Service;
 
 use super::Handler;
@@ -74,6 +75,7 @@ where
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<H, T, S> Service<Request<Body>> for HandlerService<H, T, S>
 where
     H: Handler<T, S>,
@@ -99,5 +101,34 @@ where
             let response = handler.call(req, state).await;
             Ok(response)
         })
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<H, T, S> product_os_pathway::Service<Request<Body>> for HandlerService<H, T, S>
+where
+    H: Handler<T, S>,
+    S: Clone + Send + Sync + 'static,
+    T: 'static,
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a>
+        = product_os_pathway::SendBoxFuture<'a, Result<Response, Infallible>>
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request<Body>,
+        _: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        let handler = self.handler.get().clone();
+        let state = self.state.clone();
+        Box::pin(async move { Ok(handler.call(request, state).await) })
     }
 }

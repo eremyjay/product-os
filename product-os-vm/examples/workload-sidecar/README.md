@@ -32,19 +32,19 @@ docker compose -f examples/workload-sidecar/compose.yaml up --build --abort-on-c
 
 For a long-running service, omit `--abort-on-container-exit` and set the
 application's ports, volumes, user, and command in a copied Compose override.
-Keep `network_mode: service:relay-workload`; changing it gives the application
+Keep `network_mode: service:relay-workload`. Changing it gives the application
 its own network namespace and bypasses the relay TUN.
 
 The stock template invokes the application through `/bin/sh`. For a distroless
 image or one with a non-shell entrypoint, copy the Compose file and replace
-only `relay-app.command`; retain its network mode and hardening settings.
+only `relay-app.command`. Retain its network mode and hardening settings.
 
 ## Containerd / Colima
 
 Start Colima with containerd and set the three `PRODUCT_OS_VM_*` networking
 variables from the main Product OS VM README. The launcher invokes Colima's
 guest `nerdctl compose` for its standard workload commands. The authenticated
-SOCKS URL belongs only to `relay-workload`; do not add it to the application
+SOCKS URL belongs only to `relay-workload`. Do not add it to the application
 service or commit it.
 
 The template fails closed: relay-app waits for a healthy TUN route, and the

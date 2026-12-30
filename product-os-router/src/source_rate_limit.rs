@@ -6,13 +6,17 @@ use crate::shared::{Body, ConnectInfo, Request, Response, ResponseBuilder};
 use std::prelude::v1::*;
 use std::{
     collections::HashMap,
-    future::Future,
     net::{IpAddr, SocketAddr},
-    pin::Pin,
     sync::{Arc, Mutex},
-    task::{Context, Poll},
     time::{Duration, Instant},
 };
+#[cfg(feature = "tower-compat")]
+use std::{
+    future::Future,
+    pin::Pin,
+    task::{Context, Poll},
+};
+#[cfg(feature = "tower-compat")]
 use tower::{Layer, Service};
 
 #[derive(Clone, Copy, Debug)]
@@ -86,9 +90,20 @@ impl SourceRateLimitLayer {
         true
     }
 }
+#[cfg(feature = "tower-compat")]
 impl<S> Layer<S> for SourceRateLimitLayer {
     type Service = SourceRateLimitService<S>;
     fn layer(&self, inner: S) -> Self::Service {
+        SourceRateLimitService {
+            inner,
+            limiter: self.clone(),
+        }
+    }
+}
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for SourceRateLimitLayer {
+    type Service = SourceRateLimitService<S>;
+    fn wrap(&self, inner: S) -> Self::Service {
         SourceRateLimitService {
             inner,
             limiter: self.clone(),
@@ -100,6 +115,7 @@ pub struct SourceRateLimitService<S> {
     inner: S,
     limiter: SourceRateLimitLayer,
 }
+#[cfg(feature = "tower-compat")]
 impl<S> Service<Request> for SourceRateLimitService<S>
 where
     S: Service<Request, Response = Response> + Clone + Send + 'static,
@@ -114,28 +130,64 @@ where
     }
     fn call(&mut self, request: Request) -> Self::Future {
         if !self.limiter.permits(&request) {
-            let retry = self.limiter.window.as_secs().to_string();
-            return Box::pin(async move {
-                Ok(ResponseBuilder::default()
-                    .status(429)
-                    .header("retry-after", retry)
-                    .header("cache-control", "no-store")
-                    .header("content-type", "application/json")
-                    .body(Body::from("{\"error\":\"too_many_requests\"}"))
-                    .unwrap())
-            });
+            let response = rejected_response(self.limiter.window);
+            return Box::pin(async move { Ok(response) });
         }
         let future = self.inner.call(request);
         Box::pin(future)
     }
 }
 
+fn rejected_response(window: Duration) -> Response {
+    ResponseBuilder::default()
+        .status(429)
+        .header("retry-after", window.as_secs().to_string())
+        .header("cache-control", "no-store")
+        .header("content-type", "application/json")
+        .body(Body::from("{\"error\":\"too_many_requests\"}"))
+        .unwrap()
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::Service<Request> for SourceRateLimitService<S>
+where
+    S: product_os_pathway::Service<Request, Response = Response>,
+    for<'a> S::Future<'a>: Send,
+    S::Error: 'static,
+{
+    type Response = Response;
+    type Error = S::Error;
+    type Future<'a>
+        = product_os_pathway::SendBoxFuture<'a, Result<Response, Self::Error>>
+    where
+        Self: 'a,
+        Request: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request: 'a,
+    {
+        if !self.limiter.permits(&request) {
+            let response = rejected_response(self.limiter.window);
+            return Box::pin(async move { Ok(response) });
+        }
+        Box::pin(self.inner.execute(request, context))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::_real_std::vec;
     use crate::shared::RequestBuilder;
+    #[cfg(feature = "tower-compat")]
     use tower::ServiceExt;
 
+    #[cfg(feature = "tower-compat")]
     fn source_request(peer: &str, forwarded: &str, verified: Option<&str>) -> Request {
         let mut request = RequestBuilder::default()
             .uri("/auth/login")
@@ -194,56 +246,59 @@ mod tests {
         assert!(limit.permits(&req));
     }
 
-    #[tokio::test]
-    async fn rate_limit_service_uses_verified_or_socket_peer_never_forwarding_headers() {
-        let mut limiter = SourceRateLimitLayer::authentication(vec!["/auth/".into()]);
-        limiter.limit = 1;
-        let inner = tower::service_fn(|_| async {
-            Ok::<_, std::convert::Infallible>(Response::new(Body::empty()))
+    #[test]
+    #[cfg(feature = "tower-compat")]
+    fn rate_limit_service_uses_verified_or_socket_peer_never_forwarding_headers() {
+        futures::executor::block_on(async {
+            let mut limiter = SourceRateLimitLayer::authentication(vec!["/auth/".into()]);
+            limiter.limit = 1;
+            let inner = tower::service_fn(|_| async {
+                Ok::<_, std::convert::Infallible>(Response::new(Body::empty()))
+            });
+            let service = limiter.layer(inner);
+
+            let response = service
+                .clone()
+                .oneshot(source_request("192.0.2.1:1000", "198.51.100.9", None))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), 200);
+
+            let response = service
+                .clone()
+                .oneshot(source_request("192.0.2.1:1000", "203.0.113.8", None))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), 429);
+            assert_eq!(response.headers()["cache-control"], "no-store");
+
+            let response = service
+                .clone()
+                .oneshot(source_request("192.0.2.2:1000", "203.0.113.8", None))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), 200);
+
+            let response = service
+                .clone()
+                .oneshot(source_request(
+                    "192.0.2.1:1000",
+                    "198.51.100.9",
+                    Some("203.0.113.5"),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), 200);
+
+            let response = service
+                .oneshot(source_request(
+                    "192.0.2.2:1000",
+                    "203.0.113.99",
+                    Some("203.0.113.5"),
+                ))
+                .await
+                .unwrap();
+            assert_eq!(response.status(), 429);
         });
-        let service = limiter.layer(inner);
-
-        let response = service
-            .clone()
-            .oneshot(source_request("192.0.2.1:1000", "198.51.100.9", None))
-            .await
-            .unwrap();
-        assert_eq!(response.status(), 200);
-
-        let response = service
-            .clone()
-            .oneshot(source_request("192.0.2.1:1000", "203.0.113.8", None))
-            .await
-            .unwrap();
-        assert_eq!(response.status(), 429);
-        assert_eq!(response.headers()["cache-control"], "no-store");
-
-        let response = service
-            .clone()
-            .oneshot(source_request("192.0.2.2:1000", "203.0.113.8", None))
-            .await
-            .unwrap();
-        assert_eq!(response.status(), 200);
-
-        let response = service
-            .clone()
-            .oneshot(source_request(
-                "192.0.2.1:1000",
-                "198.51.100.9",
-                Some("203.0.113.5"),
-            ))
-            .await
-            .unwrap();
-        assert_eq!(response.status(), 200);
-
-        let response = service
-            .oneshot(source_request(
-                "192.0.2.2:1000",
-                "203.0.113.99",
-                Some("203.0.113.5"),
-            ))
-            .await
-            .unwrap();
-        assert_eq!(response.status(), 429);
     }
 }

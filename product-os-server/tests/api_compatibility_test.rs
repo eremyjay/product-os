@@ -180,7 +180,7 @@ fn test_error_type() {
     // Error type should be constructible
 }
 
-#[cfg(feature = "compression")]
+#[cfg(any(feature = "compression", feature = "tower-compression"))]
 #[tokio::test]
 async fn test_set_compression() {
     use product_os_server::backend::Compression;

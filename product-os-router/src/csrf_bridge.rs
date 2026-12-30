@@ -1,4 +1,4 @@
-//! Adapt native Flow CSRF tokens to the portable registration contracts.
+//! Adapt Pathway service CSRF tokens to the portable registration contracts.
 use crate::{shared, CsrfToken};
 use product_os_http::StatusCode;
 

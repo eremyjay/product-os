@@ -4,7 +4,7 @@
     feature = "http3",
     feature = "core",
     not(feature = "controller"),
-    any(feature = "framework_axum", feature = "framework_flow")
+    any(feature = "framework-axum", feature = "framework-flow")
 ))]
 
 use http_body_util::{BodyExt, Empty};
@@ -171,17 +171,15 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         server.get_router().set_backend_fallback_handler(
             |request: hyper::Request<product_os_router::backend::Body>| async move {
                 if request.uri().path().starts_with("/semantics/") {
-                    #[cfg(any(feature = "framework_axum", any()))]
+                    #[cfg(any(feature = "framework-axum", any()))]
                     let peer = request
                         .extensions()
                         .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
                         .is_some();
-                    #[cfg(all(feature = "framework_flow", not(any())))]
+                    #[cfg(all(feature = "framework-flow", not(any())))]
                     let peer = request
                         .extensions()
-                        .get::<product_os_router::backend::flow_impl::extractors::context::ConnectInfo<
-                            std::net::SocketAddr,
-                        >>()
+                        .get::<product_os_router::ConnectInfo<std::net::SocketAddr>>()
                         .is_some();
                     let context = peer
                         && request.extensions().get::<MiddlewareMarker>().is_some()
@@ -219,9 +217,18 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
                 }
             },
         );
+        #[cfg(feature = "tower-compat")]
         server
             .get_router()
             .add_backend_middleware(product_os_router::backend::extension_layer(MiddlewareMarker));
+        #[cfg(not(feature = "tower-compat"))]
+        server.get_router().add_pathway_wrapper(
+            product_os_router::pathway::map_request(|mut request: product_os_flow::Request<product_os_flow::Body>| {
+                request.extensions_mut().insert(MiddlewareMarker);
+                request
+            }),
+            |_: &product_os_flow::Request<product_os_flow::Body>| product_os_router::pathway::RequestContext::new(),
+        );
         server.get_router().add_backend_post(
             "/stream",
             |request: hyper::Request<product_os_router::backend::Body>| async move {
@@ -244,7 +251,7 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         );
         #[cfg(all(
             feature = "ws",
-            any(feature = "framework_axum", any())
+            any(feature = "framework-axum", any())
         ))]
         server.get_router().add_backend_handler(
             "/socket",
@@ -263,8 +270,8 @@ async fn coordinated_http3_tcp_fallback_and_shutdown() {
         );
         #[cfg(all(
             feature = "ws",
-            feature = "framework_flow",
-            not(feature = "framework_axum"),
+            feature = "framework-flow",
+            not(feature = "framework-axum"),
             not(any())
         ))]
         server.add_ws_callback("/socket", |mut socket| async move {
@@ -780,7 +787,7 @@ async fn tcp_streams_drain_with_and_without_http3() {
     .expect("TCP drain test timed out");
 }
 
-#[cfg(all(feature = "framework_axum", feature = "ws"))]
+#[cfg(all(feature = "framework-axum", feature = "ws"))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn native_axum_websocket_is_closed_at_shutdown_deadline() {
     tokio::time::timeout(Duration::from_secs(15), async {
@@ -836,7 +843,7 @@ async fn native_axum_websocket_is_closed_at_shutdown_deadline() {
     .expect("upgraded TCP shutdown test timed out");
 }
 
-#[cfg(all(feature = "framework_flow", feature = "ws"))]
+#[cfg(all(feature = "framework-flow", feature = "ws"))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn native_flow_websocket_is_closed_at_shutdown_deadline() {
     use futures::StreamExt;
@@ -1183,23 +1190,38 @@ async fn http3_local_load_probe() {
         let (mut driver, sender) = h3::client::new(h3_quinn::Connection::new(connection)).await.unwrap();
         let driver = tokio::spawn(async move { let _ = driver.wait_idle().await; });
         let started = std::time::Instant::now();
+        let duration = std::env::var("P09_HTTP3_LOAD_SECONDS")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .filter(|seconds| *seconds > 0)
+            .map(Duration::from_secs);
+        let deadline = duration.map(|duration| started + duration);
+        let completed = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let mut tasks = tokio::task::JoinSet::new();
         for _ in 0..32 {
             let mut sender = sender.clone();
+            let completed = completed.clone();
+            let deadline = deadline;
             tasks.spawn(async move {
-                for _ in 0..32 {
+                let mut requests = 0;
+                while deadline.is_some_and(|deadline| std::time::Instant::now() < deadline)
+                    || (deadline.is_none() && requests < 32)
+                {
                     let mut stream = sender.send_request(hyper::Request::get(format!("https://localhost:{port}/load")).body(()).unwrap()).await.unwrap();
                     stream.finish().await.unwrap();
                     assert_eq!(stream.recv_response().await.unwrap().status(), 200);
                     let mut bytes = 0;
                     while let Some(data) = stream.recv_data().await.unwrap() { bytes += data.remaining(); }
                     assert_eq!(bytes, 1024);
+                    requests += 1;
                 }
+                completed.fetch_add(requests, std::sync::atomic::Ordering::Relaxed);
             });
         }
         while let Some(result) = tasks.join_next().await { result.unwrap(); }
         let elapsed = started.elapsed();
-        eprintln!("HTTP/3 local probe: 1024 requests, 32 concurrent, 1 KiB responses, {:.2}s, {:.0} requests/s", elapsed.as_secs_f64(), 1024.0 / elapsed.as_secs_f64());
+        let requests = completed.load(std::sync::atomic::Ordering::Relaxed);
+        eprintln!("HTTP/3 local probe: {requests} requests, 32 concurrent, 1 KiB responses, {:.2}s, {:.0} requests/s", elapsed.as_secs_f64(), requests as f64 / elapsed.as_secs_f64());
         shutdown.request();
         endpoint.close(0u32.into(), b"done");
         driver.abort();
@@ -1214,6 +1236,30 @@ async fn dual_listener_uses_configured_tls_and_tcp_lifecycle() {
         let mut config = config(port);
         config.http3.enabled = false;
         let mut server: Server = ProductOSServer::new_with_config(config);
+        #[cfg(feature = "framework-flow")]
+        {
+            use product_os_flow::{Body, Protocol, Request, Response};
+            use product_os_router::pathway::{service_fn_with_context, RequestContext};
+            use std::convert::Infallible;
+
+            let service = service_fn_with_context(
+                |request: Request<Body>, context: RequestContext| async move {
+                    assert_eq!(request.extensions().get::<Protocol>(), Some(&Protocol::Tls));
+                    assert!(context.deadline().is_none());
+                    assert!(!context
+                        .cancellation()
+                        .expect("dual listener supplies a cancellation scope")
+                        .is_cancelled());
+                    Ok::<_, Infallible>(Response::new(Body::from("dual")))
+                },
+            );
+            server
+                .get_router()
+                .add_pathway_service("/dual", service, |_: &Request<Body>| {
+                    panic!("native dual listener must supply Pathway context")
+                });
+        }
+        #[cfg(not(feature = "framework-flow"))]
         server.get_router().add_backend_get(
             "/dual",
             |request: hyper::Request<product_os_router::backend::Body>| async move {
@@ -1415,6 +1461,136 @@ async fn h3_client(
     (endpoint, sender)
 }
 
+#[cfg(all(feature = "framework-flow", feature = "sse"))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn cancelled_http3_response_drops_stream_and_releases_capacity() {
+    use product_os_flow::{Body, Request, Response};
+    use product_os_router::pathway::{service_fn, RequestContext};
+    struct Guard(Arc<tokio::sync::Notify>);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            self.0.notify_one();
+        }
+    }
+    tokio::time::timeout(Duration::from_secs(15), async {
+        let port = port();
+        let mut config = config(port);
+        config.http3.max_requests = 1;
+        let mut server: Server = ProductOSServer::new_with_config(config);
+        let dropped = Arc::new(tokio::sync::Notify::new());
+        let service = service_fn({
+            let dropped = dropped.clone();
+            move |_: Request<Body>| {
+                let guard = Guard(dropped.clone());
+                async move {
+                    let stream = futures::stream::unfold((0, guard), |(state, guard)| async move {
+                        if state == 0 {
+                            Some((
+                                Ok::<_, std::io::Error>(Bytes::from_static(b"first")),
+                                (1, guard),
+                            ))
+                        } else {
+                            std::future::pending().await
+                        }
+                    });
+                    Ok::<_, std::convert::Infallible>(Response::new(Body::from_stream(stream)))
+                }
+            }
+        });
+        server
+            .get_router()
+            .add_pathway_service("/stream", service, |_: &Request<Body>| {
+                RequestContext::new()
+            });
+        server.get_router().add_get("/fast", || async { "ok" });
+        let chain = server.tls_certificate_chain().to_vec();
+        let shutdown = server.shutdown_handle().unwrap();
+        server.start(false).await.unwrap();
+        let (_endpoint, mut sender) = h3_client(port, &chain).await;
+        let mut stream = sender
+            .send_request(
+                hyper::Request::get(format!("https://localhost:{port}/stream"))
+                    .body(())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        stream.finish().await.unwrap();
+        assert_eq!(stream.recv_response().await.unwrap().status(), 200);
+        assert_eq!(stream.recv_data().await.unwrap().unwrap().chunk(), b"first");
+        stream.stop_sending(h3::error::Code::H3_REQUEST_CANCELLED);
+        drop(stream);
+        tokio::time::timeout(Duration::from_secs(3), dropped.notified())
+            .await
+            .expect("cancelled response must drop producer");
+        let mut next = sender
+            .send_request(
+                hyper::Request::get(format!("https://localhost:{port}/fast"))
+                    .body(())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        next.finish().await.unwrap();
+        assert_eq!(next.recv_response().await.unwrap().status(), 200);
+        shutdown.request();
+    })
+    .await
+    .expect("HTTP/3 response cancellation test timed out");
+}
+
+#[cfg(all(
+    feature = "pathway",
+    feature = "framework-flow",
+    not(feature = "framework-axum")
+))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn http3_dispatches_with_native_pathway_context() {
+    use product_os_flow::{Body, Request, Response};
+    use product_os_router::pathway::{service_fn_with_context, RequestContext};
+    use std::convert::Infallible;
+
+    tokio::time::timeout(Duration::from_secs(15), async {
+        let port = port();
+        let mut server: Server = ProductOSServer::new_with_config(config(port));
+        let service = service_fn_with_context(
+            |request: Request<Body>, context: RequestContext| async move {
+                assert_eq!(request.version(), hyper::Version::HTTP_3);
+                assert!(context.deadline().is_none());
+                assert!(!context
+                    .cancellation()
+                    .expect("server cancellation scope")
+                    .is_cancelled());
+                Ok::<_, Infallible>(Response::new(Body::from("native http3")))
+            },
+        );
+        server
+            .get_router()
+            .add_pathway_service("/pathway", service, |_: &Request<Body>| {
+                panic!("server must supply the native context")
+            });
+        let chain = server.tls_certificate_chain().to_vec();
+        let shutdown = server.shutdown_handle().unwrap();
+        server.start(false).await.unwrap();
+        let (_endpoint, mut sender) = h3_client(port, &chain).await;
+        let mut stream = sender
+            .send_request(
+                hyper::Request::get(format!("https://localhost:{port}/pathway"))
+                    .body(())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        stream.finish().await.unwrap();
+        assert_eq!(stream.recv_response().await.unwrap().status(), 200);
+        let body = stream.recv_data().await.unwrap().unwrap();
+        assert_eq!(body.chunk(), b"native http3");
+        shutdown.request();
+    })
+    .await
+    .expect("native HTTP/3 dispatch test timed out");
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn cancelled_http3_request_releases_handler_and_capacity() {
     struct Guard(Arc<tokio::sync::Notify>);
@@ -1432,6 +1608,47 @@ async fn cancelled_http3_request_releases_handler_and_capacity() {
         let dropped = Arc::new(tokio::sync::Notify::new());
         let handler_started = started.clone();
         let handler_dropped = dropped.clone();
+        #[cfg(all(
+            feature = "pathway",
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        ))]
+        let (token_sender, mut token_receiver) = tokio::sync::mpsc::unbounded_channel();
+        #[cfg(all(
+            feature = "pathway",
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        ))]
+        server.get_router().add_pathway_service(
+            "/pending",
+            product_os_router::pathway::service_fn_with_context(
+                move |_: product_os_flow::Request<product_os_flow::Body>,
+                      context: product_os_router::pathway::RequestContext| {
+                    let started = handler_started.clone();
+                    let dropped = handler_dropped.clone();
+                    token_sender
+                        .send(context.cancellation().unwrap().clone())
+                        .unwrap();
+                    async move {
+                        let _guard = Guard(dropped);
+                        started.notify_one();
+                        std::future::pending::<
+                            Result<
+                                product_os_flow::Response<product_os_flow::Body>,
+                                std::convert::Infallible,
+                            >,
+                        >()
+                        .await
+                    }
+                },
+            ),
+            |_: &product_os_flow::Request<product_os_flow::Body>| panic!("server context expected"),
+        );
+        #[cfg(not(all(
+            feature = "pathway",
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        )))]
         server.get_router().add_backend_get("/pending", move || {
             let started = handler_started.clone();
             let dropped = handler_dropped.clone();
@@ -1458,8 +1675,22 @@ async fn cancelled_http3_request_releases_handler_and_capacity() {
             .unwrap();
         stream.finish().await.unwrap();
         started.notified().await;
+        #[cfg(all(
+            feature = "pathway",
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        ))]
+        let token = token_receiver.recv().await.unwrap();
         stream.stop_sending(h3::error::Code::H3_REQUEST_CANCELLED);
         drop(stream);
+        #[cfg(all(
+            feature = "pathway",
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        ))]
+        tokio::time::timeout(Duration::from_secs(3), token.cancelled())
+            .await
+            .expect("cancelled HTTP/3 request must cancel its scope");
         tokio::time::timeout(Duration::from_secs(3), dropped.notified())
             .await
             .expect("cancelled handler must be dropped");
@@ -1684,4 +1915,257 @@ async fn http3_websocket_reports_upgrade_lifecycle() {
     })
     .await
     .expect("upgrade logging test timed out");
+}
+#[cfg(all(
+    feature = "pathway",
+    feature = "compression",
+    feature = "sse",
+    feature = "framework-flow",
+    not(feature = "framework-axum")
+))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn compressed_http3_reset_releases_capacity_on_same_connection() {
+    use product_os_flow::{Body, Request, Response};
+    use product_os_router::pathway::{service_fn_with_context, RequestContext};
+    use std::io::Read;
+    struct Guard(Arc<tokio::sync::Notify>);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            self.0.notify_one();
+        }
+    }
+    tokio::time::timeout(Duration::from_secs(15), async {
+        let port = port();
+        let mut config = config(port);
+        config.http3.max_requests = 1;
+        config.compression = Some(product_os_server::Compression {
+            enable: true,
+            gzip: true,
+            deflate: false,
+            brotli: false,
+        });
+        let mut server: Server = ProductOSServer::new_with_config(config);
+        let dropped = Arc::new(tokio::sync::Notify::new());
+        let tokens = Arc::new(Mutex::new(Vec::new()));
+        let service = service_fn_with_context({
+            let dropped = dropped.clone();
+            let tokens = tokens.clone();
+            move |request: Request<Body>, context: RequestContext| {
+                tokens
+                    .lock()
+                    .unwrap()
+                    .push(context.cancellation().unwrap().clone());
+                let dropped = dropped.clone();
+                async move {
+                    let body = if request.uri().path() == "/stream" {
+                        let guard = Guard(dropped);
+                        let stream =
+                            futures::stream::unfold((false, guard), |(sent, guard)| async move {
+                                if sent {
+                                    std::future::pending().await
+                                } else {
+                                    let mut state = 0x7ab3_5c91u32;
+                                    let data: Vec<u8> = (0..65536)
+                                        .map(|_| {
+                                            state ^= state << 13;
+                                            state ^= state >> 17;
+                                            state ^= state << 5;
+                                            state as u8
+                                        })
+                                        .collect();
+                                    Some((
+                                        Ok::<_, std::io::Error>(Bytes::from(data)),
+                                        (true, guard),
+                                    ))
+                                }
+                            });
+                        Body::from_stream(stream)
+                    } else {
+                        Body::from(vec![b'x'; 4096])
+                    };
+                    Ok::<_, std::convert::Infallible>(Response::new(body))
+                }
+            }
+        });
+        for path in ["/stream", "/fast"] {
+            server
+                .get_router()
+                .add_pathway_service(path, service.clone(), |_: &Request<Body>| {
+                    panic!("server context expected")
+                });
+        }
+        let chain = server.tls_certificate_chain().to_vec();
+        let shutdown = server.shutdown_handle().unwrap();
+        server.start(false).await.unwrap();
+        let (_endpoint, mut sender) = h3_client(port, &chain).await;
+        let request = |path: &str| {
+            hyper::Request::get(format!("https://localhost:{port}{path}"))
+                .header("accept-encoding", "gzip")
+                .body(())
+                .unwrap()
+        };
+        let mut stream = sender.send_request(request("/stream")).await.unwrap();
+        stream.finish().await.unwrap();
+        let headers = stream.recv_response().await.unwrap();
+        assert_eq!(headers.status(), 200);
+        assert_eq!(headers.headers()["content-encoding"], "gzip");
+        let data = tokio::time::timeout(Duration::from_secs(3), stream.recv_data())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap();
+        assert!(data.has_remaining());
+        let mut limited = sender.send_request(request("/fast")).await.unwrap();
+        limited.finish().await.unwrap();
+        assert_eq!(limited.recv_response().await.unwrap().status(), 503);
+        while limited.recv_data().await.unwrap().is_some() {}
+        stream.stop_sending(h3::error::Code::H3_REQUEST_CANCELLED);
+        drop(stream);
+        tokio::time::timeout(Duration::from_secs(3), dropped.notified())
+            .await
+            .expect("cancelled compressed producer must drop");
+        let mut next = sender.send_request(request("/fast")).await.unwrap();
+        next.finish().await.unwrap();
+        let response = next.recv_response().await.unwrap();
+        assert_eq!(response.status(), 200);
+        assert_eq!(response.headers()["content-encoding"], "gzip");
+        let mut compressed = Vec::new();
+        while let Some(mut data) = next.recv_data().await.unwrap() {
+            while data.has_remaining() {
+                let chunk = data.chunk();
+                compressed.extend_from_slice(chunk);
+                let len = chunk.len();
+                data.advance(len);
+            }
+        }
+        let mut decoded = Vec::new();
+        flate2::read::GzDecoder::new(compressed.as_slice())
+            .read_to_end(&mut decoded)
+            .unwrap();
+        assert_eq!(decoded, vec![b'x'; 4096]);
+        let tokens = tokens.lock().unwrap();
+        assert_eq!(tokens.len(), 2);
+        assert!(tokens.iter().all(|token| token.is_cancelled()));
+        drop(tokens);
+        shutdown.request();
+    })
+    .await
+    .expect("HTTP/3 compression reset test timed out");
+}
+
+#[cfg(all(
+    feature = "pathway-http-body",
+    feature = "framework-flow",
+    not(feature = "framework-axum")
+))]
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn body_scoped_http3_reset_releases_capacity_on_same_connection() {
+    use product_os_flow::{Body, Request, Response, StatusCode};
+    use product_os_router::pathway::{
+        map_response, recover, service_fn, AdmissionPolicy, BodyConcurrencyWrapper,
+        ConcurrencyLimit, ExecutionError, PermitBody, RequestContext, WrapperStack,
+    };
+    use std::{
+        convert::Infallible,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+
+    struct Guard(ConcurrencyLimit, Arc<tokio::sync::Notify>);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            assert_eq!(self.0.available(), 0, "producer must drop before permit");
+            self.1.notify_one();
+        }
+    }
+    tokio::time::timeout(Duration::from_secs(20), async {
+        let port = port();
+        let mut server: Server = ProductOSServer::new_with_config(config(port));
+        let limit = ConcurrencyLimit::new(1, 0).unwrap();
+        let dropped = Arc::new(tokio::sync::Notify::new());
+        let calls = Arc::new(AtomicUsize::new(0));
+        let service = service_fn({
+            let limit = limit.clone();
+            let dropped = dropped.clone();
+            let calls = calls.clone();
+            move |_: Request<Body>| {
+                calls.fetch_add(1, Ordering::SeqCst);
+                let guard = Guard(limit.clone(), dropped.clone());
+                async move {
+                    let stream =
+                        futures::stream::unfold((false, guard), |(sent, guard)| async move {
+                            if sent {
+                                std::future::pending().await
+                            } else {
+                                Some((
+                                    Ok::<_, std::io::Error>(Bytes::from_static(b"first")),
+                                    (true, guard),
+                                ))
+                            }
+                        });
+                    Ok::<_, Infallible>(Response::new(Body::from_stream(stream)))
+                }
+            }
+        });
+        server
+            .get_router()
+            .add_pathway_service("/stream", service, |_: &Request<Body>| {
+                RequestContext::new()
+            });
+        server.get_router().add_get("/fast", || async { "ok" });
+        let wrapper = WrapperStack::new(
+            recover(|error: ExecutionError<Infallible>| match error {
+                ExecutionError::Inner(never) => match never {},
+                _ => Response::builder()
+                    .status(StatusCode::SERVICE_UNAVAILABLE)
+                    .body(Body::empty())
+                    .unwrap(),
+            }),
+            WrapperStack::new(
+                map_response(|response: Response<PermitBody<Body>>| response.map(Body::from_body)),
+                BodyConcurrencyWrapper::new(limit.clone(), 1, AdmissionPolicy::Reject),
+            ),
+        );
+        server
+            .get_router()
+            .add_pathway_wrapper(wrapper, |_: &Request<Body>| RequestContext::new());
+        let chain = server.tls_certificate_chain().to_vec();
+        let shutdown = server.shutdown_handle().unwrap();
+        server.start(false).await.unwrap();
+        let (_endpoint, mut sender) = h3_client(port, &chain).await;
+        let request = |path: &str| {
+            hyper::Request::get(format!("https://localhost:{port}{path}"))
+                .body(())
+                .unwrap()
+        };
+        let mut stream = sender.send_request(request("/stream")).await.unwrap();
+        stream.finish().await.unwrap();
+        assert_eq!(stream.recv_response().await.unwrap().status(), 200);
+        assert_eq!(stream.recv_data().await.unwrap().unwrap().chunk(), b"first");
+        assert_eq!(limit.available(), 0);
+        let mut rejected = sender.send_request(request("/fast")).await.unwrap();
+        rejected.finish().await.unwrap();
+        assert_eq!(rejected.recv_response().await.unwrap().status(), 503);
+        while rejected.recv_data().await.unwrap().is_some() {}
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        stream.stop_sending(h3::error::Code::H3_REQUEST_CANCELLED);
+        drop(stream);
+        tokio::time::timeout(Duration::from_secs(4), dropped.notified())
+            .await
+            .expect("stream reset must drop producer");
+        tokio::time::timeout(Duration::from_secs(4), async {
+            while limit.available() == 0 {
+                tokio::task::yield_now().await;
+            }
+        })
+        .await
+        .expect("stream reset must release permit");
+        let mut next = sender.send_request(request("/fast")).await.unwrap();
+        next.finish().await.unwrap();
+        assert_eq!(next.recv_response().await.unwrap().status(), 200);
+        assert_eq!(next.recv_data().await.unwrap().unwrap().chunk(), b"ok");
+        assert!(next.recv_data().await.unwrap().is_none());
+        shutdown.request();
+    })
+    .await
+    .expect("HTTP/3 body concurrency test timed out");
 }

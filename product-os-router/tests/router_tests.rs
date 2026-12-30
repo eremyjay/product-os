@@ -1,7 +1,7 @@
 #![cfg(feature = "legacy-api")]
 //! Unit tests for ProductOSRouter core functionality
 
-#[cfg(all(feature = "framework_axum", feature = "ws"))]
+#[cfg(all(feature = "framework-axum", feature = "ws"))]
 use product_os_router::IntoResponse;
 use product_os_router::{ProductOSRouter, StatusCode};
 
@@ -191,7 +191,7 @@ fn test_add_default_header_with_state() {
 
 // test_add_default_header_owned_deprecated removed: method was removed in a prior refactor
 
-#[cfg(all(feature = "framework_axum", feature = "ws"))]
+#[cfg(all(feature = "framework-axum", feature = "ws"))]
 #[test]
 fn test_add_ws_handler_no_state() {
     use product_os_router::WebSocketUpgrade;
@@ -205,7 +205,7 @@ fn test_add_ws_handler_no_state() {
     // Should not panic
 }
 
-#[cfg(all(feature = "framework_flow", feature = "ws", not(any())))]
+#[cfg(all(feature = "framework-flow", feature = "ws", not(any())))]
 #[test]
 fn test_add_flow_ws_handler_no_state() {
     async fn ws_handler(_socket: product_os_router::WebSocket) {}
@@ -214,14 +214,14 @@ fn test_add_flow_ws_handler_no_state() {
     router.add_ws_callback("/ws", ws_handler);
 }
 
-#[cfg(all(feature = "framework_flow", feature = "sse", not(any())))]
+#[cfg(all(feature = "framework-flow", feature = "sse", not(any())))]
 #[test]
 fn test_add_flow_sse_handler_no_state() {
-    async fn sse_handler() -> product_os_router::flow_impl::core::body::Response {
+    async fn sse_handler() -> product_os_flow::FlowResponse {
         product_os_http::Response::builder()
             .header("content-type", "text/event-stream")
             .header("cache-control", "no-cache")
-            .body(product_os_router::flow_impl::core::body::Body::from(
+            .body(product_os_flow::Body::from(
                 "data: test\n\n",
             ))
             .unwrap()
@@ -231,7 +231,7 @@ fn test_add_flow_sse_handler_no_state() {
     router.add_backend_sse_handler_no_state("/events", sse_handler);
 }
 
-#[cfg(all(feature = "framework_axum", feature = "sse"))]
+#[cfg(all(feature = "framework-axum", feature = "sse"))]
 #[test]
 fn test_add_sse_handler_no_state() {
     use axum::response::sse::{Event, Sse};
@@ -248,7 +248,7 @@ fn test_add_sse_handler_no_state() {
     // Should not panic
 }
 
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 #[test]
 fn test_add_cors_handler_no_state() {
     async fn handler() -> &'static str {
@@ -260,7 +260,7 @@ fn test_add_cors_handler_no_state() {
     // Should not panic
 }
 
-#[cfg(feature = "framework_flow")]
+#[cfg(feature = "framework-flow")]
 #[test]
 fn test_add_handlers_no_state() {
     use product_os_router::Method;

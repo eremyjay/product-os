@@ -1,0 +1,57 @@
+[package]
+name = "product-os-key-management"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.85"
+description = "Self-hosted and pluggable envelope key management for Product OS."
+readme = "README.md"
+homepage = "https://github.com/eremyjay/product-os"
+repository = "https://github.com/eremyjay/product-os"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["embedded"]
+embedded = []
+service = ["dep:axum", "dep:tokio", "dep:product-os-security", "dep:product-os-request"]
+relay = ["dep:product-os-relay", "dep:tokio"]
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"
+
+[dependencies]
+aes-gcm = "0.10"
+async-trait = "0.1"
+base64 = "0.22"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+zeroize = "1"
+axum = { version = "0.8", default-features = false, features = ["json"], optional = true }
+tokio = { version = "1", features = ["rt", "sync", "time"], optional = true }
+product-os-relay = { version = "0.0.9", optional = true }
+product-os-security = { version = "0.0.75", optional = true, default-features = false, features = ["quantum_jwt"] }
+product-os-request = { version = "0.0.66", optional = true, default-features = false, features = ["std_hyper", "webpki_roots", "json"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+
+# Compact default artifacts; full symbols remain available through the repository's
+# explicit dev-debug profile.
+[patch.crates-io]
+product-os-security = { path = "../product-os-security" }
+
+[profile.dev]
+debug = 0
+strip = "symbols"
+opt-level = "z"
+codegen-units = 1
+lto = "thin"
+panic = "abort"
+incremental = false

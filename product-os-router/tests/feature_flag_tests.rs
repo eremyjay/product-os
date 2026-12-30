@@ -1,7 +1,7 @@
 #![cfg(feature = "legacy-api")]
 //! Tests to ensure feature flags work correctly and frameworks are truly interchangeable
 
-#[cfg(all(feature = "framework_axum", not(feature = "framework_flow")))]
+#[cfg(all(feature = "framework-axum", not(feature = "framework-flow")))]
 #[test]
 fn test_only_axum_enabled() {
     // This test only runs when ONLY Axum is enabled
@@ -16,7 +16,7 @@ fn test_only_axum_enabled() {
     }
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
 #[test]
 fn test_only_flow_enabled() {
     // This test only runs when ONLY Flow is enabled

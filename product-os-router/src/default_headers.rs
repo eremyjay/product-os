@@ -13,7 +13,7 @@ use std::{
 use axum::http::{header::HeaderMap, Response};
 
 use tower_layer::Layer;
-use tower_service::Service;
+use tower_service_crate::Service;
 
 use pin_project::pin_project;
 
@@ -58,6 +58,17 @@ impl<S> Layer<S> for DefaultHeadersLayer {
     }
 }
 
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for DefaultHeadersLayer {
+    type Service = DefaultHeaders<S>;
+    fn wrap(&self, inner: S) -> Self::Service {
+        Self::Service {
+            default_headers: self.default_headers.clone(),
+            inner,
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct DefaultHeaders<S> {
     default_headers: HeaderMap,
@@ -84,6 +95,35 @@ where
         ResponseFuture {
             default_headers,
             response_future,
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S, Request, ResBody> product_os_pathway::Service<Request> for DefaultHeaders<S>
+where
+    S: product_os_pathway::Service<Request, Response = Response<ResBody>>,
+    S::Error: Into<BoxError>,
+{
+    type Response = S::Response;
+    type Error = BoxError;
+    type Future<'a>
+        = ResponseFuture<S::Future<'a>>
+    where
+        Self: 'a,
+        Request: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request: 'a,
+    {
+        ResponseFuture {
+            default_headers: self.default_headers.clone(),
+            response_future: self.inner.execute(request, context),
         }
     }
 }

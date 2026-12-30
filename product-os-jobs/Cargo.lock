@@ -242,9 +242,9 @@ dependencies = [
 
 [[package]]
 name = "ctutils"
-version = "0.4.2"
+version = "0.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e"
+checksum = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"
 dependencies = [
  "cmov",
 ]
@@ -741,9 +741,9 @@ dependencies = [
 
 [[package]]
 name = "libsqlite3-sys"
-version = "0.30.1"
+version = "0.39.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e99fb7a497b1e3339bc746195567ed8d3e24945ecd636e3619d20b9de9e9149"
+checksum = "b0e7f1cd558a82cc3af091ed13f0f03846f89851c60a10713ce5cfd484195494"
 dependencies = [
  "cc",
  "pkg-config",
@@ -960,7 +960,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-configuration"
-version = "0.0.49"
+version = "0.0.50"
 dependencies = [
  "serde",
  "serde_json",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-daemon"
-version = "0.0.9"
+version = "0.0.10"
 dependencies = [
  "product-os-log-trace",
  "serde",
@@ -980,7 +980,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-jobs"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "chrono",
  "chrono-tz",
@@ -998,7 +998,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-log-trace"
-version = "0.0.10"
+version = "0.0.11"
 dependencies = [
  "opentelemetry",
  "serde_json",
@@ -1008,7 +1008,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-security"
-version = "0.0.74"
+version = "0.0.75"
 dependencies = [
  "no-std-compat",
  "rustls",
@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-store"
-version = "0.0.50"
+version = "0.0.51"
 dependencies = [
  "bigdecimal",
  "chrono",

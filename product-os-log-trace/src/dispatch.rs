@@ -3,6 +3,20 @@
 use crate::DispatchError;
 use core::sync::atomic::{AtomicUsize, Ordering};
 
+pub(crate) fn increment_saturating(counter: &AtomicUsize) {
+    let mut value = counter.load(Ordering::Relaxed);
+    loop {
+        let next = value.saturating_add(1);
+        if next == value {
+            return;
+        }
+        match counter.compare_exchange_weak(value, next, Ordering::Relaxed, Ordering::Relaxed) {
+            Ok(_) => return,
+            Err(observed) => value = observed,
+        }
+    }
+}
+
 /// Counters for one observed handle and its subsequent clones.
 ///
 /// Counters saturate at `usize::MAX`, retain no event values, and never call a
@@ -53,9 +67,7 @@ impl DispatchCounters {
             Err(DispatchError::InvalidSchema(_)) => &self.invalid_schema,
             Err(DispatchError::HookFailed) => &self.hook_failed,
         };
-        let _ = counter.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |value| {
-            Some(value.saturating_add(1))
-        });
+        increment_saturating(counter);
     }
 }
 

@@ -5,8 +5,13 @@ use super::*;
 pub fn product_os_patchwork_default_policy(code: &str) -> Option<EventPolicy> {
     const FIELDS: &[&str] = &["operation", "duration_ms", "outcome_uncertain"];
     let (level, message) = match code {
-        "product_os.patchwork.operation.completed" | "product_os.patchwork_mcp.operation.completed" => (EventLevel::Debug, "Coordination operation returned"),
-        "product_os.patchwork.operation.failed" | "product_os.patchwork_mcp.operation.failed" => (EventLevel::Warn, "Coordination operation failed"),
+        "product_os.patchwork.operation.completed"
+        | "product_os.patchwork_mcp.operation.completed" => {
+            (EventLevel::Debug, "Coordination operation returned")
+        }
+        "product_os.patchwork.operation.failed" | "product_os.patchwork_mcp.operation.failed" => {
+            (EventLevel::Warn, "Coordination operation failed")
+        }
         _ => return None,
     };
     Some(EventPolicy::new(level, message, FIELDS))

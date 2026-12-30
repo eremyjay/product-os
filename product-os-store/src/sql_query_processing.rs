@@ -3394,7 +3394,7 @@ pub fn values_to_string(
 /// - **NULL**: The literal `NULL`
 /// - **Arrays**: PostgreSQL array literal syntax
 /// - **JSON**: PostgreSQL JSON/JSONB syntax
-/// - **Byte arrays**: PostgreSQL bytea escape syntax
+/// - **Byte arrays**: PostgreSQL bytea escape or SQLite hexadecimal blob syntax
 ///
 /// # Arguments
 ///
@@ -3444,7 +3444,11 @@ pub fn value_to_string(
             }
         }
         Value::ByteArray(bytes) => {
-            value_string.push_str("E'\\\\x");
+            if matches!(relational_type, ProductOSRelationalStorageType::Sqlite) {
+                value_string.push_str("X'");
+            } else {
+                value_string.push_str("E'\\\\x");
+            }
             for byte in bytes {
                 value_string.push_str(&format!("{:02x}", byte));
             }

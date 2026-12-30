@@ -14,15 +14,24 @@ OAuth 2.0 and OpenID Connect server with authorization code, PKCE, device code, 
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `server` | no | OAuth 2.0 / OIDC authorization server (Product OS router integration) |
+| `framework_flow` | yes | Selects the Flow framework |
+| `framework_axum` | no | Selects the Axum framework |
+| `pathway-service` | yes | Flow service execution through Pathway |
+| `tower-service` | no | Flow service execution through Tower |
 | `cimd` | no | CIMD client discovery for public clients, including safe metadata fetching and OAuth server metadata support |
 | `dcr` | no | Policy-constrained OAuth Dynamic Client Registration for public-client compatibility |
 | `all` | no | Convenience feature that enables `server` |
+
+The default feature selection uses Flow with Pathway service execution. To use
+the Tower-backed Flow service, disable defaults and select
+`server,framework_flow,tower-service`. Select `framework_axum` for Axum. The
+framework choices are mutually exclusive.
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-oauth-oidc = { version = "0.0.37", features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.40", features = ["server"] }
 ```
 
 ## Documentation
@@ -35,7 +44,7 @@ Enable the `cimd` feature on the authorization server to let public clients use
 their HTTPS Client Identifier URL as `client_id`:
 
 ```toml
-product-os-oauth-oidc = { version = "0.0.37", features = ["server", "cimd"] }
+product-os-oauth-oidc = { version = "0.0.40", features = ["server", "cimd"] }
 ```
 Configure `ProductOSOIDCServer::with_cimd_support(CimdPolicy { .. })` with the existing
 consent application, the scopes that public CIMD clients may request, the exact OAuth

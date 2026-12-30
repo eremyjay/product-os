@@ -29,30 +29,29 @@ fn observe_upgrade(request: &Request<Incoming>, trace: &LogTrace, context: &Http
     }
 }
 
-#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "ws", any(feature = "framework-axum", any())))]
 fn attach_shared_upgrade<B>(request: &mut Request<B>) {
     if let Some(upgrade) = request
         .extensions()
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter = product_os_router::shared::ExternalWebSocketUpgrade::new(
-            move |protocols, callback| {
+        let adapter =
+            product_os_router::shared::ExternalWebSocketUpgrade::new(move |protocols, callback| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| {
                         callback(product_os_router::shared::WebSocket::from_http3(socket))
                     })
                     .map(|_| product_os_router::shared::Body::empty())
-            },
-        );
+            });
         request.extensions_mut().insert(adapter);
     }
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 async fn axum_dispatch(
-    mut router: axum::Router,
+    router: axum::Router,
     mut request: Request<Incoming>,
     peer: SocketAddr,
     id: Option<ConnectionId>,
@@ -81,7 +80,7 @@ async fn axum_dispatch(
         ))
     });
     let response = crate::request_service_observation::observe_service(
-        || tower::Service::call(&mut router, request),
+        || crate::tower_dispatch::dispatch(router, request),
         trace.clone(),
         context.clone(),
     )
@@ -90,9 +89,9 @@ async fn axum_dispatch(
     crate::response_body_observation::observe_response(response, trace, context)
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
 async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
-    mut router: product_os_router::backend::ProductOSRouter<S>,
+    #[allow(unused_mut)] mut router: product_os_router::backend::ProductOSRouter<S>,
     mut request: Request<Incoming>,
     peer: SocketAddr,
     id: Option<ConnectionId>,
@@ -107,7 +106,7 @@ async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
     if connect_info {
         request
             .extensions_mut()
-            .insert(product_os_router::backend::flow_impl::extractors::context::ConnectInfo(peer));
+            .insert(product_os_router::ConnectInfo(peer));
         request
             .extensions_mut()
             .insert(product_os_router::shared::ConnectInfo(peer));
@@ -122,13 +121,13 @@ async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
         .get::<crate::http3_websocket::Upgrade>()
         .cloned()
     {
-        let adapter = product_os_router::backend::flow_impl::ws::Http3Upgrade::with_protocols(
+        let adapter = product_os_router::Http3Upgrade::with_protocols(
             move |handler, protocols| {
                 let protocols: Vec<&str> = protocols.iter().map(String::as_str).collect();
                 upgrade
                     .begin(&protocols, move |socket| async move {
                         handler(
-                            product_os_router::backend::flow_impl::ws::WebSocket::from_http3(
+                            product_os_router::WebSocket::from_http3(
                                 socket,
                             ),
                         )
@@ -151,13 +150,21 @@ async fn flow_dispatch<S: Clone + Send + Sync + 'static>(
     let request = request.map(|body| {
         crate::request_body_observation::observe_flow_body(body, trace.clone(), context.clone())
     });
-    let response = crate::request_service_observation::observe_service(
-        || tower::Service::call(&mut router, request),
+    #[cfg(feature = "pathway")]
+    let scope = crate::pathway_request_scope::RequestScope::new();
+    #[cfg(feature = "pathway")]
+    let observed = crate::request_service_observation::observe_service(
+        || product_os_router::pathway::Service::execute(&router, request, scope.context()),
         trace.clone(),
         context.clone(),
-    )
-    .await
-    .unwrap_or_else(|error| match error {});
+    );
+    #[cfg(not(feature = "pathway"))]
+    let observed = crate::request_service_observation::observe_service(
+        || crate::tower_dispatch::dispatch(router, request),
+        trace.clone(),
+        context.clone(),
+    );
+    let response = observed.await.unwrap_or_else(|error| match error {});
     crate::response_body_observation::observe_response(response, trace, context)
 }
 
@@ -201,9 +208,9 @@ where
             .clone();
         let trace = self.log_trace.clone();
         let connect_info = self.config.network.connect_info;
-        #[cfg(feature = "framework_axum")]
+        #[cfg(feature = "framework-axum")]
         let router = self.router.clone().into_axum_router();
-        #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+        #[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
         let router = self.router.clone();
         let tcp_router = router.clone();
         let dispatch_trace = trace.clone();
@@ -213,7 +220,7 @@ where
             shutdown,
             trace,
             move |listener, address, tls, advertisement, shutdown| async move {
-                #[cfg(feature = "framework_axum")]
+                #[cfg(feature = "framework-axum")]
                 return crate::https_server::serve_https_on_listener(
                     listener,
                     address,
@@ -225,7 +232,7 @@ where
                     Some(advertisement),
                 )
                 .await;
-                #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+                #[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
                 return crate::flow_https_server::serve_flow_https_on_listener(
                     listener,
                     address,
@@ -241,9 +248,9 @@ where
             move |request, peer, id| {
                 let router = router.clone();
                 let trace = dispatch_trace.clone();
-                #[cfg(feature = "framework_axum")]
+                #[cfg(feature = "framework-axum")]
                 return axum_dispatch(router, request, peer, id, connect_info, trace);
-                #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+                #[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
                 return flow_dispatch(router, request, peer, id, connect_info, trace);
             },
         );

@@ -17,4 +17,5 @@ pub mod tcp_io_registry;
 pub mod tls;
 pub mod unwind_observation;
 pub mod upgrade_observation;
+#[cfg(feature = "distributed-tracing")]
 pub use product_os_log_trace::IngressSpanOwned;

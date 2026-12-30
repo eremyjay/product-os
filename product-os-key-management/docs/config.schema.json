@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Product OS Key Management service configuration",
+  "type": "object",
+  "required": ["public_https_url", "root_secret_file", "keyring_file", "jwt"],
+  "additionalProperties": false,
+  "properties": {
+    "public_https_url": { "type": "string", "pattern": "^https://" },
+    "root_secret_file": { "type": "string", "minLength": 1 },
+    "keyring_file": { "type": "string", "minLength": 1 },
+    "jwt": {
+      "type": "object",
+      "required": ["issuer", "audience"],
+      "properties": {
+        "issuer": { "type": "string", "minLength": 1 },
+        "audience": { "type": "string", "minLength": 1 },
+        "static_jwks_file": { "type": "string" },
+        "jwks_url": { "type": "string", "pattern": "^https://" }
+      },
+      "anyOf": [{ "required": ["static_jwks_file"] }, { "required": ["jwks_url"] }],
+      "additionalProperties": false
+    },
+    "rate_limit": { "type": "object", "properties": { "requests": { "type": "integer", "minimum": 1 }, "window_seconds": { "type": "integer", "minimum": 1 } }, "additionalProperties": false },
+    "metrics_export": { "type": "string", "minLength": 1 },
+    "audit_export": { "type": "string", "minLength": 1 }
+  }
+}

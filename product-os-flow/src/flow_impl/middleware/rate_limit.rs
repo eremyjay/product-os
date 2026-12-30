@@ -7,13 +7,14 @@ use std::convert::Infallible;
 use std::future::Future;
 use std::pin::Pin;
 use std::prelude::v1::*;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::task::{Context, Poll};
 
 extern crate std as real_std;
-use real_std::time::Duration;
+use real_std::time::{Duration, Instant};
 
+#[cfg(feature = "tower-compat")]
 use tower::{Layer, Service};
 
 use super::super::core::body::{Body, Response};
@@ -38,8 +39,13 @@ impl Default for RateLimitConfig {
 }
 
 struct TokenBucket {
-    tokens: AtomicU64,
-    last_refill_ms: AtomicU64,
+    state: Mutex<BucketState>,
+    epoch: Instant,
+}
+
+struct BucketState {
+    tokens: u64,
+    last_refill_ms: u64,
 }
 
 /// Tower `Layer` that wraps a service with rate limiting.
@@ -50,29 +56,54 @@ pub struct RateLimitLayer {
 }
 
 impl RateLimitLayer {
+    /// Creates a shared limiter.
+    ///
+    /// Panics if the token counts are zero, or the refill interval is less
+    /// than one millisecond or cannot be represented in milliseconds as u64.
     pub fn new(config: RateLimitConfig) -> Self {
+        Self::new_at(config, 0)
+    }
+
+    fn new_at(config: RateLimitConfig, now_ms: u64) -> Self {
+        assert!(config.max_tokens > 0, "max_tokens must be positive");
+        assert!(config.refill_amount > 0, "refill_amount must be positive");
+        assert!(
+            config.refill_interval.as_millis() > 0
+                && config.refill_interval.as_millis() <= u64::MAX as u128,
+            "refill_interval must be at least one millisecond and fit in u64 milliseconds"
+        );
         let tokens = config.max_tokens;
         Self {
             config,
             bucket: Arc::new(TokenBucket {
-                tokens: AtomicU64::new(tokens),
-                last_refill_ms: AtomicU64::new(Self::now_ms()),
+                state: Mutex::new(BucketState {
+                    tokens,
+                    last_refill_ms: now_ms,
+                }),
+                epoch: Instant::now(),
             }),
         }
     }
-
-    fn now_ms() -> u64 {
-        real_std::time::SystemTime::now()
-            .duration_since(real_std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_millis() as u64
-    }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S> Layer<S> for RateLimitLayer {
     type Service = RateLimitService<S>;
 
     fn layer(&self, inner: S) -> Self::Service {
+        RateLimitService {
+            inner,
+            config: self.config.clone(),
+            bucket: self.bucket.clone(),
+        }
+    }
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::ServiceWrapper<S> for RateLimitLayer {
+    type Service = RateLimitService<S>;
+
+    fn wrap(&self, inner: S) -> Self::Service {
         RateLimitService {
             inner,
             config: self.config.clone(),
@@ -90,74 +121,104 @@ pub struct RateLimitService<S> {
 }
 
 impl<S> RateLimitService<S> {
-    fn try_acquire(&self) -> bool {
-        let now = RateLimitLayer::now_ms();
-        let last = self.bucket.last_refill_ms.load(Ordering::Relaxed);
-        let interval_ms = self.config.refill_interval.as_millis() as u64;
+    fn try_acquire(&self) -> Result<(), u64> {
+        let now = self
+            .bucket
+            .epoch
+            .elapsed()
+            .as_millis()
+            .min(u64::MAX as u128) as u64;
+        self.acquire_at(now)
+    }
 
-        if interval_ms > 0 {
-            let elapsed = now.saturating_sub(last);
-            let refills = elapsed / interval_ms;
-            if refills > 0 {
-                let claimed = self.bucket.last_refill_ms.compare_exchange(
-                    last,
-                    last.saturating_add(refills.saturating_mul(interval_ms)),
-                    Ordering::AcqRel,
-                    Ordering::Relaxed,
-                );
-                if claimed.is_ok() {
-                    let add = refills.saturating_mul(self.config.refill_amount);
-                    let mut current = self.bucket.tokens.load(Ordering::Relaxed);
-                    loop {
-                        let new = current.saturating_add(add).min(self.config.max_tokens);
-                        match self.bucket.tokens.compare_exchange_weak(
-                            current,
-                            new,
-                            Ordering::AcqRel,
-                            Ordering::Relaxed,
-                        ) {
-                            Ok(_) => break,
-                            Err(c) => current = c,
-                        }
-                    }
-                }
-            }
+    fn acquire_at(&self, now: u64) -> Result<(), u64> {
+        let mut state = self.bucket.state.lock().unwrap_or_else(|e| e.into_inner());
+        let interval = self.config.refill_interval.as_millis() as u64;
+        let elapsed = now.saturating_sub(state.last_refill_ms);
+        let refills = elapsed / interval;
+        if refills > 0 {
+            state.last_refill_ms = state
+                .last_refill_ms
+                .saturating_add(refills.saturating_mul(interval));
+            state.tokens = state
+                .tokens
+                .saturating_add(refills.saturating_mul(self.config.refill_amount))
+                .min(self.config.max_tokens);
         }
+        if state.tokens > 0 {
+            state.tokens -= 1;
+            Ok(())
+        } else {
+            let remaining = interval.saturating_sub(now.saturating_sub(state.last_refill_ms));
+            Err(remaining.saturating_add(999) / 1000)
+        }
+    }
 
-        let mut current = self.bucket.tokens.load(Ordering::Relaxed);
-        loop {
-            if current == 0 {
-                return false;
-            }
-            match self.bucket.tokens.compare_exchange_weak(
-                current,
-                current - 1,
-                Ordering::AcqRel,
-                Ordering::Relaxed,
-            ) {
-                Ok(_) => return true,
-                Err(c) => current = c,
-            }
-        }
+    #[cfg(all(test, feature = "tower-compat"))]
+    fn try_acquire_at(&self, now: u64) -> bool {
+        self.acquire_at(now).is_ok()
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "tower-compat"))]
 mod tests {
     use super::*;
 
     #[test]
-    fn concurrent_requests_claim_each_refill_once() {
+    fn response_reports_configured_retry_delay() {
+        use tower::ServiceExt;
         let layer = RateLimitLayer::new(RateLimitConfig {
-            max_tokens: 100,
-            refill_amount: 10,
-            refill_interval: Duration::from_secs(60),
+            max_tokens: 1,
+            refill_amount: 1,
+            refill_interval: Duration::from_secs(10),
         });
-        layer.bucket.tokens.store(0, Ordering::Relaxed);
-        layer.bucket.last_refill_ms.store(
-            RateLimitLayer::now_ms().saturating_sub(60_000),
-            Ordering::Relaxed,
+        let service = layer.layer(tower::service_fn(|_: Request<Body>| async {
+            Ok::<_, Infallible>(Response::new(Body::empty()))
+        }));
+        futures::executor::block_on(async {
+            assert_eq!(
+                service
+                    .clone()
+                    .oneshot(Request::new(Body::empty()))
+                    .await
+                    .unwrap()
+                    .status(),
+                StatusCode::OK
+            );
+            let rejected = service.oneshot(Request::new(Body::empty())).await.unwrap();
+            assert_eq!(rejected.status(), StatusCode::TOO_MANY_REQUESTS);
+            assert_eq!(rejected.headers()["retry-after"], "10");
+        });
+    }
+
+    #[test]
+    fn reports_time_until_refill_and_recovers() {
+        let layer = RateLimitLayer::new_at(
+            RateLimitConfig {
+                max_tokens: 1,
+                refill_amount: 1,
+                refill_interval: Duration::from_millis(2500),
+            },
+            0,
         );
+        let service = layer.layer(());
+        assert_eq!(service.acquire_at(0), Ok(()));
+        assert_eq!(service.acquire_at(1), Err(3));
+        assert_eq!(service.acquire_at(1500), Err(1));
+        assert_eq!(service.acquire_at(2500), Ok(()));
+    }
+
+    #[test]
+    fn concurrent_requests_claim_each_refill_once() {
+        let layer = RateLimitLayer::new_at(
+            RateLimitConfig {
+                max_tokens: 100,
+                refill_amount: 10,
+                refill_interval: Duration::from_secs(60),
+            },
+            0,
+        );
+        layer.bucket.state.lock().unwrap().tokens = 0;
         let service = layer.layer(());
         let barrier = real_std::sync::Barrier::new(16);
         let acquired = real_std::thread::scope(|scope| {
@@ -165,7 +226,7 @@ mod tests {
                 .map(|_| {
                     scope.spawn(|| {
                         barrier.wait();
-                        service.try_acquire()
+                        service.try_acquire_at(60_000)
                     })
                 })
                 .collect();
@@ -176,36 +237,99 @@ mod tests {
                 .count()
         });
         assert_eq!(
-            acquired as u64 + layer.bucket.tokens.load(Ordering::Relaxed),
+            acquired as u64 + layer.bucket.state.lock().unwrap().tokens,
             10
         );
     }
 }
 
+#[pin_project::pin_project(project = RateLimitFutureProj)]
+pub enum RateLimitFuture<F> {
+    Inner {
+        #[pin]
+        future: F,
+    },
+    Rejected {
+        response: Option<Response>,
+    },
+}
+
+impl<F> Future for RateLimitFuture<F>
+where
+    F: Future<Output = Result<Response, Infallible>>,
+{
+    type Output = Result<Response, Infallible>;
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        match self.project() {
+            RateLimitFutureProj::Inner { future } => future.poll(cx),
+            RateLimitFutureProj::Rejected { response } => {
+                Poll::Ready(Ok(response.take().expect("future polled after completion")))
+            }
+        }
+    }
+}
+
+#[cfg(feature = "tower-compat")]
 impl<S> Service<Request<Body>> for RateLimitService<S>
 where
-    S: Service<Request<Body>, Response = Response, Error = Infallible> + Clone + Send + 'static,
-    S::Future: Send,
+    S: Service<Request<Body>, Response = Response, Error = Infallible>,
 {
     type Response = Response;
     type Error = Infallible;
-    type Future = Pin<Box<dyn Future<Output = Result<Response, Infallible>> + Send>>;
+    type Future = RateLimitFuture<S::Future>;
 
     fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
         self.inner.poll_ready(cx)
     }
 
     fn call(&mut self, req: Request<Body>) -> Self::Future {
-        if !self.try_acquire() {
-            return Box::pin(async move {
-                Ok(product_os_http::Response::builder()
-                    .status(StatusCode::TOO_MANY_REQUESTS)
-                    .header("Retry-After", "1")
-                    .body(Body::from("Rate limit exceeded"))
-                    .unwrap())
-            });
+        match self.try_acquire() {
+            Ok(()) => RateLimitFuture::Inner {
+                future: self.inner.call(req),
+            },
+            Err(seconds) => RateLimitFuture::Rejected {
+                response: Some(rejected_response(seconds)),
+            },
         }
-        let fut = self.inner.call(req);
-        Box::pin(async move { fut.await })
+    }
+}
+
+fn rejected_response(seconds: u64) -> Response {
+    product_os_http::Response::builder()
+        .status(StatusCode::TOO_MANY_REQUESTS)
+        .header("Retry-After", seconds.max(1).to_string())
+        .body(Body::from("Rate limit exceeded"))
+        .unwrap()
+}
+
+#[cfg(feature = "pathway")]
+impl<S> product_os_pathway::Service<Request<Body>> for RateLimitService<S>
+where
+    S: product_os_pathway::Service<Request<Body>, Response = Response, Error = Infallible>,
+{
+    type Response = Response;
+    type Error = Infallible;
+    type Future<'a>
+        = RateLimitFuture<S::Future<'a>>
+    where
+        Self: 'a,
+        Request<Body>: 'a;
+
+    fn execute<'a>(
+        &'a self,
+        request: Request<Body>,
+        context: &'a product_os_pathway::RequestContext,
+    ) -> Self::Future<'a>
+    where
+        Request<Body>: 'a,
+    {
+        match self.try_acquire() {
+            Ok(()) => RateLimitFuture::Inner {
+                future: self.inner.execute(request, context),
+            },
+            Err(seconds) => RateLimitFuture::Rejected {
+                response: Some(rejected_response(seconds)),
+            },
+        }
     }
 }

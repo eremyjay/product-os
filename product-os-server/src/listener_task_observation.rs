@@ -2,19 +2,24 @@ pub use crate::server_core::listener_task_observation::*;
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "framework-axum")]
     extern crate std as real_std;
+    #[cfg(feature = "framework-axum")]
     use super::*;
-    use product_os_log_trace::{EmitError, Event, EventHook, FieldValue, Identifier, LogTrace};
+    #[cfg(feature = "framework-axum")]
+    use product_os_log_trace::{EmitError, Event, EventHook, FieldValue, LogTrace};
+    #[cfg(feature = "framework-axum")]
     use real_std::boxed::Box;
+    #[cfg(feature = "framework-axum")]
     use real_std::sync::{
         atomic::{AtomicU64, Ordering},
         Arc, Mutex,
     };
-    #[allow(unused_imports)]
+    #[cfg(feature = "framework-axum")]
     use real_std::time::Duration;
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     struct Capture(Mutex<real_std::vec::Vec<(real_std::string::String, u64)>>);
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     impl EventHook for Capture {
         fn emit(&self, event: &Event<'_>) -> Result<(), EmitError> {
             event.validate().unwrap();
@@ -36,7 +41,7 @@ mod tests {
             Ok(())
         }
     }
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn controlled_http_shutdown_drains_in_flight_request() {
@@ -172,7 +177,7 @@ mod tests {
         assert_eq!(capture.drained.load(Ordering::Relaxed), 2);
     }
 
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn product_os_server_forwards_shutdown_to_listener() {
@@ -211,7 +216,7 @@ mod tests {
             .unwrap();
     }
 
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn redirect_listener_starts_without_blocking_and_drains() {
@@ -264,7 +269,7 @@ mod tests {
             .unwrap();
     }
 
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn controlled_http_shutdown_aborts_a_stalled_request_at_deadline() {
@@ -374,7 +379,7 @@ mod tests {
             .unwrap();
     }
 
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn listener_cancellation_reports_live_connection_without_claiming_drain() {
@@ -475,7 +480,7 @@ mod tests {
         );
     }
 
-    #[cfg(all(feature = "framework_axum", feature = "tls"))]
+    #[cfg(all(feature = "framework-axum", feature = "tls"))]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn invalid_tls_handshake_reports_connection_and_task_outcome() {

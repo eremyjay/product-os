@@ -4,7 +4,9 @@ use product_os_router::{shared::Path, ProductOSRouter};
 use product_os_server::ServerShutdown;
 use std::{
     alloc::{GlobalAlloc, Layout, System},
+    io::Write,
     sync::atomic::{AtomicUsize, Ordering::Relaxed},
+    sync::Arc,
     time::{Duration, Instant},
 };
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
@@ -33,6 +35,9 @@ async fn parameter(Path(id): Path<u64>) -> String {
     id.to_string()
 }
 
+const DRAIN_CLIENTS: usize = 8;
+const DRAIN_WORK: Duration = Duration::from_millis(25);
+
 async fn request(stream: &mut BufReader<TcpStream>, path: &str) {
     let request = format!("GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n");
     stream
@@ -41,6 +46,8 @@ async fn request(stream: &mut BufReader<TcpStream>, path: &str) {
         .await
         .unwrap();
     let mut line = String::new();
+    assert!(stream.read_line(&mut line).await.unwrap() > 0);
+    assert!(line.starts_with("HTTP/1.1 200"), "{line}");
     let mut length = None;
     loop {
         line.clear();
@@ -56,6 +63,13 @@ async fn request(stream: &mut BufReader<TcpStream>, path: &str) {
     }
     let mut body = vec![0; length.expect("profile responses need content-length")];
     stream.read_exact(&mut body).await.unwrap();
+    let expected = match path {
+        "/static" => b"hello".as_slice(),
+        "/items/42" => b"42".as_slice(),
+        "/drain" => b"drained".as_slice(),
+        _ => panic!("unexpected profile path {path}"),
+    };
+    assert_eq!(body, expected);
 }
 
 fn main() {
@@ -75,12 +89,32 @@ fn main() {
         router.add_default_header("x-version", "1");
         router.add_get("/static", || async { "hello" });
         router.add_get("/items/:id", parameter);
+        let drain_started = Arc::new(AtomicUsize::new(0));
+        let drain_signal = Arc::new(tokio::sync::Notify::new());
+        router.add_get("/drain", {
+            let drain_started = drain_started.clone();
+            let drain_signal = drain_signal.clone();
+            move || {
+                let drain_started = drain_started.clone();
+                let drain_signal = drain_signal.clone();
+                async move {
+                    if drain_started.fetch_add(1, Relaxed) + 1 == DRAIN_CLIENTS {
+                        drain_signal.notify_one();
+                    }
+                    tokio::time::sleep(DRAIN_WORK).await;
+                    "drained"
+                }
+            }
+        });
         let shutdown = ServerShutdown::new(Duration::from_secs(5));
-        #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+        #[cfg(all(
+            feature = "framework-flow",
+            not(feature = "framework-axum")
+        ))]
         let server = tokio::spawn(product_os_server::create_flow_http_service_with_shutdown(
             address, match router { ProductOSRouter::Flow(router) => router }, false, LogTrace::noop(), Some(shutdown.clone()),
         ));
-        #[cfg(feature = "framework_axum")]
+        #[cfg(feature = "framework-axum")]
         let server = tokio::spawn(product_os_server::create_http_tokio_service_with_shutdown(
             address, router.into_axum_router(), false, LogTrace::noop(), Some(shutdown.clone()),
         ));
@@ -95,7 +129,17 @@ fn main() {
         drop(connected.expect("server did not start"));
         let iterations = std::env::var("BENCH_ITERATIONS")
             .ok().and_then(|v| v.parse::<usize>().ok()).filter(|n| *n > 0).unwrap_or(10_000);
-        println!("workload,concurrency,requests_per_second,p95_us,p99_us,process_allocations_per_request");
+        let duration = std::env::var("BENCH_DURATION_SECS")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .filter(|seconds| *seconds > 0)
+            .map(Duration::from_secs);
+        let mut raw = std::env::var_os("BENCH_RAW_OUTPUT").map(|path| {
+            let mut file = std::fs::File::create(path).expect("create raw latency output");
+            writeln!(file, "workload,concurrency,sample,latency_us").unwrap();
+            file
+        });
+        println!("workload,concurrency,requests,elapsed_s,requests_per_second,p95_us,p99_us,process_allocations_per_request");
         for (label, path) in [("static", "/static"), ("parameter", "/items/42")] {
             for concurrency in [1usize, 8] {
                 let mut streams = Vec::new();
@@ -112,8 +156,10 @@ fn main() {
                 let mut tasks = Vec::new();
                 for mut stream in streams {
                     tasks.push(tokio::spawn(async move {
-                        let mut times = Vec::with_capacity(iterations);
-                        for _ in 0..iterations {
+                        let mut times = Vec::new();
+                        while duration.is_some_and(|duration| start.elapsed() < duration)
+                            || (duration.is_none() && times.len() < iterations)
+                        {
                             let start = Instant::now();
                             request(&mut stream, path).await;
                             times.push(start.elapsed().as_micros());
@@ -129,12 +175,35 @@ fn main() {
                 let allocations = ALLOCATIONS.load(Relaxed) - initial_allocations;
                 times.sort_unstable();
                 let count = times.len();
-                println!("{label},{concurrency},{:.0},{},{},{:.2}",
+                println!("{label},{concurrency},{count},{elapsed:.6},{:.0},{},{},{:.2}",
                     count as f64 / elapsed, times[(count - 1) * 95 / 100],
                     times[(count - 1) * 99 / 100], allocations as f64 / count as f64);
+                if let Some(raw) = &mut raw {
+                    for (sample, latency_us) in times.iter().enumerate() {
+                        writeln!(raw, "{label},{concurrency},{sample},{latency_us}").unwrap();
+                    }
+                }
             }
         }
+        let mut draining = Vec::with_capacity(DRAIN_CLIENTS);
+        for _ in 0..DRAIN_CLIENTS {
+            let mut stream = BufReader::new(TcpStream::connect(address).await.unwrap());
+            draining.push(tokio::spawn(async move {
+                request(&mut stream, "/drain").await;
+            }));
+        }
+        tokio::time::timeout(Duration::from_secs(5), drain_signal.notified())
+            .await
+            .expect("all drain handlers should start before shutdown");
+        let drain_start = Instant::now();
         shutdown.request();
+        for request in draining {
+            request.await.unwrap();
+        }
         server.await.unwrap().unwrap();
+        eprintln!(
+            "shutdown_drain,active_at_request={DRAIN_CLIENTS},completed={DRAIN_CLIENTS},elapsed_us={}",
+            drain_start.elapsed().as_micros()
+        );
     });
 }

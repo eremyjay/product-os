@@ -118,10 +118,50 @@ pub struct SmtpEmailProvider {
 
 impl SmtpEmailProvider {
     pub fn new(config: SmtpEmailConfig) -> Result<Self, MessagingError> {
-        if config.host.trim().is_empty() || config.port == 0 {
+        if !product_os_security::install_quantum_tls_provider() {
             return Err(MessagingError::Configuration);
         }
-        if !product_os_security::install_quantum_tls_provider() {
+        Self::build(config)
+    }
+
+    /// Use classical TLS for SMTP servers with public CA certificates.
+    ///
+    /// Lettre obtains its rustls provider from the process default. Call this
+    /// before installing another provider; certificate and hostname validation
+    /// remain enabled. The explicit opt-in applies to the whole process.
+    pub fn from_env_classical_tls() -> Result<Self, MessagingError> {
+        let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+        provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+        let installed = match rustls::crypto::CryptoProvider::get_default() {
+            Some(current) => {
+                current.kx_groups.len() == 1
+                    && current.kx_groups[0].name() == rustls::NamedGroup::X25519
+                    && current
+                        .signature_verification_algorithms
+                        .mapping
+                        .iter()
+                        .any(|(scheme, _)| {
+                            *scheme == rustls::SignatureScheme::ECDSA_NISTP256_SHA256
+                        })
+            }
+            None => provider.install_default().is_ok(),
+        };
+        if !installed {
+            return Err(MessagingError::Configuration);
+        }
+        Self::build(SmtpEmailConfig::from_env()?)
+    }
+
+    /// Verify TLS and SMTP authentication without sending a message.
+    pub async fn check_connection(&self) -> Result<bool, MessagingError> {
+        self.mailer
+            .test_connection()
+            .await
+            .map_err(|_| MessagingError::DeliveryFailed)
+    }
+
+    fn build(config: SmtpEmailConfig) -> Result<Self, MessagingError> {
+        if config.host.trim().is_empty() || config.port == 0 {
             return Err(MessagingError::Configuration);
         }
         let from = Mailbox::new(

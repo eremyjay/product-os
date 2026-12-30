@@ -1,6 +1,6 @@
 [package]
 name = "product-os-router"
-version = "0.1.3"
+version = "0.1.5"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # product-os-request 0.0.66 declares Rust 1.88.
@@ -29,7 +29,8 @@ resolver = "2"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-product-os-flow = { version = "0.0.7", default-features = false, optional = true }
+product-os-pathway = { version = "0.0.1", path = "../product-os-pathway", optional = true }
+product-os-flow = { version = "0.0.9", default-features = false, optional = true, path = "../product-os-flow" }
 no-std-compat = { version = "0.4.1", features = [ "alloc" ], optional = false }
 
 # Core dependencies
@@ -52,14 +53,14 @@ pin-project = { version = "1.1.8", features = [], default-features = false, opti
 
 tower = { version = "0.5.2", features = [], default-features = false, optional = true }
 tower-http = { version = "0.6.2", features = [], default-features = false, optional = true }
-tower-service = { version = "0.3.3", features = [], default-features = false, optional = true }
+tower-service-crate = { package = "tower-service", version = "0.3.3", features = [], default-features = false, optional = true }
 tower-layer = { version = "0.3.3", features = [], default-features = false, optional = true }
 
-product-os-request = { version = "0.0.68", features = [], default-features = false }
-product-os-http = { version = "0.0.13", features = [], default-features = false }
-product-os-http-body = { version = "0.0.28", features = [], default-features = false }
-product-os-log-trace = { version = "0.0.10", default-features = false }
-product-os-io-uring = { version = "0.0.11", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true }
+product-os-request = { version = "0.0.69", features = [], default-features = false, path = "../product-os-request" }
+product-os-http = { version = "0.0.14", features = [], default-features = false, path = "../product-os-http" }
+product-os-http-body = { version = "0.0.29", features = [], default-features = false, path = "../product-os-http-body" }
+product-os-log-trace = { version = "0.0.11", default-features = false, path = "../product-os-log-trace" }
+product-os-io-uring = { version = "0.0.12", default-features = false, features = ["rt", "net", "portable", "affinity", "advanced", "bridge_tokio"], optional = true, path = "../product-os-io-uring" }
 
 # Flow framework dependencies (all optional)
 smallvec = { version = "1.13", optional = true }
@@ -69,7 +70,7 @@ validator = { version = "0.20", optional = true }
 prometheus = { version = "0.14", optional = true }
 memchr = { version = "2.7", optional = true }
 flate2 = { version = "1.0", optional = true }
-zstd = { version = "0.13", optional = true }
+zstd = { version = "0.13.4", optional = true }
 brotli = { version = "6.0", optional = true }
 core_affinity = { version = "0.8", optional = true }
 serde_json = { version = "1.0", features = ["alloc"], default-features = false, optional = true }
@@ -86,30 +87,28 @@ hyper-tungstenite = { version = "0.15", default-features = false, optional = tru
 futures-sink = { version = "0.3", default-features = false, optional = true }
 
 
-[patch.crates-io]
-product-os-flow = { path = "../product-os-flow" }
-product-os-log-trace = { path = "../product-os-log-trace" }
-product-os-request = { version = "0.0.68", path = "../product-os-request" }
-product-os-http = { path = "../product-os-http" }
-product-os-http-body = { path = "../product-os-http-body" }
-product-os-io-uring = { version = "0.0.11", path = "../product-os-io-uring" }
-
-
 [features]
+pathway = ["dep:product-os-pathway", "product-os-flow?/pathway"]
+pathway-http-body = ["pathway", "product-os-pathway/http-body", "product-os-flow?/pathway-http-body"]
+pathway-middleware = ["dep:product-os-pathway", "product-os-pathway/middleware"]
+tower-compat = ["dep:tower", "tower/util", "tower/make", "dep:tower-service-crate", "dep:tower-layer", "product-os-flow?/tower-compat"]
 distributed-tracing = ["product-os-flow?/distributed-tracing", "std", "product-os-log-trace/opentelemetry", "product-os-http-body/box_body"]
-default = ["framework_flow", "std"]
-all = ["default", "ws", "sse", "cors"]
+default = ["framework-flow", "pathway-service", "std"]
+all = ["default", "ws", "sse", "cors", "csrf"]
 std = []
 backend-adapter = []
-legacy-api = ["backend-adapter"]
+legacy-api = ["backend-adapter", "tower-compat"]
 core = ["product-os-request/method_std", "product-os-request/response_std",
     "product-os-http/std", "product-os-http-body/std",
-    "tower", "tower/util", "tower/make", "tower-service", "tower-layer", "futures-util",
+    "futures-util",
     "pin-project", "product-os-http-body/box_body", "serde", "serde/std", "serde_json", "serde_json/std", "serde_urlencoded"]
 
 # Framework selection (mutually exclusive at compile time)
-framework_axum = ["axum", "std", "core", "product-os-http-body/axum"]
-framework_flow = [
+framework-axum = ["axum", "std", "core", "tower-compat", "product-os-http-body/axum"]
+framework-flow = ["flow-core"]
+pathway-service = ["pathway"]
+tower-service = ["tower-compat"]
+flow-core = [
     "dep:product-os-flow", "product-os-flow/std", "product-os-flow/simd-json",
     "core",
     "std",
@@ -131,12 +130,14 @@ flow_compiled_routes = ["product-os-flow?/compiled-routes"]
 flow_borrowed_captures = ["product-os-flow?/borrowed-captures"]
 health_concurrent = ["tokio/time", "product-os-flow?/health-concurrent"]
 
-# Axum compatibility bridge for Flow (enables MethodRouter, CsrfLayer, CompressionLayer, etc.)
+# Tower compatibility features expose Tower MethodRouter and HTTP layer integrations.
 
 
-# Performance server features (compose with framework_flow)
-flow_perf_native = ["product-os-flow?/perf-native", "socket2", "core_affinity", "num_cpus", "hyper", "hyper-util", "tokio", "product-os-io-uring"]
-flow_perf_portable = ["product-os-flow?/perf-portable", "num_cpus", "hyper", "hyper-util", "tokio", "socket2", "core_affinity", "product-os-io-uring"]
+# Performance server features (compose with framework-flow)
+perf-native = ["product-os-flow?/perf-native", "socket2", "core_affinity", "num_cpus", "hyper", "hyper-util", "tokio", "product-os-io-uring"]
+perf-portable = ["product-os-flow?/perf-portable", "num_cpus", "hyper", "hyper-util", "tokio", "socket2", "core_affinity", "product-os-io-uring"]
+tower-perf-native = ["product-os-flow?/tower-perf-native", "socket2", "core_affinity", "num_cpus", "hyper", "hyper-util", "tokio", "product-os-io-uring"]
+tower-perf-portable = ["product-os-flow?/tower-perf-portable", "num_cpus", "hyper", "hyper-util", "tokio", "socket2", "core_affinity", "product-os-io-uring"]
 
 # Legacy features (work with both)
 ws = ["product-os-flow?/ws", "tokio-tungstenite", "hyper-tungstenite", "futures-core", "futures-sink", "tokio/io-util"]
@@ -145,13 +146,16 @@ extract_headers = ["product-os-flow?/extract_headers", "dep:headers"]
 extract_headers_axum = ["extract_headers", "dep:axum-extra"]
 form = ["product-os-flow?/form", "core"]
 validation = ["product-os-flow?/validation", "dep:validator"]
-cors = ["product-os-flow?/cors", "tower-http/cors"]
-compression = ["product-os-flow?/compression", "tower-http/compression-full", "product-os-http-body/box_body"]
+cors = ["framework-flow", "pathway-service", "product-os-flow/cors"]
+tower-cors = ["tower-compat", "product-os-flow?/tower-cors", "tower-http/cors"]
+compression = ["framework-flow", "pathway-service", "product-os-flow/compression"]
+tower-compression = ["tower-compat", "product-os-flow?/tower-compression", "tower-http/compression-full", "product-os-http-body/box_body"]
 multipart = ["product-os-flow?/multipart", "dep:multer", "product-os-http-body/stream"]
-csrf = ["product-os-flow?/csrf", "dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64", "core"]
-debug = ["framework_axum", "axum-macros"] # Legacy Axum-only debug_handler macro
+csrf = ["framework-flow", "pathway-service", "product-os-flow/csrf", "core"]
+tower-csrf = ["tower-compat", "product-os-flow?/tower-csrf", "dep:cookie", "dep:hmac", "dep:sha2", "dep:rand", "dep:base64", "core"]
+debug = ["framework-axum", "axum-macros"] # Legacy Axum-only debug_handler macro
 tracing = [] # deprecated compatibility flag; router events use product-os-log-trace
-middleware = ["product-os-http/std", "futures-util", "async-trait", "product-os-request/method_std", "product-os-request/response_std", "product-os-http-body/std"]
+tower-middleware = ["pathway-middleware", "tower-compat", "product-os-http/std", "futures-util", "async-trait", "product-os-request/method_std", "product-os-request/response_std", "product-os-http-body/std"]
 prometheus = ["product-os-flow?/prometheus", "core", "std", "dep:prometheus"]
 
 [dev-dependencies]
@@ -160,7 +164,7 @@ opentelemetry_sdk = { version = "0.32.1", default-features = false, features = [
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["registry"] }
 tracing-opentelemetry = { version = "0.33", default-features = false }
-product-os-log-trace = { version = "0.0.10", features = ["tracing"] }
+product-os-log-trace = { version = "0.0.11", features = ["tracing"], path = "../product-os-log-trace" }
 tokio = { version = "1.0", features = ["full"] }
 hyper = { version = "1.5.2", features = ["client", "http1"] }
 tower = { version = "0.5.2", features = ["util"] }
@@ -171,6 +175,41 @@ criterion = { version = "0.5", features = ["html_reports"] }
 
 
 [workspace]
+
+[[test]]
+name = "pathway_facade"
+path = "tests/pathway_facade.rs"
+required-features = ["framework-flow", "pathway-service"]
+
+[[test]]
+name = "tower_service_contract"
+path = "tests/tower_service_contract.rs"
+required-features = ["framework-flow", "tower-service"]
+
+[[example]]
+name = "basic_server"
+path = "examples/basic_server.rs"
+required-features = ["framework-flow", "pathway-service"]
+
+[[example]]
+name = "error_handling"
+path = "examples/error_handling.rs"
+required-features = ["framework-flow", "pathway-service"]
+
+[[example]]
+name = "middleware_demo"
+path = "examples/middleware_demo.rs"
+required-features = ["framework-flow", "pathway-service"]
+
+[[example]]
+name = "parameters"
+path = "examples/parameters.rs"
+required-features = ["framework-flow", "pathway-service"]
+
+[[example]]
+name = "stateful_server"
+path = "examples/stateful_server.rs"
+required-features = ["framework-flow", "pathway-service"]
 
 
 # Compact default artifacts; full symbols remain available through the repository's
@@ -196,5 +235,4 @@ harness = false
 [[bench]]
 name = "middleware_profile"
 harness = false
-required-features = ["framework_flow"]
-
+required-features = ["framework-flow", "tower-service"]

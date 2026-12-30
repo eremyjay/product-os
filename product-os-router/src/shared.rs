@@ -12,6 +12,7 @@ use std::string::ToString;
 use std::{boxed::Box, string::String, vec::Vec};
 use std::{convert::Infallible, future::Future, pin::Pin};
 
+#[cfg(feature = "tower-compat")]
 pub use tower::util::MapRequestLayer;
 
 #[cfg(feature = "std")]
@@ -30,6 +31,7 @@ pub type Request = product_os_http::Request<Body>;
 pub type Response = product_os_http::Response<Body>;
 
 /// Insert a clone of a value into every request's extensions.
+#[cfg(feature = "tower-compat")]
 pub fn extension_layer<T>(
     value: T,
 ) -> tower::util::MapRequestLayer<impl Fn(Request) -> Request + Clone>
@@ -437,62 +439,62 @@ handler!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14 ; T15);
 handler!(T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12, T13, T14, T15 ; T16);
 
 // Backend adapters keep the public middleware contract on the same HTTP types.
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(all(feature = "framework-axum", feature = "tower-compat"))]
 type NativeBody = axum::body::Body;
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "framework-flow",
+    feature = "tower-compat",
+    not(feature = "framework-axum"),
 ))]
 type NativeBody = Body;
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(all(feature = "framework-axum", feature = "tower-compat"))]
 fn into_native_request(request: Request) -> product_os_http::Request<NativeBody> {
     request.map(NativeBody::new)
 }
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "framework-flow",
+    feature = "tower-compat",
+    not(feature = "framework-axum"),
 ))]
 fn into_native_request(request: Request) -> product_os_http::Request<NativeBody> {
     request
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(all(feature = "framework-axum", feature = "tower-compat"))]
 fn from_native_request(request: product_os_http::Request<NativeBody>) -> Request {
     request.map(Body::from_send_body)
 }
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "framework-flow",
+    feature = "tower-compat",
+    not(feature = "framework-axum"),
 ))]
 fn from_native_request(request: product_os_http::Request<NativeBody>) -> Request {
     request
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(all(feature = "framework-axum", feature = "tower-compat"))]
 fn into_native_response(response: Response) -> product_os_http::Response<NativeBody> {
     response.map(NativeBody::new)
 }
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "framework-flow",
+    feature = "tower-compat",
+    not(feature = "framework-axum"),
 ))]
 fn into_native_response(response: Response) -> product_os_http::Response<NativeBody> {
     response
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(all(feature = "framework-axum", feature = "tower-compat"))]
 fn from_native_response(response: product_os_http::Response<NativeBody>) -> Response {
     response.map(Body::from_send_body)
 }
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
-    not(any())
+    feature = "framework-flow",
+    feature = "tower-compat",
+    not(feature = "framework-axum"),
 ))]
 fn from_native_response(response: product_os_http::Response<NativeBody>) -> Response {
     response
@@ -501,8 +503,10 @@ fn from_native_response(response: product_os_http::Response<NativeBody>) -> Resp
 /// A backend service exposed to a portable Tower layer.
 #[doc(hidden)]
 #[derive(Clone)]
+#[cfg(feature = "tower-compat")]
 pub struct NativeService<N>(N);
 
+#[cfg(feature = "tower-compat")]
 impl<N> tower::Service<Request> for NativeService<N>
 where
     N: tower::Service<
@@ -532,8 +536,10 @@ where
 /// Adapter for a Tower layer using portable requests and responses.
 #[doc(hidden)]
 #[derive(Clone)]
+#[cfg(feature = "tower-compat")]
 pub struct NativeLayer<L>(L);
 
+#[cfg(feature = "tower-compat")]
 impl<L> NativeLayer<L> {
     pub(crate) fn new(layer: L) -> Self {
         Self(layer)
@@ -542,8 +548,10 @@ impl<L> NativeLayer<L> {
 
 #[doc(hidden)]
 #[derive(Clone)]
+#[cfg(feature = "tower-compat")]
 pub struct NativeMiddleware<S>(S);
 
+#[cfg(feature = "tower-compat")]
 impl<L, N> tower::Layer<N> for NativeLayer<L>
 where
     L: tower::Layer<NativeService<N>>,
@@ -554,6 +562,7 @@ where
     }
 }
 
+#[cfg(feature = "tower-compat")]
 impl<S> tower::Service<product_os_http::Request<NativeBody>> for NativeMiddleware<S>
 where
     S: tower::Service<Request, Response = Response, Error = Infallible>,
@@ -583,7 +592,7 @@ struct PathParameters {
     percent_encoded: bool,
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub(crate) async fn with_axum_path<S: Send + Sync>(
     request: axum::extract::Request,
     state: &S,
@@ -622,7 +631,7 @@ impl<S: Sync, T: serde::de::DeserializeOwned> FromRequestParts<S> for Path<T> {
         parts: &mut product_os_http::request::Parts,
         _: &S,
     ) -> Result<Self, Self::Rejection> {
-        #[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+        #[cfg(all(feature = "framework-flow", not(feature = "framework-axum")))]
         let fallback = if let Some(params) = parts
             .extensions
             .get::<crate::flow_impl::router::PathParams>()
@@ -637,7 +646,7 @@ impl<S: Sync, T: serde::de::DeserializeOwned> FromRequestParts<S> for Path<T> {
         } else {
             None
         };
-        #[cfg(not(all(feature = "framework_flow", not(feature = "framework_axum"))))]
+        #[cfg(not(all(feature = "framework-flow", not(feature = "framework-axum"))))]
         let fallback: Option<PathParameters> = None;
         let params = parts
             .extensions
@@ -1171,15 +1180,15 @@ impl<S: Sync> FromRequest<S> for Multipart {
 }
 
 #[cfg(all(
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
+    feature = "framework-flow",
+    not(feature = "framework-axum"),
     not(any())
 ))]
 pub use crate::flow_impl::extractors::context::ConnectInfo;
 /// Connection metadata inserted by the selected server transport.
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(any(feature = "framework-axum", any()))]
 pub use axum::extract::ConnectInfo;
-#[cfg(not(any(feature = "framework_axum", feature = "framework_flow")))]
+#[cfg(not(any(feature = "framework-axum", feature = "framework-flow")))]
 #[derive(Debug, Clone)]
 pub struct ConnectInfo<T>(pub T);
 
@@ -1299,11 +1308,12 @@ impl<S: Sync> FromRequestParts<S> for ClientAddr {
 /// A Tower layer over portable HTTP types that can be installed on a router.
 /// Errors must be converted to HTTP responses by the layer. Readiness is
 /// forwarded to the wrapped service.
+#[cfg(feature = "tower-compat")]
 pub trait PortableLayer<S>: Clone + Send + Sync + 'static {
     fn install(self, router: &mut crate::ProductOSRouter<S>);
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 impl<S, L> PortableLayer<S> for L
 where
     S: Clone + Send + Sync + 'static,
@@ -1320,7 +1330,11 @@ where
     }
 }
 
-#[cfg(all(feature = "framework_flow", not(feature = "framework_axum")))]
+#[cfg(all(
+    feature = "framework-flow",
+    not(feature = "framework-axum"),
+    feature = "tower-compat"
+))]
 impl<S, L> PortableLayer<S> for L
 where
     S: Clone + Send + Sync + 'static,
@@ -1394,17 +1408,17 @@ enum Socket {
     Http3(tokio_tungstenite::WebSocketStream<tokio::io::DuplexStream>),
 }
 
-#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "ws", any(feature = "framework-axum", any())))]
 type NativeWebSocket = axum::extract::ws::WebSocket;
 #[cfg(all(
     feature = "ws",
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
+    feature = "framework-flow",
+    not(feature = "framework-axum"),
     not(any())
 ))]
 type NativeWebSocket = crate::flow_impl::ws::WebSocket;
 
-#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "ws", any(feature = "framework-axum", any())))]
 fn into_native_message(message: Message) -> axum::extract::ws::Message {
     use axum::extract::ws::{CloseFrame as C, Message as M};
     match message {
@@ -1418,7 +1432,7 @@ fn into_native_message(message: Message) -> axum::extract::ws::Message {
         })),
     }
 }
-#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "ws", any(feature = "framework-axum", any())))]
 fn from_native_message(message: axum::extract::ws::Message) -> Message {
     use axum::extract::ws::Message as M;
     match message {
@@ -1474,11 +1488,11 @@ impl WebSocket {
     pub async fn send(&mut self, message: Message) -> Result<(), WebSocketError> {
         match &mut self.0 {
             Socket::Native(socket) => {
-                #[cfg(any(feature = "framework_axum", any()))]
+                #[cfg(any(feature = "framework-axum", any()))]
                 let result = socket.send(into_native_message(message)).await;
                 #[cfg(all(
-                    feature = "framework_flow",
-                    not(feature = "framework_axum"),
+                    feature = "framework-flow",
+                    not(feature = "framework-axum"),
                     not(any())
                 ))]
                 let result = socket.send(into_tungstenite_message(message)).await;
@@ -1499,15 +1513,15 @@ impl WebSocket {
             match &mut self.0 {
                 Socket::Native(socket) => {
                     let message = socket.recv().await?;
-                    #[cfg(any(feature = "framework_axum", any()))]
+                    #[cfg(any(feature = "framework-axum", any()))]
                     return Some(
                         message
                             .map(from_native_message)
                             .map_err(|error| WebSocketError(error.to_string())),
                     );
                     #[cfg(all(
-                        feature = "framework_flow",
-                        not(feature = "framework_axum"),
+                        feature = "framework-flow",
+                        not(feature = "framework-axum"),
                         not(any())
                     ))]
                     match message {
@@ -1569,7 +1583,7 @@ impl futures_core::Stream for WebSocket {
         loop {
             let message = match &mut this.0 {
                 Socket::Native(socket) => {
-                    #[cfg(any(feature = "framework_axum", any()))]
+                    #[cfg(any(feature = "framework-axum", any()))]
                     let result = Pin::new(socket).poll_next(context).map(|item| {
                         item.map(|result| {
                             result
@@ -1578,8 +1592,8 @@ impl futures_core::Stream for WebSocket {
                         })
                     });
                     #[cfg(all(
-                        feature = "framework_flow",
-                        not(feature = "framework_axum"),
+                        feature = "framework-flow",
+                        not(feature = "framework-axum"),
                         not(any())
                     ))]
                     let result = Pin::new(socket).poll_next(context).map(|item| {
@@ -1651,11 +1665,11 @@ impl futures_sink::Sink<Message> for WebSocket {
         let this = self.get_mut();
         match &mut this.0 {
             Socket::Native(socket) => {
-                #[cfg(any(feature = "framework_axum", any()))]
+                #[cfg(any(feature = "framework-axum", any()))]
                 let result = Pin::new(socket).start_send(into_native_message(message));
                 #[cfg(all(
-                    feature = "framework_flow",
-                    not(feature = "framework_axum"),
+                    feature = "framework-flow",
+                    not(feature = "framework-axum"),
                     not(any())
                 ))]
                 let result = Pin::new(socket).start_send(into_tungstenite_message(message));
@@ -1711,12 +1725,12 @@ enum UpgradeKind {
     External(ExternalWebSocketUpgrade),
 }
 
-#[cfg(all(feature = "ws", any(feature = "framework_axum", any())))]
+#[cfg(all(feature = "ws", any(feature = "framework-axum", any())))]
 type NativeUpgrade = axum::extract::ws::WebSocketUpgrade;
 #[cfg(all(
     feature = "ws",
-    feature = "framework_flow",
-    not(feature = "framework_axum"),
+    feature = "framework-flow",
+    not(feature = "framework-axum"),
     not(any())
 ))]
 type NativeUpgrade = crate::flow_impl::ws::WebSocketUpgrade;
@@ -1765,11 +1779,11 @@ impl WebSocketUpgrade {
                 let response = upgrade
                     .protocols(self.protocols)
                     .on_upgrade(move |socket| callback(WebSocket(Socket::Native(socket))));
-                #[cfg(any(feature = "framework_axum", any()))]
+                #[cfg(any(feature = "framework-axum", any()))]
                 return response.map(Body::from_send_body);
                 #[cfg(all(
-                    feature = "framework_flow",
-                    not(feature = "framework_axum"),
+                    feature = "framework-flow",
+                    not(feature = "framework-axum"),
                     not(any())
                 ))]
                 return response;
@@ -1791,7 +1805,7 @@ impl<S: Send + Sync> FromRequestParts<S> for WebSocketUpgrade {
                 protocols: Vec::new(),
             });
         }
-        #[cfg(any(feature = "framework_axum", any()))]
+        #[cfg(any(feature = "framework-axum", any()))]
         let upgrade = {
             use axum::extract::FromRequestParts as _;
             use axum::response::IntoResponse as _;
@@ -1800,8 +1814,8 @@ impl<S: Send + Sync> FromRequestParts<S> for WebSocketUpgrade {
                 .map_err(|error| error.into_response().status())?
         };
         #[cfg(all(
-            feature = "framework_flow",
-            not(feature = "framework_axum"),
+            feature = "framework-flow",
+            not(feature = "framework-axum"),
             not(any())
         ))]
         let upgrade = {
@@ -2002,81 +2016,90 @@ impl HttpBody for ReplayBody {
 mod portable_request_tests {
     use super::*;
 
-    #[tokio::test]
-    async fn optional_json_accepts_empty_body_and_parses_json() {
-        let empty = product_os_http::Request::builder()
-            .uri("/")
-            .body(Body::empty())
-            .unwrap();
-        let empty = <Option<Json<serde_json::Value>> as FromRequest<()>>::from_request(empty, &())
-            .await
-            .unwrap();
-        assert!(empty.is_none());
+    #[test]
+    fn optional_json_accepts_empty_body_and_parses_json() {
+        futures::executor::block_on(async {
+            let empty = product_os_http::Request::builder()
+                .uri("/")
+                .body(Body::empty())
+                .unwrap();
+            let empty =
+                <Option<Json<serde_json::Value>> as FromRequest<()>>::from_request(empty, &())
+                    .await
+                    .unwrap();
+            assert!(empty.is_none());
 
-        let json = product_os_http::Request::builder()
-            .uri("/")
-            .header("content-type", "application/json")
-            .body(Body::from(r#"{"decision":"accept"}"#))
-            .unwrap();
-        let json = <Option<Json<serde_json::Value>> as FromRequest<()>>::from_request(json, &())
-            .await
-            .unwrap();
-        assert_eq!(
-            json.map(|value| value.0["decision"].clone()),
-            Some("accept".into())
-        );
+            let json = product_os_http::Request::builder()
+                .uri("/")
+                .header("content-type", "application/json")
+                .body(Body::from(r#"{"decision":"accept"}"#))
+                .unwrap();
+            let json =
+                <Option<Json<serde_json::Value>> as FromRequest<()>>::from_request(json, &())
+                    .await
+                    .unwrap();
+            assert_eq!(
+                json.map(|value| value.0["decision"].clone()),
+                Some("accept".into())
+            );
+        });
     }
 
-    #[tokio::test]
-    async fn method_route_enforces_its_body_limit() {
-        let router = MethodRouter::new()
-            .post(|_: Bytes| async { StatusCode::ACCEPTED })
-            .limit_body(3);
+    #[test]
+    fn method_route_enforces_its_body_limit() {
+        futures::executor::block_on(async {
+            let router = MethodRouter::new()
+                .post(|_: Bytes| async { StatusCode::ACCEPTED })
+                .limit_body(3);
 
-        let accepted = product_os_http::Request::builder()
-            .method("POST")
-            .uri("/")
-            .body(Body::from("123"))
-            .unwrap();
-        let response = router.clone().dispatch(accepted, ()).await;
-        assert_eq!(response.status(), StatusCode::ACCEPTED);
+            let accepted = product_os_http::Request::builder()
+                .method("POST")
+                .uri("/")
+                .body(Body::from("123"))
+                .unwrap();
+            let response = router.clone().dispatch(accepted, ()).await;
+            assert_eq!(response.status(), StatusCode::ACCEPTED);
 
-        let oversized = product_os_http::Request::builder()
-            .method("POST")
-            .uri("/")
-            .body(Body::from("1234"))
-            .unwrap();
-        let response = router.dispatch(oversized, ()).await;
-        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+            let oversized = product_os_http::Request::builder()
+                .method("POST")
+                .uri("/")
+                .body(Body::from("1234"))
+                .unwrap();
+            let response = router.dispatch(oversized, ()).await;
+            assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+        });
     }
 
-    #[tokio::test]
-    async fn installed_method_route_enforces_its_body_limit_before_the_handler() {
-        use std::sync::{
-            atomic::{AtomicUsize, Ordering},
-            Arc,
-        };
-        use tower::ServiceExt;
+    #[test]
+    #[cfg(feature = "tower-compat")]
+    fn installed_method_route_enforces_its_body_limit_before_the_handler() {
+        futures::executor::block_on(async {
+            use std::sync::{
+                atomic::{AtomicUsize, Ordering},
+                Arc,
+            };
+            use tower::ServiceExt;
 
-        let calls = Arc::new(AtomicUsize::new(0));
-        let route = MethodRouter::new()
-            .post({
-                let calls = calls.clone();
-                move |_: Bytes| {
-                    calls.fetch_add(1, Ordering::SeqCst);
-                    async { StatusCode::ACCEPTED }
-                }
-            })
-            .limit_body(3);
-        let router = crate::ProductOSRouter::new().route("/limited", route);
-        let request = product_os_http::Request::builder()
-            .method("POST")
-            .uri("/limited")
-            .body(Body::from("1234"))
-            .unwrap();
-        let response = router.into_service().oneshot(request).await.unwrap();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let route = MethodRouter::new()
+                .post({
+                    let calls = calls.clone();
+                    move |_: Bytes| {
+                        calls.fetch_add(1, Ordering::SeqCst);
+                        async { StatusCode::ACCEPTED }
+                    }
+                })
+                .limit_body(3);
+            let router = crate::ProductOSRouter::new().route("/limited", route);
+            let request = product_os_http::Request::builder()
+                .method("POST")
+                .uri("/limited")
+                .body(Body::from("1234"))
+                .unwrap();
+            let response = router.into_service().oneshot(request).await.unwrap();
 
-        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
-        assert_eq!(calls.load(Ordering::SeqCst), 0);
+            assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+            assert_eq!(calls.load(Ordering::SeqCst), 0);
+        });
     }
 }

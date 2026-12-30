@@ -270,7 +270,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
     }
 
     /// Add a CORS-enabled handler
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_handler<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
         H: Handler<T, S>,
@@ -324,7 +324,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
     }
 
     /// Add multiple CORS-enabled HTTP method handlers at a single path
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_handlers<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
         H: Handler<T, S>,
@@ -341,7 +341,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
     }
 
     /// Add a global CORS middleware layer
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_middleware(&mut self) {
         self.add_middleware(crate::cors::permissive_layer());
     }
@@ -392,7 +392,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
         }
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     fn add_cors_handler_to_method_router<H, T>(
         method_router: MethodRouter<S>,
         method: Method,
@@ -406,7 +406,7 @@ impl<S: Clone + Send + Sync + 'static> AxumRouter<S> {
             .layer(crate::cors::permissive_layer())
     }
 
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     fn add_cors_method_router<H, T>(method: Method, handler: H, state: S) -> MethodRouter<S>
     where
         H: Handler<T, S>,
@@ -515,7 +515,7 @@ impl AxumRouter<()> {
     }
 
     /// Add a CORS-enabled handler without state
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_handler_no_state<H, T>(&mut self, path: &str, method: Method, handler: H)
     where
         H: Handler<T, ()>,
@@ -570,13 +570,13 @@ impl AxumRouter<()> {
     }
 
     /// Add a global CORS middleware without state
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_middleware_no_state(&mut self) {
         self.add_middleware_no_state(crate::cors::permissive_layer());
     }
 
     /// Add multiple CORS-enabled HTTP method handlers without state
-    #[cfg(feature = "cors")]
+    #[cfg(feature = "tower-cors")]
     pub fn add_cors_handlers_no_state<H, T>(&mut self, path: &str, handlers: BTreeMap<Method, H>)
     where
         H: Handler<T, ()>,

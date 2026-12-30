@@ -26,7 +26,7 @@ async fn test_tls_feature() {
 }
 
 /// Test CORS feature
-#[cfg(feature = "cors")]
+#[cfg(feature = "tower-cors")]
 #[tokio::test]
 async fn test_cors_feature() {
     use product_os_server::backend::{Body, Method, Response, StatusCode};
@@ -83,7 +83,7 @@ async fn test_sse_feature() {
 }
 
 /// Test compression feature
-#[cfg(feature = "compression")]
+#[cfg(any(feature = "compression", feature = "tower-compression"))]
 #[tokio::test]
 async fn test_compression_feature() {
     use product_os_server::backend::Compression;
@@ -112,7 +112,7 @@ async fn test_cspolicy_feature() {
 }
 
 /// Test CSRF feature
-#[cfg(feature = "csrf")]
+#[cfg(any(feature = "csrf", feature = "tower-csrf"))]
 #[tokio::test]
 async fn test_csrf_feature() {
     use product_os_security::Security;
@@ -139,7 +139,7 @@ async fn test_controller_feature() {
 }
 
 /// Test middleware feature
-#[cfg(feature = "middleware")]
+#[cfg(feature = "tower-middleware")]
 #[tokio::test]
 async fn test_middleware_feature() {
     // Middleware feature expands available middleware types
@@ -172,7 +172,7 @@ async fn test_executor_tokio_feature() {
 }
 
 /// Test combined features: TLS + CORS
-#[cfg(all(feature = "tls", feature = "cors"))]
+#[cfg(all(feature = "tls", feature = "tower-cors"))]
 #[tokio::test]
 async fn test_tls_and_cors() {
     use product_os_server::backend::{Body, Method, Response, StatusCode};
@@ -191,7 +191,10 @@ async fn test_tls_and_cors() {
 }
 
 /// Test combined features: Compression + WS
-#[cfg(all(feature = "compression", feature = "ws"))]
+#[cfg(all(
+    any(feature = "compression", feature = "tower-compression"),
+    feature = "ws"
+))]
 #[tokio::test]
 async fn test_compression_and_ws() {
     use product_os_server::backend::Compression;
@@ -219,7 +222,7 @@ async fn test_compression_and_ws() {
 }
 
 /// Test all security features together
-#[cfg(all(feature = "cspolicy", feature = "csrf"))]
+#[cfg(all(feature = "cspolicy", any(feature = "csrf", feature = "tower-csrf")))]
 #[tokio::test]
 async fn test_all_security_features() {
     use product_os_security::Security;

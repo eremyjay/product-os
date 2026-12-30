@@ -17,7 +17,7 @@
 //!
 //! This module requires the `executor_tokio` feature to be enabled.
 
-#![cfg(all(feature = "executor_tokio", feature = "framework_axum"))]
+#![cfg(all(feature = "executor_tokio", feature = "framework-axum"))]
 
 use std::prelude::v1::*;
 
@@ -27,7 +27,7 @@ use hyper::service::Service;
 use product_os_async_executor::{Executor, TokioExecutor};
 use product_os_log_trace::LogTrace;
 use product_os_net::SocketAddr;
-use product_os_router::backend::{Request, Router, Service as RouterService};
+use product_os_router::backend::{Request, Router};
 
 /// Creates an HTTP server bound to the given socket address using the Tokio runtime.
 ///
@@ -212,7 +212,12 @@ pub(crate) async fn serve_http_with_policy_readiness(
                             }
                             let response = (allowed && !too_large && permit.is_ok()).then(|| {
                                 crate::request_service_observation::observe_service(
-                                    || tower_service.clone().call(request),
+                                    || {
+                                        crate::tower_dispatch::dispatch(
+                                            tower_service.clone(),
+                                            request,
+                                        )
+                                    },
                                     trace.clone(),
                                     context.clone(),
                                 )
@@ -329,7 +334,12 @@ pub(crate) async fn serve_http_with_policy_readiness(
                             }
                             let response = (allowed && !too_large && permit.is_ok()).then(|| {
                                 crate::request_service_observation::observe_service(
-                                    || tower_service.clone().call(request),
+                                    || {
+                                        crate::tower_dispatch::dispatch(
+                                            tower_service.clone(),
+                                            request,
+                                        )
+                                    },
                                     trace.clone(),
                                     context.clone(),
                                 )

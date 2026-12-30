@@ -46,7 +46,7 @@ pub(crate) fn request_span(method: &str, headers: &product_os_http::HeaderMap) -
     .ok()
 }
 
-#[cfg(feature = "framework_axum")]
+#[cfg(feature = "framework-axum")]
 pub(crate) async fn axum_request(
     mut request: axum::extract::Request,
     next: axum::middleware::Next,
@@ -87,7 +87,7 @@ fn response_outcome(
     }
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(any(feature = "framework-axum", any()))]
 fn observe_axum_response(
     response: axum::response::Response,
     span: Span,
@@ -106,7 +106,7 @@ fn observe_axum_response(
 }
 
 #[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
+    all(feature = "framework-flow", not(feature = "framework-axum")),
     not(any())
 ))]
 pub(crate) fn observe_flow_response(

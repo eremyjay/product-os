@@ -3,6 +3,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 pub use cookie::Key;
 use cookie::{Cookie, CookieJar, SameSite};
 use hmac::{Hmac, Mac};
+use pin_project::pin_project;
 use product_os_http::{
     header::{COOKIE, SET_COOKIE},
     HeaderMap, HeaderValue, Request, StatusCode,
@@ -11,6 +12,9 @@ use rand::{rngs::OsRng, RngCore};
 use sha2::Sha256;
 use std::{
     borrow::ToOwned,
+    convert::Infallible,
+    future::Future,
+    pin::Pin,
     string::{String, ToString},
     sync::Arc,
     task::{Context, Poll},
@@ -49,6 +53,29 @@ impl CsrfConfig {
     pub fn with_secure(mut self, secure: bool) -> Self {
         Arc::make_mut(&mut self.0).secure = secure;
         self
+    }
+
+    /// Check the `x-csrf-token` header for unsafe request methods.
+    pub fn request_is_valid<B>(&self, request: &Request<B>) -> bool {
+        if matches!(
+            *request.method(),
+            product_os_http::Method::GET
+                | product_os_http::Method::HEAD
+                | product_os_http::Method::OPTIONS
+                | product_os_http::Method::TRACE
+        ) {
+            return true;
+        }
+        let Some(submitted) = request
+            .headers()
+            .get("x-csrf-token")
+            .and_then(|value| value.to_str().ok())
+        else {
+            return false;
+        };
+        CsrfToken::from_headers(self.clone(), request.headers())
+            .verify(submitted)
+            .is_ok()
     }
 
     /// Insert a token into the request for extraction by a handler.
@@ -127,7 +154,7 @@ impl CsrfToken {
         self.mac().verify_slice(&bytes).map_err(|_| CsrfError)
     }
 
-    fn append_cookie(&self, headers: &mut HeaderMap) {
+    pub fn append_cookie(&self, headers: &mut HeaderMap) {
         let cookie = Cookie::build(("Csrf_Token", self.value.clone()))
             .path("/")
             .http_only(true)
@@ -186,15 +213,15 @@ impl<R: crate::shared::IntoResponse> crate::shared::IntoResponse for (StatusCode
 
 /// Inserts a token into request extensions. Returning the token sets its cookie.
 #[derive(Clone)]
-pub struct CsrfLayer(CsrfConfig);
+pub struct CsrfWrapper(CsrfConfig);
 
-impl CsrfLayer {
+impl CsrfWrapper {
     pub fn new(config: CsrfConfig) -> Self {
         Self(config)
     }
 }
 
-impl<S> Layer<S> for CsrfLayer {
+impl<S> Layer<S> for CsrfWrapper {
     type Service = CsrfService<S>;
     fn layer(&self, inner: S) -> Self::Service {
         CsrfService {
@@ -210,23 +237,87 @@ pub struct CsrfService<S> {
     config: CsrfConfig,
 }
 
-impl<S, B> Service<Request<B>> for CsrfService<S>
+#[pin_project]
+pub struct CsrfFuture<F> {
+    #[pin]
+    inner: Option<F>,
+    rejected: Option<crate::shared::Response>,
+    cookie: Option<CsrfToken>,
+}
+
+impl<F> Future for CsrfFuture<F>
 where
-    S: Service<Request<B>>,
+    F: Future<Output = Result<crate::shared::Response, Infallible>>,
 {
-    type Response = S::Response;
-    type Error = S::Error;
-    type Future = S::Future;
-    fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
-        self.inner.poll_ready(cx)
-    }
-    fn call(&mut self, mut request: Request<B>) -> Self::Future {
-        self.config.prepare_request(&mut request);
-        self.inner.call(request)
+    type Output = Result<crate::shared::Response, Infallible>;
+    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Self::Output> {
+        let this = self.project();
+        if let Some(mut response) = this.rejected.take() {
+            if let Some(token) = this.cookie.as_ref() {
+                append_cookie_if_missing(&mut response, token);
+            }
+            return Poll::Ready(Ok(response));
+        }
+        let Some(inner) = this.inner.as_pin_mut() else {
+            panic!("CSRF future polled after completion");
+        };
+        match inner.poll(cx) {
+            Poll::Ready(Ok(mut response)) => {
+                if let Some(token) = this.cookie.as_ref() {
+                    append_cookie_if_missing(&mut response, token);
+                }
+                Poll::Ready(Ok(response))
+            }
+            other => other,
+        }
     }
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+fn append_cookie_if_missing(response: &mut crate::shared::Response, token: &CsrfToken) {
+    let already_set = response.headers().get_all(SET_COOKIE).iter().any(|value| {
+        value
+            .to_str()
+            .ok()
+            .is_some_and(|value| value.starts_with("Csrf_Token="))
+    });
+    if !already_set {
+        token.append_cookie(response.headers_mut());
+    }
+}
+
+impl<S> Service<crate::shared::Request> for CsrfService<S>
+where
+    S: Service<crate::shared::Request, Response = crate::shared::Response, Error = Infallible>,
+{
+    type Response = crate::shared::Response;
+    type Error = Infallible;
+    type Future = CsrfFuture<S::Future>;
+    fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
+        self.inner.poll_ready(cx)
+    }
+    fn call(&mut self, mut request: crate::shared::Request) -> Self::Future {
+        let valid = self.config.request_is_valid(&request);
+        self.config.prepare_request(&mut request);
+        let cookie = request.extensions().get::<CsrfToken>().cloned();
+        if valid {
+            CsrfFuture {
+                inner: Some(self.inner.call(request)),
+                rejected: None,
+                cookie,
+            }
+        } else {
+            let mut response = crate::shared::Response::new(crate::shared::Body::empty());
+            *response.status_mut() = StatusCode::FORBIDDEN;
+            CsrfFuture {
+                inner: None,
+                rejected: Some(response),
+                cookie,
+            }
+        }
+    }
+}
+
+#[cfg(any(feature = "framework-axum", any()))]
 impl<S: Send + Sync> axum::extract::FromRequestParts<S> for CsrfToken {
     type Rejection = (StatusCode, &'static str);
     async fn from_request_parts(
@@ -241,7 +332,7 @@ impl<S: Send + Sync> axum::extract::FromRequestParts<S> for CsrfToken {
     }
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(any(feature = "framework-axum", any()))]
 impl axum::response::IntoResponseParts for CsrfToken {
     type Error = std::convert::Infallible;
     fn into_response_parts(
@@ -253,7 +344,7 @@ impl axum::response::IntoResponseParts for CsrfToken {
     }
 }
 
-#[cfg(any(feature = "framework_axum", any()))]
+#[cfg(any(feature = "framework-axum", any()))]
 impl axum::response::IntoResponse for CsrfToken {
     fn into_response(self) -> axum::response::Response {
         axum::response::IntoResponse::into_response((self, ()))
@@ -261,7 +352,7 @@ impl axum::response::IntoResponse for CsrfToken {
 }
 
 #[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
+    all(feature = "framework-flow", not(feature = "framework-axum")),
     not(any())
 ))]
 impl<S: Send + Sync> crate::flow_impl::core::FromRequestParts<S> for CsrfToken {
@@ -279,7 +370,7 @@ impl<S: Send + Sync> crate::flow_impl::core::FromRequestParts<S> for CsrfToken {
 }
 
 #[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
+    all(feature = "framework-flow", not(feature = "framework-axum")),
     not(any())
 ))]
 impl crate::flow_impl::core::IntoResponse for CsrfToken {
@@ -289,7 +380,7 @@ impl crate::flow_impl::core::IntoResponse for CsrfToken {
 }
 
 #[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
+    all(feature = "framework-flow", not(feature = "framework-axum")),
     not(any())
 ))]
 impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoResponse
@@ -303,7 +394,7 @@ impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoRespon
 }
 
 #[cfg(all(
-    all(feature = "framework_flow", not(feature = "framework_axum")),
+    all(feature = "framework-flow", not(feature = "framework-axum")),
     not(any())
 ))]
 impl<R: crate::flow_impl::core::IntoResponse> crate::flow_impl::core::IntoResponse

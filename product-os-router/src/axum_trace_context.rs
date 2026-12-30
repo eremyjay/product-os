@@ -1,4 +1,4 @@
-//! W3C Trace Context extractor for framework_axum.
+//! W3C Trace Context extractor for the `framework-axum` feature.
 //!
 //! Standalone version that implements `axum::extract::FromRequestParts`.
 

@@ -6,7 +6,10 @@ use std::{
 };
 
 use axum::Router;
-use rustls::{pki_types::PrivateKeyDer, ServerConfig};
+use rustls::{
+    pki_types::{pem::PemObject, CertificateDer, PrivateKeyDer},
+    ServerConfig,
+};
 use tokio::net::TcpListener;
 use tokio_rustls::TlsAcceptor;
 
@@ -29,13 +32,13 @@ fn load_tls_server_config(
     certificate_path: &std::path::Path,
     private_key_path: &std::path::Path,
 ) -> io::Result<ServerConfig> {
-    let certificates = rustls_pemfile::certs(&mut BufReader::new(File::open(certificate_path)?))
-        .collect::<Result<Vec<_>, _>>()?;
+    let certificates =
+        CertificateDer::pem_reader_iter(BufReader::new(File::open(certificate_path)?))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let private_key: PrivateKeyDer<'static> =
-        rustls_pemfile::private_key(&mut BufReader::new(File::open(private_key_path)?))?
-            .ok_or_else(|| {
-                io::Error::new(io::ErrorKind::InvalidData, "mailbox TLS key is missing")
-            })?;
+        PrivateKeyDer::from_pem_reader(BufReader::new(File::open(private_key_path)?))
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     if certificates.is_empty() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
@@ -116,8 +119,9 @@ pub async fn run_health_server(address: SocketAddr, application: Router) -> io::
 
 #[cfg(all(test, feature = "mailbox-public-acme"))]
 mod mailbox_acme_handshake_tests {
-    use std::io::Cursor;
     use std::sync::Arc;
+
+    use rustls::pki_types::{pem::PemObject, CertificateDer, PrivateKeyDer};
 
     // These synthetic fixtures remain local and are excluded from registry packages.
     struct Fixtures {
@@ -143,13 +147,13 @@ mod mailbox_acme_handshake_tests {
     }
 
     fn handshake(host: &str, trust_test_ca: bool, fixtures: &Fixtures) -> Result<(), String> {
-        let provider = Arc::new(product_os_security::quantum_tls::mailbox_public_acme_tls_provider());
-        let cert = rustls_pemfile::certs(&mut Cursor::new(fixtures.cert.as_slice()))
+        let provider =
+            Arc::new(product_os_security::quantum_tls::mailbox_public_acme_tls_provider());
+        let cert = CertificateDer::pem_slice_iter(fixtures.cert.as_slice())
             .collect::<Result<Vec<_>, _>>()
             .map_err(|e| e.to_string())?;
-        let key = rustls_pemfile::private_key(&mut Cursor::new(fixtures.key.as_slice()))
-            .map_err(|e| e.to_string())?
-            .ok_or("missing test key")?;
+        let key =
+            PrivateKeyDer::from_pem_slice(fixtures.key.as_slice()).map_err(|e| e.to_string())?;
         let server_config = rustls::ServerConfig::builder_with_provider(provider.clone())
             .with_protocol_versions(&[&rustls::version::TLS13])
             .map_err(|e| e.to_string())?
@@ -158,7 +162,7 @@ mod mailbox_acme_handshake_tests {
             .map_err(|e| e.to_string())?;
         let mut roots = rustls::RootCertStore::empty();
         if trust_test_ca {
-            let ca = rustls_pemfile::certs(&mut Cursor::new(fixtures.ca.as_slice()))
+            let ca = CertificateDer::pem_slice_iter(fixtures.ca.as_slice())
                 .next()
                 .ok_or("missing test CA")?
                 .map_err(|e| e.to_string())?;

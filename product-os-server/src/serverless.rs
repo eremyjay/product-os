@@ -12,13 +12,33 @@ use std::{
     sync::Mutex,
     task::{Context, Poll},
 };
+#[cfg(not(all(
+    feature = "pathway",
+    feature = "framework-flow",
+    not(feature = "framework-axum")
+)))]
 use tower::ServiceExt;
 
 async fn dispatch<S: Clone + Send + Sync + 'static>(
     router: ProductOSRouter<S>,
     request: Request,
 ) -> Response {
-    match router.into_shared_service().oneshot(request).await {
+    #[cfg(all(
+        feature = "pathway",
+        feature = "framework-flow",
+        not(feature = "framework-axum")
+    ))]
+    let result = {
+        let scope = crate::pathway_request_scope::RequestScope::new();
+        product_os_router::pathway::Service::execute(&router, request, scope.context()).await
+    };
+    #[cfg(not(all(
+        feature = "pathway",
+        feature = "framework-flow",
+        not(feature = "framework-axum")
+    )))]
+    let result = router.into_shared_service().oneshot(request).await;
+    match result {
         Ok(response) => response,
         Err(error) => match error {},
     }
@@ -34,12 +54,12 @@ where
 {
     /// Finalize configured middleware before in-process dispatch.
     pub fn finalize(&mut self) {
-        #[cfg(feature = "compression")]
+        #[cfg(any(feature = "compression", feature = "tower-compression"))]
         self.ensure_compression();
     }
 
     /// Build a finalized Axum router for integrations that explicitly require it.
-    #[cfg(feature = "framework_axum")]
+    #[cfg(feature = "framework-axum")]
     pub fn into_axum_router(&mut self) -> product_os_router::backend::Router {
         self.finalize();
         self.get_router().clone().into_axum_router()
@@ -174,6 +194,119 @@ mod tests {
     use product_os_router::shared::{IntoResponse, RequestBuilder, StatusCode};
     use std::string::{String, ToString};
 
+    #[cfg(all(
+        feature = "pathway",
+        feature = "framework-flow",
+        not(feature = "framework-axum")
+    ))]
+    #[tokio::test]
+    async fn serverless_rewrite_dispatches_with_native_context() {
+        use product_os_router::pathway::{service_fn_with_context, RequestContext};
+        use std::convert::Infallible;
+
+        let mut server: ProductOSServer<(), TokioExecutor, tokio::runtime::Handle> =
+            ProductOSServer::new_with_config(crate::ServerConfig::new());
+        let (token_sender, mut token_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let service = service_fn_with_context(move |request: Request, context: RequestContext| {
+            token_sender
+                .send(context.cancellation().unwrap().clone())
+                .unwrap();
+            async move {
+                assert_eq!(request.uri().path(), "/api/native");
+                assert!(context.deadline().is_none());
+                assert!(!context
+                    .cancellation()
+                    .expect("server cancellation scope")
+                    .is_cancelled());
+                Ok::<_, Infallible>(Response::new(Body::from("native serverless")))
+            }
+        });
+        server
+            .get_router()
+            .add_pathway_service("/api/native", service, |_: &Request| {
+                panic!("serverless dispatch must supply native context")
+            });
+        let request = RequestBuilder::new()
+            .uri("/api?path=native")
+            .body(Body::empty())
+            .unwrap();
+        let response = server
+            .handle_request(rewrite_vercel_api_path(request))
+            .await;
+        assert_eq!(response.status(), StatusCode::OK);
+        let token = token_receiver.recv().await.unwrap();
+        assert!(
+            token.is_cancelled(),
+            "scope ends when response headers are returned"
+        );
+        assert_eq!(
+            response.into_body().collect().await.unwrap().to_bytes(),
+            "native serverless"
+        );
+    }
+
+    #[cfg(all(
+        feature = "pathway",
+        feature = "framework-flow",
+        not(feature = "framework-axum")
+    ))]
+    #[tokio::test]
+    async fn cancelling_serverless_dispatch_drops_native_handler() {
+        use product_os_router::pathway::{service_fn_with_context, RequestContext};
+        use std::{convert::Infallible, sync::Arc};
+
+        struct Guard(Arc<tokio::sync::Notify>);
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                self.0.notify_one();
+            }
+        }
+
+        let started = Arc::new(tokio::sync::Notify::new());
+        let dropped = Arc::new(tokio::sync::Notify::new());
+        let (token_sender, mut token_receiver) = tokio::sync::mpsc::unbounded_channel();
+        let service = service_fn_with_context({
+            let started = started.clone();
+            let dropped = dropped.clone();
+            move |_: Request, context: RequestContext| {
+                let started = started.clone();
+                let dropped = dropped.clone();
+                token_sender
+                    .send(context.cancellation().unwrap().clone())
+                    .unwrap();
+                async move {
+                    let _guard = Guard(dropped);
+                    started.notify_one();
+                    std::future::pending::<Result<Response, Infallible>>().await
+                }
+            }
+        });
+        let mut server: ProductOSServer<(), TokioExecutor, tokio::runtime::Handle> =
+            ProductOSServer::new_with_config(crate::ServerConfig::new());
+        server
+            .get_router()
+            .add_pathway_service("/pending", service, |_: &Request| {
+                panic!("serverless dispatch must supply native context")
+            });
+        let request = RequestBuilder::new()
+            .uri("/pending")
+            .body(Body::empty())
+            .unwrap();
+        let task = tokio::spawn(async move { server.handle_request(request).await });
+        tokio::time::timeout(std::time::Duration::from_secs(2), started.notified())
+            .await
+            .expect("handler should start");
+        let token = token_receiver.recv().await.unwrap();
+        assert!(!token.is_cancelled());
+        task.abort();
+        tokio::time::timeout(std::time::Duration::from_secs(2), token.cancelled())
+            .await
+            .expect("aborting dispatch should cancel its scope");
+        tokio::time::timeout(std::time::Duration::from_secs(2), dropped.notified())
+            .await
+            .expect("aborting dispatch should drop the handler");
+    }
+
     #[tokio::test]
     async fn handle_request_routes_get() {
         let mut server: ProductOSServer<(), TokioExecutor, tokio::runtime::Handle> =
@@ -247,7 +380,7 @@ mod tests {
         );
     }
 
-    #[cfg(feature = "compression")]
+    #[cfg(any(feature = "compression", feature = "tower-compression"))]
     #[tokio::test]
     async fn in_process_dispatch_applies_shared_security_and_compression() {
         use flate2::read::GzDecoder;

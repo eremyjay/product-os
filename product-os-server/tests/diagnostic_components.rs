@@ -116,7 +116,7 @@ fn diagnostic_component_reviewed_scenarios() {
 #[cfg(all(
     feature = "core",
     feature = "executor_tokio",
-    any(feature = "framework_axum", feature = "framework_flow"),
+    any(feature = "framework-axum", feature = "framework-flow"),
     not(feature = "tls")
 ))]
 #[tokio::test]
@@ -185,7 +185,7 @@ async fn diagnostic_component_actual_constructor_and_disabled_tls() {
 #[cfg(all(
     feature = "core",
     feature = "executor_tokio",
-    feature = "framework_axum"
+    feature = "framework-axum"
 ))]
 #[test]
 fn diagnostic_component_actual_context_unwind_without_runtime() {

@@ -76,5 +76,5 @@ pub use user::{
 #[cfg(feature = "passkeys")]
 pub use passkeys::{
     require_passkey_session, CredentialSummary, LoginOptions, PasskeyAuth, PasskeyConfig,
-    PasskeyError, PasskeyIdentity, RegistrationOptions, SessionIssue,
+    PasskeyError, PasskeyIdentity, PasskeyRelyingParty, RegistrationOptions, SessionIssue,
 };

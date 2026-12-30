@@ -1,7 +1,5 @@
-#[cfg(test)]
-use crate::server_core::response_body_observation::HttpContext;
 pub use crate::server_core::upgrade_observation::*;
-#[cfg(all(test, feature = "framework_axum", feature = "ws"))]
+#[cfg(all(test, feature = "framework-axum", feature = "ws"))]
 use product_os_log_trace::EventContext;
 #[cfg(test)]
 use product_os_log_trace::{Event, FieldValue, LogTrace};
@@ -91,7 +89,7 @@ mod tests {
         assert_eq!(records[4].2, "handler");
     }
 
-    #[cfg(all(feature = "framework_axum", feature = "ws"))]
+    #[cfg(all(feature = "framework-axum", feature = "ws"))]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn native_axum_websocket_observes_real_handshake_and_handler() {
@@ -152,7 +150,7 @@ mod tests {
         server.abort();
     }
 
-    #[cfg(all(feature = "framework_flow", feature = "executor_tokio", feature = "ws"))]
+    #[cfg(all(feature = "framework-flow", feature = "executor_tokio", feature = "ws"))]
     #[tokio::test]
     #[ignore = "requires permission to bind a loopback TCP listener"]
     async fn native_flow_websocket_observes_real_handshake_and_handler() {

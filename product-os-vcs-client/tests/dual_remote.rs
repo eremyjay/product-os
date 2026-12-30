@@ -32,27 +32,28 @@ fn native() -> &'static PathBuf {
             .parent()
             .unwrap()
             .to_path_buf();
-        let manifest =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../product-os-patchwork/Cargo.toml");
+        let install = target.join("patchwork-test-install-0.1.2");
         let out = Command::new(env!("CARGO"))
             .args([
-                "build",
-                "--release",
+                "install",
+                "--profile",
+                "release",
                 "--offline",
                 "--locked",
-                "--manifest-path",
+                "--version",
+                "=0.1.2",
+                "--root",
             ])
-            .arg(manifest)
-            .args(["--bin", "patchwork"])
-            .env("CARGO_TARGET_DIR", &target)
+            .arg(&install)
+            .arg("product-os-patchwork")
             .output()
-            .unwrap();
+            .expect("install published Patchwork test binary");
         assert!(
             out.status.success(),
             "{}",
             String::from_utf8_lossy(&out.stderr)
         );
-        target.join("release/patchwork")
+        install.join("bin/patchwork")
     })
 }
 fn ok(out: Output) -> Output {

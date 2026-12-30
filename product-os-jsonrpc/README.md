@@ -20,7 +20,7 @@ JSON-RPC 2.0 transport and dispatch over standard I/O for Product OS MCP servers
 
 ```toml
 [dependencies]
-product-os-jsonrpc = { version = "0.0.7", features = ["stdio", "client"] }
+product-os-jsonrpc = { version = "0.0.9", features = ["stdio", "client"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

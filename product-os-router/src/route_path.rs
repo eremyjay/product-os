@@ -1,5 +1,6 @@
 use std::prelude::v1::*;
 
+#[cfg(feature = "framework-axum")]
 pub(crate) fn param_to_field(path: &str) -> String {
     let bytes = path.as_bytes();
     let mut out = String::with_capacity(path.len());
@@ -67,7 +68,7 @@ fn hex_value(value: u8) -> Option<u8> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "framework-axum"))]
 mod tests {
     use super::param_to_field;
 

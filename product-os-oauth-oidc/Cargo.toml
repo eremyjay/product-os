@@ -1,6 +1,6 @@
 [package]
 name = "product-os-oauth-oidc"
-version = "0.0.40"
+version = "0.0.41"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88"

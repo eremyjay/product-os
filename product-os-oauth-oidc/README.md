@@ -31,7 +31,7 @@ framework choices are mutually exclusive.
 
 ```toml
 [dependencies]
-product-os-oauth-oidc = { version = "0.0.40", features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.42", features = ["server"] }
 ```
 
 ## Documentation
@@ -44,7 +44,7 @@ Enable the `cimd` feature on the authorization server to let public clients use
 their HTTPS Client Identifier URL as `client_id`:
 
 ```toml
-product-os-oauth-oidc = { version = "0.0.40", features = ["server", "cimd"] }
+product-os-oauth-oidc = { version = "0.0.42", features = ["server", "cimd"] }
 ```
 Configure `ProductOSOIDCServer::with_cimd_support(CimdPolicy { .. })` with the existing
 consent application, the scopes that public CIMD clients may request, the exact OAuth
@@ -82,11 +82,13 @@ bounded transaction/access token lifetimes.
 Set `refresh_lifetime_minutes` to a nonzero value to permit DCR clients that request the
 `refresh_token` grant to receive rotating refresh tokens. A zero value rejects that grant;
 clients that do not request it receive no refresh-token lifetime. Refresh tokens rotate
-on each successful use, and replay detection revokes the token family. The `offline_access`
-scope remains unavailable to DCR clients. The library issues an opaque public client ID,
-stores the registration through the existing client registrar, and returns no client secret.
-Clients must use authorization code with PKCE `S256` and
-`token_endpoint_auth_method: "none"`.
+on each successful use, and replay detection revokes the token family. A DCR client may
+request `offline_access` only when it also requests the `refresh_token` grant and the policy
+allows that scope. The scope is never added to a client's registration by default. The
+authorization server must obtain user consent before issuing offline access. The library
+issues an opaque public client ID, stores the registration through the existing client
+registrar, and returns no client secret. Clients must use authorization code with PKCE
+`S256` and `token_endpoint_auth_method: "none"`.
 
 Apply rate limits at the HTTP host.
 `register_oidc_routes` mounts `POST /register` under its base path when DCR is configured.
@@ -186,7 +188,7 @@ Keys use the RFC 9964 AKP representation (`kty: AKP`, `alg: ML-DSA-65`, `pub`). 
 must support that algorithm. Resource servers can also use the authenticated RFC 7662
 endpoint or the in-process `authenticate_access_token` API.
 
-Confidential clients may receive refresh tokens when configured and must authenticate at the token endpoint when redeeming them. Refresh tokens are rotated on every use. The previous token stops working after the conditional database update succeeds. Public clients do not receive refresh tokens.
+Confidential clients may receive refresh tokens when configured and must authenticate at the token endpoint when redeeming them. Dynamic public clients may receive them when DCR refresh support is configured. Refresh tokens are rotated on every use. The previous token stops working after the conditional database update succeeds.
 
 For a protected MCP resource, configure the issuer with
 `ProductOSOIDCServer::with_mcp_oauth_profile` and the exact HTTPS resource URI(s) it may
@@ -197,8 +199,8 @@ same RFC 8707 `resource` value at token exchange and confidential-client refresh
 accepts allowlisted resources. Missing, malformed, or unallowlisted resource indicators
 return the OAuth `invalid_target` error.
 
-Public clients do not receive refresh tokens or the `offline_access` scope until rotation
-and replay detection are supported. The profile requires absolute `issuer`,
+Public clients with configured refresh-token support receive rotating refresh tokens, and
+may request `offline_access` through DCR when the policy allows it. The profile requires absolute `issuer`,
 `authorization_endpoint`, and `token_endpoint` URLs in the discovery configuration.
 Resource identifiers must use HTTPS, except for loopback HTTP during local development.
 

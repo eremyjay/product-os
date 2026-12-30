@@ -170,10 +170,11 @@ pub(super) async fn register_client(
         return Err(reject("invalid_client_uri"));
     }
 
+    let allow_offline_access = refresh_requested && request.scope.is_some();
     let policy_scope_text = policy
         .allowed_scopes
         .split_ascii_whitespace()
-        .filter(|scope| *scope != "offline_access")
+        .filter(|scope| *scope != "offline_access" || allow_offline_access)
         .collect::<Vec<_>>()
         .join(" ");
     let allowed_scopes =
@@ -353,7 +354,7 @@ mod tests {
             application,
             registration_endpoint: "https://private.example/register".into(),
             allowed_redirect_uris: vec!["https://private.example/callback".into()],
-            allowed_scopes: "read".into(),
+            allowed_scopes: "read offline_access".into(),
             transaction_lifetime_minutes: 5,
             grant_lifetime_minutes: 10,
             refresh_lifetime_minutes,
@@ -406,6 +407,7 @@ mod tests {
             registration.metadata["grant_types"],
             serde_json::json!(["authorization_code", "refresh_token"])
         );
+        assert_eq!(registration.metadata["scope"], "read");
 
         let approved_grant = ApprovedGrant::new(
             oxide_auth::primitives::grant::Grant {
@@ -480,6 +482,49 @@ mod tests {
                 "public_refresh_token_rotation_not_supported"
             ))
         ));
+    }
+
+    #[tokio::test]
+    async fn dcr_explicitly_allows_offline_access_with_refresh_grant_and_policy() {
+        let server = test_server(20).await;
+        let mut request = registration_request(true);
+        request["scope"] = serde_json::json!("read offline_access");
+
+        let registration = server.register_dynamic_client(request).await.unwrap();
+        assert_eq!(registration.metadata["scope"], "offline_access read");
+        let client = server
+            .registrar
+            .get_client(&registration.client_id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(client.get_refresh_lifetime(), Duration::minutes(20));
+        assert!(client.permits_scope(&OAuthScope::from_str("offline_access").unwrap()));
+    }
+
+    #[tokio::test]
+    async fn dcr_rejects_offline_access_without_refresh_grant() {
+        let server = test_server(20).await;
+        let mut request = registration_request(false);
+        request["scope"] = serde_json::json!("read offline_access");
+
+        let result = server.register_dynamic_client(request).await;
+        assert!(matches!(
+            result,
+            Err(DcrError::InvalidClientMetadata(
+                "requested_scope_not_allowed"
+            ))
+        ));
+    }
+
+    #[tokio::test]
+    async fn dcr_does_not_add_offline_access_to_default_scopes() {
+        let server = test_server(20).await;
+        let mut request = registration_request(true);
+        request.as_object_mut().unwrap().remove("scope");
+
+        let registration = server.register_dynamic_client(request).await.unwrap();
+        assert_eq!(registration.metadata["scope"], "read");
     }
 
     #[tokio::test]

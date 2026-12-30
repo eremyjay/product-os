@@ -386,7 +386,10 @@ impl ProductOSOIDC2Client {
             .split_ascii_whitespace()
             .collect::<std::collections::BTreeSet<_>>();
         requested.to_string().split_ascii_whitespace().all(|scope| {
-            permitted.contains(scope) && !(self.is_public_client() && scope == "offline_access")
+            permitted.contains(scope)
+                && !(self.is_public_client()
+                    && scope == "offline_access"
+                    && self.get_refresh_lifetime() == Duration::zero())
         })
     }
 

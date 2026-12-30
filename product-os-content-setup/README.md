@@ -19,14 +19,14 @@ For minimal builds without MIME detection:
 
 ```toml
 [dependencies]
-product-os-content-setup = { version = "0.0.18", default-features = false }
+product-os-content-setup = { version = "0.0.19", default-features = false }
 ```
 
 ## Installation
 
 ```toml
 [dependencies]
-product-os-content-setup = "0.0.18"
+product-os-content-setup = "0.0.19"
 ```
 
 ## Documentation

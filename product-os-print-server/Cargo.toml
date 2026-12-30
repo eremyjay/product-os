@@ -1,6 +1,6 @@
 [package]
 name = "product-os-print-server"
-version = "0.0.17"
+version = "0.0.18"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-capabilities.
@@ -42,7 +42,7 @@ tokio = { version = "1", default-features = false, features = ["rt", "sync"] }
 http-body-util = { version = "0.1", default-features = false }
 
 # Product OS dependencies (required for integration)
-product-os-utilities = {  version = "0.0.42", default-features = true, features = ["logging"], path = "../product-os-utilities" }
+product-os-utilities = {  version = "0.0.43", default-features = true, features = ["logging"], path = "../product-os-utilities" }
 product-os-capabilities = {  version = "0.0.46", default-features = false, features = ["std_base"], path = "../product-os-capabilities" }
 product-os-request = { version = "0.0.69", default-features = true, features = ["request_std"], path = "../product-os-request" }
 product-os-router = {  version = "0.1.5", default-features = false, path = "../product-os-router" }

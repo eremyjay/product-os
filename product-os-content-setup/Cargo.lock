@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-content-setup"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "mime-sniffer",
  "mime_guess",
@@ -2170,7 +2170,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "no-std-compat",
  "product-os-security",

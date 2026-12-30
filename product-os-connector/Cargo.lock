@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-connector"
-version = "0.0.43"
+version = "0.0.44"
 dependencies = [
  "async-recursion",
  "async-trait",
@@ -1499,7 +1499,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "base64",
  "chrono",

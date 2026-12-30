@@ -942,7 +942,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "no-std-net",
 ]
@@ -998,7 +998,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
@@ -1012,7 +1012,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "product-os-configuration",
  "product-os-log-trace",

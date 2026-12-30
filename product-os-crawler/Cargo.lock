@@ -2913,7 +2913,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-browser"
-version = "0.0.53"
+version = "0.0.54"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -3008,7 +3008,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-crawler"
-version = "0.0.30"
+version = "0.0.31"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3104,7 +3104,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "no-std-net",
 ]
@@ -3146,7 +3146,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.33"
+version = "0.0.34"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -3283,7 +3283,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "axum",
  "hyper",
@@ -3363,7 +3363,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
@@ -3377,7 +3377,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "product-os-configuration",
  "product-os-log-trace",

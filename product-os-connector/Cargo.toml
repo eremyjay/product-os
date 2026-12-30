@@ -1,6 +1,6 @@
 [package]
 name = "product-os-connector"
-version = "0.0.43"
+version = "0.0.44"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Required by product-os-request.
@@ -54,7 +54,7 @@ product-os-openapi = { version = "0.0.9", features = [], default-features = fals
 
 product-os-random = { version = "0.0.36", features = [], default-features = false, optional = false, path = "../product-os-random" }
 product-os-security = { version = "0.0.75", features = ["jwt_auth_verify", "jwt_encrypt_decrypt", "quantum_jwt"], default-features = false, optional = false, path = "../product-os-security" }
-product-os-utilities = {  version = "0.0.42", features = ["data"], default-features = false, optional = false, path = "../product-os-utilities" }
+product-os-utilities = {  version = "0.0.43", features = ["data"], default-features = false, optional = false, path = "../product-os-utilities" }
 product-os-request = { version = "0.0.69", features = ["json"], default-features = false, optional = false, path = "../product-os-request" }
 product-os-log-trace = { version = "0.0.11", default-features = false, path = "../product-os-log-trace" }
 

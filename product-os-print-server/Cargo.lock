@@ -983,7 +983,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-print-server"
-version = "0.0.17"
+version = "0.0.18"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1060,7 +1060,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "no-std-compat",
  "product-os-security",

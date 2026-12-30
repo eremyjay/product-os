@@ -38,14 +38,14 @@ File, networking, data conversion, JSON, and YAML utilities.
 
 ```toml
 [dependencies]
-product-os-utilities = "0.0.42"
+product-os-utilities = "0.0.43"
 ```
 
 For a `no_std` build, disable default features and select the APIs you need:
 
 ```toml
 [dependencies]
-product-os-utilities = { version = "0.0.42", default-features = false, features = ["json", "text"] }
+product-os-utilities = { version = "0.0.43", default-features = false, features = ["json", "text"] }
 ```
 
 ## Documentation

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -48,7 +48,7 @@ base64 = { version = "0.22.1", default-features = false, features = ["alloc"], o
 
 # Product OS dependencies
 product-os-log-trace = { version = "0.0.11", default-features = false, optional = true, path = "../product-os-log-trace" }
-product-os-net = { version = "0.0.6", default-features = true, optional = true, path = "../product-os-net" }
+product-os-net = { version = "0.0.7", default-features = true, optional = true, path = "../product-os-net" }
 product-os-security = { version = "0.0.75", features = ["generator", "byte_vector"], default-features = false, path = "../product-os-security" }
 
 [features]

@@ -13,7 +13,7 @@ VPN connection and configuration management for tunneling application traffic.
 
 ```toml
 [dependencies]
-product-os-vpn = "0.0.16"
+product-os-vpn = "0.0.17"
 tokio = { version = "1", features = ["full"] }
 ```
 

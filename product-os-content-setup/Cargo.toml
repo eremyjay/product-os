@@ -1,6 +1,6 @@
 [package]
 name = "product-os-content-setup"
-version = "0.0.18"
+version = "0.0.19"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.94" # Required by product-os-store.
@@ -45,7 +45,7 @@ product-os-store = {  version = "0.0.51", features = ["sqlx_sqlite_relational_st
 product-os-content = { version = "0.0.22", features = ["platform"], default-features = false, optional = false, path = "../product-os-content" }
 product-os-security = { version = "0.0.75", default-features = false, optional = false, path = "../product-os-security" }
 product-os-configuration = { version = "0.0.50", default-features = false, optional = false, path = "../product-os-configuration" }
-product-os-utilities = {  version = "0.0.42", features = ["files"], default-features = false, optional = false, path = "../product-os-utilities" }
+product-os-utilities = {  version = "0.0.43", features = ["files"], default-features = false, optional = false, path = "../product-os-utilities" }
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.11", features = ["tracing"], default-features = false, path = "../product-os-log-trace" }

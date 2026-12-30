@@ -1,7 +1,7 @@
 [package]
 exclude = ["**/node_modules/**"]
 name = "product-os-mcp"
-version = "0.0.15"
+version = "0.0.16"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Default Flow graph includes product-os-router and product-os-server.
@@ -32,7 +32,7 @@ product-os-monitoring = { version = "0.0.15", optional = true, path = "../produc
 product-os-openapi = { version = "0.0.9", optional = true, path = "../product-os-openapi" }
 product-os-request = { version = "0.0.69", default-features = false, features = ["http_client", "blocking_client", "std_hyper_full"], path = "../product-os-request" }
 product-os-router = { version = "0.1.5", default-features = false, optional = true, path = "../product-os-router" }
-product-os-server = { version = "0.1.6", default-features = false, optional = true, path = "../product-os-server" }
+product-os-server = { version = "0.1.7", default-features = false, optional = true, path = "../product-os-server" }
 product-os-async-executor = { version = "0.0.24", optional = true, default-features = false, path = "../product-os-async-executor" }
 product-os-store = { version = "0.0.51", optional = true, default-features = false, features = ["key_value_store", "file_key_value_store", "memory_key_value_store"], path = "../product-os-store" }
 product-os-security = { version = "0.0.75", optional = true, default-features = false, features = ["jwt_auth_verify", "generator", "quantum_jwt", "quantum_tls"], path = "../product-os-security" }
@@ -44,7 +44,7 @@ tokio-stream = { version = "0.1", optional = true, default-features = false, fea
 product-os-log-trace = { version = "0.0.11", features = ["tracing"], default-features = false, path = "../product-os-log-trace" }
 tokio = { version = "1.43.0", features = ["macros", "rt-multi-thread", "io-std"] }
 tempfile = "3"
-product-os-server = { version = "0.1.6", default-features = false, features = ["core", "executor_tokio", "sse"], path = "../product-os-server" }
+product-os-server = { version = "0.1.7", default-features = false, features = ["core", "executor_tokio", "sse"], path = "../product-os-server" }
 product-os-async-executor = { version = "0.0.24", features = ["exec_tokio", "default"], path = "../product-os-async-executor" }
 product-os-security = { version = "0.0.75", default-features = false, features = ["jwt_auth_verify", "generator", "random", "quantum_tls"], path = "../product-os-security" }
 product-os-random = { version = "0.0.36", default-features = false, features = ["core", "constrained"], path = "../product-os-random" }

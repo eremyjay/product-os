@@ -1,6 +1,6 @@
 [package]
 name = "product-os-server"
-version = "0.1.6"
+version = "0.1.7"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.88" # Base Flow/Axum graphs include product-os-request 0.0.65.
@@ -61,11 +61,11 @@ product-os-log-trace = { version = "0.0.11", default-features = false, path = ".
 product-os-http-body = { version = "0.0.29", features = ["std", "box_body"], default-features = false, path = "../product-os-http-body" }
 
 
-product-os-net = { version = "0.0.6", default-features = true, path = "../product-os-net" }
+product-os-net = { version = "0.0.7", default-features = true, path = "../product-os-net" }
 product-os-router = {  version = "0.1.5", default-features = false, features = ["backend-adapter"], path = "../product-os-router" }
 product-os-configuration = { version = "0.0.50", default-features = true, path = "../product-os-configuration" }
 product-os-security = { version = "0.0.75", default-features = false, features = ["quantum_tls"], optional = true, path = "../product-os-security" }
-product-os-utilities = {  version = "0.0.42", features = ["networking_std"], default-features = false, path = "../product-os-utilities" }
+product-os-utilities = {  version = "0.0.43", features = ["networking_std"], default-features = false, path = "../product-os-utilities" }
 
 product-os-async-executor = { version = "0.0.24", features = ["hyper_executor"], default-features = false, path = "../product-os-async-executor" }
 product-os-command-control = { version = "0.0.46", features = ["relational_store"], default-features = false, optional = true, path = "../product-os-command-control" }

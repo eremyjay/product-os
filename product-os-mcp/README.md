@@ -33,7 +33,7 @@ OAuth profiles, MCP Apps behavior, and known gaps.
 
 ```toml
 [dependencies]
-product-os-mcp = { version = "0.0.15", features = ["server", "stdio", "client"] }
+product-os-mcp = { version = "0.0.16", features = ["server", "stdio", "client"] }
 ```
 
 ## Documentation

@@ -1,6 +1,6 @@
 [package]
 name = "product-os-code-fixer"
-version = "0.0.12"
+version = "0.0.13"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -30,7 +30,7 @@ product-os-log-trace = { features = ["tracing"], version = "0.0.11", path = "../
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 thiserror = "1.0"
 toml = "0.8"
-product-os-model-sandbox = { version = "0.3.5", optional = true, default-features = false, path = "../product-os-model-sandbox" }
+product-os-model-sandbox = { version = "0.3.6", optional = true, default-features = false, path = "../product-os-model-sandbox" }
 notify = { version = "6", optional = true }
 
 [features]

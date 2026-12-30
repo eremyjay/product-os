@@ -23,7 +23,7 @@ Browser automation through a proxy and WebSocket control interface.
 
 ```toml
 [dependencies]
-product-os-browser = "0.0.53"
+product-os-browser = "0.0.54"
 ```
 
 ## Documentation

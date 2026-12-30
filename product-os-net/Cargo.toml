@@ -1,6 +1,6 @@
 [package]
 name = "product-os-net"
-version = "0.0.6"
+version = "0.0.7"
 authors = ["Jeremy de Oliveira-Kumar"]
 edition = "2021"
 rust-version = "1.85"
@@ -12,7 +12,7 @@ repository = "https://github.com/eremyjay/product-os"
 license = "Apache-2.0"
 keywords = ["product-os", "networking", "no-std", "socket", "ip"]
 categories = ["network-programming", "no-std"]
-exclude = [".github", "tests", ".gitignore"]
+exclude = [".github", ".gitignore"]
 resolver = "2"
 
 [dependencies]

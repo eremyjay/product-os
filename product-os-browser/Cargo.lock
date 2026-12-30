@@ -1337,12 +1337,11 @@ dependencies = [
 
 [[package]]
 name = "field-offset"
-version = "0.3.6"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+checksum = "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
 dependencies = [
  "memoffset",
- "rustc_version",
 ]
 
 [[package]]
@@ -3891,7 +3890,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-browser"
-version = "0.0.53"
+version = "0.0.54"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -4053,7 +4052,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-net"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "no-std-net",
 ]
@@ -4095,7 +4094,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-proxy"
-version = "0.0.33"
+version = "0.0.34"
 dependencies = [
  "async-compression",
  "async-trait",
@@ -4251,7 +4250,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-server"
-version = "0.1.6"
+version = "0.1.7"
 dependencies = [
  "axum",
  "hyper",
@@ -4332,7 +4331,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-utilities"
-version = "0.0.42"
+version = "0.0.43"
 dependencies = [
  "dns-lookup",
  "no-std-compat",
@@ -4357,7 +4356,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-vpn"
-version = "0.0.16"
+version = "0.0.17"
 dependencies = [
  "product-os-configuration",
  "product-os-log-trace",

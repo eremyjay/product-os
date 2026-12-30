@@ -23,7 +23,7 @@ The default features enable defaults in the supporting Product OS crates. Enable
 
 ```toml
 [dependencies]
-product-os-connector = "0.0.43"
+product-os-connector = "0.0.44"
 ```
 
 ## Documentation
@@ -43,7 +43,7 @@ Add Product OS Connector to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-product-os-connector = { version = "0.0.43", features = ["connectors", "openapi"] }
+product-os-connector = { version = "0.0.44", features = ["connectors", "openapi"] }
 ```
 
 ## Quick start

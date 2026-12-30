@@ -19,9 +19,8 @@ pub struct DcrPolicy {
     pub transaction_lifetime_minutes: u32,
     /// Access-token lifetime, in minutes.
     pub grant_lifetime_minutes: u32,
-    /// Reserved for a future public-client refresh-token rotation policy.
-    /// Public-client refresh tokens are currently disabled because the issuer
-    /// does not yet rotate them with replay detection.
+    /// Refresh-token lifetime for registered public clients, in minutes.
+    /// A zero lifetime disables the `refresh_token` grant for DCR clients.
     pub refresh_lifetime_minutes: u32,
 }
 
@@ -147,7 +146,8 @@ pub(super) async fn register_client(
     {
         return Err(reject("unsupported_or_duplicate_grant_types"));
     }
-    if grant_set.contains("refresh_token") {
+    let refresh_requested = grant_set.contains("refresh_token");
+    if refresh_requested && policy.refresh_lifetime_minutes == 0 {
         return Err(reject("public_refresh_token_rotation_not_supported"));
     }
 
@@ -209,7 +209,11 @@ pub(super) async fn register_client(
         requested_scopes.1,
         Duration::minutes(i64::from(policy.transaction_lifetime_minutes)),
         Duration::minutes(i64::from(policy.grant_lifetime_minutes)),
-        Duration::zero(),
+        Duration::minutes(if refresh_requested {
+            i64::from(policy.refresh_lifetime_minutes)
+        } else {
+            0
+        }),
     );
     for redirect in redirect_urls.iter().skip(1) {
         client.add_redirect_uri(redirect.clone());
@@ -317,4 +321,180 @@ fn is_local_http(url: &Url) -> bool {
         && url.host_str().is_some_and(|host| {
             host.eq_ignore_ascii_case("localhost") || host == "127.0.0.1" || host == "[::1]"
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    async fn test_server(refresh_lifetime_minutes: u32) -> ProductOSOIDCServer {
+        let config = product_os_store::RelationalStore {
+            enabled: true,
+            kind: product_os_store::RelationalKind::Sqlite,
+            db_name: ":memory:".into(),
+            ..Default::default()
+        };
+        let mut store = product_os_store::ProductOSRelationalStore::try_new(&config).unwrap();
+        store.connect().await.unwrap();
+        let store = Arc::new(store);
+        setup_oidc_store(store.clone()).await.unwrap();
+
+        let application = ProductOSOIDC2Application {
+            app_id: "PRIVATE_APP".into(),
+            consent_url: Url::parse("https://private.example/consent").unwrap(),
+            default_scope: "read".into(),
+            transaction_lifetime_minutes: 5,
+            grant_lifetime_minutes: 10,
+            refresh_lifetime_minutes,
+        };
+        let policy = DcrPolicy {
+            application,
+            registration_endpoint: "https://private.example/register".into(),
+            allowed_redirect_uris: vec!["https://private.example/callback".into()],
+            allowed_scopes: "read".into(),
+            transaction_lifetime_minutes: 5,
+            grant_lifetime_minutes: 10,
+            refresh_lifetime_minutes,
+        };
+        ProductOSOIDCServer::new(
+            "PRIVATE_ISSUER".into(),
+            serde_json::json!({"issuer": "https://private.example"}),
+            store,
+        )
+        .with_token_signing_key(
+            "test-key".into(),
+            product_os_security::keys::generate_public_private_keys().unwrap(),
+        )
+        .unwrap()
+        .with_dcr_support(policy)
+    }
+
+    fn registration_request(include_refresh: bool) -> serde_json::Value {
+        let mut grant_types = vec!["authorization_code"];
+        if include_refresh {
+            grant_types.push("refresh_token");
+        }
+        serde_json::json!({
+            "client_name": "MCP test client",
+            "redirect_uris": ["https://private.example/callback"],
+            "grant_types": grant_types,
+            "response_types": ["code"],
+            "token_endpoint_auth_method": "none",
+            "scope": "read"
+        })
+    }
+
+    #[tokio::test]
+    async fn dcr_refresh_grant_uses_configured_lifetime_and_rotates_with_replay_protection() {
+        let mut server = test_server(20).await;
+        let registration = server
+            .register_dynamic_client(registration_request(true))
+            .await
+            .unwrap();
+        let client = server
+            .registrar
+            .get_client(&registration.client_id)
+            .await
+            .unwrap()
+            .unwrap();
+
+        assert!(client.is_public_client());
+        assert_eq!(client.get_refresh_lifetime(), Duration::minutes(20));
+        assert_eq!(
+            registration.metadata["grant_types"],
+            serde_json::json!(["authorization_code", "refresh_token"])
+        );
+
+        let approved_grant = ApprovedGrant::new(
+            oxide_auth::primitives::grant::Grant {
+                owner_id: "PRIVATE_OWNER".into(),
+                client_id: registration.client_id.clone(),
+                scope: OAuthScope::from_str("read").unwrap(),
+                redirect_uri: Url::parse("https://private.example/callback").unwrap(),
+                until: Utc::now() + Duration::minutes(10),
+                extensions: Default::default(),
+            },
+            None,
+            "PRIVATE_AUDIENCE".into(),
+            None,
+            None,
+            None,
+        );
+        let issued = server
+            .issuer
+            .issue(approved_grant, client, None)
+            .await
+            .unwrap();
+        let original_refresh = issued.issued.refresh.unwrap();
+        server.mcp_oauth_resources = Some(vec!["PRIVATE_AUDIENCE".into()]);
+
+        let refreshed = server
+            .token(
+                HashMap::new(),
+                serde_json::json!({
+                    "grant_type": "refresh_token",
+                    "client_id": registration.client_id,
+                    "refresh_token": original_refresh,
+                    "resource": "PRIVATE_AUDIENCE",
+                    "scope": "read"
+                }),
+            )
+            .await
+            .unwrap();
+        let refreshed: serde_json::Value =
+            serde_json::from_str(refreshed.body_str().unwrap()).unwrap();
+        let rotated_refresh = refreshed["refresh_token"].as_str().unwrap();
+        assert_ne!(rotated_refresh, original_refresh);
+
+        assert!(server
+            .token(
+                HashMap::new(),
+                serde_json::json!({
+                    "grant_type": "refresh_token",
+                    "client_id": registration.client_id,
+                    "refresh_token": original_refresh,
+                    "resource": "PRIVATE_AUDIENCE",
+                    "scope": "read"
+                }),
+            )
+            .await
+            .is_err());
+        assert!(server
+            .issuer
+            .recover_refresh(rotated_refresh)
+            .await
+            .is_err());
+    }
+
+    #[tokio::test]
+    async fn dcr_refresh_grant_requires_a_nonzero_policy_lifetime() {
+        let server = test_server(0).await;
+        let result = server
+            .register_dynamic_client(registration_request(true))
+            .await;
+        assert!(matches!(
+            result,
+            Err(DcrError::InvalidClientMetadata(
+                "public_refresh_token_rotation_not_supported"
+            ))
+        ));
+    }
+
+    #[tokio::test]
+    async fn dcr_does_not_grant_refresh_lifetime_when_client_did_not_request_it() {
+        let server = test_server(20).await;
+        let registration = server
+            .register_dynamic_client(registration_request(false))
+            .await
+            .unwrap();
+        let client = server
+            .registrar
+            .get_client(&registration.client_id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(client.get_refresh_lifetime(), Duration::zero());
+    }
 }

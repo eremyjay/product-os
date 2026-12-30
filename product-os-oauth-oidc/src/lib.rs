@@ -135,9 +135,9 @@
 //! - Implement rate limiting
 //! - Validate redirect URIs strictly
 //! - Use PKCE for public clients
-//! - Do not issue public-client refresh tokens until rotation and replay
-//!   detection are implemented; authenticate confidential clients at refresh
-//!   token redemption
+//! - Issue public-client refresh tokens only when one-use rotation and replay
+//!   detection are enabled and the client policy sets a nonzero lifetime; CIMD
+//!   clients currently do not receive refresh tokens
 //! - Set appropriate token lifetimes
 //!
 //! ## Standards Compliance

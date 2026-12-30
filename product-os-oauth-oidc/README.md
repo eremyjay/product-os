@@ -79,13 +79,16 @@ Configure `ProductOSOIDCServer::with_dcr_support(DcrPolicy { .. })` with an abso
 registration endpoint, an exact HTTPS redirect-URI allowlist, an allowed scope set, and
 bounded transaction/access token lifetimes.
 
-The legacy `refresh_lifetime_minutes` policy field is reserved until public refresh
-rotation is supported. The library issues an opaque public client ID, stores the
-registration through the existing client registrar, and returns no client secret. Clients
-must use authorization code with PKCE `S256` and `token_endpoint_auth_method: "none"`.
+Set `refresh_lifetime_minutes` to a nonzero value to permit DCR clients that request the
+`refresh_token` grant to receive rotating refresh tokens. A zero value rejects that grant;
+clients that do not request it receive no refresh-token lifetime. Refresh tokens rotate
+on each successful use, and replay detection revokes the token family. The `offline_access`
+scope remains unavailable to DCR clients. The library issues an opaque public client ID,
+stores the registration through the existing client registrar, and returns no client secret.
+Clients must use authorization code with PKCE `S256` and
+`token_endpoint_auth_method: "none"`.
 
-Public DCR clients cannot request refresh tokens or the `offline_access` scope until
-rotation and replay detection are implemented. Apply rate limits at the HTTP host.
+Apply rate limits at the HTTP host.
 `register_oidc_routes` mounts `POST /register` under its base path when DCR is configured.
 Keep CIMD as the preferred registration method.
 

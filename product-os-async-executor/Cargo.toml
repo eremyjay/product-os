@@ -27,7 +27,7 @@ tokio = { version = "1.42.0", default-features = false, optional = true }
 smol = { version = "2.0.2", default-features = false, optional = true }
 async-std = { version = "1.13.0", default-features = false, optional = true }
 embassy-executor = { version = "0.7.0", default-features = true, optional = true }
-embassy-time = { version = "0.4.0", default-features = true, optional = true }
+embassy-time = { version = "0.5.2", default-features = true, optional = true }
 
 chrono = { version = "0.4.39", default-features = false }
 

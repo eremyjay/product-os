@@ -6,6 +6,7 @@
 version: 2
 updates:
   - package-ecosystem: "cargo" # See documentation for possible values
-    directory: "/" # Location of package manifests
+    directories:
+      - "/product-os-*/" # Public Cargo crates are maintained as separate packages.
     schedule:
       interval: "daily"

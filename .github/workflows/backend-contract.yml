@@ -29,11 +29,11 @@ jobs:
       - name: Select Rust
         run: rustup override set 1.94.1
       - name: Check Flow with Pathway service
-        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-flow,pathway-service,ws,sse,native-cors,native-csrf,form,multipart,validation,distributed-tracing,prometheus
+        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-flow,pathway-service,ws,sse,cors,csrf,compression,form,multipart,validation,distributed-tracing,prometheus
       - name: Check Flow with Tower service
-        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-flow,tower-service,ws,sse,cors,csrf,compression,form,multipart,validation,distributed-tracing,prometheus
+        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-flow,tower-service,ws,sse,tower-cors,tower-csrf,tower-compression,form,multipart,validation,distributed-tracing,prometheus
       - name: Check full Axum-compatible router profile
-        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-axum,ws,sse,cors,csrf,compression,extract_headers,form,multipart,validation,distributed-tracing,prometheus
+        run: cargo check --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features framework-axum,ws,sse,tower-cors,tower-csrf,tower-compression,extract_headers,form,multipart,validation,distributed-tracing,prometheus
       - name: Check Linux native Flow backend
         if: runner.os == 'Linux'
         run: |
@@ -46,10 +46,10 @@ jobs:
             read -r backend selection <<< "$profile"
             if [[ "$backend" == pathway ]]; then
               cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$selection,sse" --test shared_backend_contract --test pathway_facade
-              cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$selection,native-csrf" --test native_csrf
+              cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$selection,csrf" --test pathway_csrf_enforcement
             else
-              cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$selection,csrf,sse" --test shared_backend_contract --test csrf_contract
-              cargo test --release --locked --manifest-path product-os-server/Cargo.toml --no-default-features --features "$selection,core,executor_tokio,csrf" --test security_policy_contract
+              cargo test --release --locked --manifest-path product-os-router/Cargo.toml --no-default-features --features "$selection,tower-csrf,sse" --test shared_backend_contract --test tower_csrf_contract
+              cargo test --release --locked --manifest-path product-os-server/Cargo.toml --no-default-features --features "$selection,core,executor_tokio,tower-csrf" --test security_policy_contract
             fi
             cargo test --release --locked --manifest-path product-os-server/Cargo.toml --no-default-features --features "$selection,core,executor_tokio" --lib listener_task_observation::tests::http
           done

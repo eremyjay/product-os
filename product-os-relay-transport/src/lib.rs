@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
+// The test module precedes the transport implementations it exercises.
+#![allow(clippy::items_after_test_module)]
 
 //! Direct QUIC transport for Product OS Relay agent-to-relay tunnels.
 //!

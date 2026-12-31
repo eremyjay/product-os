@@ -17,7 +17,7 @@ resolver = "2"
 
 [dependencies]
 product-os-log-trace = { version = "0.0.11", default-features = false, optional = true, path = "../product-os-log-trace" }
-thiserror = "1.0"
+thiserror = "2.0"
 libc = "0.2"
 
 # eSpeak NG: no extra deps (subprocess)

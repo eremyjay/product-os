@@ -69,7 +69,7 @@ pub(crate) async fn create_dual_tokio_service_with_readiness(
     settings: Option<crate::Http3Config>,
     readiness: Option<tokio::sync::oneshot::Sender<Result<(), std::io::Error>>>,
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
-    let tls = match crate::https_server::create_rustls_config_with_mode(
+    let tls = match crate::server_core::tls::create_rustls_config_with_mode(
         certs,
         vec![b"h2".to_vec(), b"http/1.1".to_vec()],
         mode,

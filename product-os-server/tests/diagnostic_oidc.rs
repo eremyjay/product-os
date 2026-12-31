@@ -13,6 +13,7 @@ use product_os_router::shared::{Body, RequestBuilder};
 use product_os_security::certificates::{Certificates, CertificatesFormat};
 use product_os_server::{ProductOSServer, ServerConfig};
 use std::sync::{Arc, Mutex};
+#[cfg(not(feature = "pathway-service"))]
 use tower::ServiceExt;
 
 #[derive(Default)]
@@ -84,13 +85,30 @@ async fn registered_oidc_uses_server_hook_and_request_context() {
         .try_add_oidc("test".into(), Some("/oidc".into()))
         .await
         .unwrap();
-    let router = server.get_router().clone().into_service();
     let request = RequestBuilder::new()
         .uri("/oidc/.well-known/openid-configuration")
         .header("x-request-id", "00000000-0000-0000-0000-000000000007")
         .body(Body::empty())
         .unwrap();
-    let response = router.oneshot(request).await.unwrap();
+    #[cfg(feature = "pathway-service")]
+    let response = {
+        let product_os_router::ProductOSRouter::Flow(router) = server.get_router().clone();
+        product_os_pathway::Service::execute(
+            &router,
+            request,
+            &product_os_pathway::RequestContext::new(),
+        )
+        .await
+        .unwrap()
+    };
+    #[cfg(not(feature = "pathway-service"))]
+    let response = server
+        .get_router()
+        .clone()
+        .into_service()
+        .oneshot(request)
+        .await
+        .unwrap();
     assert_eq!(response.status(), 200);
     let events = CAPTURE.0.lock().unwrap();
     assert!(

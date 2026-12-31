@@ -12,6 +12,7 @@ use product_os_router::shared::{Body, RequestBuilder};
 use product_os_security::certificates::{Certificates, CertificatesFormat};
 use product_os_server::{ProductOSServer, ServerConfig};
 use std::sync::{Arc, Mutex};
+#[cfg(not(feature = "pathway-service"))]
 use tower::ServiceExt;
 
 #[derive(Default)]
@@ -89,6 +90,18 @@ async fn registered_crud_service_uses_server_hook() {
         .uri("/items")
         .body(Body::empty())
         .unwrap();
+    #[cfg(feature = "pathway-service")]
+    let response = {
+        let product_os_router::ProductOSRouter::Flow(router) = server.get_router().clone();
+        product_os_pathway::Service::execute(
+            &router,
+            request,
+            &product_os_pathway::RequestContext::new(),
+        )
+        .await
+        .unwrap()
+    };
+    #[cfg(not(feature = "pathway-service"))]
     let response = server
         .get_router()
         .clone()

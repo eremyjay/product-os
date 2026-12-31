@@ -237,6 +237,7 @@ optional = true
 
 [dev-dependencies]
 product-os-log-trace = { version = "0.0.11", default-features = false, features = ["tracing"], path = "../product-os-log-trace" }
+product-os-pathway = { version = "0.0.1", default-features = false, path = "../product-os-pathway" }
 base64 = "0.22"
 flate2 = "1"
 http-body-util = "0.1"

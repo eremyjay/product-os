@@ -2800,6 +2800,7 @@ dependencies = [
  "product-os-log-trace",
  "product-os-net",
  "product-os-oauth-oidc",
+ "product-os-pathway",
  "product-os-request",
  "product-os-router",
  "product-os-security",

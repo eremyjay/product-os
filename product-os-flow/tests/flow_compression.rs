@@ -1,11 +1,12 @@
-#![cfg(all(all(), feature = "compression", feature = "sse", not(any())))]
+#![cfg(feature = "compression")]
 
-use product_os_flow::flow_impl::middleware::{CompressionConfig, CompressionLayer};
-use product_os_flow::{Body, Request};
-use product_os_http::Response;
+use product_os_flow::{
+    flow_impl::middleware::{CompressionConfig, CompressionWrapper},
+    Body, FlowResponse, Request,
+};
 use product_os_http_body::{BodyExt, Bytes};
-use std::io::Read;
-use tower::{service_fn, Layer, ServiceExt};
+use product_os_pathway::{service_fn, RequestContext, Service, ServiceWrapper};
+use std::{convert::Infallible, io::Read};
 
 #[tokio::test]
 async fn compresses_large_body_without_truncation() {
@@ -13,14 +14,24 @@ async fn compresses_large_body_without_truncation() {
     let expected = data.clone();
     let service = service_fn(move |_: Request<Body>| {
         let data = data.clone();
-        async move { Ok::<_, std::convert::Infallible>(Response::new(Body::from(data))) }
+        async move { Ok::<_, Infallible>(FlowResponse::new(Body::from(data))) }
     });
-    let service = CompressionLayer::new(CompressionConfig::default()).layer(service);
+    let config = CompressionConfig {
+        min_size: 0,
+        gzip: true,
+        brotli: false,
+        zstd: false,
+        deflate: false,
+    };
+    let service = CompressionWrapper::new(config).wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip")
         .body(Body::empty())
         .unwrap();
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert_eq!(response.headers()["content-encoding"], "gzip");
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
     let mut decoded = Vec::new();
@@ -35,36 +46,40 @@ async fn honors_quality_preferences() {
     let data = vec![b'x'; 1024];
     let service = service_fn(move |_: Request<Body>| {
         let data = data.clone();
-        async move { Ok::<_, std::convert::Infallible>(Response::new(Body::from(data))) }
+        async move { Ok::<_, Infallible>(FlowResponse::new(Body::from(data))) }
     });
-    let service = CompressionLayer::default().layer(service);
+    let service = CompressionWrapper::default().wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip;q=0.4, br;q=0.8, zstd;q=0")
         .body(Body::empty())
         .unwrap();
-
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert_eq!(response.headers()["content-encoding"], "br");
 }
 
 #[tokio::test]
 async fn preserves_vary_and_skips_already_encoded_responses() {
     let service = service_fn(|_: Request<Body>| async {
-        let response = Response::builder()
+        let response = product_os_http::Response::builder()
             .header("vary", "Origin")
             .header("content-encoding", "identity")
             .header("content-length", "5")
             .body(Body::from("hello"))
             .unwrap();
-        Ok::<_, std::convert::Infallible>(response)
+        Ok::<_, Infallible>(response)
     });
-    let service = CompressionLayer::default().layer(service);
+    let service = CompressionWrapper::default().wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip")
         .body(Body::empty())
         .unwrap();
-
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert_eq!(response.headers()["content-encoding"], "identity");
     assert_eq!(response.headers()["content-length"], "5");
     let vary = response
@@ -80,7 +95,7 @@ async fn preserves_vary_and_skips_already_encoded_responses() {
         .any(|value| value.trim().eq_ignore_ascii_case("accept-encoding")));
     assert_eq!(
         response.into_body().collect().await.unwrap().to_bytes(),
-        "hello"
+        Bytes::from_static(b"hello")
     );
 }
 
@@ -88,40 +103,49 @@ async fn preserves_vary_and_skips_already_encoded_responses() {
 async fn removes_content_length_when_compressing() {
     let service = service_fn(|_: Request<Body>| async {
         let body = vec![b'x'; 1024];
-        let response = Response::builder()
+        let response = product_os_http::Response::builder()
             .header("content-length", body.len().to_string())
             .body(Body::from(body))
             .unwrap();
-        Ok::<_, std::convert::Infallible>(response)
+        Ok::<_, Infallible>(response)
     });
-    let service = CompressionLayer::default().layer(service);
+    let service = CompressionWrapper::default().wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip")
         .body(Body::empty())
         .unwrap();
-
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert_eq!(response.headers()["content-encoding"], "gzip");
     assert!(!response.headers().contains_key("content-length"));
 }
 
 #[tokio::test]
 async fn surfaces_compressed_stream_errors_after_preserving_emitted_bytes() {
-    let (sender, receiver) = tokio::sync::mpsc::channel(1);
-    let mut receiver = Some(receiver);
+    let (sender, receiver) = tokio::sync::mpsc::channel::<Result<Bytes, std::io::Error>>(1);
+    let receiver = std::sync::Arc::new(std::sync::Mutex::new(Some(receiver)));
     let service = service_fn(move |_: Request<Body>| {
-        let receiver = receiver.take().expect("service called once");
+        let receiver = receiver
+            .lock()
+            .expect("receiver mutex poisoned")
+            .take()
+            .expect("service called once");
         let stream = futures::stream::unfold(receiver, |mut receiver| async move {
             receiver.recv().await.map(|item| (item, receiver))
         });
-        async move { Ok::<_, std::convert::Infallible>(Response::new(Body::new_stream(stream))) }
+        async move { Ok::<_, Infallible>(FlowResponse::new(Body::new_stream(stream))) }
     });
-    let service = CompressionLayer::default().layer(service);
+    let service = CompressionWrapper::default().wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip")
         .body(Body::empty())
         .unwrap();
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert_eq!(response.headers()["content-encoding"], "gzip");
 
     sender
@@ -157,17 +181,20 @@ async fn surfaces_compressed_stream_errors_after_preserving_emitted_bytes() {
 async fn respects_encoding_exclusions() {
     let service = service_fn(|_: Request<Body>| async {
         let stream = futures::stream::iter(vec![
-            Ok(Bytes::from_static(b"first")),
+            Ok::<_, std::io::Error>(Bytes::from_static(b"first")),
             Err(std::io::Error::other("stream failed")),
         ]);
-        Ok::<_, std::convert::Infallible>(Response::new(Body::new_stream(stream)))
+        Ok::<_, Infallible>(FlowResponse::new(Body::new_stream(stream)))
     });
-    let service = CompressionLayer::default().layer(service);
+    let service = CompressionWrapper::default().wrap(service);
     let request = Request::builder()
         .header("accept-encoding", "gzip;q=0, br;q=0")
         .body(Body::empty())
         .unwrap();
-    let response = service.oneshot(request).await.unwrap();
+    let response = service
+        .execute(request, &RequestContext::new())
+        .await
+        .unwrap();
     assert!(!response.headers().contains_key("content-encoding"));
     assert!(response.into_body().collect().await.is_err());
 }

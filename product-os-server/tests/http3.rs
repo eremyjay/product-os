@@ -1236,7 +1236,7 @@ async fn dual_listener_uses_configured_tls_and_tcp_lifecycle() {
         let mut config = config(port);
         config.http3.enabled = false;
         let mut server: Server = ProductOSServer::new_with_config(config);
-        #[cfg(feature = "framework-flow")]
+        #[cfg(all(feature = "framework-flow", feature = "pathway-service"))]
         {
             use product_os_flow::{Body, Protocol, Request, Response};
             use product_os_router::pathway::{service_fn_with_context, RequestContext};
@@ -1259,7 +1259,7 @@ async fn dual_listener_uses_configured_tls_and_tcp_lifecycle() {
                     panic!("native dual listener must supply Pathway context")
                 });
         }
-        #[cfg(not(feature = "framework-flow"))]
+        #[cfg(not(all(feature = "framework-flow", feature = "pathway-service")))]
         server.get_router().add_backend_get(
             "/dual",
             |request: hyper::Request<product_os_router::backend::Body>| async move {
@@ -1461,7 +1461,7 @@ async fn h3_client(
     (endpoint, sender)
 }
 
-#[cfg(all(feature = "framework-flow", feature = "sse"))]
+#[cfg(all(feature = "framework-flow", feature = "pathway-service", feature = "sse"))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn cancelled_http3_response_drops_stream_and_releases_capacity() {
     use product_os_flow::{Body, Request, Response};
@@ -1710,7 +1710,7 @@ async fn cancelled_http3_request_releases_handler_and_capacity() {
     .expect("HTTP/3 cancellation test timed out");
 }
 
-#[cfg(feature = "ws")]
+#[cfg(all(feature = "ws", feature = "pathway-service"))]
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn rejected_http3_websocket_never_runs_callback() {
     use std::sync::atomic::{AtomicBool, Ordering};

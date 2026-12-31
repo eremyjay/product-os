@@ -22,12 +22,10 @@ macro_rules! send_request {
                 $request,
                 &product_os_router::pathway::RequestContext::new(),
             )
-            .await
-            .unwrap()
         }
         #[cfg(not(feature = "pathway-service"))]
         {
-            $router.clone().oneshot($request).await.unwrap()
+            $router.clone().oneshot($request)
         }
     }};
 }
@@ -154,8 +152,7 @@ async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
             if index < 120 { 400 } else { 429 }
         );
     }
-    let response = router
-        .oneshot(
+    let response = send_request!(router, 
             RequestBuilder::new()
                 .method("GET")
                 .uri("/auth/user/create")

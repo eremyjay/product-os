@@ -6,9 +6,31 @@ use http_body_util::BodyExt;
 use product_os_authentication::{setup_auth_store, Authentication, ProductOSAuthentication};
 use product_os_capabilities::Feature;
 use product_os_router::shared::{Body, ConnectInfo, RequestBuilder};
-use product_os_router::{ProductOSRouter, ServiceExt};
+use product_os_router::ProductOSRouter;
+#[cfg(not(feature = "pathway-service"))]
+use product_os_router::ServiceExt;
 use product_os_store::{ProductOSRelationalStore, RelationalKind, RelationalStore};
 use std::{net::SocketAddr, sync::Arc};
+
+
+macro_rules! send_request {
+    ($router:expr, $request:expr) => {{
+        #[cfg(feature = "pathway-service")]
+        {
+            product_os_router::pathway::Service::execute(
+                &$router,
+                $request,
+                &product_os_router::pathway::RequestContext::new(),
+            )
+            .await
+            .unwrap()
+        }
+        #[cfg(not(feature = "pathway-service"))]
+        {
+            $router.clone().oneshot($request).await.unwrap()
+        }
+    }};
+}
 
 #[tokio::test]
 async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
@@ -40,12 +62,11 @@ async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
     service
         .register(service.clone(), "/auth".into(), &mut router)
         .await;
+    #[cfg(not(feature = "pathway-service"))]
     let router = router.into_service();
     for email in ["known@example.test", "missing@example.test"] {
         let body = serde_json::json!({"method":"one_time_code", "email":email});
-        let response = router
-            .clone()
-            .oneshot(
+        let response = send_request!(router, 
                 RequestBuilder::new()
                     .method("POST")
                     .uri("/auth/user/authenticate/init")
@@ -66,9 +87,7 @@ async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
         assert!(body.get("code").is_none());
     }
     for email in ["known@example.test", "new@example.test"] {
-        let response = router
-            .clone()
-            .oneshot(
+        let response = send_request!(router, 
                 RequestBuilder::new()
                     .method("POST")
                     .uri("/auth/user/create")
@@ -98,9 +117,7 @@ async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
         .unwrap();
     let mut activation_failures = Vec::new();
     for email in ["known@example.test", "absent@example.test"] {
-        let response = router
-            .clone()
-            .oneshot(
+        let response = send_request!(router, 
                 RequestBuilder::new()
                     .method("POST")
                     .uri("/auth/user/activate")
@@ -131,7 +148,7 @@ async fn public_routes_preserve_shapes_hide_membership_and_limit_sources() {
             .body(Body::from("invalid"))
             .unwrap();
         request.extensions_mut().insert(ConnectInfo(peer));
-        let response = router.clone().oneshot(request).await.unwrap();
+        let response = send_request!(router, request).await.unwrap();
         assert_eq!(
             response.status().as_u16(),
             if index < 120 { 400 } else { 429 }

@@ -33,7 +33,7 @@ parking_lot = { version = "0.12.1", features = ["send_guard"], default-features 
 
 evalexpr = { version = "8.0.0", features = [], default-features = false, optional = true }
 pulldown-cmark = { version = "0.9.1", features = [], default-features = false, optional = true }
-html2text = { version = "0.4.2", features = [], default-features = false, optional = true }
+html2text = { version = "0.17.4", features = [], default-features = false, optional = true }
 html-escape = { version = "0.2.11", features = [], default-features = false, optional = true }
 ammonia = { version = "4.1.11", features = [], default-features = false, optional = true }
 

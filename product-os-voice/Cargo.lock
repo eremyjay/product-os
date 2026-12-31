@@ -2515,7 +2515,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "thiserror 1.0.69",
+ "thiserror 2.0.18",
  "tokenizers 0.21.4",
  "tracing",
 ]
@@ -2537,7 +2537,7 @@ dependencies = [
  "serde_json",
  "symphonia",
  "tempfile",
- "thiserror 1.0.69",
+ "thiserror 2.0.18",
  "tokio",
  "tracing-subscriber",
  "uniffi",

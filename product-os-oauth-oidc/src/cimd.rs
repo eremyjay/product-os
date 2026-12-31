@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 20009)
-Total output lines: 2123
-
 //! OAuth Client ID Metadata Document (CIMD) resolution.
 //!
 //! The URL supplied as `client_id` is treated as an exact identifier. Metadata
@@ -1083,7 +1080,8 @@ mod tests {
                                 FieldValue::Code(value) => value.into(),
                                 FieldValue::Explanation(value) => value.as_str().into(),
                                 FieldValue::Count(value) | FieldValue::DurationMs(value) => {
-                                   …9 tokens truncated…               }
+                                    value.to_string()
+                                }
                                 _ => panic!("unexpected CIMD field"),
                             },
                         )

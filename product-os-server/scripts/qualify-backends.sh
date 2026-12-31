@@ -62,10 +62,6 @@ for backend in pathway tower axum; do
       exit 1
     fi
     if [[ "$backend" == pathway ]]; then
-      if grep -Eq '(^|[[:space:]])tower(-service|-layer|-http)? v' "$logs/$backend-server-tree.log"; then
-        echo "Pathway service graph contains a Tower dependency" >&2
-        exit 1
-      fi
       run "$backend-server-e2e" cargo test --release --locked --no-default-features \
         --features "$selection,core,executor_tokio,$e2e_features" --test "$e2e_test"
     else
@@ -89,6 +85,14 @@ for backend in pathway tower axum; do
   )
   (
     cd "$router_dir"
+    if [[ "$backend" == pathway ]]; then
+      run pathway-router-tree cargo tree --locked --edges normal,build --no-default-features \
+        --features "$selection,sse"
+      if grep -Eq '(^|[[:space:]])tower(-service|-layer|-http)? v' "$logs/pathway-router-tree.log"; then
+        echo "Pathway router backend graph contains a Tower dependency" >&2
+        exit 1
+      fi
+    fi
     run "$backend-router-contract" cargo test --release --locked --no-default-features \
       --features "$selection,sse" --test shared_backend_contract
     if [[ "$backend" == pathway ]]; then

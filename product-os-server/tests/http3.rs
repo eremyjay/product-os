@@ -1749,15 +1749,18 @@ async fn rejected_http3_websocket_never_runs_callback() {
                 }
             },
         );
-        server
-            .get_router()
-            .add_backend_middleware(product_os_server::backend::from_fn(
+        server.get_router().add_pathway_wrapper(
+            product_os_server::backend::from_fn(
                 |request: product_os_server::backend::Request<product_os_server::backend::Body>,
                  next: product_os_server::backend::Next| async move {
                     let _ = next.run(request).await;
                     hyper::StatusCode::FORBIDDEN
                 },
-            ));
+            ),
+            |_: &product_os_server::backend::Request<product_os_server::backend::Body>| {
+                product_os_pathway::RequestContext::new()
+            },
+        );
         let chain = server.tls_certificate_chain().to_vec();
         let shutdown = server.shutdown_handle().unwrap();
         server.start(false).await.unwrap();

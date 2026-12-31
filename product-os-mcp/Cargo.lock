@@ -2087,7 +2087,7 @@ dependencies = [
 
 [[package]]
 name = "product-os-oauth-oidc"
-version = "0.0.40"
+version = "0.0.44"
 dependencies = [
  "async-trait",
  "base64 0.22.1",

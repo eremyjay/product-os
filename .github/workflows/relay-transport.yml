@@ -44,6 +44,10 @@ jobs:
       - run: cargo doc --release --locked --no-deps --all-features
       - run: cargo package --no-verify --locked
       - run: |
+          crate="$(find target/package -maxdepth 1 -type f -name 'product-os-relay-transport-*.crate' -print -quit)"
+          test -n "$crate"
+          package_name="$(basename "$crate" .crate)"
+          package_dir="$RUNNER_TEMP/relay-transport-package/$package_name"
           mkdir -p "$RUNNER_TEMP/relay-transport-package"
-          tar -xzf target/package/product-os-relay-transport-0.1.1.crate -C "$RUNNER_TEMP/relay-transport-package"
-          cargo check --release --locked --all-targets --all-features --manifest-path "$RUNNER_TEMP/relay-transport-package/product-os-relay-transport-0.1.1/Cargo.toml"
+          tar -xzf "$crate" -C "$RUNNER_TEMP/relay-transport-package"
+          cargo check --release --all-targets --all-features --manifest-path "$package_dir/Cargo.toml"

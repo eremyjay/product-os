@@ -29,7 +29,7 @@ rand = { version = "0.8.5", default-features = false, optional = true }
 
 # Custom getrandom implementation support
 # Optional: Only required for custom RNG implementations
-getrandom = { version = "0.2.15", default-features = false, optional = true }
+getrandom = { version = "0.4.4", default-features = false, optional = true }
 
 
 [features]

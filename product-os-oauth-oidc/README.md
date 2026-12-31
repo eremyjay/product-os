@@ -31,7 +31,7 @@ framework choices are mutually exclusive.
 
 ```toml
 [dependencies]
-product-os-oauth-oidc = { version = "0.0.42", features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.43", features = ["server"] }
 ```
 
 ## Documentation
@@ -44,15 +44,16 @@ Enable the `cimd` feature on the authorization server to let public clients use
 their HTTPS Client Identifier URL as `client_id`:
 
 ```toml
-product-os-oauth-oidc = { version = "0.0.42", features = ["server", "cimd"] }
+product-os-oauth-oidc = { version = "0.0.43", features = ["server", "cimd"] }
 ```
 Configure `ProductOSOIDCServer::with_cimd_support(CimdPolicy { .. })` with the existing
 consent application, the scopes that public CIMD clients may request, the exact OAuth
 resources it may issue tokens for, the resource identifiers that must not be accepted as
 client IDs, and bounded transaction/access lifetimes.
 
-Public CIMD refresh remains disabled even when the legacy `refresh_lifetime_minutes`
-policy field is non-zero.
+Set `refresh_lifetime_minutes` to a nonzero value to permit CIMD documents that
+advertise the `refresh_token` grant to receive rotating refresh tokens. A zero value
+rejects that grant. Clients without the grant receive no refresh-token lifetime.
 
 The default resolver accepts only safe HTTPS destinations, rejects redirects, limits
 concurrent fetches, enforces a six-second fetch deadline, reads at most 5 KiB, validates
@@ -62,10 +63,12 @@ It can serve a recently validated document during a temporary fetch failure. Dep
 with their own outbound network policy can inject a `CimdResolver` through
 `with_cimd_resolver`.
 
-CIMD clients must use authorization code with PKCE `S256`. Public CIMD clients do not
-receive or redeem refresh tokens until the issuer supports rotation and replay detection.
-Their metadata must not request the `refresh_token` grant, and the server removes
-`offline_access` from allowed CIMD scopes.
+CIMD clients must use authorization code with PKCE `S256`. Their metadata may advertise
+`refresh_token` only alongside `authorization_code`. The authorization request must
+explicitly include `offline_access` to receive offline access and a refresh token. When
+the request omits `scope`, the server selects the policy scopes without `offline_access`.
+Refresh tokens are opaque, single-use credentials. Successful use rotates the token, and
+replay detection revokes its token family.
 
 The crate advertises `client_id_metadata_document_supported` when support is enabled and
 continues to use the existing registration path for explicitly registered clients. This

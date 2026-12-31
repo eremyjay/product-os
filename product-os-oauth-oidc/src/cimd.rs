@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 20009)
+Total output lines: 2123
+
 //! OAuth Client ID Metadata Document (CIMD) resolution.
 //!
 //! The URL supplied as `client_id` is treated as an exact identifier. Metadata
@@ -529,7 +532,7 @@ fn validate_metadata(client_id: &str, metadata: &CimdClientMetadata) -> Result<(
         || metadata
             .grant_types
             .iter()
-            .any(|grant| grant != "authorization_code")
+            .any(|grant| !["authorization_code", "refresh_token"].contains(&grant.as_str()))
     {
         return Err("grant_type_unsupported");
     }
@@ -1019,11 +1022,15 @@ mod tests {
     }
 
     fn document(client_id: &str) -> Vec<u8> {
+        document_with_grants(client_id, &["authorization_code"])
+    }
+
+    fn document_with_grants(client_id: &str, grant_types: &[&str]) -> Vec<u8> {
         serde_json::to_vec(&serde_json::json!({
             "client_id": client_id,
             "client_name": "Planning Assistant",
             "redirect_uris": ["https://assistant.example/oauth/callback?host=fixed"],
-            "grant_types": ["authorization_code"],
+            "grant_types": grant_types,
             "response_types": ["code"],
             "token_endpoint_auth_methods_supported": ["none"]
         }))
@@ -1076,8 +1083,7 @@ mod tests {
                                 FieldValue::Code(value) => value.into(),
                                 FieldValue::Explanation(value) => value.as_str().into(),
                                 FieldValue::Count(value) | FieldValue::DurationMs(value) => {
-                                    value.to_string()
-                                }
+                                   …9 tokens truncated…               }
                                 _ => panic!("unexpected CIMD field"),
                             },
                         )
@@ -1763,6 +1769,29 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn resolver_accepts_refresh_only_when_authorization_code_is_also_advertised() {
+        let client_id = "https://assistant.example/.well-known/oauth-client";
+        let resolver = CimdResolver::new(Arc::new(fetcher(vec![Ok((
+            document_with_grants(client_id, &["authorization_code", "refresh_token"]),
+            Duration::from_secs(30),
+        ))])));
+        let resolved = resolver.resolve(client_id).await.unwrap();
+        assert_eq!(
+            resolved.metadata.grant_types,
+            ["authorization_code", "refresh_token"]
+        );
+
+        let resolver = CimdResolver::new(Arc::new(fetcher(vec![Ok((
+            document_with_grants(client_id, &["refresh_token"]),
+            Duration::from_secs(30),
+        ))])));
+        assert_eq!(
+            resolver.resolve(client_id).await.unwrap_err(),
+            CimdError::InvalidMetadata
+        );
+    }
+
+    #[tokio::test]
     async fn resolver_rejects_oversized_documents_before_json_parsing() {
         let client_id = "https://assistant.example/.well-known/oauth-client";
         let oversized = vec![b' '; MAX_DOCUMENT_BYTES + 1];
@@ -1822,7 +1851,7 @@ mod tests {
         let client_id = "https://assistant.example/.well-known/oauth-client";
         let redirect_uri = "https://assistant.example/oauth/callback?host=fixed";
         let resolver = CimdResolver::new(Arc::new(fetcher(vec![Ok((
-            document(client_id),
+            document_with_grants(client_id, &["authorization_code", "refresh_token"]),
             Duration::from_secs(60),
         ))])));
         let application = ProductOSOIDC2Application {
@@ -1833,7 +1862,7 @@ mod tests {
             grant_lifetime_minutes: 15,
             refresh_lifetime_minutes: 60 * 24,
         };
-        let server = ProductOSOIDCServer::new(
+        let mut server = ProductOSOIDCServer::new(
             "event-platform-cimd-test".to_owned(),
             serde_json::json!({
                 "issuer": issuer,
@@ -1856,7 +1885,7 @@ mod tests {
             resolver,
             CimdPolicy {
                 application,
-                allowed_scopes: "events:read".to_owned(),
+                allowed_scopes: "events:read offline_access".to_owned(),
                 conflicting_identifiers: vec![resource.to_owned()],
                 allowed_resources: vec![resource.to_owned()],
                 transaction_lifetime_minutes: 10,
@@ -1875,6 +1904,10 @@ mod tests {
             .unwrap();
         assert_eq!(discovery["client_id_metadata_document_supported"], true);
         assert_eq!(discovery["code_challenge_methods_supported"][0], "S256");
+        assert_eq!(
+            discovery["grant_types_supported"],
+            serde_json::json!(["authorization_code", "refresh_token"])
+        );
 
         let verifier = "event-platform-pkce-verifier-with-enough-entropy-2026";
         let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()));
@@ -1883,12 +1916,39 @@ mod tests {
             ("response_type".to_owned(), "code".to_owned()),
             ("client_id".to_owned(), client_id.to_owned()),
             ("redirect_uri".to_owned(), redirect_uri.to_owned()),
-            ("scope".to_owned(), "events:read".to_owned()),
             ("resource".to_owned(), resource.to_owned()),
             ("state".to_owned(), state.to_owned()),
             ("code_challenge".to_owned(), challenge),
             ("code_challenge_method".to_owned(), "S256".to_owned()),
         ]);
+        let default_pending = server
+            .authorize(authorization.clone())
+            .await
+            .unwrap()
+            .into_response();
+        let default_consent_url = Url::parse(
+            default_pending
+                .headers()
+                .get("location")
+                .unwrap()
+                .to_str()
+                .unwrap(),
+        )
+        .unwrap();
+        let default_transaction_id = default_consent_url
+            .query_pairs()
+            .find(|(key, _)| key == "transaction_id")
+            .unwrap()
+            .1
+            .into_owned();
+        let default_consent = server
+            .consent_request(&default_transaction_id)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(default_consent.scope, "events:read");
+
+        authorization.insert("scope".to_owned(), "events:read offline_access".to_owned());
         let pending = server
             .authorize(authorization.clone())
             .await
@@ -1915,7 +1975,9 @@ mod tests {
         assert_eq!(consent.client_id, client_id);
         assert_eq!(consent.redirect_uri, redirect_uri);
         assert_eq!(consent.audience, resource);
-        assert_eq!(consent.scope, "events:read");
+        let mut consent_scopes = consent.scope.split_ascii_whitespace().collect::<Vec<_>>();
+        consent_scopes.sort_unstable();
+        assert_eq!(consent_scopes, ["events:read", "offline_access"]);
         assert_eq!(consent.state.as_deref(), Some(state));
 
         let subject = Uuid::new_v4();
@@ -2000,7 +2062,45 @@ mod tests {
         assert_eq!(access.subject, Some(subject));
         assert_eq!(access.audience, resource);
         assert_eq!(access.client_id, client_id);
-        assert_eq!(access.scope, "events:read");
+        let mut access_scopes = access.scope.split_ascii_whitespace().collect::<Vec<_>>();
+        access_scopes.sort_unstable();
+        assert_eq!(access_scopes, ["events:read", "offline_access"]);
+        let original_refresh = issued["refresh_token"].as_str().unwrap().to_owned();
+        let refreshed = server
+            .token(
+                HashMap::new(),
+                serde_json::json!({
+                    "grant_type": "refresh_token",
+                    "client_id": client_id,
+                    "refresh_token": original_refresh,
+                    "resource": resource,
+                    "scope": "events:read offline_access"
+                }),
+            )
+            .await
+            .unwrap();
+        let refreshed: serde_json::Value =
+            serde_json::from_str(refreshed.body_str().unwrap()).unwrap();
+        let rotated_refresh = refreshed["refresh_token"].as_str().unwrap();
+        assert_ne!(rotated_refresh, original_refresh);
+        assert!(server
+            .token(
+                HashMap::new(),
+                serde_json::json!({
+                    "grant_type": "refresh_token",
+                    "client_id": client_id,
+                    "refresh_token": original_refresh,
+                    "resource": resource,
+                    "scope": "events:read offline_access"
+                }),
+            )
+            .await
+            .is_err());
+        assert!(server
+            .issuer
+            .recover_refresh(rotated_refresh)
+            .await
+            .is_err());
 
         server
             .revoke_subject_client(subject, client_id)
@@ -2010,6 +2110,9 @@ mod tests {
             .authenticate_access_token(&access_token)
             .await
             .is_err());
+        server.cimd.as_mut().unwrap().1.refresh_lifetime_minutes = 0;
+        authorization.insert("resource".to_owned(), resource.to_owned());
+        assert!(server.authorize(authorization.clone()).await.is_err());
         authorization.insert(
             "resource".to_owned(),
             "https://other.example/mcp".to_owned(),

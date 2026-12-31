@@ -136,8 +136,8 @@
 //! - Validate redirect URIs strictly
 //! - Use PKCE for public clients
 //! - Issue public-client refresh tokens only when one-use rotation and replay
-//!   detection are enabled and the client policy sets a nonzero lifetime; CIMD
-//!   clients currently do not receive refresh tokens
+//!   detection are enabled, the client advertises the refresh grant, and the
+//!   host policy sets a nonzero lifetime
 //! - Set appropriate token lifetimes
 //!
 //! ## Standards Compliance
@@ -404,8 +404,9 @@ pub struct CimdPolicy {
     pub transaction_lifetime_minutes: u32,
     /// Access-token lifetime, in minutes.
     pub grant_lifetime_minutes: u32,
-    /// Reserved for a future public-client refresh-token rotation policy.
-    /// CIMD clients are public and currently cannot receive refresh tokens.
+    /// Refresh-token lifetime for CIMD clients that advertise the
+    /// `refresh_token` grant. A zero value disables that grant. Refresh tokens
+    /// are single-use and rotated with replay detection.
     pub refresh_lifetime_minutes: u32,
 }
 
@@ -1027,6 +1028,16 @@ impl ProductOSOIDCServer {
             }
         };
         let app = policy.application.clone();
+        let refresh_requested = resolved
+            .metadata
+            .grant_types
+            .iter()
+            .any(|grant| grant == "refresh_token");
+        if refresh_requested && policy.refresh_lifetime_minutes == 0 {
+            return Err(WebError::InternalError(Some(
+                AccessTokenErrorType::InvalidClient.to_string(),
+            )));
+        }
         self.registrar
             .register_application(app.clone())
             .await
@@ -1034,7 +1045,7 @@ impl ProductOSOIDCServer {
         let allowed_scopes = policy
             .allowed_scopes
             .split_ascii_whitespace()
-            .filter(|scope| *scope != "offline_access")
+            .filter(|scope| *scope != "offline_access" || refresh_requested)
             .collect::<Vec<_>>()
             .join(" ");
         let scope =
@@ -1049,7 +1060,11 @@ impl ProductOSOIDCServer {
             scope,
             Duration::minutes(i64::from(policy.transaction_lifetime_minutes)),
             Duration::minutes(i64::from(policy.grant_lifetime_minutes)),
-            Duration::zero(),
+            Duration::minutes(if refresh_requested {
+                i64::from(policy.refresh_lifetime_minutes)
+            } else {
+                0
+            }),
         );
         client.mark_cimd();
         for redirect in redirects {
@@ -1313,6 +1328,11 @@ impl ProductOSOIDCServer {
         }
         #[cfg(feature = "cimd")]
         if self.cimd.is_some() && issuer_is_configured {
+            let refresh_supported = self.mcp_oauth_resources.is_some()
+                || self
+                    .cimd
+                    .as_ref()
+                    .is_some_and(|(_, policy)| policy.refresh_lifetime_minutes > 0);
             configuration.insert(
                 "client_id_metadata_document_supported".to_string(),
                 serde_json::Value::Bool(true),
@@ -1327,7 +1347,7 @@ impl ProductOSOIDCServer {
             );
             configuration.insert(
                 "grant_types_supported".to_string(),
-                if self.mcp_oauth_resources.is_some() {
+                if refresh_supported {
                     serde_json::json!(["authorization_code", "refresh_token"])
                 } else {
                     serde_json::json!(["authorization_code"])
@@ -1438,10 +1458,23 @@ impl ProductOSOIDCServer {
             }
         }
         #[cfg(feature = "cimd")]
-        let mut cimd_client = false;
+        let mut cimd_metadata = None;
         #[cfg(feature = "cimd")]
         if let Some(client_id) = query.get("client_id").cloned() {
-            cimd_client = self.resolve_cimd_client(&client_id).await?.is_some();
+            cimd_metadata = self.resolve_cimd_client(&client_id).await?;
+        }
+        #[cfg(feature = "cimd")]
+        let cimd_client = cimd_metadata.is_some();
+        #[cfg(feature = "cimd")]
+        if cimd_client && !query.contains_key("scope") {
+            let (_, policy) = self.cimd.as_ref().ok_or(WebError::Query)?;
+            let default_scope = policy
+                .allowed_scopes
+                .split_ascii_whitespace()
+                .filter(|scope| *scope != "offline_access")
+                .collect::<Vec<_>>()
+                .join(" ");
+            query.insert("scope".to_owned(), default_scope);
         }
         #[cfg(feature = "cimd")]
         if cimd_client && !query.contains_key("resource") {

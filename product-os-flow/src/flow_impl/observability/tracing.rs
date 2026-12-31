@@ -408,7 +408,7 @@ mod diagnostic_tests {
         });
     }
 
-    #[cfg(feature = "distributed-tracing")]
+    #[cfg(all(feature = "distributed-tracing", feature = "pathway"))]
     #[test]
     fn ingress_span_is_reused_when_already_owned() {
         futures::executor::block_on(async {

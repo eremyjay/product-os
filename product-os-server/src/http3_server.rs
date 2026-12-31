@@ -721,7 +721,7 @@ pub(crate) async fn prepare(
     settings: Http3Config,
 ) -> Result<Prepared, Box<dyn std::error::Error + Send + Sync>> {
     settings.validate()?;
-    let tls = crate::https_server::create_rustls_config_with_mode(
+    let tls = crate::server_core::tls::create_rustls_config_with_mode(
         Some(certificates),
         vec![b"h2".to_vec(), b"http/1.1".to_vec()],
         mode,

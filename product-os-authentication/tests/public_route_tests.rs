@@ -14,7 +14,7 @@ use std::{net::SocketAddr, sync::Arc};
 
 
 macro_rules! send_request {
-    ($router:expr, $request:expr) => {{
+    ($router:expr, $request:expr $(,)?) => {{
         #[cfg(feature = "pathway-service")]
         {
             product_os_router::pathway::Service::execute(

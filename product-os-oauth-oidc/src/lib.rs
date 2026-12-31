@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 35040)
-Total output lines: 3506
-
 //! # Product OS: OAuth and OIDC
 //!
 //! OAuth 2.0 and OpenID Connect (OIDC) implementation for the Product OS ecosystem.
@@ -1121,7 +1118,1480 @@ impl ProductOSOIDCServer {
         self.scopes.add_scope(app_id, name, description).await
     }
 
-    /// Validates an issued access token against the persist…15040 tokens truncated… self
+    /// Validates an issued access token against the persistent OAuth store.
+    ///
+    /// This is suitable for an authority which must convert an OAuth grant into
+    /// a short-lived, independently signed relay enrollment credential. It
+    /// rejects refresh tokens and expired access tokens.
+    pub async fn authenticate_access_token(
+        &self,
+        token: &str,
+    ) -> Result<ProductOSOIDCAccessToken, ()> {
+        self.authenticate_access_token_with_context(
+            token,
+            product_os_log_trace::EventContext::default(),
+        )
+        .await
+        .map_err(|_| ())
+    }
+
+    /// Validates an access token and emits a safe typed outcome through the
+    /// injected consumer hook, correlated to the supplied request context.
+    pub async fn authenticate_access_token_with_context(
+        &self,
+        token: &str,
+        context: product_os_log_trace::EventContext,
+    ) -> Result<ProductOSOIDCAccessToken, AccessTokenAuthenticationError> {
+        let mut observation = token_diagnostics::Observation::new(&self.log_trace, context);
+        let result = self
+            .registrar
+            .authenticate_access_token_observed(token, &mut observation.detail)
+            .await;
+        observation.finish(&result);
+
+        result.map(|mut access_token| {
+            access_token.issuer = self
+                .configuration
+                .get("issuer")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned);
+            access_token
+        })
+    }
+
+    /// Immediately revoke all access and refresh tokens for a user's one
+    /// delegated client grant.
+    pub async fn revoke_subject_client(
+        &self,
+        subject: uuid::Uuid,
+        client_id: &str,
+    ) -> Result<(), ()> {
+        self.issuer
+            .revoke_by_subject_and_client(subject, client_id)
+            .await
+    }
+
+    /// Return consent details from the issuer's stored transaction. The client
+    /// identifier, scopes, redirect URI, resource, and state are read from the
+    /// transaction instead of being trusted from the browser.
+    pub async fn consent_request(
+        &self,
+        transaction_id: &str,
+    ) -> Result<Option<OAuthConsentRequest>, WebError> {
+        let Some(transaction) = self.solicitor.get_transaction(transaction_id).await? else {
+            return Ok(None);
+        };
+        if transaction.until <= Utc::now() {
+            return Ok(None);
+        }
+        let state = match &transaction.method {
+            OIDCTransactionMethod::AuthorizationCode(state)
+            | OIDCTransactionMethod::AuthorizationCodePKCE(state, _, _, _) => state.clone(),
+            _ => None,
+        };
+        Ok(Some(OAuthConsentRequest {
+            transaction_id: transaction.identifier,
+            client_id: transaction.pre_grant.client_id,
+            scope: transaction.pre_grant.scope.to_string(),
+            redirect_uri: transaction.pre_grant.redirect_uri.to_url().to_string(),
+            audience: transaction.audience,
+            state,
+            expires_at: transaction.until,
+        }))
+    }
+
+    /// Test endpoint for verifying server is operational.
+    ///
+    /// This endpoint can be used for health checks and connectivity testing.
+    ///
+    /// # Parameters
+    ///
+    /// - `query`: Query parameters from the request (currently unused)
+    ///
+    /// # Returns
+    ///
+    /// - `Ok(OAuthResponse)`: Empty successful response
+    /// - `Err(WebError)`: Error if test fails
+    pub async fn test(&self, _query: HashMap<String, String>) -> Result<OAuthResponse, WebError> {
+        let response = OAuthResponse::default();
+        Ok(response)
+    }
+
+    /// Returns the server's OIDC discovery configuration.
+    ///
+    /// This endpoint provides the OAuth/OIDC configuration metadata as specified in
+    /// [OpenID Connect Discovery 1.0](https://openid.net/specs/openid-connect-discovery-1_0.html).
+    ///
+    /// # Parameters
+    ///
+    /// - `query`: Query parameters from the request
+    ///
+    /// # Returns
+    ///
+    /// - `Ok(OAuthResponse)`: Response containing the configuration JSON
+    /// - `Err(WebError)`: Error if configuration cannot be generated
+    pub async fn configuration(
+        &self,
+        query: HashMap<String, String>,
+    ) -> Result<OAuthResponse, WebError> {
+        let _ = query;
+
+        let mut response = OAuthResponse::default();
+        // Discovery is public. Copy only recognized metadata fields so an
+        // unrelated secret in server configuration cannot be reflected.
+        const PUBLIC_METADATA: &[&str] = &[
+            "issuer",
+            "authorization_endpoint",
+            "token_endpoint",
+            "jwks_uri",
+            "registration_endpoint",
+            "revocation_endpoint",
+            "introspection_endpoint",
+            "device_authorization_endpoint",
+            "end_session_endpoint",
+            "scopes_supported",
+            "service_documentation",
+            "ui_locales_supported",
+            "op_policy_uri",
+            "op_tos_uri",
+        ];
+        let mut configuration = serde_json::Map::new();
+        if let Some(source) = self.configuration.as_object() {
+            for key in PUBLIC_METADATA {
+                if let Some(value) = source.get(*key) {
+                    configuration.insert((*key).to_owned(), value.clone());
+                }
+            }
+        }
+        let issuer_is_configured = configuration
+            .get("issuer")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|issuer| !issuer.is_empty());
+        if issuer_is_configured {
+            configuration.insert(
+                "authorization_response_iss_parameter_supported".to_string(),
+                serde_json::Value::Bool(true),
+            );
+            configuration.insert(
+                "code_challenge_methods_supported".to_string(),
+                serde_json::json!(["S256"]),
+            );
+            configuration.insert(
+                "response_types_supported".to_string(),
+                serde_json::json!(["code"]),
+            );
+            configuration.insert(
+                "id_token_signing_alg_values_supported".to_string(),
+                serde_json::json!(["ML-DSA-65"]),
+            );
+            configuration.insert(
+                "grant_types_supported".to_string(),
+                serde_json::json!([
+                    "authorization_code",
+                    "client_credentials",
+                    "refresh_token",
+                    "urn:ietf:params:oauth:grant-type:device_code"
+                ]),
+            );
+            configuration.insert(
+                "token_endpoint_auth_methods_supported".to_string(),
+                serde_json::json!(["none", "client_secret_post"]),
+            );
+            configuration.insert(
+                "introspection_endpoint_auth_methods_supported".to_string(),
+                serde_json::json!(["client_secret_basic", "client_secret_post"]),
+            );
+        }
+        if issuer_is_configured && self.mcp_oauth_resources.is_some() {
+            configuration.insert(
+                "code_challenge_methods_supported".to_string(),
+                serde_json::json!(["S256"]),
+            );
+            configuration.insert(
+                "response_types_supported".to_string(),
+                serde_json::json!(["code"]),
+            );
+            configuration.insert(
+                "grant_types_supported".to_string(),
+                serde_json::json!(["authorization_code", "refresh_token"]),
+            );
+            configuration.insert(
+                "token_endpoint_auth_methods_supported".to_string(),
+                serde_json::json!(["none", "client_secret_post"]),
+            );
+            if configuration.contains_key("introspection_endpoint") {
+                configuration.insert(
+                    "introspection_endpoint_auth_methods_supported".to_string(),
+                    serde_json::json!(["client_secret_basic", "client_secret_post"]),
+                );
+            }
+        }
+        #[cfg(feature = "cimd")]
+        if self.cimd.is_some() && issuer_is_configured {
+            let refresh_supported = self.mcp_oauth_resources.is_some()
+                || self
+                    .cimd
+                    .as_ref()
+                    .is_some_and(|(_, policy)| policy.refresh_lifetime_minutes > 0);
+            configuration.insert(
+                "client_id_metadata_document_supported".to_string(),
+                serde_json::Value::Bool(true),
+            );
+            configuration.insert(
+                "code_challenge_methods_supported".to_string(),
+                serde_json::json!(["S256"]),
+            );
+            configuration.insert(
+                "response_types_supported".to_string(),
+                serde_json::json!(["code"]),
+            );
+            configuration.insert(
+                "grant_types_supported".to_string(),
+                if refresh_supported {
+                    serde_json::json!(["authorization_code", "refresh_token"])
+                } else {
+                    serde_json::json!(["authorization_code"])
+                },
+            );
+            configuration.insert(
+                "token_endpoint_auth_methods_supported".to_string(),
+                if self.mcp_oauth_resources.is_some() {
+                    serde_json::json!(["none", "client_secret_post"])
+                } else {
+                    serde_json::json!(["none"])
+                },
+            );
+        }
+        #[cfg(feature = "dcr")]
+        if let Some(policy) = self.dcr.as_ref().filter(|_| issuer_is_configured) {
+            configuration.insert(
+                "registration_endpoint".to_string(),
+                serde_json::Value::String(policy.registration_endpoint.clone()),
+            );
+            configuration.insert(
+                "code_challenge_methods_supported".to_string(),
+                serde_json::json!(["S256"]),
+            );
+            configuration.insert(
+                "response_types_supported".to_string(),
+                serde_json::json!(["code"]),
+            );
+            configuration.insert(
+                "grant_types_supported".to_string(),
+                if self.mcp_oauth_resources.is_some() {
+                    serde_json::json!(["authorization_code", "refresh_token"])
+                } else {
+                    serde_json::json!(["authorization_code"])
+                },
+            );
+            configuration.insert(
+                "token_endpoint_auth_methods_supported".to_string(),
+                if self.mcp_oauth_resources.is_some() {
+                    serde_json::json!(["none", "client_secret_post"])
+                } else {
+                    serde_json::json!(["none"])
+                },
+            );
+        }
+        let configuration = serde_json::Value::Object(configuration).to_string();
+        match response.body_json(&configuration) {
+            Ok(_) => Ok(response),
+            Err(error) => Err(error),
+        }
+    }
+
+    /// Handles OAuth 2.0 authorization requests.
+    ///
+    /// This is the main authorization endpoint that initiates the OAuth flow. It supports:
+    /// - Authorization Code flow
+    /// - Authorization Code flow with PKCE
+    ///
+    /// # Parameters
+    ///
+    /// - `query`: Query parameters including:
+    ///   - `response_type`: The only supported response type is `code`.
+    ///   - `client_id`: The client identifier
+    ///   - `redirect_uri`: Where to redirect after authorization
+    ///   - `scope`: Requested scopes
+    ///   - `state`: Client state for CSRF protection
+    ///   - `code_challenge`: PKCE code challenge (if using PKCE)
+    ///   - `code_challenge_method`: PKCE challenge method (`S256` only)
+    ///
+    /// # Returns
+    ///
+    /// - `Ok(OAuthResponse)`: Redirect response to consent page or callback
+    /// - `Err(WebError)`: Error if authorization request is invalid
+    pub async fn authorize(
+        &self,
+        mut query: HashMap<String, String>,
+    ) -> Result<OAuthResponse, WebError> {
+        if let Some(allowed_resources) = &self.mcp_oauth_resources {
+            let resource = query
+                .get("resource")
+                .ok_or_else(|| Self::oauth_error("invalid_target"))?;
+            if query.get("response_type").map(String::as_str) != Some("code")
+                || query.get("code_challenge_method").map(String::as_str) != Some("S256")
+                || query
+                    .get("code_challenge")
+                    .map_or(true, |challenge| challenge.is_empty())
+            {
+                return Err(WebError::Query);
+            }
+            if !allowed_resources.iter().any(|allowed| allowed == resource) {
+                return Err(Self::oauth_error("invalid_target"));
+            }
+        }
+        #[cfg(feature = "cimd")]
+        if self.cimd.is_some() {
+            if self
+                .configuration
+                .get("issuer")
+                .and_then(serde_json::Value::as_str)
+                .map_or(true, |issuer| issuer.is_empty())
+            {
+                return Err(WebError::InternalError(None));
+            }
+            if query.get("response_type").map(String::as_str) != Some("code")
+                || query.get("code_challenge_method").map(String::as_str) != Some("S256")
+            {
+                return Err(WebError::Query);
+            }
+        }
+        #[cfg(feature = "cimd")]
+        let mut cimd_metadata = None;
+        #[cfg(feature = "cimd")]
+        if let Some(client_id) = query.get("client_id").cloned() {
+            cimd_metadata = self.resolve_cimd_client(&client_id).await?;
+        }
+        #[cfg(feature = "cimd")]
+        let cimd_client = cimd_metadata.is_some();
+        #[cfg(feature = "cimd")]
+        if cimd_client && !query.contains_key("scope") {
+            let (_, policy) = self.cimd.as_ref().ok_or(WebError::Query)?;
+            let default_scope = policy
+                .allowed_scopes
+                .split_ascii_whitespace()
+                .filter(|scope| *scope != "offline_access")
+                .collect::<Vec<_>>()
+                .join(" ");
+            query.insert("scope".to_owned(), default_scope);
+        }
+        #[cfg(feature = "cimd")]
+        if cimd_client && !query.contains_key("resource") {
+            return Err(Self::oauth_error("invalid_target"));
+        }
+        if let Some(resource) = query.get("resource").cloned() {
+            let parsed = Url::parse(&resource).map_err(|_| Self::oauth_error("invalid_target"))?;
+            if parsed.fragment().is_some() || parsed.username() != "" || parsed.password().is_some()
+            {
+                return Err(Self::oauth_error("invalid_target"));
+            }
+            if self
+                .mcp_oauth_resources
+                .as_ref()
+                .is_some_and(|allowed| !allowed.iter().any(|candidate| candidate == &resource))
+            {
+                return Err(Self::oauth_error("invalid_target"));
+            }
+            #[cfg(feature = "cimd")]
+            if self.cimd.as_ref().is_some_and(|(_, policy)| {
+                !policy
+                    .allowed_resources
+                    .iter()
+                    .any(|allowed| allowed == &resource)
+            }) {
+                return Err(Self::oauth_error("invalid_target"));
+            }
+            if query
+                .get("audience")
+                .is_some_and(|audience| audience != &resource)
+            {
+                return Err(Self::oauth_error("invalid_target"));
+            }
+            query.insert("audience".to_string(), resource);
+        }
+
+        let requested_audience = query
+            .get("audience")
+            .ok_or_else(|| Self::oauth_error("invalid_target"))?;
+        if !self.is_allowed_audience(requested_audience) {
+            return Err(Self::oauth_error("invalid_target"));
+        }
+
+        match query.get("response_type") {
+            Some(v) => match v.as_str() {
+                "code" => match query.get("code_challenge_method") {
+                    Some(v) => match v.as_str() {
+                        "S256" => match self.authorization_code_pkce_grant(query).await {
+                            Ok(redirect_url) => {
+                                let mut response = OAuthResponse::default();
+                                let redirect = Url::parse(redirect_url.as_str())
+                                    .map_err(|_| WebError::Query)?;
+                                response.redirect(redirect)?;
+                                Ok(response)
+                            }
+                            Err(e) => Err(e),
+                        },
+                        _ => Err(WebError::Query),
+                    },
+                    None if query.contains_key("code_challenge") => Err(WebError::Query),
+                    None => match self.authorization_code_grant(query).await {
+                        Ok(redirect_url) => {
+                            let mut response = OAuthResponse::default();
+                            let redirect =
+                                Url::parse(redirect_url.as_str()).map_err(|_| WebError::Query)?;
+                            response.redirect(redirect)?;
+
+                            Ok(response)
+                        }
+                        Err(e) => Err(e),
+                    },
+                },
+                _ => Err(WebError::Query),
+            },
+            None => Err(WebError::Query),
+        }
+    }
+
+    /// Initiate the device authorization flow.
+    pub async fn device_code(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+    ) -> Result<OAuthResponse, WebError> {
+        let payload = self.device_code_grant(query, body).await;
+
+        match payload {
+            Ok(p) => {
+                let mut response = OAuthResponse::default();
+                response.body_json(p.as_str())?;
+                Ok(response)
+            }
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Process user consent decision for an authorization request.
+    pub async fn decision(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+    ) -> Result<OAuthResponse, WebError> {
+        self.record_consent_security_decision(
+            SecurityDecisionOutcome::Denied,
+            "authorization_error",
+            "oauth_protocol",
+            None,
+        )
+        .await?;
+        reject_request_supplied_subject(&query, &body)?;
+        Err(WebError::Authorization)
+    }
+
+    /// Process a public HTTP decision using a subject recovered from the host's
+    /// authenticated session. The subject is never accepted from request data.
+    pub async fn decision_from_authenticated_request(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+        headers: &HeaderMap,
+    ) -> Result<OAuthResponse, WebError> {
+        // Browser consent carries ambient session credentials. The transaction
+        // state is chosen by the OAuth client, so it is not a CSRF token. Public
+        // consent POSTs must originate at this issuer; hosts with a separate
+        // consent UI must validate CSRF there and use the trusted service API.
+        let request_id = headers
+            .get("x-request-id")
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| Uuid::parse_str(value).ok())
+            .map(|value| product_os_log_trace::Identifier(*value.as_bytes()));
+        if !consent_origin_matches(&self.configuration, headers) {
+            self.record_consent_security_decision(
+                SecurityDecisionOutcome::Denied,
+                "authorization_error",
+                "oauth_protocol",
+                request_id,
+            )
+            .await?;
+            return Err(WebError::Authorization);
+        }
+        if reject_request_supplied_subject(&query, &body).is_err() {
+            self.record_consent_security_decision(
+                SecurityDecisionOutcome::Denied,
+                "authorization_error",
+                "oauth_protocol",
+                request_id,
+            )
+            .await?;
+            return Err(WebError::Authorization);
+        }
+        let resolver = self
+            .authorization_subject_resolver
+            .as_ref()
+            .ok_or(WebError::Authorization);
+        let resolver = match resolver {
+            Ok(resolver) => resolver,
+            Err(error) => {
+                self.record_consent_security_decision(
+                    SecurityDecisionOutcome::Denied,
+                    "authorization_error",
+                    "oauth_protocol",
+                    request_id,
+                )
+                .await?;
+                return Err(error);
+            }
+        };
+        let authenticated_subject = match resolver.authenticated_subject(headers).await {
+            Ok(subject) => subject,
+            Err(error) => {
+                let outcome = if matches!(
+                    &error,
+                    WebError::InternalError(None) | WebError::TemporarilyUnavailable
+                ) {
+                    SecurityDecisionOutcome::Error
+                } else {
+                    SecurityDecisionOutcome::Denied
+                };
+                self.record_consent_security_decision(
+                    outcome,
+                    if outcome == SecurityDecisionOutcome::Error {
+                        "temporarily_unavailable"
+                    } else {
+                        "unauthenticated"
+                    },
+                    "oauth_protocol",
+                    request_id,
+                )
+                .await?;
+                return Err(error);
+            }
+        };
+        self.decision_for_authenticated_user_with_request_id(
+            query,
+            body,
+            authenticated_subject,
+            request_id,
+        )
+        .await
+    }
+
+    /// Process a consent decision on behalf of a user authenticated by the
+    /// hosting application. `authenticated_subject` must come from trusted
+    /// server-side authentication state, never from OAuth request parameters.
+    /// The public `/decision` route intentionally cannot set an owner subject.
+    pub async fn decision_for_authenticated_user(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+        authenticated_subject: uuid::Uuid,
+    ) -> Result<OAuthResponse, WebError> {
+        self.decision_for_authenticated_user_with_request_id(
+            query,
+            body,
+            authenticated_subject,
+            None,
+        )
+        .await
+    }
+
+    async fn decision_for_authenticated_user_with_request_id(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+        authenticated_subject: uuid::Uuid,
+        request_id: Option<product_os_log_trace::Identifier>,
+    ) -> Result<OAuthResponse, WebError> {
+        if reject_request_supplied_subject(&query, &body).is_err() {
+            self.record_consent_security_decision(
+                SecurityDecisionOutcome::Denied,
+                "authorization_error",
+                "authenticated_oauth_session",
+                request_id,
+            )
+            .await?;
+            return Err(WebError::Authorization);
+        }
+        let approved = body.get("decision").and_then(serde_json::Value::as_str) == Some("approve");
+        self.record_consent_security_decision(
+            if approved {
+                SecurityDecisionOutcome::Allowed
+            } else {
+                SecurityDecisionOutcome::Denied
+            },
+            if approved {
+                "decision_allowed"
+            } else {
+                "authorization_denied"
+            },
+            "authenticated_oauth_session",
+            request_id,
+        )
+        .await?;
+        self.decision_for_subject(query, body, Some(authenticated_subject))
+            .await
+    }
+
+    async fn record_consent_security_decision(
+        &self,
+        outcome: SecurityDecisionOutcome,
+        reason: &'static str,
+        auth_method: &'static str,
+        request_id: Option<product_os_log_trace::Identifier>,
+    ) -> Result<(), WebError> {
+        self.record_security_decision(SecurityDecisionRecord::new(
+            "oauth_consent_decision",
+            outcome,
+            reason,
+            auth_method,
+            None,
+            request_id,
+        ))
+        .await
+        .map_err(|_| WebError::TemporarilyUnavailable)
+    }
+
+    async fn decision_for_subject(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+        subject: Option<uuid::Uuid>,
+    ) -> Result<OAuthResponse, WebError> {
+        let decision = self.authorization_decision(query, body, subject).await;
+
+        match decision {
+            Ok(redirect_url_with_code) => match redirect_url_with_code {
+                None => {
+                    let response = OAuthResponse::default();
+                    Ok(response)
+                }
+                Some(url) => {
+                    let mut response = OAuthResponse::default();
+                    let redirect = Url::parse(url.as_str()).map_err(|_| WebError::Query)?;
+                    response.redirect(redirect)?;
+                    Ok(response)
+                }
+            },
+            Err(e) => Err(e),
+        }
+    }
+
+    fn issued_token_response(token: IssuedTokens) -> Result<OAuthResponse, WebError> {
+        let mut json_map = serde_json::Map::new();
+
+        if let Some(id_token) = token.id {
+            json_map.insert("id_token".to_string(), serde_json::Value::String(id_token));
+        }
+        json_map.insert(
+            "access_token".to_string(),
+            serde_json::Value::String(token.issued.token),
+        );
+        if let Some(refresh) = token.issued.refresh {
+            json_map.insert(
+                "refresh_token".to_string(),
+                serde_json::Value::String(refresh),
+            );
+        }
+        json_map.insert(
+            "token_type".to_string(),
+            serde_json::Value::String("Bearer".to_string()),
+        );
+        let expires_in = token
+            .issued
+            .until
+            .signed_duration_since(Utc::now())
+            .num_seconds()
+            .max(0);
+        json_map.insert(
+            "expires_in".to_string(),
+            serde_json::Value::Number(serde_json::Number::from(expires_in)),
+        );
+
+        let json_str = serde_json::Value::Object(json_map).to_string();
+        let mut response = OAuthResponse::default();
+        match response.body_json(&json_str) {
+            Ok(_) => Ok(response),
+            Err(e) => Err(e),
+        }
+    }
+
+    fn refreshed_token_response(token: RefreshedTokens) -> Result<OAuthResponse, WebError> {
+        let mut json_map = serde_json::Map::new();
+        json_map.insert(
+            "access_token".to_string(),
+            serde_json::Value::String(token.refreshed.token),
+        );
+        // Refresh credentials rotate on every successful refresh request.
+        if let Some(refresh) = token.refreshed.refresh {
+            json_map.insert(
+                "refresh_token".to_string(),
+                serde_json::Value::String(refresh),
+            );
+        }
+        json_map.insert(
+            "token_type".to_string(),
+            serde_json::Value::String("Bearer".to_string()),
+        );
+        let expires_in = token
+            .refreshed
+            .until
+            .signed_duration_since(Utc::now())
+            .num_seconds()
+            .max(0);
+        json_map.insert(
+            "expires_in".to_string(),
+            serde_json::Value::Number(serde_json::Number::from(expires_in)),
+        );
+
+        let json_str = serde_json::Value::Object(json_map).to_string();
+        let mut response = OAuthResponse::default();
+        match response.body_json(&json_str) {
+            Ok(_) => Ok(response),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Exchange an authorization grant for tokens.
+    pub async fn token(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+    ) -> Result<OAuthResponse, WebError> {
+        #[cfg(feature = "cimd")]
+        if self.cimd.is_some() {
+            if self
+                .configuration
+                .get("issuer")
+                .and_then(serde_json::Value::as_str)
+                .map_or(true, |issuer| issuer.is_empty())
+            {
+                return Err(WebError::InternalError(None));
+            }
+            let object = body.as_object().ok_or(WebError::Body)?;
+            if let Some(client_id) = object
+                .get("client_id")
+                .and_then(|value| value.as_str())
+                .filter(|client_id| client_id.starts_with("https://"))
+            {
+                let grant_type = object
+                    .get("grant_type")
+                    .and_then(|value| value.as_str())
+                    .ok_or(WebError::Body)?;
+                let metadata = self.resolve_cimd_client(client_id).await?;
+                if metadata.as_ref().is_some_and(|metadata| {
+                    !["authorization_code", "refresh_token"].contains(&grant_type)
+                        || (grant_type == "refresh_token"
+                            && !metadata
+                                .grant_types
+                                .iter()
+                                .any(|grant| grant == "refresh_token"))
+                }) {
+                    return Err(WebError::InternalError(Some(
+                        AccessTokenErrorType::InvalidClient.to_string(),
+                    )));
+                }
+            }
+        }
+        match body.as_object() {
+            None => Err(WebError::Body),
+            Some(b) => match b.get("grant_type") {
+                Some(v) => match v.as_str() {
+                    Some(grant_type) => match grant_type {
+                        "authorization_code" => match self.access_token_grant(query, body).await {
+                            Ok(token) => Self::issued_token_response(token),
+                            Err(e) => Err(e),
+                        },
+                        "client_credentials" => {
+                            match self.client_credentials_grant(query, body).await {
+                                Ok(token) => Self::issued_token_response(token),
+                                Err(e) => Err(e),
+                            }
+                        }
+                        "urn:ietf:params:oauth:grant-type:device_code" | "device_code" => {
+                            match self.access_code_token_grant(query, body).await {
+                                Ok(token) => Self::issued_token_response(token),
+                                Err(e) => Err(e),
+                            }
+                        }
+                        "refresh_token" => match self.refresh_token_grant(query, body).await {
+                            Ok(token) => Self::refreshed_token_response(token),
+                            Err(e) => Err(e),
+                        },
+                        _ => Err(WebError::Body),
+                    },
+                    None => Err(WebError::Body),
+                },
+                None => Err(WebError::Body),
+            },
+        }
+    }
+
+    /// Revoke an access or refresh token owned by the authenticated OAuth client.
+    pub async fn revoke(
+        &self,
+        _query: HashMap<String, String>,
+        body: serde_json::Value,
+    ) -> Result<OAuthResponse, WebError> {
+        let mut observation = token_lifecycle::Observation::new(&self.log_trace, "revoke_endpoint");
+        let result = self.revoke_observed(body, &mut observation).await;
+        observation.finish(
+            result
+                .as_ref()
+                .ok()
+                .map(|_| ("revocation", "revocation_returned")),
+        );
+        result
+    }
+
+    async fn revoke_observed(
+        &self,
+        body: serde_json::Value,
+        observation: &mut token_lifecycle::Observation<'_>,
+    ) -> Result<OAuthResponse, WebError> {
+        observation.rejected("request_validation", "invalid_request_shape");
+        let object = body.as_object().ok_or(WebError::Body)?;
+        if object.contains_key("subject") {
+            return Err(WebError::Body);
+        }
+        let token = object
+            .get("token")
+            .and_then(serde_json::Value::as_str)
+            .ok_or(WebError::Body)?;
+        let client_id = object
+            .get("client_id")
+            .and_then(serde_json::Value::as_str)
+            .ok_or(WebError::Authorization)?;
+        let client_secret = object
+            .get("client_secret")
+            .and_then(serde_json::Value::as_str);
+        let client = self
+            .authenticate_client_observed(client_id, client_secret, Some(observation))
+            .await?;
+        observation.failure("revocation", "revocation_not_confirmed");
+        self.issuer
+            .revoke_by_token_for_client(token, client.get_client_id())
+            .await
+            .map_err(|_| WebError::TemporarilyUnavailable)?;
+        Ok(OAuthResponse::default())
+    }
+
+    /// RFC 7662 token introspection for confidential resource-server clients.
+    ///
+    /// The request must contain `token`, `client_id`, and `client_secret` form
+    /// fields. Tokens are resolved against the issuer's persisted access-token
+    /// records, so refresh tokens and tokens for another client are not
+    /// returned as active access tokens.
+    pub async fn introspect_rfc7662(
+        &self,
+        body: HashMap<String, String>,
+    ) -> Result<OAuthResponse, WebError> {
+        let client_id = body.get("client_id").ok_or(WebError::Authorization)?;
+        let client_secret = body.get("client_secret").ok_or(WebError::Authorization)?;
+        if self
+            .registrar
+            .check(client_id, Some(client_secret.as_bytes()))
+            .await
+            .is_err()
+        {
+            return Err(WebError::Authorization);
+        }
+
+        let token = body.get("token").ok_or(WebError::Form)?;
+        let mut result = serde_json::json!({ "active": false });
+        if let Ok(access) = self.registrar.authenticate_access_token(token).await {
+            let mut claims: serde_json::Map<String, serde_json::Value> =
+                serde_json::Map::from_iter([
+                    ("active".into(), serde_json::Value::Bool(true)),
+                    (
+                        "client_id".into(),
+                        serde_json::Value::String(access.client_id.clone()),
+                    ),
+                    ("scope".into(), serde_json::Value::String(access.scope)),
+                    ("aud".into(), serde_json::Value::String(access.audience)),
+                    (
+                        "exp".into(),
+                        serde_json::Value::from(access.expires_at.timestamp()),
+                    ),
+                    (
+                        "token_type".into(),
+                        serde_json::Value::String("Bearer".into()),
+                    ),
+                ]);
+            if let Some(issuer) = self
+                .configuration
+                .get("issuer")
+                .and_then(serde_json::Value::as_str)
+            {
+                claims.insert("iss".into(), serde_json::Value::String(issuer.into()));
+            }
+            claims.insert(
+                "sub".into(),
+                serde_json::Value::String(
+                    access
+                        .subject
+                        .map(|subject| subject.to_string())
+                        .unwrap_or_else(|| access.client_id.clone()),
+                ),
+            );
+            result = serde_json::Value::Object(claims);
+        }
+
+        let mut response = OAuthResponse::default();
+        response.body_json(&result.to_string())?;
+        Ok(response)
+    }
+
+    /// RFC 7662 introspection for Product OS feature calls which pass JSON.
+    /// The network-facing endpoint remains form encoded as required by OAuth.
+    pub async fn introspect_rfc7662_json(
+        &self,
+        body: serde_json::Value,
+    ) -> Result<OAuthResponse, WebError> {
+        let object = body.as_object().ok_or(WebError::Body)?;
+        let mut fields = HashMap::new();
+        for (key, value) in object {
+            let value = value.as_str().ok_or(WebError::Body)?;
+            fields.insert(key.clone(), value.to_owned());
+        }
+        self.introspect_rfc7662(fields).await
+    }
+
+    // ---- Internal functions
+
+    /*
+    GET https://YOUR_DOMAIN/authorize?
+      audience=API_IDENTIFIER&
+      scope=SCOPE&
+      response_type=code&
+      client_id=YOUR_CLIENT_ID&
+      redirect_uri=https://YOUR_APP/callback&
+      state=STATE
+     */
+    async fn authorization_code_grant(
+        &self,
+        query: HashMap<String, String>,
+    ) -> Result<String, WebError> {
+        let audience = match query.get("audience") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let scope = match query.get("scope") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        /*
+        let response_type = match query.get("response_type") {
+            Some(v) => v,
+            None => return Err(WebError::Query)
+        };
+        */
+
+        let client_id = match query.get("client_id") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let redirect_uri = match query.get("redirect_uri") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let state = match query.get("state") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let client = self
+            .registrar
+            .get_client(client_id)
+            .await
+            .map_err(|_| WebError::InternalError(None))?
+            .ok_or_else(|| Self::oauth_error("invalid_client"))?;
+        if client.is_public_client() {
+            // Public clients must bind every authorization code to a verifier.
+            return Err(Self::oauth_error("invalid_request"));
+        }
+
+        let nonce = match query.get("nonce") {
+            Some(v) => Some(v.to_string()),
+            None => None,
+        };
+
+        let bound = self
+            .registrar
+            .bound_redirect(OAuthClientUrl {
+                client_id: Cow::from(client_id.as_str()),
+                redirect_uri: match ExactUrl::new(redirect_uri.to_string()) {
+                    Ok(url) => Some(Cow::Owned(url)),
+                    Err(_) => return Err(WebError::Query),
+                },
+            })
+            .await;
+
+        match bound {
+            Ok(b) => {
+                let requested_scope = OAuthScope::from_str(scope).map_err(|_| WebError::Query)?;
+                let pre_grant = self.registrar.negotiate(b, Some(requested_scope)).await;
+
+                match pre_grant {
+                    Ok(pg) => {
+                        match self
+                            .registrar
+                            .get_transaction_lifetime(pg.client_id.as_str())
+                            .await
+                        {
+                            Ok(duration) => {
+                                match self
+                                    .solicitor
+                                    .generate_transaction(
+                                        OIDCTransactionMethod::AuthorizationCode(Some(
+                                            state.to_string(),
+                                        )),
+                                        pg,
+                                        audience.to_string(),
+                                        duration,
+                                        nonce,
+                                    )
+                                    .await
+                                {
+                                    None => Err(WebError::InternalError(Some(
+                                        AccessTokenErrorType::UnauthorizedClient.to_string(),
+                                    ))),
+                                    Some(transaction) => {
+                                        match self
+                                            .registrar
+                                            .get_consent_url(client_id.as_str())
+                                            .await
+                                        {
+                                            Ok(mut url) => {
+                                                {
+                                                    let mut query = url.query_pairs_mut();
+                                                    query.clear();
+                                                    query.append_pair("client_id", client_id);
+                                                    query.append_pair(
+                                                        "transaction_id",
+                                                        &transaction.identifier,
+                                                    );
+                                                    query.append_pair("scope", scope);
+                                                    query.append_pair("state", state);
+                                                }
+
+                                                Ok(url.to_string())
+                                            }
+                                            Err(_) => {
+                                                return Err(WebError::InternalError(Some(
+                                                    "Consent URL not valid".to_string(),
+                                                )))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Err(_) => Err(WebError::InternalError(Some(
+                                "Invalid transaction duration".to_string(),
+                            ))),
+                        }
+                    }
+                    Err(_) => Err(WebError::InternalError(Some(
+                        "Negotiation failed".to_string(),
+                    ))),
+                }
+            }
+            Err(_) => Err(WebError::InternalError(Some("Registrar error".to_string()))),
+        }
+    }
+
+    async fn authorization_code_pkce_grant(
+        &self,
+        query: HashMap<String, String>,
+    ) -> Result<String, WebError> {
+        /*
+        let response_type = match query.get("response_type") {
+            Some(v) => v,
+            None => return Err(WebError::Query)
+        };
+        */
+
+        let audience = match query.get("audience") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let scope = match query.get("scope") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let client_id = match query.get("client_id") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let redirect_uri = match query.get("redirect_uri") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let state = match query.get("state") {
+            Some(v) => Some(v.to_string()),
+            None => None,
+        };
+
+        let code_challenge = match query.get("code_challenge") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let code_challenge_method = match query.get("code_challenge_method") {
+            Some(v) => v,
+            None => return Err(WebError::Query),
+        };
+
+        let nonce = match query.get("nonce") {
+            Some(v) => Some(v.to_string()),
+            None => None,
+        };
+
+        let bound = self
+            .registrar
+            .bound_redirect(OAuthClientUrl {
+                client_id: Cow::from(client_id.as_str()),
+                redirect_uri: Some(Cow::Owned(
+                    ExactUrl::new(redirect_uri.to_string()).map_err(|_| WebError::Query)?,
+                )),
+            })
+            .await;
+
+        match bound {
+            Ok(b) => {
+                let requested_scope = OAuthScope::from_str(scope).map_err(|_| WebError::Query)?;
+                let pre_grant = self.registrar.negotiate(b, Some(requested_scope)).await;
+
+                match pre_grant {
+                    Ok(pg) => {
+                        let pkce = Pkce::required();
+                        let pkce_challenge = pkce.challenge(
+                            Some(Cow::from(code_challenge_method.as_str())),
+                            Some(Cow::from(code_challenge.as_str())),
+                        );
+
+                        match pkce_challenge {
+                            Ok(challenge) => {
+                                match self
+                                    .registrar
+                                    .get_transaction_lifetime(pg.client_id.as_str())
+                                    .await
+                                {
+                                    Ok(duration) => {
+                                        match self
+                                            .solicitor
+                                            .generate_transaction(
+                                                OIDCTransactionMethod::AuthorizationCodePKCE(
+                                                    state.clone(),
+                                                    pkce,
+                                                    challenge,
+                                                    code_challenge_method.to_string(),
+                                                ),
+                                                pg,
+                                                audience.to_string(),
+                                                duration,
+                                                nonce,
+                                            )
+                                            .await
+                                        {
+                                            None => Err(WebError::InternalError(Some(
+                                                AccessTokenErrorType::UnauthorizedClient
+                                                    .to_string(),
+                                            ))),
+                                            Some(transaction) => {
+                                                match self
+                                                    .registrar
+                                                    .get_consent_url(client_id)
+                                                    .await
+                                                {
+                                                    Ok(mut url) => {
+                                                        let mut consent_query =
+                                                            url::form_urlencoded::Serializer::new(
+                                                                String::new(),
+                                                            );
+                                                        consent_query
+                                                            .append_pair("client_id", client_id)
+                                                            .append_pair(
+                                                                "transaction_id",
+                                                                transaction.identifier.as_str(),
+                                                            )
+                                                            .append_pair("scope", scope);
+                                                        if let Some(state) = state.as_deref() {
+                                                            consent_query
+                                                                .append_pair("state", state);
+                                                        }
+
+                                                        url.set_query(Some(
+                                                            &consent_query.finish(),
+                                                        ));
+
+                                                        Ok(url.to_string())
+                                                    }
+                                                    Err(_) => {
+                                                        return Err(WebError::InternalError(Some(
+                                                            "Consent URL not valid".to_string(),
+                                                        )))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    Err(_) => Err(WebError::InternalError(Some(
+                                        "Invalid transaction duration".to_string(),
+                                    ))),
+                                }
+                            }
+                            Err(_) => return Err(WebError::Query),
+                        }
+                    }
+                    Err(_) => Err(WebError::InternalError(Some(
+                        "Negotiation failed".to_string(),
+                    ))),
+                }
+            }
+            Err(_) => Err(WebError::InternalError(Some("Registrar error".to_string()))),
+        }
+    }
+
+    async fn device_code_grant(
+        &self,
+        _: HashMap<String, String>,
+        body: serde_json::Value,
+    ) -> Result<String, WebError> {
+        match body.as_object() {
+            None => return Err(WebError::Body),
+            Some(b) => {
+                let client_id = match b.get("client_id") {
+                    Some(v) => match v.as_str() {
+                        None => return Err(WebError::Body),
+                        Some(v) => v,
+                    },
+                    None => return Err(WebError::Body),
+                };
+
+                let client_secret = b.get("client_secret").and_then(serde_json::Value::as_str);
+                let _client = self.authenticate_client(client_id, client_secret).await?;
+
+                let scope = match b.get("scope") {
+                    Some(v) => match v.as_str() {
+                        None => return Err(WebError::Body),
+                        Some(v) => v,
+                    },
+                    None => return Err(WebError::Body),
+                };
+
+                let audience = match b.get("audience") {
+                    Some(v) => match v.as_str() {
+                        None => return Err(WebError::Body),
+                        Some(v) => v,
+                    },
+                    None => return Err(WebError::Body),
+                };
+                if !self.is_allowed_audience(audience) || self.is_mcp_protected_resource(audience) {
+                    return Err(WebError::Authorization);
+                }
+
+                /*
+                {
+                  "device_code": "Ag_EE...ko1p",
+                  "user_code": "QTZL-MCBW",
+                  "verification_uri": "https://accounts.acmetest.org/activate",
+                  "verification_uri_complete": "https://accounts.acmetest.org/activate?user_code=QTZL-MCBW",
+                  "expires_in": 900,
+                  "interval": 5
+                }
+                */
+                match self
+                    .registrar
+                    .device_pre_grant(
+                        client_id,
+                        Some(OAuthScope::from_str(scope).map_err(|_| WebError::Query)?),
+                    )
+                    .await
+                {
+                    Ok(pg) => {
+                        match self
+                            .registrar
+                            .get_transaction_lifetime(pg.client_id.as_str())
+                            .await
+                        {
+                            Ok(duration) => {
+                                match self
+                                    .solicitor
+                                    .generate_transaction(
+                                        OIDCTransactionMethod::AuthorizationDeviceCode(
+                                            "".to_string(),
+                                            "".to_string(),
+                                        ),
+                                        pg,
+                                        audience.to_string(),
+                                        duration,
+                                        None,
+                                    )
+                                    .await
+                                {
+                                    None => Err(WebError::InternalError(Some(
+                                        AccessTokenErrorType::UnauthorizedClient.to_string(),
+                                    ))),
+                                    Some(transaction) => {
+                                        match self.registrar.get_consent_url(client_id).await {
+                                            Ok(url) => {
+                                                let mut device_code_attributes =
+                                                    serde_json::Map::new();
+
+                                                if let OIDCTransactionMethod::AuthorizationDeviceCode(device_code, user_code) = transaction.method {
+                                                    let mut verification_uri_complete = url.clone();
+                                                    verification_uri_complete.query_pairs_mut().append_pair("user_code", &user_code);
+
+                                                    device_code_attributes.insert("device_code".to_string(), serde_json::Value::String(device_code));
+                                                    device_code_attributes.insert("user_code".to_string(), serde_json::Value::String(user_code));
+                                                    device_code_attributes.insert("verification_uri".to_string(), serde_json::Value::String(url.to_string()));
+                                                    device_code_attributes.insert("verification_uri_complete".to_string(), serde_json::Value::String(verification_uri_complete.to_string()));
+                                                    device_code_attributes.insert("expires_in".to_string(), serde_json::Value::Number(serde_json::Number::from(transaction.until.signed_duration_since(Utc::now()).num_seconds().max(0))));
+                                                    device_code_attributes.insert("interval".to_string(), serde_json::Value::Number(serde_json::Number::from(5)));
+
+                                                    let device_code_response = serde_json::Value::Object(device_code_attributes);
+
+                                                    Ok(device_code_response.to_string())
+                                                }
+                                                else {
+                                                    return Err(WebError::InternalError(Some("Wrong authorization method".to_string())))
+                                                }
+                                            }
+                                            Err(_) => {
+                                                return Err(WebError::InternalError(Some(
+                                                    "Consent URL not valid".to_string(),
+                                                )))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Err(_) => Err(WebError::InternalError(Some(
+                                "Invalid transaction duration".to_string(),
+                            ))),
+                        }
+                    }
+                    Err(_) => Err(WebError::InternalError(Some("Registrar error".to_string()))),
+                }
+            }
+        }
+    }
+
+    fn authorization_error_redirect(
+        &self,
+        transaction: &OIDCTransaction,
+        error: &str,
+    ) -> Result<String, WebError> {
+        let state = match &transaction.method {
+            OIDCTransactionMethod::AuthorizationCode(state)
+            | OIDCTransactionMethod::AuthorizationCodePKCE(state, _, _, _) => state.as_deref(),
+            _ => None,
+        };
+        let mut url = transaction.pre_grant.redirect_uri.to_url();
+        {
+            let mut query = url.query_pairs_mut();
+            query.append_pair("error", error);
+            if let Some(state) = state {
+                query.append_pair("state", state);
+            }
+            if let Some(issuer) = self
+                .configuration
+                .get("issuer")
+                .and_then(|value| value.as_str())
+            {
+                query.append_pair("iss", issuer);
+            }
+        }
+        Ok(url.to_string())
+    }
+
+    async fn authorization_decision(
+        &self,
+        query: HashMap<String, String>,
+        body: serde_json::Value,
+        subject: Option<uuid::Uuid>,
+    ) -> Result<Option<String>, WebError> {
+        let user_code = match body.as_object() {
+            None => return Err(WebError::Body),
+            Some(b) => match b.get("user_code") {
+                Some(v) => match v.as_str() {
+                    None => None,
+                    Some(v) => Some(v.to_string()),
+                },
+                None => match query.get("user_code") {
+                    Some(v) => Some(v.to_string()),
+                    None => None,
+                },
+            },
+        };
+
+        let transaction_id = match body
+            .as_object()
+            .and_then(|object| object.get("transaction_id"))
+            .and_then(serde_json::Value::as_str)
+            .or_else(|| query.get("transaction_id").map(String::as_str))
+        {
+            Some(transaction_id) => transaction_id.to_owned(),
+            None => {
+                let user_code = user_code.as_deref().ok_or(WebError::Body)?;
+                self.solicitor
+                    .find_device_transaction(user_code)
+                    .await?
+                    .ok_or(WebError::Authorization)?
+            }
+        };
+
+        let state = match body.as_object() {
+            None => return Err(WebError::Body),
+            Some(b) => match b.get("state") {
+                Some(v) => match v.as_str() {
+                    None => None,
+                    Some(v) => Some(v.to_string()),
+                },
+                None => match query.get("state") {
+                    Some(v) => Some(v.to_string()),
+                    None => None,
+                },
+            },
+        };
+
+        let decision = match body.as_object() {
+            None => return Err(WebError::Body),
+            Some(b) => match b.get("decision") {
+                Some(v) => match v.as_str() {
+                    None => return Err(WebError::Body),
+                    Some(tid) => tid,
+                },
+                None => match query.get("decision") {
+                    Some(v) => v,
+                    None => return Err(WebError::Body),
+                },
+            },
+        };
+
+        match self
+            .solicitor
+            .verify_transaction(
+                &transaction_id,
+                &decision.to_string(),
+                state.clone(),
+                user_code.clone(),
+            )
+            .await
+        {
+            Ok(transaction) => match &transaction.status {
+                OIDCTransactionState::Pending => Err(WebError::InternalError(Some(
+                    "Authorization Pending".to_string(),
+                ))),
+                OIDCTransactionState::Denied => self
                     .authorization_error_redirect(&transaction, "access_denied")
                     .map(Some),
                 OIDCTransactionState::Authorized => match &transaction.method {

@@ -18,7 +18,7 @@ resolver = "2"
 [dependencies]
 serde = { version = "1.0.217", features = ["derive"] }
 serde_json = { version = "1.0.137", default-features = false, features = ["std"] }
-thiserror = { version = "1.0.69", default-features = false }
+thiserror = { version = "2.0.27", default-features = false }
 product-os-log-trace = { version = "0.0.11", path = "../product-os-log-trace" }
 tokio = { version = "1.43.0", features = ["sync", "rt", "rt-multi-thread", "macros", "time", "io-std", "signal"], default-features = false, optional = true }
 

@@ -2046,7 +2046,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "thiserror 1.0.69",
+ "thiserror 2.0.18",
  "tokenizers 0.21.4",
  "tracing",
 ]
@@ -2062,7 +2062,7 @@ dependencies = [
  "rand 0.8.8",
  "serde",
  "serde_json",
- "thiserror 1.0.69",
+ "thiserror 2.0.18",
  "tokenizers 0.21.4",
  "tokio",
  "tracing-subscriber",

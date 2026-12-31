@@ -31,7 +31,7 @@ framework choices are mutually exclusive.
 
 ```toml
 [dependencies]
-product-os-oauth-oidc = { version = "0.0.43", features = ["server"] }
+product-os-oauth-oidc = { version = "0.0.44", features = ["server"] }
 ```
 
 ## Documentation
@@ -44,7 +44,7 @@ Enable the `cimd` feature on the authorization server to let public clients use
 their HTTPS Client Identifier URL as `client_id`:
 
 ```toml
-product-os-oauth-oidc = { version = "0.0.43", features = ["server", "cimd"] }
+product-os-oauth-oidc = { version = "0.0.44", features = ["server", "cimd"] }
 ```
 Configure `ProductOSOIDCServer::with_cimd_support(CimdPolicy { .. })` with the existing
 consent application, the scopes that public CIMD clients may request, the exact OAuth
@@ -64,11 +64,12 @@ with their own outbound network policy can inject a `CimdResolver` through
 `with_cimd_resolver`.
 
 CIMD clients must use authorization code with PKCE `S256`. Their metadata may advertise
-`refresh_token` only alongside `authorization_code`. The authorization request must
-explicitly include `offline_access` to receive offline access and a refresh token. When
-the request omits `scope`, the server selects the policy scopes without `offline_access`.
-Refresh tokens are opaque, single-use credentials. Successful use rotates the token, and
-replay detection revokes its token family.
+`refresh_token` only alongside `authorization_code`. Refresh-token issuance requires that
+grant and a nonzero `refresh_lifetime_minutes` policy. `offline_access` is an opt-in scope
+that is included only when explicitly requested and allowed by policy. When the
+authorization request omits `scope`, the server selects the policy scopes without
+`offline_access`. Refresh tokens are opaque, single-use credentials. Successful use
+rotates the token, and replay detection revokes its token family.
 
 The crate advertises `client_id_metadata_document_supported` when support is enabled and
 continues to use the existing registration path for explicitly registered clients. This

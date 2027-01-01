@@ -28,6 +28,19 @@ pub struct Event {
     comment: Option<String>,
 }
 
+// Treat CRLF as one break before normalizing standalone CR.
+fn normalize_lines(value: &str) -> std::borrow::Cow<'_, str> {
+    if value.contains('\r') {
+        value.replace("\r\n", "\n").replace('\r', "\n").into()
+    } else {
+        value.into()
+    }
+}
+
+fn valid_field(value: &str) -> bool {
+    !value.contains(['\r', '\n', '\0'])
+}
+
 impl Event {
     pub fn data<T: Into<String>>(mut self, value: T) -> Self {
         self.data = Some(value.into());
@@ -55,23 +68,24 @@ impl Event {
     }
 
     /// Serialize this event into SSE wire format.
+    /// Event names and IDs containing CR, LF, or NUL are omitted.
     pub fn finalize(self) -> Bytes {
         let mut buf = String::new();
 
         if let Some(ref comment) = self.comment {
-            for line in comment.split('\n') {
+            for line in normalize_lines(comment).split('\n') {
                 let _ = write!(buf, ": {}\n", line);
             }
         }
-        if let Some(ref event) = self.event {
+        if let Some(event) = self.event.as_deref().filter(|s| valid_field(s)) {
             let _ = write!(buf, "event: {}\n", event);
         }
         if let Some(ref data) = self.data {
-            for line in data.lines() {
+            for line in normalize_lines(data).lines() {
                 let _ = write!(buf, "data: {}\n", line);
             }
         }
-        if let Some(ref id) = self.id {
+        if let Some(id) = self.id.as_deref().filter(|s| valid_field(s)) {
             let _ = write!(buf, "id: {}\n", id);
         }
         if let Some(millis) = self.retry {
@@ -200,5 +214,36 @@ where
             .header("connection", "keep-alive")
             .body(body)
             .unwrap()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn prefixes_each_data_and_comment_line() {
+        let bytes = Event::default()
+            .comment("a\rb\nc\r\nd")
+            .event("update")
+            .data("one\revent: two\nid: three\r\nretry: 4")
+            .id("5")
+            .finalize();
+        assert_eq!(
+            bytes.as_ref(),
+            b": a\n: b\n: c\n: d\nevent: update\ndata: one\ndata: event: two\ndata: id: three\ndata: retry: 4\nid: 5\n\n"
+        );
+    }
+
+    #[test]
+    fn omits_invalid_single_line_fields() {
+        for value in ["a\rb", "a\nb", "a\r\nb", "a\0b"] {
+            let bytes = Event::default()
+                .event(value)
+                .data("ok")
+                .id(value)
+                .finalize();
+            assert_eq!(bytes.as_ref(), b"data: ok\n\n");
+        }
     }
 }
